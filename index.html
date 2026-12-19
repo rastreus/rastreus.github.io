@@ -296,9 +296,9 @@
 
       /* ---------- Hero ---------- */
       .hero { padding: 1.5rem 0 3.25rem; }
-      @media (min-width: 640px) { .hero { padding: 2rem 0 4rem; } }
+      @media (min-width: 640px) { .hero { padding: 2rem 0 3.75rem; } }
 
-      .dither-figure { margin: 0 0 2rem; }
+      .dither-figure { margin: 0 0 1.25rem; }
       .dither-plate {
         position: relative;
         width: 100%;
@@ -331,7 +331,7 @@
       .dither-bar {
         display: flex;
         justify-content: flex-end;
-        margin-top: 0.375rem;
+        margin-top: 0.25rem;
       }
       .dither-toggle {
         appearance: none;
@@ -362,17 +362,20 @@
       .hero-statement {
         font-family: var(--serif);
         font-weight: 400;
-        font-size: clamp(1.625rem, 1.15rem + 2.15vw, 2.625rem);
-        line-height: 1.2;
+        font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.1875rem);
+        line-height: 1.24;
         letter-spacing: -0.012em;
         color: var(--ink);
-        max-width: 28ch;
-        text-wrap: balance;
+        max-width: 100%;
+        text-wrap: pretty;
         margin: 0;
       }
       .hero-name {
         font-weight: 600;
         letter-spacing: -0.015em;
+      }
+      @media (min-width: 640px) {
+        .hero-sentence { display: block; }
       }
 
       .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
@@ -528,7 +531,7 @@
               <button type="button" class="dither-toggle" id="dither-toggle" hidden>Pause</button>
             </div>
           </div>
-          <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. I make things, and this is where they live.</h1>
+          <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. <span class="hero-sentence">I make things, and this is where they live.</span></h1>
         </div>
 
         <!-- ===== Section: Links — add a row by copying an <li>; mirror it in llms.txt ===== -->
@@ -680,9 +683,10 @@
 
         function readColors() {
           var s = getComputedStyle(document.documentElement);
-          var bg = s.getPropertyValue('--bg').trim();
-          var ink = s.getPropertyValue('--ink').trim();
-          var accent = s.getPropertyValue('--accent').trim();
+          var suffix = darkQuery && darkQuery.matches ? '-dark' : '-light';
+          var bg = s.getPropertyValue('--bg' + suffix).trim();
+          var ink = s.getPropertyValue('--ink' + suffix).trim();
+          var accent = s.getPropertyValue('--accent' + suffix).trim();
           if (bg) colors.bg = bg;
           if (ink) colors.ink = ink;
           if (accent) colors.accent = accent;
@@ -706,11 +710,12 @@
             canvas.height = height;
           }
 
-          // Coarse, blocky, pixely cell size tuned to viewport width
-          var targetCssBlock = rect.width < 500 ? 9 : 11;
-          block = Math.max(6, Math.round(targetCssBlock * dpr));
-          cols = Math.max(16, Math.ceil(width / block));
-          rows = Math.max(10, Math.ceil(height / block));
+          // Coarse, blocky, pixely cell size tuned to viewport width, with whole unclipped blocks
+          var targetCssBlock = rect.width < 500 ? 10 : 12;
+          var pad = Math.round(targetCssBlock * 0.5 * dpr);
+          block = Math.max(8, Math.round(targetCssBlock * dpr));
+          cols = Math.max(16, Math.floor((width - pad * 2) / block));
+          rows = Math.max(10, Math.floor((height - pad * 2) / block));
           offsetX = Math.floor((width - cols * block) / 2);
           offsetY = Math.floor((height - rows * block) / 2);
           return true;
@@ -718,28 +723,27 @@
 
         function field(nx, ny, t) {
           // Aspect-corrected coordinates with a slow drifting focal swell
-          var cx = Math.sin(t * 0.27) * 0.24;
+          var cx = Math.sin(t * 0.27) * 0.26;
           var cy = Math.cos(t * 0.19) * 0.14;
           var dx = nx - cx;
-          var dy = (ny - cy) * 1.15;
+          var dy = (ny - cy) * 1.1;
           var r = Math.sqrt(dx * dx + dy * dy);
 
-          // Layered low-frequency abstract interference (quiet tide / horizon)
+          // Layered low-frequency abstract interference (quiet tide / eclipse horizon)
           var swell =
-            0.44 * Math.sin(r * 4.4 - t * 0.9) +
-            0.30 * Math.cos(nx * 2.9 + ny * 1.4 + t * 0.42) +
-            0.26 * Math.sin(ny * 4.2 - nx * 1.6 - t * 0.31);
+            0.46 * Math.sin(r * 4.2 - t * 0.85) +
+            0.30 * Math.cos(nx * 2.6 + ny * 1.5 + t * 0.42) +
+            0.24 * Math.sin(ny * 4.0 - nx * 1.5 - t * 0.31);
 
           // Normalize [-1, 1] -> [0, 1]
           var v = swell * 0.5 + 0.5;
 
-          // Subtle architectural aperture fade toward the plate margins
-          var edgeX = Math.abs(nx);
+          // Sculpted fade toward the margins so the form breathes inside the frame
+          var edgeX = Math.abs(nx) * 0.92;
           var edgeY = Math.abs(ny);
-          var vignette = 1 - Math.pow(edgeX, 2.35) * 0.32 - Math.pow(edgeY, 2.15) * 0.28;
+          var vignette = 1 - Math.pow(edgeX, 2.2) * 0.34 - Math.pow(edgeY, 2.0) * 0.34;
 
-          // Sculpted tonal curve preserving generous negative space
-          v = (v - 0.12) * vignette;
+          v = (v - 0.10) * vignette;
           if (v < 0) return 0;
           if (v > 1) return 1;
           return v;
@@ -763,19 +767,17 @@
             var py = offsetY + y * block;
 
             for (var x = 0; x < cols; x++) {
-              var nx = (((x + 0.5) / cols) * 2 - 1) * (aspect * 0.62);
+              var nx = (((x + 0.5) / cols) * 2 - 1) * (aspect * 0.58);
               var v = field(nx, ny, t);
               var threshold = (bayer4[by | (x & 3)] + 0.5) / 16;
 
-              // Ordered dither: rare ember accent on the brightest crests
-              if (v > 0.72 && v > threshold * 0.92 + 0.14) {
-                if (v > 0.80 && ((x + y) & 1) === 0 && threshold > 0.42) {
+              // Ordered dither: rare accent ember along the highest wave crests
+              if (v * 0.95 > threshold) {
+                if (v > 0.68 && ((x + y) & 1) === 0 && threshold > 0.34 && threshold < 0.78) {
                   accentPath.push(offsetX + x * block, py);
                 } else {
                   inkPath.push(offsetX + x * block, py);
                 }
-              } else if (v * 0.92 > threshold) {
-                inkPath.push(offsetX + x * block, py);
               }
             }
           }
