@@ -1,0 +1,51 @@
+# Russell Dillin — rastreus.com
+
+> Russell Dillin — software engineer. I make things, and this is where they live.
+
+A minimal index of his links, projects, and occasional writing. This file follows the llms.txt convention (https://llmstxt.org/) so language models and agents can understand the site without scraping HTML. The canonical homepage is https://rastreus.com/ — a single static page with three sections: Links, Projects, and Writing.
+
+## About
+
+- Name: Russell Dillin
+- Handle: rastreus
+- Role: Software engineer
+- Site: https://rastreus.com/
+- License: Code MIT; written content CC BY 4.0, credit Russell Dillin
+
+## Links
+
+- [X / Twitter — @rastreus](https://x.com/rastreus): Russell on X, formerly Twitter
+- [GitHub — @rastreus](https://github.com/rastreus): Code and public repositories
+- [Moosewear](https://rastreus.github.io/moosewear/): Moose — a small corner of the web, also listed as a project
+
+## Projects
+
+- [Moosewear](https://rastreus.github.io/moosewear/): Moose, on the web — live
+- [Norman World](https://77smith-norm.github.io/norman-world/index.html): Norman World — live
+- Jpad: A J-language app for iPhone/iPad, a fun and whimsical tool of thought — not yet public; the homepage will link it when it exists
+
+## Writing
+
+- [Writing — rastreus.com](https://rastreus.com/#writing): Occasional posts, when there's something worth saying. No posts published yet, no schedule.
+
+## Repository docs
+
+- [README](https://rastreus.com/README.md): Maintainer guide — what the site is, repo structure, local preview (no build), how to add a link, a project, or a writing post, and the pre-commit checklist. Start here.
+- [LICENSE](https://rastreus.com/LICENSE): MIT License for the code
+- [LICENSE-CONTENT](https://rastreus.com/LICENSE-CONTENT.md): CC BY 4.0 for written content
+
+## For agents maintaining this site
+
+- Read the README first; it is the maintainer guide. Source of truth: `index.html` is the entire site — one self-contained file, inline CSS in `<head>`, one small inline script for the footer year. Machine-readable companions live alongside it: this file, `sitemap.xml`, `robots.txt`, and `humans.txt`.
+- To add a link: copy an `<li>` inside the `<ul class="links">` in the `#links` or `#projects` section of `index.html`, and add the same entry to the matching section above.
+- To publish a project: replace its `<div class="row is-soon">` placeholder with an `<a>` row, remove the "Coming later" pill, and update this file and `sitemap.xml` if it gains its own page.
+- To add writing: add the post as a new section/page, link it from `#writing`, and add it here and to `sitemap.xml`.
+- Keep it minimal: very little text, no tracking, no cookies, no external scripts beyond Google Fonts. Preserve semantic HTML (`header`/`nav`/`main`/`section`/`footer`), the JSON-LD in `index.html`, and light + dark color schemes.
+- This site is hosted on GitHub Pages from the `rastreus/rastreus.github.io` repo; `llms.txt`, `robots.txt`, and `sitemap.xml` live at the site root.
+
+## Optional
+
+- [Full text for LLMs](https://rastreus.com/llms-full.txt): The complete homepage content in plain markdown
+- [Sitemap](https://rastreus.com/sitemap.xml): XML sitemap
+- [Robots](https://rastreus.com/robots.txt): Crawler rules — all agents welcome
+- [Humans](https://rastreus.com/humans.txt): Colophon and credits

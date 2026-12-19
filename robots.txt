@@ -1,0 +1,33 @@
+# robots.txt for rastreus.com
+# All crawlers and AI agents are welcome. This is a public personal site
+# with no private areas. Machine-readable summary: /llms.txt
+
+User-agent: *
+Allow: /
+
+# AI / LLM crawlers — explicitly welcome
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://rastreus.com/sitemap.xml

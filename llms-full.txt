@@ -1,0 +1,30 @@
+# Russell Dillin
+
+Source: https://rastreus.com/
+Retrieved as plain text for language models. This is the complete visible content of the homepage as of 2026-12-19.
+
+Russell Dillin — software engineer. I make things, and this is where they live.
+
+## Links
+
+- X — @rastreus — formerly Twitter — https://x.com/rastreus
+- GitHub — @rastreus — code & repositories — https://github.com/rastreus
+- Moosewear — Moose — a small corner of the web — https://rastreus.github.io/moosewear/
+
+## Projects
+
+- Moosewear — Moose, on the web — https://rastreus.github.io/moosewear/
+- Norman World — https://77smith-norm.github.io/norman-world/index.html
+- Jpad — will link here when it exists — coming later
+
+## Writing
+
+Occasional posts, when there's something worth saying.
+
+They'll live here — no schedule, no noise.
+
+## Licensing
+
+The code for this site is licensed under the MIT License — use it, fork it, learn from it. The written content — posts and prose — is licensed under Creative Commons Attribution 4.0 (CC BY 4.0): share and adapt it with credit to Russell Dillin.
+
+© 2026 Russell Dillin · rastreus.com

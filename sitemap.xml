@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sitemap.xml for rastreus.com
+  Single-page site: one canonical URL. When a post or project gets its
+  own page, add a <url> entry here, to llms.txt, and link it from index.html.
+  On GitHub Pages this file belongs at the domain root: https://rastreus.com/sitemap.xml
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://rastreus.com/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

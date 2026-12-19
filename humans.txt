@@ -1,0 +1,21 @@
+/* TEAM */
+Human: Russell Dillin
+Handle: rastreus
+Role: Software engineer
+Site: https://rastreus.com/
+X: https://x.com/rastreus
+GitHub: https://github.com/rastreus
+
+/* SITE */
+Last update: 2026-12-19
+Language: English
+Stack: One self-contained HTML file. Inline CSS, Google Fonts
+       (Cormorant Garamond + Manrope), no framework, no tracking,
+       no cookies. Light and dark color schemes.
+Standards: HTML5, semantic landmarks, JSON-LD (Person / WebSite /
+       ProfilePage), Open Graph, Twitter Cards, llms.txt,
+       sitemap.xml, robots.txt
+License: Code MIT; content CC BY 4.0 (credit Russell Dillin)
+
+/* THANKS */
+Agents and humans alike: the machine-readable index is llms.txt.

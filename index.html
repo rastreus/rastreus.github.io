@@ -1,0 +1,516 @@
+<!doctype html>
+<!--
+  ============================================================================
+  rastreus.com — Russell Dillin · single-file personal site
+  ============================================================================
+  AGENT / MAINTAINER GUIDE — read this before editing.
+  Full maintainer guide: README.md in this repo.
+  It covers local preview, how to add a
+  link / project / writing post, and the pre-commit checklist. License
+  terms: LICENSE (MIT, code) + LICENSE-CONTENT.md (CC BY 4.0, writing).
+
+  STRUCTURE (this file is the whole site — no build step, no framework):
+    <head>   SEO + social meta, JSON-LD, and all CSS (custom properties
+             in :root; dark scheme via prefers-color-scheme).
+    <header> Handle + section nav (#links, #projects, #writing).
+    .hero    Name + one-line lede. Keep it to a line or two.
+    #links   External profiles.  ┐ Both use <ul class="links">:
+    #projects Projects.           ┘ copy an <li> to add a row.
+    #writing Occasional posts — link new posts from here.
+    <footer> Copyright (year set by the script at the bottom),
+             Licensing + "For machines & agents" disclosures.
+
+  MACHINE-READABLE COMPANIONS (at the repo / domain ROOT, alongside
+  this file — update them when content changes):
+    llms.txt              LLM/agent index, llmstxt.org format
+    llms-full.txt         Full homepage text in markdown
+    sitemap.xml           XML sitemap (canonical: https://rastreus.com/)
+    robots.txt            Crawler rules — all agents welcome
+    humans.txt            Colophon
+
+  REPO DOCS (also at the repo root):
+    README.md             Maintainer guide — start there
+    LICENSE               MIT License — code
+    LICENSE-CONTENT.md    CC BY 4.0 — written content
+
+  HOUSE RULES:
+    · Minimal text. Sophisticated, quiet, confident. No tracking,
+      no cookies, no external scripts beyond Google Fonts.
+    · Keep semantic landmarks, aria labels, and the JSON-LD in sync
+      with visible content. Every external link: target="_blank"
+      rel="noopener noreferrer".
+    · A project with no URL yet is a <div class="row is-soon"> with a
+      pill; swap it for an <a> row when the link exists.
+    · License: code MIT · written content CC BY 4.0 (see footer).
+  ============================================================================
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Russell Dillin — rastreus.com</title>
+    <meta name="description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+    <meta name="author" content="Russell Dillin" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rastreus.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="rastreus.com" />
+    <meta property="og:url" content="https://rastreus.com/" />
+    <meta property="og:title" content="Russell Dillin — rastreus.com" />
+    <meta property="og:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="profile:first_name" content="Russell" />
+    <meta property="profile:last_name" content="Dillin" />
+    <meta property="profile:username" content="rastreus" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@rastreus" />
+    <meta name="twitter:creator" content="@rastreus" />
+    <meta name="twitter:title" content="Russell Dillin — rastreus.com" />
+    <meta name="twitter:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+
+    <!-- Theme + discovery: sitemap, and the llms.txt index for AI agents,
+         served from the site root at /sitemap.xml and /llms.txt. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111210" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt — index for AI agents" href="llms.txt" />
+
+    <!-- Structured data: keep in sync with the visible page -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ProfilePage",
+          "@id": "https://rastreus.com/#page",
+          "url": "https://rastreus.com/",
+          "name": "Russell Dillin — rastreus.com",
+          "dateModified": "2026-12-19",
+          "mainEntity": { "@id": "https://rastreus.com/#russell" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://rastreus.com/#russell",
+          "name": "Russell Dillin",
+          "alternateName": "rastreus",
+          "url": "https://rastreus.com/",
+          "jobTitle": "Software Engineer",
+          "description": "Russell Dillin — software engineer. I make things, and this is where they live.",
+          "sameAs": [
+            "https://x.com/rastreus",
+            "https://github.com/rastreus",
+            "https://rastreus.github.io/moosewear/"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://rastreus.com/#site",
+          "url": "https://rastreus.com/",
+          "name": "rastreus.com",
+          "inLanguage": "en-US",
+          "author": { "@id": "https://rastreus.com/#russell" },
+          "license": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fcfcfa;
+        --bg-soft: #f3f2ee;
+        --ink: #161613;
+        --ink-soft: #55554e;
+        --ink-faint: #8a897f;
+        --line: #e3e1d8;
+        --accent: #7a3b1e;
+        --accent-soft: #f0e6dd;
+        --selection: #e9dcc8;
+        --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111210;
+          --bg-soft: #191a18;
+          --ink: #ecebe4;
+          --ink-soft: #a9a89e;
+          --ink-faint: #74736a;
+          --line: #2a2b27;
+          --accent: #d29a6b;
+          --accent-soft: #2a221a;
+          --selection: #3d3423;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      ::selection { background: var(--selection); }
+
+      a { color: inherit; }
+
+      /* Skip link — visible only on keyboard focus */
+      .skip {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: 10;
+        background: var(--bg);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: top 160ms ease;
+      }
+      .skip:focus-visible { top: 1rem; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      .wrap {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      /* ---------- Top line ---------- */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.75rem;
+        padding-bottom: 1.75rem;
+      }
+      .handle {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--ink-soft);
+        text-decoration: none;
+        min-height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+      }
+      nav { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
+      nav a {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        color: var(--ink-soft);
+        padding: 0.5rem 0.75rem;
+        min-height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        transition: color 160ms ease, background 160ms ease;
+      }
+      nav a:hover, nav a:focus-visible { color: var(--ink); background: var(--bg-soft); }
+      @media (max-width: 560px) {
+        .top { flex-direction: column; align-items: flex-start; gap: 0.25rem; padding-bottom: 1rem; }
+        nav { justify-content: flex-start; margin-left: -0.75rem; }
+      }
+      a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 4rem 0 3rem; }
+      @media (min-width: 640px) { .hero { padding: 6rem 0 4rem; } }
+      .hero h1 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: clamp(3.75rem, 13vw, 7.25rem);
+        line-height: 0.95;
+        letter-spacing: -0.015em;
+        margin: 0 0 1.75rem;
+      }
+      .hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+      .hero .lede {
+        font-family: var(--serif);
+        font-size: clamp(1.5rem, 4.5vw, 2rem);
+        line-height: 1.3;
+        font-weight: 400;
+        color: var(--ink);
+        max-width: 26em;
+        margin: 0 0 1.25rem;
+      }
+      .hero .sub {
+        color: var(--ink-soft);
+        font-size: 1rem;
+        max-width: 34em;
+        margin: 0;
+      }
+      .hero .sub strong { color: var(--ink); font-weight: 600; }
+
+      .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+      /* ---------- Sections ---------- */
+      section { padding: 3.5rem 0; }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+      .sec-head .no {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 1.125rem;
+        color: var(--accent);
+      }
+      .sec-head h2 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 2rem;
+        line-height: 1.1;
+        margin: 0;
+      }
+      section p { color: var(--ink-soft); max-width: 36em; margin: 0 0 1rem; }
+      section p:last-child { margin-bottom: 0; }
+      section p strong, section li strong { color: var(--ink); font-weight: 600; }
+
+      /* Link list — the heart of the page */
+      .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+      .links li { border-bottom: 1px solid var(--line); }
+      .links a, .links .row {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        min-height: 4rem;
+        padding: 1.125rem 0.25rem;
+        text-decoration: none;
+      }
+      .links a { transition: padding 160ms ease; }
+      .links a:hover .name, .links a:focus-visible .name { color: var(--accent); }
+      .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); color: var(--accent); }
+      .links .name {
+        font-family: var(--serif);
+        font-size: 1.625rem;
+        font-weight: 600;
+        line-height: 1.15;
+        white-space: nowrap;
+        transition: color 160ms ease;
+      }
+      .links .desc {
+        color: var(--ink-soft);
+        font-size: 0.9375rem;
+        flex: 1;
+        min-width: 0;
+      }
+      .links .arr {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 1.25rem;
+        color: var(--ink-faint);
+        margin-left: auto;
+        transition: transform 160ms ease, color 160ms ease;
+      }
+      .links .soon {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 0.25rem 0.625rem;
+        border-radius: 999px;
+        margin-left: auto;
+        white-space: nowrap;
+        align-self: center;
+      }
+      .links .is-soon .name { color: var(--ink-soft); }
+      @media (max-width: 560px) {
+        .links a, .links .row { flex-wrap: wrap; gap: 0.15rem 0.75rem; }
+        .links .desc { flex-basis: 100%; order: 3; }
+        .links .arr, .links .soon { margin-left: auto; }
+      }
+
+      .writing-note {
+        font-family: var(--serif);
+        font-size: 1.375rem;
+        line-height: 1.4;
+        color: var(--ink);
+        max-width: 28em;
+      }
+
+      /* ---------- Footer ---------- */
+      footer { padding: 2.5rem 0 3.5rem; }
+      .foot-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        justify-content: space-between;
+        align-items: baseline;
+        color: var(--ink-faint);
+        font-size: 0.8125rem;
+      }
+      .foot-row .name { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink-soft); }
+      footer details { margin-top: 1.25rem; color: var(--ink-faint); font-size: 0.8125rem; }
+      footer summary {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        font-weight: 600;
+        color: var(--ink-soft);
+        padding: 0.25rem 0;
+      }
+      footer details p { max-width: 38em; margin: 0.5rem 0 0; line-height: 1.6; }
+      footer details a { color: var(--ink-soft); }
+      .machine-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+      .machine-list li { padding: 0.2rem 0; }
+      .machine-list a { font-weight: 600; text-decoration: none; }
+      .machine-list a:hover, .machine-list a:focus-visible { color: var(--accent); text-decoration: underline; }
+      .machine-list .path { color: var(--ink-faint); }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#links">Skip to content</a>
+    <div class="wrap">
+      <!-- ===== Header: handle + nav ===== -->
+      <header class="top">
+        <a class="handle" href="#top" aria-label="rastreus — back to top">rastreus</a>
+        <nav aria-label="Site">
+          <a href="#links">Links</a>
+          <a href="#projects">Projects</a>
+          <a href="#writing">Writing</a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <!-- ===== Hero ===== -->
+        <div class="hero">
+          <h1>Russell<br />Dillin<em>.</em></h1>
+          <p class="lede">Software engineer. I make things, and this is where they live.</p>
+        </div>
+
+        <!-- ===== Section: Links — add a row by copying an <li>; mirror it in llms.txt ===== -->
+        <section id="links" aria-labelledby="links-h" style="padding-top:0.5rem;">
+          <div class="sec-head"><span class="no" aria-hidden="true">01</span><h2 id="links-h">Links</h2></div>
+          <ul class="links">
+            <li>
+              <a href="https://x.com/rastreus" target="_blank" rel="noopener noreferrer">
+                <span class="name">X</span>
+                <span class="desc">@rastreus — formerly Twitter</span>
+                <span class="arr" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/rastreus" target="_blank" rel="noopener noreferrer">
+                <span class="name">GitHub</span>
+                <span class="desc">@rastreus — code &amp; repositories</span>
+                <span class="arr" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://rastreus.github.io/moosewear/" target="_blank" rel="noopener noreferrer">
+                <span class="name">Moosewear</span>
+                <span class="desc">Moose — a small corner of the web</span>
+                <span class="arr" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <hr class="rule" />
+
+        <!-- ===== Section: Projects — a project without a URL stays a .row.is-soon placeholder ===== -->
+        <section id="projects" aria-labelledby="projects-h">
+          <div class="sec-head"><span class="no" aria-hidden="true">02</span><h2 id="projects-h">Projects</h2></div>
+          <ul class="links">
+            <li>
+              <a href="https://rastreus.github.io/moosewear/" target="_blank" rel="noopener noreferrer">
+                <span class="name">Moosewear</span>
+                <span class="desc">Moose, on the web</span>
+                <span class="arr" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://77smith-norm.github.io/norman-world/index.html" target="_blank" rel="noopener noreferrer">
+                <span class="name">Norman World</span>
+                <span class="desc"></span>
+                <span class="arr" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <div class="row is-soon">
+                <span class="name">Jpad</span>
+                <span class="desc">Will link here when it exists</span>
+                <span class="soon">Coming later</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <hr class="rule" />
+
+        <!-- ===== Section: Writing — link posts from here; add them to llms.txt + sitemap.xml ===== -->
+        <section id="writing" aria-labelledby="writing-h">
+          <div class="sec-head"><span class="no" aria-hidden="true">03</span><h2 id="writing-h">Writing</h2></div>
+          <p class="writing-note">Occasional posts, when there's something worth saying.</p>
+          <p>They'll live here — no schedule, no noise.</p>
+        </section>
+      </main>
+
+      <hr class="rule" />
+
+      <footer>
+        <div class="foot-row">
+          <span class="name">Russell Dillin</span>
+          <span>© <span id="year">2026</span> · rastreus.com</span>
+        </div>
+        <details>
+          <summary>Licensing</summary>
+          <p>The code for this site is licensed under the <strong>MIT License</strong> — use it, fork it, learn from it. The written content — posts and prose — is licensed under <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>: share and adapt it with credit to Russell Dillin.</p>
+          <ul class="machine-list">
+            <li><a href="LICENSE">LICENSE</a> <span class="path">— MIT, for the code</span></li>
+            <li><a href="LICENSE-CONTENT.md">LICENSE-CONTENT.md</a> <span class="path">— CC BY 4.0, for the writing</span></li>
+          </ul>
+        </details>
+        <details>
+          <summary>For machines &amp; agents</summary>
+          <p>This page is plain semantic HTML with structured data. The same content, in the formats crawlers and language models read best:</p>
+          <ul class="machine-list">
+            <li><a href="llms.txt">llms.txt</a> <span class="path">— the site, indexed for LLMs</span></li>
+            <li><a href="llms-full.txt">llms-full.txt</a> <span class="path">— full text in markdown</span></li>
+            <li><a href="sitemap.xml">sitemap.xml</a> <span class="path">— every page, for search engines</span></li>
+            <li><a href="robots.txt">robots.txt</a> <span class="path">— all crawlers welcome</span></li>
+            <li><a href="humans.txt">humans.txt</a> <span class="path">— colophon</span></li>
+          </ul>
+          <p>Maintaining the site? Start with the <a href="README.md"><strong>README</strong></a> — what it is, how to preview it, how to add a link or a post. The short version is also in a comment at the top of <strong>index.html</strong>.</p>
+        </details>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var y = document.getElementById('year');
+        if (y) y.textContent = String(new Date().getFullYear());
+      })();
+    </script>
+  </body>
+</html>
