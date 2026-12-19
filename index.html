@@ -13,7 +13,7 @@
     <head>   SEO + social meta, JSON-LD, and all CSS (custom properties
              in :root; dark scheme via prefers-color-scheme).
     <header> Handle + section nav (#links, #projects, #writing).
-    .hero    Name + one-line lede. Keep it to a line or two.
+    .hero    Signature lo-fi Bayer dither canvas + verbatim statement.
     #links   External profiles.  ┐ Both use <ul class="links">:
     #projects Projects.           ┘ copy an <li> to add a row.
     #writing Occasional posts — link new posts from here.
@@ -291,31 +291,88 @@
         nav { justify-content: flex-start; margin-left: -0.75rem; }
       }
       @media (pointer: coarse) {
-        .handle, nav a, footer summary { min-height: 2.75rem; }
+        .handle, nav a, footer summary, .dither-toggle { min-height: 2.75rem; }
       }
 
       /* ---------- Hero ---------- */
-      .hero { padding: 4rem 0 3rem; }
-      @media (min-width: 640px) { .hero { padding: 6rem 0 4rem; } }
-      .hero h1 {
-        font-family: var(--serif);
-        font-weight: 500;
-        font-size: clamp(3rem, 1.8rem + 6vw, 7.25rem);
-        line-height: 0.95;
-        letter-spacing: -0.015em;
-        text-wrap: balance;
-        margin: 0 0 1.75rem;
+      .hero { padding: 1.5rem 0 3.25rem; }
+      @media (min-width: 640px) { .hero { padding: 2rem 0 4rem; } }
+
+      .dither-figure { margin: 0 0 2rem; }
+      .dither-plate {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--line) 1.25px, transparent 1.25px);
+        background-size: 10px 10px;
+        overflow: hidden;
+        content-visibility: auto;
+        contain-intrinsic-size: auto none auto 210px;
       }
-      .hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
-      .hero .lede {
-        font-family: var(--serif);
-        font-size: clamp(1.375rem, 1.15rem + 1.25vw, 2rem);
-        line-height: 1.3;
-        font-weight: 400;
+      @media (min-width: 560px) {
+        .dither-plate {
+          aspect-ratio: 21 / 10;
+          contain-intrinsic-size: auto none auto 340px;
+        }
+      }
+      @media (forced-colors: active) {
+        .dither-plate { border-color: CanvasText; }
+      }
+      .dither-plate canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+      .dither-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 0.375rem;
+      }
+      .dither-toggle {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        padding: 0.25rem 0.5rem;
+        margin-right: -0.5rem;
+        min-height: 2.25rem;
+        min-width: 2.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--sans);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        cursor: pointer;
+        border-radius: 3px;
+        transition: color 160ms ease, background-color 160ms ease;
+      }
+      .dither-toggle:hover, .dither-toggle:focus-visible {
         color: var(--ink);
-        max-width: 26em;
-        text-wrap: pretty;
+        background-color: var(--bg-soft);
+      }
+
+      .hero-statement {
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: clamp(1.625rem, 1.15rem + 2.15vw, 2.625rem);
+        line-height: 1.2;
+        letter-spacing: -0.012em;
+        color: var(--ink);
+        max-width: 28ch;
+        text-wrap: balance;
         margin: 0;
+      }
+      .hero-name {
+        font-weight: 600;
+        letter-spacing: -0.015em;
       }
 
       .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
@@ -463,8 +520,15 @@
       <main id="top">
         <!-- ===== Hero ===== -->
         <div class="hero">
-          <h1 id="content" tabindex="-1">Russell<br />Dillin<em>.</em></h1>
-          <p class="lede">Software engineer. I make things, and this is where they live.</p>
+          <div class="dither-figure">
+            <div class="dither-plate" id="dither-plate">
+              <canvas id="dither-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div class="dither-bar">
+              <button type="button" class="dither-toggle" id="dither-toggle" hidden>Pause</button>
+            </div>
+          </div>
+          <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. I make things, and this is where they live.</h1>
         </div>
 
         <!-- ===== Section: Links — add a row by copying an <li>; mirror it in llms.txt ===== -->
@@ -568,6 +632,290 @@
       (function () {
         var y = document.getElementById('year');
         if (y) y.textContent = String(new Date().getFullYear());
+
+        var plate = document.getElementById('dither-plate');
+        var canvas = document.getElementById('dither-canvas');
+        var toggle = document.getElementById('dither-toggle');
+        if (!plate || !canvas || !canvas.getContext) return;
+
+        var ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) return;
+
+        // 4x4 Bayer ordered dithering matrix (normalized to [0, 1))
+        var bayer4 = [
+          0, 8, 2, 10,
+          12, 4, 14, 6,
+          3, 11, 1, 9,
+          15, 7, 13, 5
+        ];
+
+        var reducedQuery = window.matchMedia
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+        var darkQuery = window.matchMedia
+          ? window.matchMedia('(prefers-color-scheme: dark)')
+          : null;
+
+        var isReduced = reducedQuery ? reducedQuery.matches : false;
+        var userPaused = isReduced;
+        var inViewport = true;
+        var isSkipped = false;
+        var isPageVisible = !document.hidden;
+
+        var rafId = 0;
+        var lastTick = 0;
+        var lastRender = 0;
+        var phase = 1.65; // Curated calm opening frame (also used for reduced-motion)
+        var frameIntervalMs = 125; // Deliberate lo-fi ~8 fps cadence
+
+        var width = 0;
+        var height = 0;
+        var dpr = 1;
+        var cols = 0;
+        var rows = 0;
+        var block = 10;
+        var offsetX = 0;
+        var offsetY = 0;
+        var colors = { bg: '#fcfcfa', ink: '#161613', accent: '#7a3b1e' };
+
+        function readColors() {
+          var s = getComputedStyle(document.documentElement);
+          var bg = s.getPropertyValue('--bg').trim();
+          var ink = s.getPropertyValue('--ink').trim();
+          var accent = s.getPropertyValue('--accent').trim();
+          if (bg) colors.bg = bg;
+          if (ink) colors.ink = ink;
+          if (accent) colors.accent = accent;
+        }
+
+        function updateToggleLabel() {
+          if (!toggle) return;
+          toggle.hidden = false;
+          toggle.textContent = userPaused ? 'Play' : 'Pause';
+        }
+
+        function measure() {
+          var rect = plate.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return false;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.round(rect.width * dpr);
+          height = Math.round(rect.height * dpr);
+
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
+
+          // Coarse, blocky, pixely cell size tuned to viewport width
+          var targetCssBlock = rect.width < 500 ? 9 : 11;
+          block = Math.max(6, Math.round(targetCssBlock * dpr));
+          cols = Math.max(16, Math.ceil(width / block));
+          rows = Math.max(10, Math.ceil(height / block));
+          offsetX = Math.floor((width - cols * block) / 2);
+          offsetY = Math.floor((height - rows * block) / 2);
+          return true;
+        }
+
+        function field(nx, ny, t) {
+          // Aspect-corrected coordinates with a slow drifting focal swell
+          var cx = Math.sin(t * 0.27) * 0.24;
+          var cy = Math.cos(t * 0.19) * 0.14;
+          var dx = nx - cx;
+          var dy = (ny - cy) * 1.15;
+          var r = Math.sqrt(dx * dx + dy * dy);
+
+          // Layered low-frequency abstract interference (quiet tide / horizon)
+          var swell =
+            0.44 * Math.sin(r * 4.4 - t * 0.9) +
+            0.30 * Math.cos(nx * 2.9 + ny * 1.4 + t * 0.42) +
+            0.26 * Math.sin(ny * 4.2 - nx * 1.6 - t * 0.31);
+
+          // Normalize [-1, 1] -> [0, 1]
+          var v = swell * 0.5 + 0.5;
+
+          // Subtle architectural aperture fade toward the plate margins
+          var edgeX = Math.abs(nx);
+          var edgeY = Math.abs(ny);
+          var vignette = 1 - Math.pow(edgeX, 2.35) * 0.32 - Math.pow(edgeY, 2.15) * 0.28;
+
+          // Sculpted tonal curve preserving generous negative space
+          v = (v - 0.12) * vignette;
+          if (v < 0) return 0;
+          if (v > 1) return 1;
+          return v;
+        }
+
+        function drawFrame(t) {
+          if (width <= 0 || height <= 0) {
+            if (!measure()) return;
+          }
+
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(0, 0, width, height);
+
+          var aspect = cols / rows;
+          var inkPath = [];
+          var accentPath = [];
+
+          for (var y = 0; y < rows; y++) {
+            var ny = ((y + 0.5) / rows) * 2 - 1;
+            var by = (y & 3) << 2;
+            var py = offsetY + y * block;
+
+            for (var x = 0; x < cols; x++) {
+              var nx = (((x + 0.5) / cols) * 2 - 1) * (aspect * 0.62);
+              var v = field(nx, ny, t);
+              var threshold = (bayer4[by | (x & 3)] + 0.5) / 16;
+
+              // Ordered dither: rare ember accent on the brightest crests
+              if (v > 0.72 && v > threshold * 0.92 + 0.14) {
+                if (v > 0.80 && ((x + y) & 1) === 0 && threshold > 0.42) {
+                  accentPath.push(offsetX + x * block, py);
+                } else {
+                  inkPath.push(offsetX + x * block, py);
+                }
+              } else if (v * 0.92 > threshold) {
+                inkPath.push(offsetX + x * block, py);
+              }
+            }
+          }
+
+          ctx.fillStyle = colors.ink;
+          for (var i = 0; i < inkPath.length; i += 2) {
+            ctx.fillRect(inkPath[i], inkPath[i + 1], block, block);
+          }
+
+          if (accentPath.length > 0) {
+            ctx.fillStyle = colors.accent;
+            for (var j = 0; j < accentPath.length; j += 2) {
+              ctx.fillRect(accentPath[j], accentPath[j + 1], block, block);
+            }
+          }
+        }
+
+        function shouldRun() {
+          return !userPaused && inViewport && !isSkipped && isPageVisible;
+        }
+
+        function stopLoop() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          lastTick = 0;
+        }
+
+        function tick(now) {
+          rafId = 0;
+          if (!shouldRun()) return;
+
+          if (!lastTick) {
+            lastTick = now;
+            lastRender = now;
+          }
+
+          var dt = Math.min((now - lastTick) / 1000, 0.25);
+          lastTick = now;
+          phase += dt * 0.55;
+
+          if (now - lastRender >= frameIntervalMs) {
+            lastRender = now;
+            drawFrame(phase);
+          }
+
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function syncLoop() {
+          if (shouldRun()) {
+            if (!rafId) rafId = requestAnimationFrame(tick);
+          } else {
+            stopLoop();
+          }
+        }
+
+        // Initial static paint
+        readColors();
+        updateToggleLabel();
+        measure();
+        drawFrame(phase);
+        syncLoop();
+
+        if (toggle) {
+          toggle.addEventListener('click', function () {
+            userPaused = !userPaused;
+            updateToggleLabel();
+            syncLoop();
+          });
+        }
+
+        // Pause when tab is hidden
+        document.addEventListener('visibilitychange', function () {
+          isPageVisible = !document.hidden;
+          syncLoop();
+        });
+
+        // Pause via content-visibility lifecycle when browser skips rendering
+        plate.addEventListener('contentvisibilityautostatechange', function (event) {
+          isSkipped = Boolean(event.skipped);
+          syncLoop();
+        });
+
+        // Pause immediately when scrolled off-screen (and fallback where c-v is absent)
+        if ('IntersectionObserver' in window) {
+          var observer = new IntersectionObserver(function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+              inViewport = entries[i].isIntersecting;
+            }
+            syncLoop();
+          }, { rootMargin: '60px' });
+          observer.observe(plate);
+        }
+
+        // Keep pixel grid razor-sharp on resize / orientation change
+        if ('ResizeObserver' in window) {
+          var ro = new ResizeObserver(function () {
+            if (measure()) drawFrame(phase);
+          });
+          ro.observe(plate);
+        } else {
+          window.addEventListener('resize', function () {
+            if (measure()) drawFrame(phase);
+          });
+        }
+
+        // React live if reduced-motion preference changes
+        if (reducedQuery) {
+          var onMotionChange = function (e) {
+            isReduced = e.matches;
+            userPaused = isReduced;
+            updateToggleLabel();
+            if (isReduced) {
+              stopLoop();
+              drawFrame(phase);
+            } else {
+              syncLoop();
+            }
+          };
+          if (reducedQuery.addEventListener) {
+            reducedQuery.addEventListener('change', onMotionChange);
+          } else if (reducedQuery.addListener) {
+            reducedQuery.addListener(onMotionChange);
+          }
+        }
+
+        // React live if system light/dark theme changes
+        if (darkQuery) {
+          var onThemeChange = function () {
+            readColors();
+            drawFrame(phase);
+          };
+          if (darkQuery.addEventListener) {
+            darkQuery.addEventListener('change', onThemeChange);
+          } else if (darkQuery.addListener) {
+            darkQuery.addListener(onThemeChange);
+          }
+        }
       })();
     </script>
   </body>
