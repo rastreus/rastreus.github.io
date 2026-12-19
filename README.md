@@ -36,10 +36,11 @@ Inside `index.html`:
 | SEO, Open Graph, Twitter cards, JSON-LD | `<head>` — keep in sync with visible content |
 | All CSS | `<style>` in `<head>` — custom properties in `:root`, dark scheme via `prefers-color-scheme` |
 | Header + nav | `<header>` — anchors `#links`, `#projects`, `#writing` |
-| Hero | `.hero` — name + one-line lede |
+| Hero | `.hero` — generative lo-fi Bayer dither `<canvas>` (with `Pause`/`Play` control) + verbatim statement |
 | Link / project rows | `<ul class="links">` inside `#links` and `#projects` |
 | Writing | `#writing` section |
-| Footer | Copyright (year is set by the script at the end of the file), Licensing, machine-readable files |
+| Footer | Copyright, Licensing, machine-readable files |
+| Inline script | Bottom of `<body>` — footer year + canvas dither loop (honors `prefers-reduced-motion`, pauses off-screen/hidden) |
 
 Type: Cormorant Garamond (serif) + Manrope (sans), loaded from Google Fonts — the only external request.
 
@@ -100,13 +101,14 @@ Replace the `<div class="row is-soon">` with an `<a>` row (pattern above), remov
 
 ### Change design or wording
 
-- Colors and type live in the `:root` custom properties at the top of the `<style>` block. Change them there, in both the default and the `prefers-color-scheme: dark` block.
+- Colors and type live in the `:root` custom properties at the top of the `<style>` block (`--*-light` / `--*-dark` tokens resolved via `light-dark()` with `prefers-color-scheme: dark` fallbacks). The canvas dither script reads those tokens directly, so color changes stay in sync automatically.
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
 
 - [ ] Page still works opened as a plain file and via a local server
 - [ ] Light + dark mode and mobile width checked
+- [ ] Canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] New/changed links also updated in `llms.txt` and `llms-full.txt`
 - [ ] New pages also added to `sitemap.xml`
 - [ ] JSON-LD in `<head>` still matches the visible content
