@@ -123,40 +123,80 @@
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
     <style>
+      /* ---------- Tokens ---------- */
       :root {
-        --bg: #fcfcfa;
-        --bg-soft: #f3f2ee;
-        --ink: #161613;
-        --ink-soft: #55554e;
-        --ink-faint: #8a897f;
-        --line: #e3e1d8;
-        --accent: #7a3b1e;
-        --accent-soft: #f0e6dd;
-        --selection: #e9dcc8;
+        color-scheme: light dark;
+
+        --bg-light: #fcfcfa;
+        --bg-soft-light: #f3f2ee;
+        --ink-light: #161613;
+        --ink-soft-light: #55554e;
+        --ink-faint-light: #6e6d65;
+        --line-light: #e3e1d8;
+        --accent-light: #7a3b1e;
+        --accent-soft-light: #f0e6dd;
+        --selection-light: #e9dcc8;
+
+        --bg-dark: #111210;
+        --bg-soft-dark: #191a18;
+        --ink-dark: #ecebe4;
+        --ink-soft-dark: #a9a89e;
+        --ink-faint-dark: #8a897f;
+        --line-dark: #2a2b27;
+        --accent-dark: #d29a6b;
+        --accent-soft-dark: #2a221a;
+        --selection-dark: #3d3423;
+
+        --bg: var(--bg-light);
+        --bg-soft: var(--bg-soft-light);
+        --ink: var(--ink-light);
+        --ink-soft: var(--ink-soft-light);
+        --ink-faint: var(--ink-faint-light);
+        --line: var(--line-light);
+        --accent: var(--accent-light);
+        --accent-soft: var(--accent-soft-light);
+        --selection: var(--selection-light);
+
         --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
         --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #111210;
-          --bg-soft: #191a18;
-          --ink: #ecebe4;
-          --ink-soft: #a9a89e;
-          --ink-faint: #74736a;
-          --line: #2a2b27;
-          --accent: #d29a6b;
-          --accent-soft: #2a221a;
-          --selection: #3d3423;
+          --bg: var(--bg-dark);
+          --bg-soft: var(--bg-soft-dark);
+          --ink: var(--ink-dark);
+          --ink-soft: var(--ink-soft-dark);
+          --ink-faint: var(--ink-faint-dark);
+          --line: var(--line-dark);
+          --accent: var(--accent-dark);
+          --accent-soft: var(--accent-soft-dark);
+          --selection: var(--selection-dark);
+        }
+      }
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --bg-soft: light-dark(var(--bg-soft-light), var(--bg-soft-dark));
+          --ink: light-dark(var(--ink-light), var(--ink-dark));
+          --ink-soft: light-dark(var(--ink-soft-light), var(--ink-soft-dark));
+          --ink-faint: light-dark(var(--ink-faint-light), var(--ink-faint-dark));
+          --line: light-dark(var(--line-light), var(--line-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+          --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+          --selection: light-dark(var(--selection-light), var(--selection-dark));
         }
       }
 
-      * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
-      @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        *, *::before, *::after { animation: none !important; transition: none !important; }
+      /* ---------- Base ---------- */
+      *, *::before, *::after { box-sizing: border-box; }
+      html {
+        accent-color: var(--accent);
+        scrollbar-color: var(--ink-faint) var(--bg);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
       }
       body {
         margin: 0;
@@ -165,18 +205,29 @@
         font-family: var(--sans);
         font-size: 1rem;
         line-height: 1.6;
+        overflow-wrap: break-word;
         -webkit-font-smoothing: antialiased;
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
       }
       ::selection { background: var(--selection); }
-
       a { color: inherit; }
+
+      :where(a:any-link, button, summary):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 3px;
+      }
+      @media (forced-colors: active) {
+        :where(a:any-link, button, summary):focus-visible {
+          outline: 2px solid Highlight;
+        }
+      }
 
       /* Skip link — visible only on keyboard focus */
       .skip {
-        position: absolute;
+        position: fixed;
         left: 1rem;
-        top: -4rem;
+        top: 1rem;
         z-index: 10;
         background: var(--bg);
         color: var(--ink);
@@ -186,13 +237,15 @@
         font-size: 0.875rem;
         font-weight: 600;
         text-decoration: none;
-        transition: top 160ms ease;
+        transform: translateY(-160%);
       }
-      .skip:focus-visible { top: 1rem; }
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      @media (prefers-reduced-motion: no-preference) {
+        .skip { transition: transform 160ms ease; }
+      }
+      .skip:focus-visible { transform: translateY(0); }
 
       .wrap {
-        max-width: 46rem;
+        max-width: 48rem;
         margin: 0 auto;
         padding: 0 1.5rem;
       }
@@ -203,8 +256,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding-top: 1.75rem;
-        padding-bottom: 1.75rem;
+        padding: 1.75rem 0;
       }
       .handle {
         font-family: var(--serif);
@@ -216,7 +268,9 @@
         min-height: 2.25rem;
         display: inline-flex;
         align-items: center;
+        transition: color 160ms ease;
       }
+      .handle:hover, .handle:focus-visible { color: var(--ink); }
       nav { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
       nav a {
         font-size: 0.8125rem;
@@ -229,14 +283,16 @@
         display: inline-flex;
         align-items: center;
         border-radius: 999px;
-        transition: color 160ms ease, background 160ms ease;
+        transition: color 160ms ease, background-color 160ms ease;
       }
-      nav a:hover, nav a:focus-visible { color: var(--ink); background: var(--bg-soft); }
+      nav a:hover, nav a:focus-visible { color: var(--ink); background-color: var(--bg-soft); }
       @media (max-width: 560px) {
         .top { flex-direction: column; align-items: flex-start; gap: 0.25rem; padding-bottom: 1rem; }
         nav { justify-content: flex-start; margin-left: -0.75rem; }
       }
-      a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+      @media (pointer: coarse) {
+        .handle, nav a, footer summary { min-height: 2.75rem; }
+      }
 
       /* ---------- Hero ---------- */
       .hero { padding: 4rem 0 3rem; }
@@ -244,33 +300,29 @@
       .hero h1 {
         font-family: var(--serif);
         font-weight: 500;
-        font-size: clamp(3.75rem, 13vw, 7.25rem);
+        font-size: clamp(3rem, 1.8rem + 6vw, 7.25rem);
         line-height: 0.95;
         letter-spacing: -0.015em;
+        text-wrap: balance;
         margin: 0 0 1.75rem;
       }
       .hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
       .hero .lede {
         font-family: var(--serif);
-        font-size: clamp(1.5rem, 4.5vw, 2rem);
+        font-size: clamp(1.375rem, 1.15rem + 1.25vw, 2rem);
         line-height: 1.3;
         font-weight: 400;
         color: var(--ink);
         max-width: 26em;
-        margin: 0 0 1.25rem;
-      }
-      .hero .sub {
-        color: var(--ink-soft);
-        font-size: 1rem;
-        max-width: 34em;
+        text-wrap: pretty;
         margin: 0;
       }
-      .hero .sub strong { color: var(--ink); font-weight: 600; }
 
       .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
 
       /* ---------- Sections ---------- */
       section { padding: 3.5rem 0; }
+      .section-first { padding-top: 0.5rem; }
       .sec-head {
         display: flex;
         align-items: baseline;
@@ -288,9 +340,10 @@
         font-weight: 500;
         font-size: 2rem;
         line-height: 1.1;
+        text-wrap: balance;
         margin: 0;
       }
-      section p { color: var(--ink-soft); max-width: 36em; margin: 0 0 1rem; }
+      section p { color: var(--ink-soft); max-width: 36em; text-wrap: pretty; margin: 0 0 1rem; }
       section p:last-child { margin-bottom: 0; }
       section p strong, section li strong { color: var(--ink); font-weight: 600; }
 
@@ -305,9 +358,13 @@
         padding: 1.125rem 0.25rem;
         text-decoration: none;
       }
-      .links a { transition: padding 160ms ease; }
+      .links a { transition: background-color 160ms ease; }
       .links a:hover .name, .links a:focus-visible .name { color: var(--accent); }
-      .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); color: var(--accent); }
+      .links a:hover .arr, .links a:focus-visible .arr { color: var(--accent); }
+      @media (prefers-reduced-motion: no-preference) {
+        .links .arr { transition: transform 160ms ease, color 160ms ease; }
+        .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); }
+      }
       .links .name {
         font-family: var(--serif);
         font-size: 1.625rem;
@@ -328,7 +385,7 @@
         font-size: 1.25rem;
         color: var(--ink-faint);
         margin-left: auto;
-        transition: transform 160ms ease, color 160ms ease;
+        transition: color 160ms ease;
       }
       .links .soon {
         font-size: 0.6875rem;
@@ -356,6 +413,7 @@
         line-height: 1.4;
         color: var(--ink);
         max-width: 28em;
+        text-wrap: pretty;
       }
 
       /* ---------- Footer ---------- */
@@ -375,11 +433,12 @@
         cursor: pointer;
         display: inline-flex;
         align-items: center;
+        min-height: 2.25rem;
         font-weight: 600;
         color: var(--ink-soft);
         padding: 0.25rem 0;
       }
-      footer details p { max-width: 38em; margin: 0.5rem 0 0; line-height: 1.6; }
+      footer details p { max-width: 38em; margin: 0.5rem 0 0; line-height: 1.6; text-wrap: pretty; }
       footer details a { color: var(--ink-soft); }
       .machine-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
       .machine-list li { padding: 0.2rem 0; }
@@ -389,7 +448,7 @@
     </style>
   </head>
   <body>
-    <a class="skip" href="#links">Skip to content</a>
+    <a class="skip" href="#content">Skip to content</a>
     <div class="wrap">
       <!-- ===== Header: handle + nav ===== -->
       <header class="top">
@@ -404,14 +463,14 @@
       <main id="top">
         <!-- ===== Hero ===== -->
         <div class="hero">
-          <h1>Russell<br />Dillin<em>.</em></h1>
+          <h1 id="content" tabindex="-1">Russell<br />Dillin<em>.</em></h1>
           <p class="lede">Software engineer. I make things, and this is where they live.</p>
         </div>
 
         <!-- ===== Section: Links — add a row by copying an <li>; mirror it in llms.txt ===== -->
-        <section id="links" aria-labelledby="links-h" style="padding-top:0.5rem;">
+        <section id="links" class="section-first" aria-labelledby="links-h">
           <div class="sec-head"><span class="no" aria-hidden="true">01</span><h2 id="links-h">Links</h2></div>
-          <ul class="links">
+          <ul class="links" role="list">
             <li>
               <a href="https://x.com/rastreus" target="_blank" rel="noopener noreferrer">
                 <span class="name">X</span>
@@ -441,7 +500,7 @@
         <!-- ===== Section: Projects — a project without a URL stays a .row.is-soon placeholder ===== -->
         <section id="projects" aria-labelledby="projects-h">
           <div class="sec-head"><span class="no" aria-hidden="true">02</span><h2 id="projects-h">Projects</h2></div>
-          <ul class="links">
+          <ul class="links" role="list">
             <li>
               <a href="https://rastreus.github.io/moosewear/" target="_blank" rel="noopener noreferrer">
                 <span class="name">Moosewear</span>
@@ -452,7 +511,6 @@
             <li>
               <a href="https://77smith-norm.github.io/norman-world/index.html" target="_blank" rel="noopener noreferrer">
                 <span class="name">Norman World</span>
-                <span class="desc"></span>
                 <span class="arr" aria-hidden="true">↗</span>
               </a>
             </li>
@@ -486,7 +544,7 @@
         <details>
           <summary>Licensing</summary>
           <p>The code for this site is licensed under the <strong>MIT License</strong> — use it, fork it, learn from it. The written content — posts and prose — is licensed under <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>: share and adapt it with credit to Russell Dillin.</p>
-          <ul class="machine-list">
+          <ul class="machine-list" role="list">
             <li><a href="LICENSE">LICENSE</a> <span class="path">— MIT, for the code</span></li>
             <li><a href="LICENSE-CONTENT.md">LICENSE-CONTENT.md</a> <span class="path">— CC BY 4.0, for the writing</span></li>
           </ul>
@@ -494,7 +552,7 @@
         <details>
           <summary>For machines &amp; agents</summary>
           <p>This page is plain semantic HTML with structured data. The same content, in the formats crawlers and language models read best:</p>
-          <ul class="machine-list">
+          <ul class="machine-list" role="list">
             <li><a href="llms.txt">llms.txt</a> <span class="path">— the site, indexed for LLMs</span></li>
             <li><a href="llms-full.txt">llms-full.txt</a> <span class="path">— full text in markdown</span></li>
             <li><a href="sitemap.xml">sitemap.xml</a> <span class="path">— every page, for search engines</span></li>
