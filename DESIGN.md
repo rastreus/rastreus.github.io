@@ -1,0 +1,189 @@
+---
+version: alpha
+name: rastreus
+description: "A minimal personal site: warm paper, ink, one terracotta accent, 1-bit pixel art, and a slow Bayer-dither tide. Confident and quiet."
+colors:
+  bg: "#fcfcfa"
+  bg-soft: "#f3f2ee"
+  ink: "#161613"
+  ink-soft: "#55554e"
+  ink-faint: "#6e6d65"
+  line: "#e3e1d8"
+  accent: "#7a3b1e"
+  accent-soft: "#f0e6dd"
+  selection: "#e9dcc8"
+  bg-dark: "#000000"
+  bg-soft-dark: "#0e0e0c"
+  ink-dark: "#f0efe9"
+  ink-soft-dark: "#b3b1a6"
+  ink-faint-dark: "#8f8d82"
+  line-dark: "#242420"
+  accent-dark: "#d89b6a"
+  accent-soft-dark: "#211710"
+  selection-dark: "#3a2d1d"
+typography:
+  display:
+    fontFamily: "Cormorant Garamond, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
+    fontSize: "clamp(2.125rem, 0.9rem + 3.6vw, 4.75rem)"
+    fontWeight: 400
+    lineHeight: 1.05
+  h1:
+    fontFamily: "Cormorant Garamond, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
+    fontSize: "clamp(2.5rem, 1.5rem + 2.5vw, 3.75rem)"
+    fontWeight: 500
+    lineHeight: 1.05
+  body:
+    fontFamily: "Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.6
+  label:
+    fontFamily: "Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: 11px
+    fontWeight: 600
+    letterSpacing: 0.1em
+rounded:
+  plate: 2px
+  control: 2px
+  pill: 999px
+  circle: 50%
+spacing:
+  page-max: 84rem
+  content-max: 48rem
+components:
+  header-avatar:
+    size: 38px
+    rounded: "{rounded.circle}"
+  dither-plate:
+    rounded: "{rounded.plate}"
+  theme-toggle-swatch:
+    size: 14px
+    rounded: 0px
+  footer-roundel:
+    size: 48px
+    rounded: "{rounded.plate}"
+---
+
+# DESIGN.md — rastreus.com
+
+The normative tokens are the front matter above and the `--*` custom properties
+in `styles.css` (they must always agree; `styles.css` is the runtime source).
+This body is the rationale: what the site feels like, and why, so a cold-start
+agent can extend it without diluting it.
+
+## Overview
+
+A personal site with the confidence to be quiet. Warm paper, near-black ink,
+one earthy accent, a large serif voice, and two pieces of 1-bit pixel art — a
+small entity who stands for the owner, and a slow dithered tide that breathes
+on the home page. Very little text, deliberately: every word on the site is
+the owner's. The mood is sophisticated but not corporate, intriguing but not
+cryptic — a front door, not a résumé. If a proposed addition could appear on
+a startup landing page, it does not belong here.
+
+## Colors
+
+- **Ground** is warm paper (`#fcfcfa`), never pure white; soft panels step
+  down to `#f3f2ee`. **Ink** is `#161613` with two softer steps for secondary
+  and faint text. **Hairlines** (`#e3e1d8`) do all the dividing.
+- **Accent** is a single terracotta (`#7a3b1e`): the current-page underline,
+  rare crest pixels in the dither, small moments of emphasis. It is a spice,
+  not a scheme — a page should show only a little of it.
+- **Dark mode is true black** (`#000000` ground, `#0e0e0c` soft) with warm
+  paper ink (`#f0efe9`) and a lightened terracotta (`#d89b6a`). Three modes —
+  Light, Auto (follows the OS live), Dark — persist per visitor; light is the
+  resting identity of the site.
+- The 1-bit artwork is pure black on white. In dark mode it sits on a
+  plate and inverts (`invert(1) brightness(0.94)`), never redrawn, never recoloured.
+
+## Typography
+
+- **Cormorant Garamond** (serif) carries the display voice: the owner's line
+  on the home page, page titles, the About stanza, the 404. Regular to
+  semibold (400–600), tight leading; lining tabular numerals on the 404.
+- **Manrope** (sans) carries everything functional: nav, list descriptions,
+  labels, footer. Labels are small, semibold (600), uppercase, widely tracked.
+- Type size is rank: one scale, few steps. Never introduce a third typeface,
+  and never set body copy in the serif or headings in the sans.
+
+## Layout
+
+- A wide stage: hero content to `84rem`, reading content narrower. Pages are
+  a single column with generous vertical air; sections are separated by
+  spacing and hairlines, not boxes.
+- The home page is a landing, not a document: header, the hero (dither plate
+  over the owner's line), footer. Nothing scrolls into a second act.
+- Subpages repeat one rhythm: page label/title, then quiet list groups.
+  Responsive behaviour is fluid (`clamp()` type and plate sizes); verify at
+  1440, 390, and 320 — nothing may overflow, ever.
+
+## Elevation & Depth
+
+- Flat. There are no shadows anywhere on this site (zero `box-shadow`), no
+  shaded gradients (only the subtle dot-grid `radial-gradient` behind the
+  dither canvas), no glass, no glow. Depth comes from three things only: hairline
+  borders, the soft ground step (`--bg-soft`), and the dither itself.
+- Plates (the dither frame, the artwork in dark mode) read as objects because
+  of their hairline frame and ground contrast, not elevation.
+
+## Shapes
+
+- Corners are nearly square: 1–3px radii on plates and controls. Circles
+  (50%) are reserved for the avatar medallions; pills (999px) for the skip
+  link, brand/nav links, and the "Coming later" badge (the theme toggle group
+  is 2px; the swatches are square). Nothing else is rounded — roundness is a
+  signal here, not a default.
+
+## Components
+
+- **Header** — Mola Strata avatar, round, 38px, top-left, beside the italic
+  serif wordmark "rastreus"; nav right: **Writings · Links · About**. The
+  current page takes a quiet terracotta underline (`aria-current="page"`).
+- **Hero dither plate** — a framed canvas of 4×4 Bayer ordered dithering in
+  whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
+  the wave peaks. It animates at a calm ~600ms frame interval — a breathing
+  tide with a ~53s dominant period — pauses off-screen and when the tab is
+  hidden, offers a Pause/Play control, and renders one curated still frame
+  under `prefers-reduced-motion`. Its colours are sampled from the theme
+  tokens and redrawn on theme change.
+- **The entity** — Mola Strata: a 64×64 1-bit sunfish-spirit (sail crest,
+  chanterelle brow-horns, basalt keel), drawn on a 64-grid, `pixelated`
+  rendering at every size. It is the avatar everywhere (header, favicon,
+  manifest, social cards). Never redraw, rescale non-uniformly, or smooth it.
+- **The Strata Roundel** — a 128-grid 1-bit composed emblem, preserved as a
+  small framed plate in the footer with the caption "Strata Roundel". It is a
+  featured artefact, not the logo; keep it small.
+- **Lists** — hairline-divided rows; the name in serif, external links closed
+  by a text ⇗ (U+21D7). No bullets, no cards, no thumbnails.
+- **Footer** — a slim closing band, in order: Roundel plate + caption and the
+  owner's name/© line; a collapsible Licensing note (MIT code, CC BY 4.0
+  content); the theme toggle. Nothing else goes in the footer.
+- **Theme toggle** — a hairline-framed radiogroup of three 14×14 dither
+  swatches (7×7 SVG, crisp edges): sparse stipple for Light, half
+  checkerboard for Auto, solid for Dark. Keyboard-complete (arrows, Home,
+  End, roving tabindex).
+- **OG card** (`og-image.png`, 1200×630) — paper ground, the dither wave
+  bleeding off the top and side edges, the entity in a round medallion, the
+  owner's name and line in Cormorant, and three sheared basalt columns with
+  terracotta fault seams bleeding off the right edge. Designed to survive
+  rounded-rectangle and squircle crops: keep art bleeding, keep the centre
+  calm.
+- **404** — the same chrome, the entity, a large serif "404", one line
+  ("Nothing here."), one link home.
+
+## Do's and Don'ts
+
+- Do keep copy at the owner's volume: a line, not a paragraph. When in doubt,
+  delete — too much text is the failure mode of this design.
+- Do sample every colour from the tokens, in both themes, and check the dark
+  theme as a first-class citizen, not an afterthought.
+- Do respect motion preferences everywhere; calm is a feature. Theme changes
+  transition over 180ms only when the visitor allows motion.
+- Don't add shadows, gradients, blur, or glow — flat is the aesthetic.
+- Don't add emoji, icon fonts, or stock imagery. The only imagery is the
+  site's own 1-bit art and the dither.
+- Don't introduce new colours, typefaces, or rounded shapes; don't speed the
+  dither up; don't make the Roundel prominent again; don't let the footer
+  grow back into a second page.
+- Don't reword the owner's texts (the home line, the About stanza and bio
+  lines) — they are content, not styling.
