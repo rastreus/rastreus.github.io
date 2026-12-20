@@ -12,8 +12,9 @@ Language: English
 Stack: One self-contained HTML file. Inline CSS, Google Fonts
        (Cormorant Garamond + Manrope), lightweight inline canvas
        Bayer dither animation (honors prefers-reduced-motion, pauses
-       off-screen/hidden), local 1-bit Strata Roundel avatar
-       (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png),
+       off-screen/hidden), local 1-bit Mola Strata creature avatar
+       (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
+       and preserved Strata Roundel (roundel.svg, roundel-*.png),
        no framework, no tracking, no cookies. Light and dark color
        schemes.
 Standards: HTML5, semantic landmarks, JSON-LD (Person / WebSite /

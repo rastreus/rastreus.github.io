@@ -17,10 +17,14 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ```
 .
 ├── index.html          # The entire site — HTML, CSS, and one small script in one file
-├── avatar.svg          # Strata Roundel avatar (128x128 1-bit SVG, favicon)
-├── avatar-256.png      # Strata Roundel PNG (256x256, header / touch icon / favicon fallback)
-├── avatar-512.png      # Strata Roundel PNG (512x512, favicon fallback)
-├── avatar-1024.png     # Strata Roundel PNG (1024x1024, og:image / twitter:image / JSON-LD)
+├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
+├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
+├── avatar-512.png      # Mola Strata PNG (512x512, favicon fallback)
+├── avatar-1024.png     # Mola Strata PNG (1024x1024, og:image / twitter:image / JSON-LD)
+├── roundel.svg         # Preserved Strata Roundel emblem (128x128 1-bit SVG)
+├── roundel-256.png     # Preserved Strata Roundel PNG (256x256, footer feature)
+├── roundel-512.png     # Preserved Strata Roundel PNG (512x512)
+├── roundel-1024.png    # Preserved Strata Roundel PNG (1024x1024)
 ├── README.md           # This file
 ├── LICENSE             # MIT — for the code (see Licensing)
 ├── LICENSE-CONTENT.md  # CC BY 4.0 — for written content (see Licensing)
@@ -43,7 +47,7 @@ Inside `index.html`:
 | Hero | `.hero` — generative lo-fi Bayer dither `<canvas>` (with `Pause`/`Play` control) + verbatim statement |
 | Link / project rows | `<ul class="links">` inside `#links` and `#projects` |
 | Writing | `#writing` section |
-| Footer | Copyright, Licensing, machine-readable files |
+| Footer | Strata Roundel specimen plate, copyright, Licensing, machine-readable files |
 | Inline script | Bottom of `<body>` — footer year + canvas dither loop (honors `prefers-reduced-motion`, pauses off-screen/hidden) |
 
 Type: Cormorant Garamond (serif) + Manrope (sans), loaded from Google Fonts — the only external request.
