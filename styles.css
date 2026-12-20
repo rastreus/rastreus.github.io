@@ -680,6 +680,7 @@ footer details a { color: var(--ink-soft); }
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
+    forced-color-adjust: none; /* no text backplate over the Highlight fill */
   }
   .theme-glyph { border-color: CanvasText; forced-color-adjust: none; }
 }
