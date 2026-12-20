@@ -12,15 +12,17 @@
   STRUCTURE (this file is the whole site — no build step, no framework):
     <head>   SEO + social meta, JSON-LD, and all CSS (custom properties
              in :root; dark scheme via prefers-color-scheme).
-    <header class="site-header">  Full-width banner bar: round Strata
-             Roundel avatar + wordmark + section nav (#links, #projects,
-             #writing). Reuse this block on any future page.
+    <header class="site-header">  Full-width banner bar: round 1-bit
+             Game Boy creature avatar (Mola Strata) + wordmark + section
+             nav (#links, #projects, #writing). Reuse this block on any
+             future page.
     .hero    Signature lo-fi Bayer dither canvas + verbatim statement.
     #links   External profiles.  ┐ Both use <ul class="links">:
     #projects Projects.           ┘ copy an <li> to add a row.
     #writing Occasional posts — link new posts from here.
-    <footer> Copyright (year set by the script at the bottom),
-             Licensing + "For machines & agents" disclosures.
+    <footer> Strata Roundel specimen plate, copyright (year set by the
+             script at the bottom), Licensing + "For machines & agents"
+             disclosures.
 
   MACHINE-READABLE COMPANIONS (at the repo / domain ROOT, alongside
   this file — update them when content changes):
@@ -68,7 +70,7 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="1024" />
-    <meta property="og:image:alt" content="rastreus avatar — Strata Roundel, a 1-bit monochrome circular emblem" />
+    <meta property="og:image:alt" content="rastreus avatar — Mola Strata, a 1-bit Game Boy-era creature sprite with a serrated sail crest, chanterelle horns, and stepped basalt keel" />
     <meta property="profile:first_name" content="Russell" />
     <meta property="profile:last_name" content="Dillin" />
     <meta property="profile:username" content="rastreus" />
@@ -80,7 +82,7 @@
     <meta name="twitter:title" content="Russell Dillin — rastreus.com" />
     <meta name="twitter:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
     <meta name="twitter:image" content="https://rastreus.github.io/avatar-1024.png" />
-    <meta name="twitter:image:alt" content="rastreus avatar — Strata Roundel, a 1-bit monochrome circular emblem" />
+    <meta name="twitter:image:alt" content="rastreus avatar — Mola Strata, a 1-bit Game Boy-era creature sprite with a serrated sail crest, chanterelle horns, and stepped basalt keel" />
 
     <!-- Theme + discovery: sitemap, and the llms.txt index for AI agents,
          served from the site root at /sitemap.xml and /llms.txt. -->
@@ -530,6 +532,38 @@
 
       /* ---------- Footer ---------- */
       footer { padding: 2.5rem 0 3.5rem; }
+      .roundel-feature {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.875rem;
+        margin: 0 0 1.75rem;
+      }
+      .roundel-plate {
+        display: block;
+        width: 4.5rem;
+        height: 4.5rem;
+        flex-shrink: 0;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: #fff;
+        padding: 0.25rem;
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
+      }
+      @media (forced-colors: active) {
+        .roundel-plate { border-color: CanvasText; }
+      }
+      .roundel-caption {
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--ink-faint);
+      }
+      .roundel-caption .roundel-name {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 1.0625rem;
+        color: var(--ink-soft);
+      }
       .foot-row {
         display: flex;
         flex-wrap: wrap;
@@ -661,6 +695,10 @@
       <hr class="rule" />
 
       <footer>
+        <figure class="roundel-feature">
+          <img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" />
+          <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span> — earlier 1-bit emblem</figcaption>
+        </figure>
         <div class="foot-row">
           <span class="name">Russell Dillin</span>
           <span>© <span id="year">2026</span> · rastreus.com</span>
