@@ -48,3 +48,6 @@ Occasional posts, when there’s something worth saying.
 The code for this site is licensed under the MIT License — use it, fork it, learn from it. The written content — posts and prose — is licensed under Creative Commons Attribution 4.0 (CC BY 4.0): share and adapt it with credit to Russell Dillin.
 
 © 2026 Russell Dillin · rastreus.com
+
+- LICENSE — MIT, for the code — https://rastreus.com/LICENSE
+- LICENSE-CONTENT.md — CC BY 4.0, for the writing — https://rastreus.com/LICENSE-CONTENT.md

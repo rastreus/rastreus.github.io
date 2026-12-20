@@ -9,8 +9,8 @@ GitHub: https://github.com/rastreus
 /* SITE */
 Last update: 2026-12-19
 Language: English
-Stack: Four static HTML pages (index, links, about, writing),
-       shared styles.css, theme.js, and dither.js (plus inline
+Stack: Four static HTML pages (index, writing, links, about)
+       and a 404, shared styles.css, theme.js, and dither.js (plus inline
        head bootstrap for FOUC-free theming), Google Fonts
        (Cormorant Garamond + Manrope), lightweight canvas Bayer
        dither animation (honors prefers-reduced-motion, pauses

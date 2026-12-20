@@ -7,20 +7,22 @@ Live: https://rastreus.com/
 Five static HTML pages (Home, Writings, Links, About, and a custom 404). Minimal text, no build step, no framework, no tracking, no cookies.
 
 - **Home** (`index.html`) — full-stage hero landing with the Bayer ordered dither canvas and statement
+- **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- **About** (`about.html`) — brief plain biography
-- **Writing** (`writing.html`) — occasional posts (none published yet)
+- **About** (`about.html`) — the "rastreus" stanza and a brief plain biography
+- **Not found** (`404.html`) — served by GitHub Pages at any missing path
 
-This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or anyone else) should be able to maintain the site from this file alone.
+This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or anyone else) should be able to maintain the site from this file; `DESIGN.md` is the design authority and `AGENTS.md` the brief for coding agents.
 
 ## Repo structure
 
 ```
 .
 ├── index.html          # Home — hero landing page
+├── writing.html        # Writings — occasional posts
 ├── links.html          # Links — profiles and projects
-├── about.html          # About — plain, concise bio
-├── writing.html        # Writing — occasional posts
+├── about.html          # About — stanza and concise bio
+├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
@@ -35,10 +37,13 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── roundel-512.png     # Preserved Strata Roundel PNG (512x512)
 ├── roundel-1024.png    # Preserved Strata Roundel PNG (1024x1024)
 ├── README.md           # This file
+├── DESIGN.md           # Design authority — tokens, rationale, do's and don'ts
+├── AGENTS.md           # Cold-start brief for coding agents
 ├── LICENSE             # MIT — for the code (see Licensing)
 ├── LICENSE-CONTENT.md  # CC BY 4.0 — for written content (see Licensing)
 ├── llms.txt            # Index of the site for LLMs / agents (llmstxt.org format)
 ├── llms-full.txt       # Full site text in plain markdown
+├── site.webmanifest    # Web app manifest (name, icons, colours)
 ├── sitemap.xml         # XML sitemap for search engines
 ├── robots.txt          # Crawler rules — all crawlers and AI agents welcome
 └── humans.txt          # Colophon
@@ -47,9 +52,9 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 Every page carries:
 
 - The identical inline theme bootstrap right after `<meta name="color-scheme">` in `<head>` (FOUC prevention)
-- `<link rel="stylesheet" href="styles.css" />` and `<script src="theme.js" defer></script>`
+- `<link rel="stylesheet" href="styles.css" />` (root-absolute in `404.html`) and `<script src="theme.js" defer></script>`
 - Identical `<header class="site-header">` with `aria-current="page"` on the active link (or the brand link on `index.html`)
-- Identical `<footer>` with the Strata Roundel specimen plate, a collapsible Licensing note, and the three-way Light / Auto / Dark theme radiogroup
+- Identical `<footer>` with the Strata Roundel specimen plate, the Licensing disclosure, and the three-way Light / Auto / Dark theme radiogroup
 - Per-page `<title>`, `<meta name="description">`, canonical URL, Open Graph / Twitter metadata (sharing `og-image.png`), and JSON-LD
 
 Type: Cormorant Garamond (serif) + Manrope (sans), loaded from Google Fonts — the only external request.
@@ -111,13 +116,14 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 
 ### Update shared design or chrome
 
-- Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens resolved via `light-dark()` with `prefers-color-scheme: dark` fallbacks). `dither.js` samples those tokens directly via `rastreus:themechange`.
-- If you edit the header, footer, or inline theme bootstrap, mirror the change across all five HTML pages so chrome stays identical.
+- Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
+- In `styles.css`, transitions live in the Motion section and touch sizes in the final Touch targets section (it must stay last to win the cascade).
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages and `404.html` so chrome stays identical.
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
 
-- [ ] All four pages checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
+- [ ] All four pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `about.html`, and `writing.html`
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
@@ -126,7 +132,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 
 ## For agents
 
-Read in this order: this README → the guide comment at the top of `index.html` → `llms.txt`.
+Read in this order: `AGENTS.md` → `DESIGN.md` → this README → the guide comment at the top of `index.html` → `llms.txt`.
 
 House rules: preserve semantic landmarks (`header`/`nav`/`main`/`section`/`footer`), `aria-current="page"`, and aria labels; keep the static no-build architecture; do not add tracking or cookies. When content or pages change, update `llms.txt`, `llms-full.txt`, and `sitemap.xml` in the same commit.
 
