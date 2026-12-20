@@ -5,6 +5,8 @@ Retrieved as plain text for language models. This is the complete visible conten
 
 Russell Dillin — software engineer. I make things, and this is where they live.
 
+Avatar: Strata Roundel (1-bit circular emblem) — https://rastreus.github.io/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png).
+
 ## Links
 
 - X — @rastreus — formerly Twitter — https://x.com/rastreus

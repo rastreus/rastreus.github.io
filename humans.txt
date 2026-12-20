@@ -11,9 +11,10 @@ Last update: 2026-12-19
 Language: English
 Stack: One self-contained HTML file. Inline CSS, Google Fonts
        (Cormorant Garamond + Manrope), lightweight inline canvas
-       Bayer dither animation (no external image assets, honors
-       prefers-reduced-motion, pauses off-screen/hidden), no
-       framework, no tracking, no cookies. Light and dark color
+       Bayer dither animation (honors prefers-reduced-motion, pauses
+       off-screen/hidden), local 1-bit Strata Roundel avatar
+       (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png),
+       no framework, no tracking, no cookies. Light and dark color
        schemes.
 Standards: HTML5, semantic landmarks, JSON-LD (Person / WebSite /
        ProfilePage), Open Graph, Twitter Cards, llms.txt,

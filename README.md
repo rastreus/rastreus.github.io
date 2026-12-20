@@ -17,6 +17,10 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ```
 .
 ├── index.html          # The entire site — HTML, CSS, and one small script in one file
+├── avatar.svg          # Strata Roundel avatar (128x128 1-bit SVG, favicon)
+├── avatar-256.png      # Strata Roundel PNG (256x256, header / touch icon / favicon fallback)
+├── avatar-512.png      # Strata Roundel PNG (512x512, favicon fallback)
+├── avatar-1024.png     # Strata Roundel PNG (1024x1024, og:image / twitter:image / JSON-LD)
 ├── README.md           # This file
 ├── LICENSE             # MIT — for the code (see Licensing)
 ├── LICENSE-CONTENT.md  # CC BY 4.0 — for written content (see Licensing)
@@ -35,7 +39,7 @@ Inside `index.html`:
 |---|---|
 | SEO, Open Graph, Twitter cards, JSON-LD | `<head>` — keep in sync with visible content |
 | All CSS | `<style>` in `<head>` — custom properties in `:root`, dark scheme via `prefers-color-scheme` |
-| Header + nav | `<header>` — anchors `#links`, `#projects`, `#writing` |
+| Header / banner bar | `<header class="site-header">` — reusable full-width bar with round avatar + wordmark + anchors `#links`, `#projects`, `#writing` |
 | Hero | `.hero` — generative lo-fi Bayer dither `<canvas>` (with `Pause`/`Play` control) + verbatim statement |
 | Link / project rows | `<ul class="links">` inside `#links` and `#projects` |
 | Writing | `#writing` section |

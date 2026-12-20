@@ -9,6 +9,7 @@ A minimal index of his links, projects, and occasional writing. This file follow
 - Name: Russell Dillin
 - Handle: rastreus
 - Role: Software engineer
+- Avatar: Strata Roundel — 1-bit circular emblem at `/avatar.svg` (PNGs at `/avatar-256.png`, `/avatar-512.png`, `/avatar-1024.png`)
 - Site: https://rastreus.com/
 - License: Code MIT; written content CC BY 4.0, credit Russell Dillin
 
@@ -36,7 +37,7 @@ A minimal index of his links, projects, and occasional writing. This file follow
 
 ## For agents maintaining this site
 
-- Read the README first; it is the maintainer guide. Source of truth: `index.html` is the entire site — one self-contained file, inline CSS in `<head>`, and one small inline script for the decorative lo-fi Bayer dither `<canvas>` centerpiece (abstract, no external assets, honors `prefers-reduced-motion`, includes a `Pause`/`Play` control, pauses off-screen/hidden) and the footer year. Machine-readable companions live alongside it: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
+- Read the README first; it is the maintainer guide. Source of truth: `index.html` is the entire site — one self-contained file, inline CSS in `<head>`, a reusable full-width `.site-header` banner bar with the Strata Roundel avatar, and one small inline script for the decorative lo-fi Bayer dither `<canvas>` centerpiece (abstract, honors `prefers-reduced-motion`, includes a `Pause`/`Play` control, pauses off-screen/hidden) and the footer year. Machine-readable companions live alongside it: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
 - To add a link: copy an `<li>` inside the `<ul class="links">` in the `#links` or `#projects` section of `index.html`, and add the same entry to the matching section above.
 - To publish a project: replace its `<div class="row is-soon">` placeholder with an `<a>` row, remove the "Coming later" pill, and update this file and `sitemap.xml` if it gains its own page.
 - To add writing: add the post as a new section/page, link it from `#writing`, and add it here and to `sitemap.xml`.
