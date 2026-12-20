@@ -53,6 +53,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color-light" media="(prefers-color-scheme: light)" content="#fcfcfa" />
+    <meta name="theme-color" id="theme-color-dark" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      (function () {
+        var mode = 'auto';
+        try {
+          var saved = localStorage.getItem('color-scheme');
+          if (saved === 'light' || saved === 'dark') mode = saved;
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = mode === 'auto' ? 'light dark' : mode;
+        var lightTc = document.getElementById('theme-color-light');
+        var darkTc = document.getElementById('theme-color-dark');
+        if (lightTc) lightTc.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+        if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
+      })();
+    </script>
     <title>Russell Dillin — rastreus.com</title>
     <meta name="description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
     <meta name="author" content="Russell Dillin" />
@@ -84,10 +101,8 @@
     <meta name="twitter:image" content="https://rastreus.github.io/og-image.png" />
     <meta name="twitter:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
 
-    <!-- Theme + discovery: sitemap, and the llms.txt index for AI agents,
+    <!-- Discovery: sitemap, and the llms.txt index for AI agents,
          served from the site root at /sitemap.xml and /llms.txt. -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfa" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111210" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt — index for AI agents" href="llms.txt" />
 
@@ -143,6 +158,7 @@
       /* ---------- Tokens ---------- */
       :root {
         color-scheme: light dark;
+        --color-scheme: light;
 
         --bg-light: #fcfcfa;
         --bg-soft-light: #f3f2ee;
@@ -153,16 +169,24 @@
         --accent-light: #7a3b1e;
         --accent-soft-light: #f0e6dd;
         --selection-light: #e9dcc8;
+        --plate-bg-light: #ffffff;
+        --plate-filter-light: none;
+        --swatch-light: #fcfcfa;
+        --swatch-dark: #161613;
+        --swatch-frame-light: #6e6d65;
+        --swatch-frame-dark: #8f8d82;
 
-        --bg-dark: #111210;
-        --bg-soft-dark: #191a18;
-        --ink-dark: #ecebe4;
-        --ink-soft-dark: #a9a89e;
-        --ink-faint-dark: #8a897f;
-        --line-dark: #2a2b27;
-        --accent-dark: #d29a6b;
-        --accent-soft-dark: #2a221a;
-        --selection-dark: #3d3423;
+        --bg-dark: #000000;
+        --bg-soft-dark: #0e0e0c;
+        --ink-dark: #f0efe9;
+        --ink-soft-dark: #b3b1a6;
+        --ink-faint-dark: #8f8d82;
+        --line-dark: #242420;
+        --accent-dark: #d89b6a;
+        --accent-soft-dark: #211710;
+        --selection-dark: #3a2d1d;
+        --plate-bg-dark: #000000;
+        --plate-filter-dark: invert(1) brightness(0.94);
 
         --bg: var(--bg-light);
         --bg-soft: var(--bg-soft-light);
@@ -173,12 +197,18 @@
         --accent: var(--accent-light);
         --accent-soft: var(--accent-soft-light);
         --selection: var(--selection-light);
+        --plate-bg: var(--plate-bg-light);
+        --plate-filter: var(--plate-filter-light);
+        --swatch-frame: var(--swatch-frame-light);
 
         --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
         --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
+          --color-scheme: dark;
+        }
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
           --bg: var(--bg-dark);
           --bg-soft: var(--bg-soft-dark);
           --ink: var(--ink-dark);
@@ -188,7 +218,33 @@
           --accent: var(--accent-dark);
           --accent-soft: var(--accent-soft-dark);
           --selection: var(--selection-dark);
+          --plate-bg: var(--plate-bg-dark);
+          --plate-filter: var(--plate-filter-dark);
+          --swatch-frame: var(--swatch-frame-dark);
         }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+        --color-scheme: dark;
+        --bg: var(--bg-dark);
+        --bg-soft: var(--bg-soft-dark);
+        --ink: var(--ink-dark);
+        --ink-soft: var(--ink-soft-dark);
+        --ink-faint: var(--ink-faint-dark);
+        --line: var(--line-dark);
+        --accent: var(--accent-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --selection: var(--selection-dark);
+        --plate-bg: var(--plate-bg-dark);
+        --plate-filter: var(--plate-filter-dark);
+        --swatch-frame: var(--swatch-frame-dark);
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+        --color-scheme: light;
+        --plate-bg: var(--plate-bg-light);
+        --plate-filter: var(--plate-filter-light);
+        --swatch-frame: var(--swatch-frame-light);
       }
       @supports (color: light-dark(white, black)) {
         :root {
@@ -201,6 +257,8 @@
           --accent: light-dark(var(--accent-light), var(--accent-dark));
           --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
           --selection: light-dark(var(--selection-light), var(--selection-dark));
+          --plate-bg: light-dark(var(--plate-bg-light), var(--plate-bg-dark));
+          --swatch-frame: light-dark(var(--swatch-frame-light), var(--swatch-frame-dark));
         }
       }
 
@@ -223,6 +281,20 @@
         overflow-wrap: break-word;
         -webkit-font-smoothing: antialiased;
         padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body,
+        .site-header,
+        .hero,
+        .rule,
+        .links li,
+        .dither-plate,
+        .brand-avatar-frame,
+        .roundel-frame,
+        .theme-switch,
+        .theme-option {
+          transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+        }
       }
       ::selection { background: var(--selection); }
       a { color: inherit; }
@@ -296,24 +368,31 @@
         transition: color 160ms ease;
       }
       .brand:hover, .brand:focus-visible { color: var(--ink); }
-      .brand-avatar {
+      .brand-avatar-frame {
         display: block;
         width: 2.375rem;
         height: 2.375rem;
         border-radius: 50%;
-        object-fit: cover;
-        background: #fff;
+        overflow: hidden;
+        background: var(--plate-bg);
         border: 1px solid var(--line);
+        flex-shrink: 0;
+      }
+      .brand-avatar {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
         image-rendering: crisp-edges;
         image-rendering: pixelated;
-        flex-shrink: 0;
-        transition: border-color 160ms ease;
+        filter: var(--plate-filter);
       }
-      .brand:hover .brand-avatar, .brand:focus-visible .brand-avatar {
+      .brand:hover .brand-avatar-frame, .brand:focus-visible .brand-avatar-frame {
         border-color: var(--ink-faint);
       }
       @media (forced-colors: active) {
-        .brand-avatar { border-color: CanvasText; }
+        .brand-avatar-frame { border-color: CanvasText; background: #fff; }
+        .brand-avatar { filter: none; }
       }
       .brand-name {
         font-family: var(--serif);
@@ -350,7 +429,7 @@
         .site-nav { justify-content: flex-start; margin-left: -0.75rem; margin-right: 0; }
       }
       @media (pointer: coarse) {
-        .brand, .site-nav a, footer summary, .dither-toggle { min-height: 2.75rem; }
+        .brand, .site-nav a, footer summary, .dither-toggle, .theme-option { min-height: 2.75rem; }
       }
 
       /* ---------- Hero ---------- */
@@ -568,20 +647,28 @@
         gap: 0.875rem;
         margin: 0 0 1.75rem;
       }
-      .roundel-plate {
+      .roundel-frame {
         display: block;
         width: 4.5rem;
         height: 4.5rem;
         flex-shrink: 0;
         border: 1px solid var(--line);
         border-radius: 2px;
-        background: #fff;
+        background: var(--plate-bg);
         padding: 0.25rem;
+        overflow: hidden;
+      }
+      .roundel-plate {
+        display: block;
+        width: 100%;
+        height: 100%;
         image-rendering: crisp-edges;
         image-rendering: pixelated;
+        filter: var(--plate-filter);
       }
       @media (forced-colors: active) {
-        .roundel-plate { border-color: CanvasText; }
+        .roundel-frame { border-color: CanvasText; background: #fff; }
+        .roundel-plate { filter: none; }
       }
       .roundel-caption {
         font-size: 0.8125rem;
@@ -621,6 +708,93 @@
       .machine-list a { font-weight: 600; text-decoration: none; }
       .machine-list a:hover, .machine-list a:focus-visible { color: var(--accent); text-decoration: underline; }
       .machine-list .path { color: var(--ink-faint); }
+
+      /* ---------- Footer theme switch ---------- */
+      .foot-theme {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+      }
+      .theme-label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+      }
+      .theme-switch {
+        display: inline-flex;
+        align-items: stretch;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--bg);
+      }
+      .theme-option {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4375rem;
+        min-height: 2rem;
+        padding: 0.25rem 0.625rem;
+        border: 1px solid transparent;
+        border-radius: 1px;
+        background: transparent;
+        color: var(--ink-faint);
+        font-family: var(--sans);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        cursor: pointer;
+        position: relative;
+      }
+      .theme-option:hover {
+        color: var(--ink);
+        background: var(--bg-soft);
+      }
+      .theme-option[aria-checked="true"] {
+        color: var(--ink);
+        background: var(--bg-soft);
+        border-color: var(--ink-faint);
+        font-weight: 700;
+      }
+      .theme-option:focus-visible {
+        z-index: 1;
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+      .theme-glyph {
+        box-sizing: content-box;
+        display: block;
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        border: 1px solid var(--swatch-frame);
+        background: var(--swatch-light);
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+      .theme-option[aria-checked="true"] .theme-glyph {
+        border-color: var(--ink);
+      }
+      @media (forced-colors: active) {
+        .theme-switch { border-color: CanvasText; }
+        .theme-option[aria-checked="true"] {
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+        }
+        .theme-glyph { border-color: CanvasText; forced-color-adjust: none; }
+      }
     </style>
   </head>
   <body>
@@ -629,7 +803,7 @@
     <header class="site-header">
       <div class="wrap-wide site-header-inner">
         <a class="brand" href="#top" aria-label="rastreus — back to top">
-          <img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" />
+          <span class="brand-avatar-frame"><img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" /></span>
           <span class="brand-name">rastreus</span>
         </a>
         <nav class="site-nav" aria-label="Site">
@@ -730,7 +904,7 @@
 
       <footer>
         <figure class="roundel-feature">
-          <img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" />
+          <span class="roundel-frame"><img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" /></span>
           <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
         </figure>
         <div class="foot-row">
@@ -757,6 +931,43 @@
           </ul>
           <p>Maintaining the site? Start with the <a href="README.md"><strong>README</strong></a> — what it is, how to preview it, how to add a link or a post. The short version is also in a comment at the top of <strong>index.html</strong>.</p>
         </details>
+        <div class="foot-theme">
+          <span class="theme-label" id="theme-group-label">Theme</span>
+          <div class="theme-switch" role="radiogroup" aria-labelledby="theme-group-label">
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="light">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Light</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="true" tabindex="0" data-theme-value="auto" aria-label="Auto">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="0" y="0" width="1" height="1" /><rect x="2" y="0" width="1" height="1" /><rect x="4" y="0" width="1" height="1" /><rect x="6" y="0" width="1" height="1" />
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="0" y="2" width="1" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="4" y="2" width="1" height="1" /><rect x="6" y="2" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="0" y="4" width="1" height="1" /><rect x="2" y="4" width="1" height="1" /><rect x="4" y="4" width="1" height="1" /><rect x="6" y="4" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                  <rect x="0" y="6" width="1" height="1" /><rect x="2" y="6" width="1" height="1" /><rect x="4" y="6" width="1" height="1" /><rect x="6" y="6" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Auto</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="dark">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-dark)" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
 
@@ -764,6 +975,115 @@
       (function () {
         var y = document.getElementById('year');
         if (y) y.textContent = String(new Date().getFullYear());
+
+        var darkQuery = window.matchMedia
+          ? window.matchMedia('(prefers-color-scheme: dark)')
+          : null;
+        var themeMeta = document.querySelector('meta[name="color-scheme"]');
+        var lightThemeColor = document.getElementById('theme-color-light');
+        var darkThemeColor = document.getElementById('theme-color-dark');
+        var themeButtons = Array.prototype.slice.call(
+          document.querySelectorAll('[data-theme-value]')
+        );
+        var currentThemeMode = 'auto';
+
+        function readStoredTheme() {
+          try {
+            var saved = localStorage.getItem('color-scheme');
+            if (saved === 'light' || saved === 'dark') return saved;
+          } catch (e) {}
+          return 'auto';
+        }
+
+        function syncThemeColorMeta(mode) {
+          if (lightThemeColor) {
+            lightThemeColor.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+          }
+          if (darkThemeColor) {
+            darkThemeColor.content = mode === 'light' ? '#fcfcfa' : '#000000';
+          }
+        }
+
+        function syncThemeUI(mode) {
+          var osIsDark = Boolean(darkQuery && darkQuery.matches);
+          for (var i = 0; i < themeButtons.length; i++) {
+            var btn = themeButtons[i];
+            var val = btn.getAttribute('data-theme-value');
+            var active = val === mode;
+            btn.setAttribute('aria-checked', active ? 'true' : 'false');
+            btn.tabIndex = active ? 0 : -1;
+            if (val === 'auto') {
+              btn.setAttribute(
+                'aria-label',
+                'Auto (currently ' + (osIsDark ? 'dark' : 'light') + ')'
+              );
+            }
+          }
+        }
+
+        var onCanvasThemeChange = null;
+        function applyTheme(mode, persist) {
+          currentThemeMode = mode === 'light' || mode === 'dark' ? mode : 'auto';
+          if (themeMeta) {
+            themeMeta.content = currentThemeMode === 'auto' ? 'light dark' : currentThemeMode;
+          }
+          syncThemeColorMeta(currentThemeMode);
+          syncThemeUI(currentThemeMode);
+          if (persist) {
+            try {
+              if (currentThemeMode === 'auto') {
+                localStorage.removeItem('color-scheme');
+              } else {
+                localStorage.setItem('color-scheme', currentThemeMode);
+              }
+            } catch (e) {}
+          }
+          if (onCanvasThemeChange) onCanvasThemeChange();
+        }
+
+        currentThemeMode = readStoredTheme();
+        syncThemeColorMeta(currentThemeMode);
+        syncThemeUI(currentThemeMode);
+
+        if (themeButtons.length > 0) {
+          var moveThemeSelection = function (index, focusBtn) {
+            var len = themeButtons.length;
+            var next = ((index % len) + len) % len;
+            var target = themeButtons[next];
+            applyTheme(target.getAttribute('data-theme-value'), true);
+            if (focusBtn) target.focus();
+          };
+
+          for (var ti = 0; ti < themeButtons.length; ti++) {
+            (function (idx, btn) {
+              btn.addEventListener('click', function () {
+                applyTheme(btn.getAttribute('data-theme-value'), true);
+              });
+              btn.addEventListener('keydown', function (e) {
+                var key = e.key;
+                if (key === 'ArrowRight' || key === 'ArrowDown') {
+                  e.preventDefault();
+                  moveThemeSelection(idx + 1, true);
+                } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+                  e.preventDefault();
+                  moveThemeSelection(idx - 1, true);
+                } else if (key === 'Home') {
+                  e.preventDefault();
+                  moveThemeSelection(0, true);
+                } else if (key === 'End') {
+                  e.preventDefault();
+                  moveThemeSelection(themeButtons.length - 1, true);
+                }
+              });
+            })(ti, themeButtons[ti]);
+          }
+        }
+
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'color-scheme' || e.key === null) {
+            applyTheme(readStoredTheme(), false);
+          }
+        });
 
         var plate = document.getElementById('dither-plate');
         var canvas = document.getElementById('dither-canvas');
@@ -783,9 +1103,6 @@
 
         var reducedQuery = window.matchMedia
           ? window.matchMedia('(prefers-reduced-motion: reduce)')
-          : null;
-        var darkQuery = window.matchMedia
-          ? window.matchMedia('(prefers-color-scheme: dark)')
           : null;
 
         var isReduced = reducedQuery ? reducedQuery.matches : false;
@@ -811,15 +1128,24 @@
         var offsetY = 0;
         var colors = { bg: '#fcfcfa', ink: '#161613', accent: '#7a3b1e' };
 
+        var colorProbe = null;
+        function readTokenColor(prop, fallback) {
+          if (!colorProbe) {
+            colorProbe = document.createElement('span');
+            colorProbe.setAttribute('aria-hidden', 'true');
+            colorProbe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;transition:none';
+            (document.body || document.documentElement).appendChild(colorProbe);
+          }
+          colorProbe.style.color = 'var(' + prop + ')';
+          var resolved = getComputedStyle(colorProbe).color;
+          return resolved && resolved !== 'rgba(0, 0, 0, 0)' ? resolved : fallback;
+        }
+
         function readColors() {
-          var s = getComputedStyle(document.documentElement);
-          var suffix = darkQuery && darkQuery.matches ? '-dark' : '-light';
-          var bg = s.getPropertyValue('--bg' + suffix).trim();
-          var ink = s.getPropertyValue('--ink' + suffix).trim();
-          var accent = s.getPropertyValue('--accent' + suffix).trim();
-          if (bg) colors.bg = bg;
-          if (ink) colors.ink = ink;
-          if (accent) colors.accent = accent;
+          var isDark = getComputedStyle(document.documentElement).getPropertyValue('--color-scheme').trim() === 'dark';
+          colors.bg = readTokenColor('--bg', isDark ? '#000000' : '#fcfcfa');
+          colors.ink = readTokenColor('--ink', isDark ? '#f0efe9' : '#161613');
+          colors.accent = readTokenColor('--accent', isDark ? '#d89b6a' : '#7a3b1e');
         }
 
         function updateToggleLabel() {
@@ -1042,11 +1368,16 @@
           }
         }
 
+        onCanvasThemeChange = function () {
+          readColors();
+          drawFrame(phase);
+        };
+
         // React live if system light/dark theme changes
         if (darkQuery) {
           var onThemeChange = function () {
-            readColors();
-            drawFrame(phase);
+            syncThemeUI(currentThemeMode);
+            if (onCanvasThemeChange) onCanvasThemeChange();
           };
           if (darkQuery.addEventListener) {
             darkQuery.addEventListener('change', onThemeChange);
