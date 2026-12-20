@@ -118,7 +118,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
 - In `styles.css`, transitions live in the Motion section and touch sizes in the final Touch targets section (it must stay last to win the cascade).
-- If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages and `404.html` so chrome stays identical.
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page, `.wrap` elsewhere (see `DESIGN.md`).
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing

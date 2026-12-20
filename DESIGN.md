@@ -165,7 +165,13 @@ a startup landing page, it does not belong here.
   by a text ⇗ (U+21D7). No bullets, no cards, no thumbnails.
 - **Footer** — a slim closing band, in order: Roundel plate + caption and the
   owner's name/© line; a collapsible Licensing note (MIT code, CC BY 4.0
-  content); the theme toggle. Nothing else goes in the footer.
+  content); the theme toggle. Nothing else goes in the footer. It stands in
+  the column of the page it closes: the wide stage (`.wrap-wide`) on home,
+  under the hero; the reading column (`.wrap`) everywhere else. Contents,
+  order, and height are the same on every page — only the wrapper differs.
+  This is deliberate: at 1440 a narrow footer on home lines up with nothing
+  above it. Don't unify the widths, and don't split the difference (a wide
+  hairline over narrow content, or a narrow footer set flush left).
 - **Theme toggle** — a hairline-framed radiogroup of three 14×14 dither
   swatches (7×7 SVG, crisp edges): sparse stipple for Light, half
   checkerboard for Auto, solid for Dark. Keyboard-complete (arrows, Home,
