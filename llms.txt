@@ -9,7 +9,7 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Home](https://rastreus.com/): Hero landing with the generative Bayer ordered dither canvas and Russell's statement
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
 - [About](https://rastreus.com/about.html): The "rastreus" stanza, then a brief plain biography
-- [Writing](https://rastreus.com/writing.html): Occasional posts (none published yet)
+- [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
 ## About
 
@@ -35,9 +35,9 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Norman World](https://77smith-norm.github.io/norman-world/index.html): Norman World — live
 - Jpad: Will link here when it exists — coming later
 
-## Writing
+## Writings
 
-- [Writing — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
+- [Writings — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
 
 ## Repository docs
 
