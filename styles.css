@@ -123,20 +123,6 @@ body {
 }
 main { flex: 1 0 auto; }
 
-@media (prefers-reduced-motion: no-preference) {
-  body,
-  .site-header,
-  .hero,
-  .rule,
-  .links li,
-  .dither-plate,
-  .brand-avatar-frame,
-  .roundel-frame,
-  .theme-switch,
-  .theme-option {
-    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
-  }
-}
 ::selection { background: var(--selection); }
 a { color: inherit; }
 
@@ -171,9 +157,6 @@ h1:focus-visible {
   font-weight: 600;
   text-decoration: none;
   transform: translateY(-160%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .skip { transition: transform 160ms ease; }
 }
 .skip:focus-visible { transform: translateY(0); }
 
@@ -236,7 +219,6 @@ h1:focus-visible {
   flex-shrink: 0;
   border-radius: 999px;
   padding-inline-end: 0.25rem;
-  transition: color 160ms ease;
 }
 .brand:hover, .brand:focus-visible, .brand[aria-current="page"] { color: var(--ink); }
 .brand-avatar-frame {
@@ -278,7 +260,6 @@ h1:focus-visible {
   align-items: center;
   border-radius: 999px;
   white-space: nowrap;
-  transition: color 160ms ease, background-color 160ms ease;
 }
 .site-nav a:hover, .site-nav a:focus-visible {
   color: var(--ink);
@@ -395,7 +376,6 @@ h1:focus-visible {
   color: var(--ink-faint);
   cursor: pointer;
   border-radius: 3px;
-  transition: color 160ms ease, background-color 160ms ease;
 }
 .dither-toggle:hover, .dither-toggle:focus-visible {
   color: var(--ink);
@@ -469,20 +449,15 @@ h1:focus-visible {
   padding: 1.125rem 0.25rem;
   text-decoration: none;
 }
-.links a { transition: background-color 160ms ease; }
 .links a:hover .name, .links a:focus-visible .name { color: var(--accent); }
 .links a:hover .arr, .links a:focus-visible .arr { color: var(--accent); }
-@media (prefers-reduced-motion: no-preference) {
-  .links .arr { transition: transform 160ms ease, color 160ms ease; }
-  .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); }
-}
 .links .name {
   font-family: var(--serif);
   font-size: 1.625rem;
   font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
-  transition: color 160ms ease;
+  color: var(--ink);
 }
 .links .desc {
   color: var(--ink-soft);
@@ -497,7 +472,6 @@ h1:focus-visible {
   line-height: 1;
   color: var(--ink-faint);
   margin-inline-start: auto;
-  transition: color 160ms ease;
 }
 .links .soon {
   font-size: 0.6875rem;
@@ -756,14 +730,12 @@ footer details a { color: var(--ink-soft); }
   letter-spacing: 0.04em;
   text-decoration: none;
   color: var(--ink);
-  transition: color 160ms ease;
 }
 .not-found-home-label {
   text-decoration: underline;
   text-decoration-color: var(--line);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.35em;
-  transition: text-decoration-color 160ms ease;
 }
 .not-found-home:hover,
 .not-found-home:focus-visible {
@@ -778,17 +750,64 @@ footer details a { color: var(--ink-soft); }
   font-size: 1.125rem;
   line-height: 1;
 }
+/* ---------- Motion ----------
+   Every transition lives here, so reduced motion gets none of them.
+   Only elements that set their own colour list `color`: fading an inherited
+   colour as well as its source makes the text trail the rest of the page. */
 @media (prefers-reduced-motion: no-preference) {
-  .not-found-plate {
+  /* Theme change: page, surfaces, and text move together */
+  body,
+  .site-header,
+  .hero,
+  .rule,
+  .links,
+  .links li,
+  .dither-plate,
+  .brand-avatar-frame,
+  .roundel-frame,
+  .not-found-plate,
+  .foot-theme,
+  .theme-switch,
+  .theme-option,
+  .theme-glyph {
     transition: background-color 180ms ease, border-color 180ms ease;
   }
-  .not-found-arrow {
-    transition: transform 160ms ease;
+  body,
+  .brand,
+  .site-nav a,
+  .dither-toggle,
+  .hero-statement,
+  .page-head h1,
+  .list-label,
+  .links .name,
+  .links .desc,
+  .links .soon,
+  .about-lines p,
+  .writing-note,
+  .roundel-caption,
+  .roundel-name,
+  .foot-row,
+  .foot-row .name,
+  footer details,
+  footer summary,
+  footer details a,
+  .machine-list .path,
+  .theme-label,
+  .theme-option,
+  .not-found-code,
+  .not-found-line,
+  .not-found-home {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
   }
+  .not-found-home-label { transition: text-decoration-color 180ms ease; }
+
+  /* Small responses to hover and focus */
+  .skip { transition: transform 160ms ease; }
+  .links .arr { transition: color 180ms ease, transform 160ms ease; }
+  .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); }
+  .not-found-arrow { transition: transform 160ms ease; }
   .not-found-home:hover .not-found-arrow,
-  .not-found-home:focus-visible .not-found-arrow {
-    transform: translateX(-2px);
-  }
+  .not-found-home:focus-visible .not-found-arrow { transform: translateX(-2px); }
 }
 
 /* ---------- Touch targets ----------
