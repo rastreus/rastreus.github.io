@@ -308,10 +308,6 @@ a { color: inherit; }
     margin-inline-end: 0;
   }
 }
-@media (pointer: coarse) {
-  .brand, .site-nav a, footer summary, .dither-toggle, .theme-option { min-height: 2.75rem; }
-  .site-nav a[aria-current="page"]::after { inset-block-end: 0.5625rem; }
-}
 
 /* ---------- Home Hero Landing ---------- */
 .hero {
@@ -787,4 +783,13 @@ footer details a { color: var(--ink-soft); }
   .not-found-home:focus-visible .not-found-arrow {
     transform: translateX(-2px);
   }
+}
+
+/* ---------- Touch targets ----------
+   Kept last: these must outrank the equally specific base rules above. */
+@media (pointer: coarse) {
+  .brand, .site-nav a, footer summary, .dither-toggle, .theme-option { min-height: 2.75rem; }
+  .site-nav a[aria-current="page"]::after { inset-block-end: 0.5625rem; }
+  .machine-list a { padding-block: 0.8125rem; } /* inline: enlarges the target, not the line */
+  .machine-list li { padding-block: 0.75rem; }
 }
