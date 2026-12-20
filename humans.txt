@@ -9,17 +9,19 @@ GitHub: https://github.com/rastreus
 /* SITE */
 Last update: 2026-12-19
 Language: English
-Stack: One self-contained HTML file. Inline CSS, Google Fonts
-       (Cormorant Garamond + Manrope), lightweight inline canvas
-       Bayer dither animation (honors prefers-reduced-motion, pauses
+Stack: Four static HTML pages (index, links, about, writing),
+       shared styles.css, theme.js, and dither.js (plus inline
+       head bootstrap for FOUC-free theming), Google Fonts
+       (Cormorant Garamond + Manrope), lightweight canvas Bayer
+       dither animation (honors prefers-reduced-motion, pauses
        off-screen/hidden), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
        and preserved Strata Roundel (roundel.svg, roundel-*.png),
-       no framework, no tracking, no cookies. Light and dark color
-       schemes.
+       no framework, no build step, no tracking, no cookies.
+       Light, auto, and dark color schemes.
 Standards: HTML5, semantic landmarks, JSON-LD (Person / WebSite /
-       ProfilePage), Open Graph, Twitter Cards, llms.txt,
-       sitemap.xml, robots.txt
+       ProfilePage / AboutPage / CollectionPage), Open Graph,
+       Twitter Cards, llms.txt, sitemap.xml, robots.txt
 License: Code MIT; content CC BY 4.0 (credit Russell Dillin)
 
 /* THANKS */

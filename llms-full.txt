@@ -1,29 +1,38 @@
 # Russell Dillin
 
 Source: https://rastreus.com/
-Retrieved as plain text for language models. This is the complete visible content of the homepage as of 2026-12-19.
+Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-19.
+
+## Home (`https://rastreus.com/`)
 
 Russell Dillin — software engineer. I make things, and this is where they live.
 
 Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.github.io/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
 
-## Links
+## Links (`https://rastreus.com/links.html`)
+
+### Profiles
 
 - X — @rastreus — formerly Twitter — https://x.com/rastreus
 - GitHub — @rastreus — code & repositories — https://github.com/rastreus
-- Moosewear — Moose — a small corner of the web — https://rastreus.github.io/moosewear/
 
-## Projects
+### Projects
 
 - Moosewear — Moose, on the web — https://rastreus.github.io/moosewear/
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
 - Jpad — will link here when it exists — coming later
 
-## Writing
+## About (`https://rastreus.com/about.html`)
 
-Occasional posts, when there's something worth saying.
+I work as a software engineer.
 
-They'll live here — no schedule, no noise.
+I graduated from Harding University with a bachelor’s in Computer Science.
+
+I minored in Bible & Religion.
+
+## Writing (`https://rastreus.com/writing.html`)
+
+Occasional posts, when there’s something worth saying.
 
 ## Licensing
 

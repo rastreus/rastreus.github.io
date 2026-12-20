@@ -4,11 +4,12 @@ Russell Dillin — software engineer. I make things, and this is where they live
 
 Live: https://rastreus.com/
 
-One static page. Minimal text, no build step, no framework, no tracking, no cookies. It is an index of links, projects, and occasional writing:
+Four static HTML pages. Minimal text, no build step, no framework, no tracking, no cookies.
 
-- **Links** — X, GitHub, Moosewear
-- **Projects** — Moosewear (live), Norman World (live), Jpad (coming later)
-- **Writing** — occasional posts, no schedule
+- **Home** (`index.html`) — full-stage hero landing with the Bayer ordered dither canvas and statement
+- **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
+- **About** (`about.html`) — brief plain biography
+- **Writing** (`writing.html`) — occasional posts (none published yet)
 
 This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or anyone else) should be able to maintain the site from this file alone.
 
@@ -16,7 +17,13 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 
 ```
 .
-├── index.html          # The entire site — HTML, CSS, and one small script in one file
+├── index.html          # Home — hero landing page
+├── links.html          # Links — profiles and projects
+├── about.html          # About — plain, concise bio
+├── writing.html        # Writing — occasional posts
+├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
+├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
+├── dither.js           # Home hero Bayer ordered dither canvas loop
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
 ├── avatar-512.png      # Mola Strata PNG (512x512, favicon fallback)
@@ -31,26 +38,19 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── LICENSE             # MIT — for the code (see Licensing)
 ├── LICENSE-CONTENT.md  # CC BY 4.0 — for written content (see Licensing)
 ├── llms.txt            # Index of the site for LLMs / agents (llmstxt.org format)
-├── llms-full.txt       # Full homepage text in plain markdown
+├── llms-full.txt       # Full site text in plain markdown
 ├── sitemap.xml         # XML sitemap for search engines
 ├── robots.txt          # Crawler rules — all crawlers and AI agents welcome
 └── humans.txt          # Colophon
 ```
 
-> **Layout:** this site was drafted in a Muse Space (where the machine-readable files lived under `assets/`); in this repo everything sits at the root as shown above, and `index.html` links to the root paths.
+Every page carries:
 
-Inside `index.html`:
-
-| Part | Where |
-|---|---|
-| SEO, Open Graph, Twitter cards, JSON-LD | `<head>` — keep in sync with visible content |
-| All CSS | `<style>` in `<head>` — custom properties in `:root`, dark scheme via `prefers-color-scheme` |
-| Header / banner bar | `<header class="site-header">` — reusable full-width bar with round avatar + wordmark + anchors `#links`, `#projects`, `#writing` |
-| Hero | `.hero` — generative lo-fi Bayer dither `<canvas>` (with `Pause`/`Play` control) + verbatim statement |
-| Link / project rows | `<ul class="links">` inside `#links` and `#projects` |
-| Writing | `#writing` section |
-| Footer | Strata Roundel specimen plate, copyright, Licensing, machine-readable files |
-| Inline script | Bottom of `<body>` — footer year + canvas dither loop (honors `prefers-reduced-motion`, pauses off-screen/hidden) |
+- The identical inline theme bootstrap right after `<meta name="color-scheme">` in `<head>` (FOUC prevention)
+- `<link rel="stylesheet" href="styles.css" />` and `<script src="theme.js" defer></script>`
+- Identical `<header class="site-header">` with `aria-current="page"` on the active link (or the brand link on `index.html`)
+- Identical `<footer>` with the Strata Roundel specimen plate, Licensing and "For machines & agents" disclosures, and the three-way Light / Auto / Dark theme radiogroup
+- Per-page `<title>`, `<meta name="description">`, canonical URL, Open Graph / Twitter metadata (sharing `og-image.png`), and JSON-LD
 
 Type: Cormorant Garamond (serif) + Manrope (sans), loaded from Google Fonts — the only external request.
 
@@ -68,13 +68,13 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-Check both light and dark mode (toggle your OS appearance) and a narrow (~390px) window before committing.
+Note: theme persistence across page navigation is best verified over `http://localhost:8000` (some browsers isolate `localStorage` across `file://` URLs).
 
 ## Make a change
 
-### Add a link
+### Add a link or project
 
-1. In `index.html`, copy an `<li>` inside the `<ul class="links">` in `#links` (or `#projects`) and edit it:
+1. In `links.html`, copy an `<li>` inside the Profiles or Projects `<ul class="links">` and edit it:
 
 ```html
 <li>
@@ -86,9 +86,9 @@ Check both light and dark mode (toggle your OS appearance) and a narrow (~390px)
 </li>
 ```
 
-2. Add the same entry to the matching section of `llms.txt` and to `llms-full.txt`.
+2. Add the same entry to `llms.txt` and `llms-full.txt`.
 
-### Publish a project
+### Publish Jpad (or another placeholder project)
 
 A project without a URL is a placeholder:
 
@@ -100,35 +100,35 @@ A project without a URL is a placeholder:
 </div>
 ```
 
-Replace the `<div class="row is-soon">` with an `<a>` row (pattern above), remove the pill, and update `llms.txt` / `llms-full.txt`. If the project gets its own page, also add it to `sitemap.xml`.
+Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove the pill, and update `llms.txt` / `llms-full.txt`. If the project gets its own page, also add it to `sitemap.xml`.
 
 ### Add a writing post
 
-1. Create the post as its own static page (e.g. `writing/<slug>.html`) using the same `<head>`, fonts, and CSS variables as `index.html` — or, for a short note, a new section on the homepage.
-2. Link it from the `#writing` section of `index.html`.
-3. Add it to `sitemap.xml` (new `<url>` entry, canonical `https://rastreus.com/…` URL) and to `llms.txt` under Writing.
+1. Create the post as its own static page (e.g. `writing/<slug>.html`) using the same `<head>` bootstrap, `styles.css`, header/footer chrome, and `theme.js`.
+2. Link it from `writing.html`.
+3. Add it to `sitemap.xml` (canonical `https://rastreus.com/…` URL), `llms.txt`, and `llms-full.txt`.
 4. Written posts are content, not code — they fall under CC BY 4.0 (below).
 
-### Change design or wording
+### Update shared design or chrome
 
-- Colors and type live in the `:root` custom properties at the top of the `<style>` block (`--*-light` / `--*-dark` tokens resolved via `light-dark()` with `prefers-color-scheme: dark` fallbacks). The canvas dither script reads those tokens directly, so color changes stay in sync automatically.
+- Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens resolved via `light-dark()` with `prefers-color-scheme: dark` fallbacks). `dither.js` samples those tokens directly via `rastreus:themechange`.
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages so chrome stays identical.
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
 
-- [ ] Page still works opened as a plain file and via a local server
-- [ ] Light + dark mode and mobile width checked
-- [ ] Canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
-- [ ] New/changed links also updated in `llms.txt` and `llms-full.txt`
-- [ ] New pages also added to `sitemap.xml`
-- [ ] JSON-LD in `<head>` still matches the visible content
-- [ ] External links use `target="_blank" rel="noopener noreferrer"`
+- [ ] All four pages checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
+- [ ] Theme persists when navigating between `index.html`, `links.html`, `about.html`, and `writing.html`
+- [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
+- [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
+- [ ] JSON-LD in `<head>` still matches visible content
+- [ ] External links use `target="_blank" rel="noopener noreferrer"` and text U+21D7 arrow (`⇗`)
 
 ## For agents
 
 Read in this order: this README → the guide comment at the top of `index.html` → `llms.txt`.
 
-House rules: preserve semantic landmarks (`header`/`nav`/`main`/`section`/`footer`) and aria labels; keep the single-file shape; do not add tracking, cookies, or a build step. When you change content, make the matching `llms.txt` / `sitemap.xml` edits in the same commit — the machine-readable files are part of the site, not an afterthought.
+House rules: preserve semantic landmarks (`header`/`nav`/`main`/`section`/`footer`), `aria-current="page"`, and aria labels; keep the static no-build architecture; do not add tracking or cookies. When content or pages change, update `llms.txt`, `llms-full.txt`, and `sitemap.xml` in the same commit.
 
 ## Deployment
 
