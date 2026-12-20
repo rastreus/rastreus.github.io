@@ -63,6 +63,10 @@ components:
   footer-roundel:
     size: 48px
     rounded: "{rounded.plate}"
+  link-mark:
+    size: 72px
+    spriteSize: 64px
+    rounded: "{rounded.plate}"
 ---
 
 # DESIGN.md — rastreus.com
@@ -161,8 +165,21 @@ a startup landing page, it does not belong here.
 - **The Strata Roundel** — a 128-grid 1-bit composed emblem, preserved as a
   small framed plate in the footer with the caption "Strata Roundel". It is a
   featured artefact, not the logo; keep it small.
+- **Link marks** — four 64×64 square marks (`mark-x`, `mark-github`,
+  `mark-moose`, `mark-norm`; `.svg` master plus `-256.png` / `-512.png`
+  exports) drawn in the entity's bold 1-bit Bayer-dithered pixel language,
+  used on the live outbound rows of `links.html` (Jpad's "Coming later" row
+  carries no mark). Each sits as a 64px `pixelated` sprite (exact 1× / 2× / 3×
+  device pixels) centred in a 72px square plate (`border-radius: 2px`, hairline
+  frame). `mark-x`, `mark-github`, and `mark-moose` are pure black on white
+  and invert via `--plate-filter` in dark mode; `mark-norm` keeps one single
+  terracotta (`#7a3b1e`) accent pixel fill on its antenna orb and inverts via
+  `--plate-filter-norm` (`invert(1) hue-rotate(180deg) brightness(0.94)`) so
+  the ink becomes paper, the ground becomes black, and the orb stays warm in
+  dark mode.
 - **Lists** — hairline-divided rows; the name in serif, external links closed
-  by a text ⇗ (U+21D7). No bullets, no cards, no thumbnails.
+  by a text ⇗ (U+21D7). No bullets, no cards, no stock thumbnails — only the
+  site's own framed link marks on `links.html`.
 - **Footer** — a slim closing band, in order: Roundel plate + caption and the
   owner's name/© line; a collapsible Licensing note (MIT code, CC BY 4.0
   content); the theme toggle. Nothing else goes in the footer. It stands in
