@@ -53,6 +53,7 @@ spacing:
 components:
   header-avatar:
     size: 38px
+    spriteSize: 32px
     rounded: "{rounded.circle}"
   dither-plate:
     rounded: "{rounded.plate}"
@@ -103,6 +104,8 @@ a startup landing page, it does not belong here.
   semibold (400–600), tight leading; lining tabular numerals on the 404.
 - **Manrope** (sans) carries everything functional: nav, list descriptions,
   labels, footer. Labels are small, semibold (600), uppercase, widely tracked.
+  One exception: the label over the About stanza is the owner's handle, so it
+  keeps its lowercase — "rastreus".
 - Type size is rank: one scale, few steps. Never introduce a third typeface,
   and never set body copy in the serif or headings in the sans.
 
@@ -136,9 +139,10 @@ a startup landing page, it does not belong here.
 
 ## Components
 
-- **Header** — Mola Strata avatar, round, 38px, top-left, beside the italic
-  serif wordmark "rastreus"; nav right: **Writings · Links · About**. The
-  current page takes a quiet terracotta underline (`aria-current="page"`).
+- **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
+  frame, top-left, beside the italic serif wordmark "rastreus"; nav right:
+  **Writings · Links · About**. The current page takes a quiet terracotta
+  underline (`aria-current="page"`).
 - **Hero dither plate** — a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
   the wave peaks. It animates at a calm ~600ms frame interval — a breathing
@@ -150,6 +154,10 @@ a startup landing page, it does not belong here.
   chanterelle brow-horns, basalt keel), drawn on a 64-grid, `pixelated`
   rendering at every size. It is the avatar everywhere (header, favicon,
   manifest, social cards). Never redraw, rescale non-uniformly, or smooth it.
+  On the pages, size it in px so each source pixel covers a whole number of
+  device pixels at 2x: 32px in the header (1 each), 96px on the 404 (3 each;
+  64px on 3x screens, also 3 each). Fit the frame around it, not it to the
+  frame.
 - **The Strata Roundel** — a 128-grid 1-bit composed emblem, preserved as a
   small framed plate in the footer with the caption "Strata Roundel". It is a
   featured artefact, not the logo; keep it small.
@@ -168,7 +176,8 @@ a startup landing page, it does not belong here.
   terracotta fault seams bleeding off the right edge. Designed to survive
   rounded-rectangle and squircle crops: keep art bleeding, keep the centre
   calm.
-- **404** — the same chrome, the entity, a large serif "404", one line
+- **404** — the same chrome, the entity (a 96px sprite, 64px on 3x screens,
+  in a round 96–120px frame), a large serif "404", one line
   ("Nothing here."), one link home.
 
 ## Do's and Don'ts
