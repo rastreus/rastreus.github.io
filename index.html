@@ -621,7 +621,7 @@
               <canvas id="dither-canvas" aria-hidden="true"></canvas>
             </div>
             <div class="dither-bar">
-              <button type="button" class="dither-toggle" id="dither-toggle" hidden>Pause</button>
+              <button type="button" class="dither-toggle" id="dither-toggle" aria-controls="dither-canvas" hidden>Pause</button>
             </div>
           </div>
           <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. <span class="hero-sentence">I make things, and this is where they live.</span></h1>
@@ -762,11 +762,12 @@
         var isSkipped = false;
         var isPageVisible = !document.hidden;
 
+        var timerId = 0;
         var rafId = 0;
         var lastTick = 0;
-        var lastRender = 0;
         var phase = 1.65; // Curated calm opening frame (also used for reduced-motion)
-        var frameIntervalMs = 125; // Deliberate lo-fi ~8 fps cadence
+        var frameIntervalMs = 600; // Calm ~1.67 fps breathing tide cadence
+        var phaseSpeed = 0.14; // Slow tide drift rate (~53s dominant wave period)
 
         var width = 0;
         var height = 0;
@@ -897,6 +898,10 @@
         }
 
         function stopLoop() {
+          if (timerId) {
+            clearTimeout(timerId);
+            timerId = 0;
+          }
           if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = 0;
@@ -904,30 +909,32 @@
           lastTick = 0;
         }
 
+        function scheduleNext() {
+          if (!shouldRun() || timerId || rafId) return;
+          timerId = setTimeout(function () {
+            timerId = 0;
+            if (!shouldRun()) return;
+            rafId = requestAnimationFrame(tick);
+          }, frameIntervalMs);
+        }
+
         function tick(now) {
           rafId = 0;
           if (!shouldRun()) return;
 
-          if (!lastTick) {
-            lastTick = now;
-            lastRender = now;
-          }
-
-          var dt = Math.min((now - lastTick) / 1000, 0.25);
+          var dt = lastTick
+            ? Math.min((now - lastTick) / 1000, 1.0)
+            : frameIntervalMs / 1000;
           lastTick = now;
-          phase += dt * 0.55;
+          phase += dt * phaseSpeed;
+          drawFrame(phase);
 
-          if (now - lastRender >= frameIntervalMs) {
-            lastRender = now;
-            drawFrame(phase);
-          }
-
-          rafId = requestAnimationFrame(tick);
+          scheduleNext();
         }
 
         function syncLoop() {
           if (shouldRun()) {
-            if (!rafId) rafId = requestAnimationFrame(tick);
+            scheduleNext();
           } else {
             stopLoop();
           }
