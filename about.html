@@ -1,0 +1,203 @@
+<!doctype html>
+<!--
+  rastreus.com — About.
+  Maintainer guide: README.md. Machine-readable index: llms.txt.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color-light" media="(prefers-color-scheme: light)" content="#fcfcfa" />
+    <meta name="theme-color" id="theme-color-dark" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      (function () {
+        var mode = 'auto';
+        try {
+          var saved = localStorage.getItem('color-scheme');
+          if (saved === 'light' || saved === 'dark') mode = saved;
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = mode === 'auto' ? 'light dark' : mode;
+        var lightTc = document.getElementById('theme-color-light');
+        var darkTc = document.getElementById('theme-color-dark');
+        if (lightTc) lightTc.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+        if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
+      })();
+    </script>
+    <title>About — Russell Dillin</title>
+    <meta name="description" content="About Russell Dillin — software engineer, Harding University graduate in Computer Science with a minor in Bible &amp; Religion." />
+    <meta name="author" content="Russell Dillin" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rastreus.com/about.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="rastreus.com" />
+    <meta property="og:url" content="https://rastreus.com/about.html" />
+    <meta property="og:title" content="About — Russell Dillin" />
+    <meta property="og:description" content="About Russell Dillin — software engineer, Harding University graduate in Computer Science with a minor in Bible &amp; Religion." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://rastreus.github.io/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rastreus" />
+    <meta name="twitter:creator" content="@rastreus" />
+    <meta name="twitter:title" content="About — Russell Dillin" />
+    <meta name="twitter:description" content="About Russell Dillin — software engineer, Harding University graduate in Computer Science with a minor in Bible &amp; Religion." />
+    <meta name="twitter:image" content="https://rastreus.github.io/og-image.png" />
+    <meta name="twitter:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+
+    <!-- Discovery -->
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt — index for AI agents" href="llms.txt" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "AboutPage",
+          "@id": "https://rastreus.com/about.html#page",
+          "url": "https://rastreus.com/about.html",
+          "name": "About — Russell Dillin",
+          "description": "About Russell Dillin — software engineer, Harding University graduate in Computer Science with a minor in Bible & Religion.",
+          "dateModified": "2026-12-19",
+          "isPartOf": { "@id": "https://rastreus.com/#site" },
+          "mainEntity": {
+            "@type": "Person",
+            "@id": "https://rastreus.com/#russell",
+            "name": "Russell Dillin",
+            "jobTitle": "Software Engineer",
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Harding University"
+            }
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" href="avatar.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="avatar-256.png" type="image/png" sizes="256x256" />
+    <link rel="icon" href="avatar-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" sizes="256x256" href="avatar-256.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="expect" href="#main" blocking="render" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap-wide site-header-inner">
+        <a class="brand" href="index.html" aria-label="rastreus — home">
+          <span class="brand-avatar-frame"><img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" /></span>
+          <span class="brand-name">rastreus</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="links.html">Links</a>
+          <a href="about.html" aria-current="page">About</a>
+          <a href="writing.html">Writing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap page-body">
+        <header class="page-head">
+          <h1 id="content" tabindex="-1">About</h1>
+        </header>
+
+        <div class="about-lines">
+          <p>Software engineer by profession.</p>
+          <p>A Computer Science degree from Harding University.</p>
+          <p>Bible &amp; Religion alongside it.</p>
+        </div>
+      </div>
+    </main>
+
+    <div class="wrap">
+      <hr class="rule" />
+
+      <footer>
+        <figure class="roundel-feature">
+          <span class="roundel-frame"><img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" /></span>
+          <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
+        </figure>
+        <div class="foot-row">
+          <span class="name">Russell Dillin</span>
+          <span>© <span id="year">2026</span> · rastreus.com</span>
+        </div>
+        <details>
+          <summary>Licensing</summary>
+          <p>The code for this site is licensed under the <strong>MIT License</strong> — use it, fork it, learn from it. The written content — posts and prose — is licensed under <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>: share and adapt it with credit to Russell Dillin.</p>
+          <ul class="machine-list" role="list">
+            <li><a href="LICENSE">LICENSE</a> <span class="path">— MIT, for the code</span></li>
+            <li><a href="LICENSE-CONTENT.md">LICENSE-CONTENT.md</a> <span class="path">— CC BY 4.0, for the writing</span></li>
+          </ul>
+        </details>
+        <details>
+          <summary>For machines &amp; agents</summary>
+          <p>This site is plain semantic HTML with structured data. The same content, in the formats crawlers and language models read best:</p>
+          <ul class="machine-list" role="list">
+            <li><a href="llms.txt">llms.txt</a> <span class="path">— the site, indexed for LLMs</span></li>
+            <li><a href="llms-full.txt">llms-full.txt</a> <span class="path">— full text in markdown</span></li>
+            <li><a href="sitemap.xml">sitemap.xml</a> <span class="path">— every page, for search engines</span></li>
+            <li><a href="robots.txt">robots.txt</a> <span class="path">— all crawlers welcome</span></li>
+            <li><a href="humans.txt">humans.txt</a> <span class="path">— colophon</span></li>
+          </ul>
+          <p>Maintaining the site? Start with the <a href="README.md"><strong>README</strong></a> — what it is, how to preview it, how to add a link or a post.</p>
+        </details>
+        <div class="foot-theme">
+          <span class="theme-label" id="theme-group-label">Theme</span>
+          <div class="theme-switch" role="radiogroup" aria-labelledby="theme-group-label">
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="light">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Light</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="true" tabindex="0" data-theme-value="auto" aria-label="Auto">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="0" y="0" width="1" height="1" /><rect x="2" y="0" width="1" height="1" /><rect x="4" y="0" width="1" height="1" /><rect x="6" y="0" width="1" height="1" />
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="0" y="2" width="1" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="4" y="2" width="1" height="1" /><rect x="6" y="2" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="0" y="4" width="1" height="1" /><rect x="2" y="4" width="1" height="1" /><rect x="4" y="4" width="1" height="1" /><rect x="6" y="4" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                  <rect x="0" y="6" width="1" height="1" /><rect x="2" y="6" width="1" height="1" /><rect x="4" y="6" width="1" height="1" /><rect x="6" y="6" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Auto</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="dark">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-dark)" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="theme.js" defer></script>
+  </body>
+</html>
