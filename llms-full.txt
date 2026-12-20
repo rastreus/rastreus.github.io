@@ -24,11 +24,20 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 ## About (`https://rastreus.com/about.html`)
 
-I work as a software engineer.
+### rastreus
 
-I graduated from Harding University with a bachelor’s in Computer Science.
+No one handed it down.
+No dictionary claims it.
+It came empty — a handle to grab,
+a blank slate I filled in myself,
+one word holding every shifting plank:
+the name I chose, and keep choosing.
 
-I minored in Bible & Religion.
+Software engineer by profession.
+
+A Computer Science degree from Harding University.
+
+Bible & Religion alongside it.
 
 ## Writing (`https://rastreus.com/writing.html`)
 
