@@ -532,6 +532,10 @@ h1:focus-visible {
 .about-lines p + p {
   margin-top: 0.625rem;
 }
+/* Small enough that the stanza's longest line holds at 320px */
+@media (max-width: 374px) {
+  .about-lines p { font-size: 1.125rem; }
+}
 
 /* ---------- Footer ---------- */
 footer {
