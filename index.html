@@ -264,6 +264,11 @@
         margin: 0 auto;
         padding: 0 1.5rem;
       }
+      .wrap-wide {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+      }
 
       /* ---------- Site header / banner bar (reusable across pages) ---------- */
       .site-header {
@@ -349,14 +354,30 @@
       }
 
       /* ---------- Hero ---------- */
-      .hero { padding: 1.5rem 0 3.25rem; }
-      @media (min-width: 640px) { .hero { padding: 2rem 0 3.75rem; } }
+      .hero {
+        border-bottom: 1px solid var(--line);
+      }
+      .hero-inner {
+        padding-top: clamp(1.25rem, 3.5dvh, 2.5rem);
+        padding-bottom: clamp(2.25rem, 5dvh, 3.5rem);
+      }
+      @media (min-width: 640px) {
+        .hero-inner {
+          min-height: min(calc(100dvh - 4.25rem), 52rem);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding-top: clamp(1.5rem, 4dvh, 3rem);
+          padding-bottom: clamp(2.5rem, 6dvh, 4.25rem);
+        }
+      }
 
-      .dither-figure { margin: 0 0 1.25rem; }
+      .dither-figure { margin: 0 0 clamp(1.125rem, 2.8dvh, 2rem); }
       .dither-plate {
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: 4 / 3;
+        min-height: 12.5rem;
         border: 1px solid var(--line);
         border-radius: 2px;
         background-color: var(--bg);
@@ -364,12 +385,13 @@
         background-size: 10px 10px;
         overflow: hidden;
         content-visibility: auto;
-        contain-intrinsic-size: auto none auto 210px;
+        contain-intrinsic-size: auto none auto 240px;
       }
       @media (min-width: 560px) {
         .dither-plate {
-          aspect-ratio: 21 / 10;
-          contain-intrinsic-size: auto none auto 340px;
+          aspect-ratio: auto;
+          height: clamp(15rem, 45dvh, 29rem);
+          contain-intrinsic-size: auto none auto 380px;
         }
       }
       @media (forced-colors: active) {
@@ -393,7 +415,7 @@
         border: 0;
         padding: 0.25rem 0.5rem;
         margin-right: -0.5rem;
-        min-height: 2.25rem;
+        min-height: 2rem;
         min-width: 2.75rem;
         display: inline-flex;
         align-items: center;
@@ -416,9 +438,9 @@
       .hero-statement {
         font-family: var(--serif);
         font-weight: 400;
-        font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.1875rem);
-        line-height: 1.24;
-        letter-spacing: -0.012em;
+        font-size: clamp(2rem, 1.05rem + 3.25vw, 4.25rem);
+        line-height: 1.08;
+        letter-spacing: -0.024em;
         color: var(--ink);
         max-width: 100%;
         text-wrap: pretty;
@@ -426,17 +448,23 @@
       }
       .hero-name {
         font-weight: 600;
-        letter-spacing: -0.015em;
+        letter-spacing: -0.028em;
+      }
+      .hero-sentence {
+        display: block;
+        margin-top: 0.12em;
+        font-style: italic;
+        font-weight: 400;
       }
       @media (min-width: 640px) {
-        .hero-sentence { display: block; }
+        .hero-sentence { margin-top: 0.06em; }
       }
 
       .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
 
       /* ---------- Sections ---------- */
       section { padding: 3.5rem 0; }
-      .section-first { padding-top: 0.5rem; }
+      .section-first { padding-top: clamp(3.25rem, 6.5dvh, 4.75rem); }
       .sec-head {
         display: flex;
         align-items: baseline;
@@ -495,8 +523,10 @@
       }
       .links .arr {
         font-family: var(--serif);
-        font-style: italic;
+        font-style: normal;
+        font-variant-emoji: text;
         font-size: 1.25rem;
+        line-height: 1;
         color: var(--ink-faint);
         margin-left: auto;
         transition: color 160ms ease;
@@ -597,7 +627,7 @@
     <a class="skip" href="#content">Skip to content</a>
     <!-- ===== Header / banner bar: reusable across every page ===== -->
     <header class="site-header">
-      <div class="wrap site-header-inner">
+      <div class="wrap-wide site-header-inner">
         <a class="brand" href="#top" aria-label="rastreus — back to top">
           <img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" />
           <span class="brand-name">rastreus</span>
@@ -610,21 +640,23 @@
       </div>
     </header>
 
-    <div class="wrap">
-      <main id="top">
-        <!-- ===== Hero ===== -->
-        <div class="hero">
+    <main id="top">
+      <!-- ===== Hero ===== -->
+      <div class="hero">
+        <div class="wrap-wide hero-inner">
           <div class="dither-figure">
             <div class="dither-plate" id="dither-plate">
               <canvas id="dither-canvas" aria-hidden="true"></canvas>
             </div>
             <div class="dither-bar">
-              <button type="button" class="dither-toggle" id="dither-toggle" hidden>Pause</button>
+              <button type="button" class="dither-toggle" id="dither-toggle" aria-controls="dither-canvas" hidden>Pause</button>
             </div>
           </div>
           <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. <span class="hero-sentence">I make things, and this is where they live.</span></h1>
         </div>
+      </div>
 
+      <div class="wrap">
         <!-- ===== Section: Links — add a row by copying an <li>; mirror it in llms.txt ===== -->
         <section id="links" class="section-first" aria-labelledby="links-h">
           <div class="sec-head"><span class="no" aria-hidden="true">01</span><h2 id="links-h">Links</h2></div>
@@ -633,21 +665,21 @@
               <a href="https://x.com/rastreus" target="_blank" rel="noopener noreferrer">
                 <span class="name">X</span>
                 <span class="desc">@rastreus — formerly Twitter</span>
-                <span class="arr" aria-hidden="true">↗</span>
+                <span class="arr" aria-hidden="true">⇗</span>
               </a>
             </li>
             <li>
               <a href="https://github.com/rastreus" target="_blank" rel="noopener noreferrer">
                 <span class="name">GitHub</span>
                 <span class="desc">@rastreus — code &amp; repositories</span>
-                <span class="arr" aria-hidden="true">↗</span>
+                <span class="arr" aria-hidden="true">⇗</span>
               </a>
             </li>
             <li>
               <a href="https://rastreus.github.io/moosewear/" target="_blank" rel="noopener noreferrer">
                 <span class="name">Moosewear</span>
                 <span class="desc">Moose — a small corner of the web</span>
-                <span class="arr" aria-hidden="true">↗</span>
+                <span class="arr" aria-hidden="true">⇗</span>
               </a>
             </li>
           </ul>
@@ -663,13 +695,13 @@
               <a href="https://rastreus.github.io/moosewear/" target="_blank" rel="noopener noreferrer">
                 <span class="name">Moosewear</span>
                 <span class="desc">Moose, on the web</span>
-                <span class="arr" aria-hidden="true">↗</span>
+                <span class="arr" aria-hidden="true">⇗</span>
               </a>
             </li>
             <li>
               <a href="https://77smith-norm.github.io/norman-world/index.html" target="_blank" rel="noopener noreferrer">
                 <span class="name">Norman World</span>
-                <span class="arr" aria-hidden="true">↗</span>
+                <span class="arr" aria-hidden="true">⇗</span>
               </a>
             </li>
             <li>
@@ -690,14 +722,16 @@
           <p class="writing-note">Occasional posts, when there's something worth saying.</p>
           <p>They'll live here — no schedule, no noise.</p>
         </section>
-      </main>
+      </div>
+    </main>
 
+    <div class="wrap">
       <hr class="rule" />
 
       <footer>
         <figure class="roundel-feature">
           <img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" />
-          <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span> — earlier 1-bit emblem</figcaption>
+          <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
         </figure>
         <div class="foot-row">
           <span class="name">Russell Dillin</span>
@@ -760,11 +794,12 @@
         var isSkipped = false;
         var isPageVisible = !document.hidden;
 
+        var timerId = 0;
         var rafId = 0;
         var lastTick = 0;
-        var lastRender = 0;
         var phase = 1.65; // Curated calm opening frame (also used for reduced-motion)
-        var frameIntervalMs = 125; // Deliberate lo-fi ~8 fps cadence
+        var frameIntervalMs = 600; // Calm ~1.67 fps breathing tide cadence
+        var phaseSpeed = 0.14; // Slow tide drift rate (~53s dominant wave period)
 
         var width = 0;
         var height = 0;
@@ -806,7 +841,7 @@
           }
 
           // Coarse, blocky, pixely cell size tuned to viewport width, with whole unclipped blocks
-          var targetCssBlock = rect.width < 500 ? 10 : 12;
+          var targetCssBlock = rect.width < 500 ? 10 : rect.width < 900 ? 12 : 14;
           var pad = Math.round(targetCssBlock * 0.5 * dpr);
           block = Math.max(8, Math.round(targetCssBlock * dpr));
           cols = Math.max(16, Math.floor((width - pad * 2) / block));
@@ -895,6 +930,10 @@
         }
 
         function stopLoop() {
+          if (timerId) {
+            clearTimeout(timerId);
+            timerId = 0;
+          }
           if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = 0;
@@ -902,30 +941,32 @@
           lastTick = 0;
         }
 
+        function scheduleNext() {
+          if (!shouldRun() || timerId || rafId) return;
+          timerId = setTimeout(function () {
+            timerId = 0;
+            if (!shouldRun()) return;
+            rafId = requestAnimationFrame(tick);
+          }, frameIntervalMs);
+        }
+
         function tick(now) {
           rafId = 0;
           if (!shouldRun()) return;
 
-          if (!lastTick) {
-            lastTick = now;
-            lastRender = now;
-          }
-
-          var dt = Math.min((now - lastTick) / 1000, 0.25);
+          var dt = lastTick
+            ? Math.min((now - lastTick) / 1000, 1.0)
+            : frameIntervalMs / 1000;
           lastTick = now;
-          phase += dt * 0.55;
+          phase += dt * phaseSpeed;
+          drawFrame(phase);
 
-          if (now - lastRender >= frameIntervalMs) {
-            lastRender = now;
-            drawFrame(phase);
-          }
-
-          rafId = requestAnimationFrame(tick);
+          scheduleNext();
         }
 
         function syncLoop() {
           if (shouldRun()) {
-            if (!rafId) rafId = requestAnimationFrame(tick);
+            scheduleNext();
           } else {
             stopLoop();
           }
