@@ -79,7 +79,7 @@ Check both light and dark mode (toggle your OS appearance) and a narrow (~390px)
   <a href="https://example.com" target="_blank" rel="noopener noreferrer">
     <span class="name">Name</span>
     <span class="desc">Short description</span>
-    <span class="arr" aria-hidden="true">↗</span>
+    <span class="arr" aria-hidden="true">⇗</span>
   </a>
 </li>
 ```
