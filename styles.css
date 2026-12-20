@@ -310,11 +310,17 @@ a { color: inherit; }
 }
 
 /* ---------- Home Hero Landing ---------- */
+/* --chrome-h is the header plus the hairlines, so header + hero fill exactly
+   one viewport in each header layout (compact, touch, wrapped). */
+:root { --chrome-h: 4.25rem; }
+@media (pointer: coarse) { :root { --chrome-h: 4.625rem; } }
+@media (max-width: 360px) { :root { --chrome-h: 6.5rem; } }
+@media (max-width: 360px) and (pointer: coarse) { :root { --chrome-h: 7.375rem; } }
 .hero {
   border-bottom: 1px solid var(--line);
 }
 .hero-inner {
-  min-height: calc(100svh - 4.25rem);
+  min-height: calc(100svh - var(--chrome-h));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -322,7 +328,6 @@ a { color: inherit; }
 }
 @media (max-width: 360px) {
   .hero-inner {
-    min-height: calc(100svh - 6.75rem);
     padding-block: 1.5rem 2.25rem;
   }
 }
