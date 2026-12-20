@@ -4,7 +4,7 @@ Russell Dillin — software engineer. I make things, and this is where they live
 
 Live: https://rastreus.com/
 
-Four static HTML pages. Minimal text, no build step, no framework, no tracking, no cookies.
+Five static HTML pages (Home, Writings, Links, About, and a custom 404). Minimal text, no build step, no framework, no tracking, no cookies.
 
 - **Home** (`index.html`) — full-stage hero landing with the Bayer ordered dither canvas and statement
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
@@ -49,7 +49,7 @@ Every page carries:
 - The identical inline theme bootstrap right after `<meta name="color-scheme">` in `<head>` (FOUC prevention)
 - `<link rel="stylesheet" href="styles.css" />` and `<script src="theme.js" defer></script>`
 - Identical `<header class="site-header">` with `aria-current="page"` on the active link (or the brand link on `index.html`)
-- Identical `<footer>` with the Strata Roundel specimen plate, Licensing and "For machines & agents" disclosures, and the three-way Light / Auto / Dark theme radiogroup
+- Identical `<footer>` with the Strata Roundel specimen plate, a collapsible Licensing note, and the three-way Light / Auto / Dark theme radiogroup
 - Per-page `<title>`, `<meta name="description">`, canonical URL, Open Graph / Twitter metadata (sharing `og-image.png`), and JSON-LD
 
 Type: Cormorant Garamond (serif) + Manrope (sans), loaded from Google Fonts — the only external request.
@@ -112,7 +112,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 ### Update shared design or chrome
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens resolved via `light-dark()` with `prefers-color-scheme: dark` fallbacks). `dither.js` samples those tokens directly via `rastreus:themechange`.
-- If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages so chrome stays identical.
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all five HTML pages so chrome stays identical.
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
