@@ -1,0 +1,102 @@
+# AGENTS.md — rastreus.github.io
+
+Russell Dillin's personal website (rastreus.com). Plain semantic HTML, CSS, and
+vanilla JS — no framework, no build step, no dependencies. GitHub Pages serves
+`main` at the root. This file is the cold-start brief for any coding agent
+working here; `DESIGN.md` is the design authority and `README.md` is the
+human-facing maintainer guide. Read both before changing anything visual.
+
+## Commands
+
+- Preview: `python3 -m http.server 8000` from the repo root, then open
+  `http://localhost:8000`. (Opening files directly breaks root-absolute paths.)
+- There is no build, lint, or test suite. Verification is visual and manual —
+  see "Definition of done".
+- Deploy: merging to `main` is deploying. Pages republishes within ~2 minutes.
+
+## Map
+
+- `index.html` — hero landing. The dither plate + the owner's line; no sections.
+- `writing.html` — Writings index (no posts yet).
+- `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
+  Jpad "Coming later").
+- `about.html` — the "rastreus" stanza, then three bio lines. Both texts are
+  the owner's own words (see Content rules).
+- `404.html` — custom not-found page; uses root-absolute paths throughout
+  because Pages serves it at any depth.
+- `styles.css` — the one shared stylesheet; all design tokens live here.
+- `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
+- `dither.js` — the home hero's Bayer dither canvas. Home page only.
+- `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and
+  avatar (header, favicon, manifest, social metadata).
+- `roundel.svg`, `roundel-256/512/1024.png` — the Strata Roundel, an earlier
+  emblem preserved as a small framed plate in the footer. Not the logo.
+- `og-image.svg` / `og-image.png` — the designed 1200×630 link-preview card.
+- `site.webmanifest`, `sitemap.xml`, `robots.txt`, `humans.txt` — platform
+  and crawler companions.
+- `llms.txt`, `llms-full.txt` — agent-readable mirrors of the site's content.
+- `CNAME` — the custom domain (`rastreus.com`). Never edit or delete.
+
+## How it works
+
+- Every page carries the same header (avatar + wordmark + nav
+  **Writings · Links · About**) and the same slim footer (Roundel plate,
+  Licensing, theme toggle). There is no templating: a chrome change is the
+  same edit on every page, plus `404.html`.
+- Theming: each page has an inline `<head>` bootstrap that reads
+  `localStorage["color-scheme"]` (`light` / `dark`; absent = Auto, following
+  `prefers-color-scheme` live) and stamps a meta the CSS keys on. `theme.js`
+  owns the toggle and fires `rastreus:themechange`; `dither.js` listens and
+  re-samples the resolved tokens. Never hard-code a colour — always use the
+  `--bg / --ink / --line / --accent …` tokens in `styles.css`.
+- The 1-bit artwork (avatar, Roundel) is black on white; in dark mode it
+  sits on a plate and inverts via `--plate-filter`. Keep that treatment.
+
+## Content rules — these are the owner's words, not copy to revise
+
+- The home line, verbatim, is the site's h1:
+  "Russell Dillin — software engineer. I make things, and this is where they live."
+- The About stanza and the three bio lines are verbatim owner text. Do not
+  reword, re-punctuate, or "improve" them. If a task seems to require it,
+  stop and surface it instead.
+- Add no personal information beyond what the pages already carry: no
+  location, no biography, no family, no contact details.
+- The link inventory is fixed (Links page). New links, projects, or posts
+  are added only at the owner's direction, in the established list treatment.
+- External-link arrows are the text character ⇗ (U+21D7). No emoji anywhere
+  on the site. No icon fonts, no stock icons.
+
+## Sync rule
+
+`llms.txt` claims to index the site and `llms-full.txt` claims to carry its
+complete visible content. Any change to visible page content, page titles, or
+the nav must update both files (and `sitemap.xml` / `humans.txt` when they
+describe it) **in the same commit**. Content drift in these files has already
+happened once and was only caught by audit.
+
+## Git workflow
+
+- Small, topical commits on `main`; one concern per commit.
+- Commit messages: short imperative summary ("Add…", "Move…", "Sync…").
+- Author identity is the repo owner's, never an agent's.
+- DNS lives at Porkbun, outside this repo. Code sessions never touch DNS,
+  the registrar, or `CNAME`.
+
+## Boundaries
+
+- Never: edit `CNAME`; alter the artwork files (`avatar.*`, `roundel.*`,
+  `og-image.*`) — they are finished pieces, regenerated only on the owner's
+  explicit direction; add analytics, tracking, or third-party scripts; add a
+  build step or dependency without the owner's direction.
+- Licences: code MIT (`LICENSE`), written content CC BY 4.0
+  (`LICENSE-CONTENT.md`). New files inherit that split.
+
+## Definition of done
+
+- Headless-browser pass on every changed page at 1440px and 390px, in light
+  and dark: no horizontal overflow, no console errors, theme toggle works,
+  and the persisted theme survives navigation to another page.
+- `prefers-reduced-motion` respected: the dither renders a still frame.
+- Screenshots of changed pages actually viewed, not just captured.
+- The sync rule above satisfied; `git status` clean; final report quotes any
+  changed visible text verbatim.
