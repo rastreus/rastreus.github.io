@@ -377,6 +377,8 @@ h1:focus-visible {
   cursor: pointer;
   border-radius: 3px;
 }
+/* Until dither.js reveals it: hold the space, show no dead control */
+.dither-toggle[hidden] { visibility: hidden; }
 .dither-toggle:hover, .dither-toggle:focus-visible {
   color: var(--ink);
   background-color: var(--bg-soft);
@@ -603,6 +605,10 @@ footer details a { color: var(--ink-soft); }
   margin-top: 0.375rem;
   padding-top: 0.875rem;
   border-top: 1px solid var(--line);
+}
+/* The switch needs theme.js; without scripting the page simply follows the OS */
+@media (scripting: none) {
+  .foot-theme { display: none; }
 }
 .theme-label {
   font-size: 0.6875rem;
