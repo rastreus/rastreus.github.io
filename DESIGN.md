@@ -103,6 +103,8 @@ a startup landing page, it does not belong here.
   semibold (400–600), tight leading; lining tabular numerals on the 404.
 - **Manrope** (sans) carries everything functional: nav, list descriptions,
   labels, footer. Labels are small, semibold (600), uppercase, widely tracked.
+  One exception: the label over the About stanza is the owner's handle, so it
+  keeps its lowercase — "rastreus".
 - Type size is rank: one scale, few steps. Never introduce a third typeface,
   and never set body copy in the serif or headings in the sans.
 
