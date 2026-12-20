@@ -111,7 +111,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 
 ### Update shared design or chrome
 
-- Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens resolved via `light-dark()` with `prefers-color-scheme: dark` fallbacks). `dither.js` samples those tokens directly via `rastreus:themechange`.
+- Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
 - If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages so chrome stays identical.
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 

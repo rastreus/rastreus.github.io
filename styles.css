@@ -56,6 +56,8 @@
   --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+/* Dark applies twice: Auto under a dark OS, and an explicit Dark choice.
+   Keep the two token lists identical. */
 @media (prefers-color-scheme: dark) {
   :root {
     --color-scheme: dark;
@@ -94,24 +96,6 @@
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
   --color-scheme: light;
-  --plate-bg: var(--plate-bg-light);
-  --plate-filter: var(--plate-filter-light);
-  --swatch-frame: var(--swatch-frame-light);
-}
-@supports (color: light-dark(white, black)) {
-  :root {
-    --bg: light-dark(var(--bg-light), var(--bg-dark));
-    --bg-soft: light-dark(var(--bg-soft-light), var(--bg-soft-dark));
-    --ink: light-dark(var(--ink-light), var(--ink-dark));
-    --ink-soft: light-dark(var(--ink-soft-light), var(--ink-soft-dark));
-    --ink-faint: light-dark(var(--ink-faint-light), var(--ink-faint-dark));
-    --line: light-dark(var(--line-light), var(--line-dark));
-    --accent: light-dark(var(--accent-light), var(--accent-dark));
-    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
-    --selection: light-dark(var(--selection-light), var(--selection-dark));
-    --plate-bg: light-dark(var(--plate-bg-light), var(--plate-bg-dark));
-    --swatch-frame: light-dark(var(--swatch-frame-light), var(--swatch-frame-dark));
-  }
 }
 
 /* ---------- Base ---------- */
