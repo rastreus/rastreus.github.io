@@ -12,7 +12,9 @@
   STRUCTURE (this file is the whole site — no build step, no framework):
     <head>   SEO + social meta, JSON-LD, and all CSS (custom properties
              in :root; dark scheme via prefers-color-scheme).
-    <header> Handle + section nav (#links, #projects, #writing).
+    <header class="site-header">  Full-width banner bar: round Strata
+             Roundel avatar + wordmark + section nav (#links, #projects,
+             #writing). Reuse this block on any future page.
     .hero    Signature lo-fi Bayer dither canvas + verbatim statement.
     #links   External profiles.  ┐ Both use <ul class="links">:
     #projects Projects.           ┘ copy an <li> to add a row.
@@ -62,6 +64,11 @@
     <meta property="og:title" content="Russell Dillin — rastreus.com" />
     <meta property="og:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://rastreus.github.io/avatar-1024.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="rastreus avatar — Strata Roundel, a 1-bit monochrome circular emblem" />
     <meta property="profile:first_name" content="Russell" />
     <meta property="profile:last_name" content="Dillin" />
     <meta property="profile:username" content="rastreus" />
@@ -72,6 +79,8 @@
     <meta name="twitter:creator" content="@rastreus" />
     <meta name="twitter:title" content="Russell Dillin — rastreus.com" />
     <meta name="twitter:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+    <meta name="twitter:image" content="https://rastreus.github.io/avatar-1024.png" />
+    <meta name="twitter:image:alt" content="rastreus avatar — Strata Roundel, a 1-bit monochrome circular emblem" />
 
     <!-- Theme + discovery: sitemap, and the llms.txt index for AI agents,
          served from the site root at /sitemap.xml and /llms.txt. -->
@@ -99,6 +108,7 @@
           "name": "Russell Dillin",
           "alternateName": "rastreus",
           "url": "https://rastreus.com/",
+          "image": "https://rastreus.github.io/avatar-1024.png",
           "jobTitle": "Software Engineer",
           "description": "Russell Dillin — software engineer. I make things, and this is where they live.",
           "sameAs": [
@@ -120,7 +130,10 @@
     }
     </script>
 
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="avatar.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="avatar-256.png" type="image/png" sizes="256x256" />
+    <link rel="icon" href="avatar-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" sizes="256x256" href="avatar-256.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -250,29 +263,61 @@
         padding: 0 1.5rem;
       }
 
-      /* ---------- Top line ---------- */
-      .top {
+      /* ---------- Site header / banner bar (reusable across pages) ---------- */
+      .site-header {
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .site-header-inner {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 1.75rem 0;
+        padding-top: 0.875rem;
+        padding-bottom: 0.875rem;
       }
-      .handle {
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-height: 2.375rem;
+        text-decoration: none;
+        color: var(--ink-soft);
+        flex-shrink: 0;
+        border-radius: 999px;
+        padding-right: 0.25rem;
+        transition: color 160ms ease;
+      }
+      .brand:hover, .brand:focus-visible { color: var(--ink); }
+      .brand-avatar {
+        display: block;
+        width: 2.375rem;
+        height: 2.375rem;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #fff;
+        border: 1px solid var(--line);
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
+        flex-shrink: 0;
+        transition: border-color 160ms ease;
+      }
+      .brand:hover .brand-avatar, .brand:focus-visible .brand-avatar {
+        border-color: var(--ink-faint);
+      }
+      @media (forced-colors: active) {
+        .brand-avatar { border-color: CanvasText; }
+      }
+      .brand-name {
         font-family: var(--serif);
         font-style: italic;
         font-size: 1.25rem;
         font-weight: 500;
-        color: var(--ink-soft);
-        text-decoration: none;
-        min-height: 2.25rem;
-        display: inline-flex;
-        align-items: center;
-        transition: color 160ms ease;
+        line-height: 1;
+        letter-spacing: -0.01em;
       }
-      .handle:hover, .handle:focus-visible { color: var(--ink); }
-      nav { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
-      nav a {
+      .site-nav { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; margin-right: -0.75rem; }
+      .site-nav a {
         font-size: 0.8125rem;
         font-weight: 600;
         letter-spacing: 0.04em;
@@ -285,13 +330,20 @@
         border-radius: 999px;
         transition: color 160ms ease, background-color 160ms ease;
       }
-      nav a:hover, nav a:focus-visible { color: var(--ink); background-color: var(--bg-soft); }
+      .site-nav a:hover, .site-nav a:focus-visible { color: var(--ink); background-color: var(--bg-soft); }
       @media (max-width: 560px) {
-        .top { flex-direction: column; align-items: flex-start; gap: 0.25rem; padding-bottom: 1rem; }
-        nav { justify-content: flex-start; margin-left: -0.75rem; }
+        .site-header-inner {
+          flex-wrap: wrap;
+          gap: 0.375rem 0.75rem;
+          padding-top: 0.75rem;
+          padding-bottom: 0.625rem;
+        }
+      }
+      @media (max-width: 360px) {
+        .site-nav { justify-content: flex-start; margin-left: -0.75rem; margin-right: 0; }
       }
       @media (pointer: coarse) {
-        .handle, nav a, footer summary, .dither-toggle { min-height: 2.75rem; }
+        .brand, .site-nav a, footer summary, .dither-toggle { min-height: 2.75rem; }
       }
 
       /* ---------- Hero ---------- */
@@ -509,17 +561,22 @@
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <div class="wrap">
-      <!-- ===== Header: handle + nav ===== -->
-      <header class="top">
-        <a class="handle" href="#top" aria-label="rastreus — back to top">rastreus</a>
-        <nav aria-label="Site">
+    <!-- ===== Header / banner bar: reusable across every page ===== -->
+    <header class="site-header">
+      <div class="wrap site-header-inner">
+        <a class="brand" href="#top" aria-label="rastreus — back to top">
+          <img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" />
+          <span class="brand-name">rastreus</span>
+        </a>
+        <nav class="site-nav" aria-label="Site">
           <a href="#links">Links</a>
           <a href="#projects">Projects</a>
           <a href="#writing">Writing</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
+    <div class="wrap">
       <main id="top">
         <!-- ===== Hero ===== -->
         <div class="hero">
