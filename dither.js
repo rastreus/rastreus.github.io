@@ -29,7 +29,8 @@
   var timerId = 0;
   var rafId = 0;
   var lastTick = 0;
-  var phase = 1.65; // Curated calm opening frame (also used for reduced-motion)
+  var stillPhase = 1.65; // Curated calm opening frame, also the reduced-motion still
+  var phase = stillPhase;
   var frameIntervalMs = 600; // Calm ~1.67 fps breathing tide cadence
   var phaseSpeed = 0.14; // Slow tide drift rate (~53s dominant wave period)
 
@@ -66,7 +67,9 @@
   function updateToggleLabel() {
     if (!toggle) return;
     toggle.hidden = false;
-    toggle.textContent = userPaused ? 'Play' : 'Pause';
+    var label = userPaused ? 'Play' : 'Pause';
+    toggle.textContent = label;
+    toggle.setAttribute('aria-label', label + ' animation');
   }
 
   function measure() {
@@ -271,6 +274,7 @@
       updateToggleLabel();
       if (isReduced) {
         stopLoop();
+        phase = stillPhase;
         drawFrame(phase);
       } else {
         syncLoop();
