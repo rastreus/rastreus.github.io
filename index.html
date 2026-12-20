@@ -53,6 +53,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color-light" media="(prefers-color-scheme: light)" content="#fcfcfa" />
+    <meta name="theme-color" id="theme-color-dark" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      (function () {
+        var mode = 'auto';
+        try {
+          var saved = localStorage.getItem('color-scheme');
+          if (saved === 'light' || saved === 'dark') mode = saved;
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = mode === 'auto' ? 'light dark' : mode;
+        var lightTc = document.getElementById('theme-color-light');
+        var darkTc = document.getElementById('theme-color-dark');
+        if (lightTc) lightTc.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+        if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
+      })();
+    </script>
     <title>Russell Dillin — rastreus.com</title>
     <meta name="description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
     <meta name="author" content="Russell Dillin" />
@@ -84,10 +101,8 @@
     <meta name="twitter:image" content="https://rastreus.github.io/og-image.png" />
     <meta name="twitter:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
 
-    <!-- Theme + discovery: sitemap, and the llms.txt index for AI agents,
+    <!-- Discovery: sitemap, and the llms.txt index for AI agents,
          served from the site root at /sitemap.xml and /llms.txt. -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfa" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111210" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt — index for AI agents" href="llms.txt" />
 
@@ -143,6 +158,7 @@
       /* ---------- Tokens ---------- */
       :root {
         color-scheme: light dark;
+        --color-scheme: light;
 
         --bg-light: #fcfcfa;
         --bg-soft-light: #f3f2ee;
@@ -153,16 +169,20 @@
         --accent-light: #7a3b1e;
         --accent-soft-light: #f0e6dd;
         --selection-light: #e9dcc8;
+        --plate-bg-light: #ffffff;
+        --plate-filter-light: none;
 
-        --bg-dark: #111210;
-        --bg-soft-dark: #191a18;
-        --ink-dark: #ecebe4;
-        --ink-soft-dark: #a9a89e;
-        --ink-faint-dark: #8a897f;
-        --line-dark: #2a2b27;
-        --accent-dark: #d29a6b;
-        --accent-soft-dark: #2a221a;
-        --selection-dark: #3d3423;
+        --bg-dark: #000000;
+        --bg-soft-dark: #0e0e0c;
+        --ink-dark: #f0efe9;
+        --ink-soft-dark: #b3b1a6;
+        --ink-faint-dark: #8f8d82;
+        --line-dark: #242420;
+        --accent-dark: #d89b6a;
+        --accent-soft-dark: #211710;
+        --selection-dark: #3a2d1d;
+        --plate-bg-dark: #000000;
+        --plate-filter-dark: invert(1) brightness(0.94);
 
         --bg: var(--bg-light);
         --bg-soft: var(--bg-soft-light);
@@ -173,12 +193,17 @@
         --accent: var(--accent-light);
         --accent-soft: var(--accent-soft-light);
         --selection: var(--selection-light);
+        --plate-bg: var(--plate-bg-light);
+        --plate-filter: var(--plate-filter-light);
 
         --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
         --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
+          --color-scheme: dark;
+        }
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
           --bg: var(--bg-dark);
           --bg-soft: var(--bg-soft-dark);
           --ink: var(--ink-dark);
@@ -188,7 +213,30 @@
           --accent: var(--accent-dark);
           --accent-soft: var(--accent-soft-dark);
           --selection: var(--selection-dark);
+          --plate-bg: var(--plate-bg-dark);
+          --plate-filter: var(--plate-filter-dark);
         }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+        --color-scheme: dark;
+        --bg: var(--bg-dark);
+        --bg-soft: var(--bg-soft-dark);
+        --ink: var(--ink-dark);
+        --ink-soft: var(--ink-soft-dark);
+        --ink-faint: var(--ink-faint-dark);
+        --line: var(--line-dark);
+        --accent: var(--accent-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --selection: var(--selection-dark);
+        --plate-bg: var(--plate-bg-dark);
+        --plate-filter: var(--plate-filter-dark);
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+        --color-scheme: light;
+        --plate-bg: var(--plate-bg-light);
+        --plate-filter: var(--plate-filter-light);
       }
       @supports (color: light-dark(white, black)) {
         :root {
@@ -201,6 +249,7 @@
           --accent: light-dark(var(--accent-light), var(--accent-dark));
           --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
           --selection: light-dark(var(--selection-light), var(--selection-dark));
+          --plate-bg: light-dark(var(--plate-bg-light), var(--plate-bg-dark));
         }
       }
 
@@ -223,6 +272,18 @@
         overflow-wrap: break-word;
         -webkit-font-smoothing: antialiased;
         padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body,
+        .site-header,
+        .hero,
+        .rule,
+        .links li,
+        .dither-plate,
+        .brand-avatar-frame,
+        .roundel-frame {
+          transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+        }
       }
       ::selection { background: var(--selection); }
       a { color: inherit; }
@@ -296,24 +357,31 @@
         transition: color 160ms ease;
       }
       .brand:hover, .brand:focus-visible { color: var(--ink); }
-      .brand-avatar {
+      .brand-avatar-frame {
         display: block;
         width: 2.375rem;
         height: 2.375rem;
         border-radius: 50%;
-        object-fit: cover;
-        background: #fff;
+        overflow: hidden;
+        background: var(--plate-bg);
         border: 1px solid var(--line);
+        flex-shrink: 0;
+      }
+      .brand-avatar {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
         image-rendering: crisp-edges;
         image-rendering: pixelated;
-        flex-shrink: 0;
-        transition: border-color 160ms ease;
+        filter: var(--plate-filter);
       }
-      .brand:hover .brand-avatar, .brand:focus-visible .brand-avatar {
+      .brand:hover .brand-avatar-frame, .brand:focus-visible .brand-avatar-frame {
         border-color: var(--ink-faint);
       }
       @media (forced-colors: active) {
-        .brand-avatar { border-color: CanvasText; }
+        .brand-avatar-frame { border-color: CanvasText; background: #fff; }
+        .brand-avatar { filter: none; }
       }
       .brand-name {
         font-family: var(--serif);
@@ -568,20 +636,28 @@
         gap: 0.875rem;
         margin: 0 0 1.75rem;
       }
-      .roundel-plate {
+      .roundel-frame {
         display: block;
         width: 4.5rem;
         height: 4.5rem;
         flex-shrink: 0;
         border: 1px solid var(--line);
         border-radius: 2px;
-        background: #fff;
+        background: var(--plate-bg);
         padding: 0.25rem;
+        overflow: hidden;
+      }
+      .roundel-plate {
+        display: block;
+        width: 100%;
+        height: 100%;
         image-rendering: crisp-edges;
         image-rendering: pixelated;
+        filter: var(--plate-filter);
       }
       @media (forced-colors: active) {
-        .roundel-plate { border-color: CanvasText; }
+        .roundel-frame { border-color: CanvasText; background: #fff; }
+        .roundel-plate { filter: none; }
       }
       .roundel-caption {
         font-size: 0.8125rem;
@@ -629,7 +705,7 @@
     <header class="site-header">
       <div class="wrap-wide site-header-inner">
         <a class="brand" href="#top" aria-label="rastreus — back to top">
-          <img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" />
+          <span class="brand-avatar-frame"><img class="brand-avatar" src="avatar-256.png" alt="" width="38" height="38" decoding="async" /></span>
           <span class="brand-name">rastreus</span>
         </a>
         <nav class="site-nav" aria-label="Site">
@@ -730,7 +806,7 @@
 
       <footer>
         <figure class="roundel-feature">
-          <img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" />
+          <span class="roundel-frame"><img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="72" height="72" loading="lazy" decoding="async" /></span>
           <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
         </figure>
         <div class="foot-row">
@@ -811,15 +887,24 @@
         var offsetY = 0;
         var colors = { bg: '#fcfcfa', ink: '#161613', accent: '#7a3b1e' };
 
+        var colorProbe = null;
+        function readTokenColor(prop, fallback) {
+          if (!colorProbe) {
+            colorProbe = document.createElement('span');
+            colorProbe.setAttribute('aria-hidden', 'true');
+            colorProbe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;transition:none';
+            (document.body || document.documentElement).appendChild(colorProbe);
+          }
+          colorProbe.style.color = 'var(' + prop + ')';
+          var resolved = getComputedStyle(colorProbe).color;
+          return resolved && resolved !== 'rgba(0, 0, 0, 0)' ? resolved : fallback;
+        }
+
         function readColors() {
-          var s = getComputedStyle(document.documentElement);
-          var suffix = darkQuery && darkQuery.matches ? '-dark' : '-light';
-          var bg = s.getPropertyValue('--bg' + suffix).trim();
-          var ink = s.getPropertyValue('--ink' + suffix).trim();
-          var accent = s.getPropertyValue('--accent' + suffix).trim();
-          if (bg) colors.bg = bg;
-          if (ink) colors.ink = ink;
-          if (accent) colors.accent = accent;
+          var isDark = getComputedStyle(document.documentElement).getPropertyValue('--color-scheme').trim() === 'dark';
+          colors.bg = readTokenColor('--bg', isDark ? '#000000' : '#fcfcfa');
+          colors.ink = readTokenColor('--ink', isDark ? '#f0efe9' : '#161613');
+          colors.accent = readTokenColor('--accent', isDark ? '#d89b6a' : '#7a3b1e');
         }
 
         function updateToggleLabel() {
