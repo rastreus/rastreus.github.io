@@ -1,0 +1,131 @@
+/* rastreus.com — shared footer year and three-way color-scheme control */
+(function () {
+  var y = document.getElementById('year');
+  if (y) y.textContent = String(new Date().getFullYear());
+
+  var darkQuery = window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+  var themeMeta = document.querySelector('meta[name="color-scheme"]');
+  var lightThemeColor = document.getElementById('theme-color-light');
+  var darkThemeColor = document.getElementById('theme-color-dark');
+  var themeButtons = Array.prototype.slice.call(
+    document.querySelectorAll('[data-theme-value]')
+  );
+  var currentThemeMode = 'auto';
+
+  function readStoredTheme() {
+    try {
+      var saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch (e) {}
+    return 'auto';
+  }
+
+  function syncThemeColorMeta(mode) {
+    if (lightThemeColor) {
+      lightThemeColor.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+    }
+    if (darkThemeColor) {
+      darkThemeColor.content = mode === 'light' ? '#fcfcfa' : '#000000';
+    }
+  }
+
+  function syncThemeUI(mode) {
+    var osIsDark = Boolean(darkQuery && darkQuery.matches);
+    for (var i = 0; i < themeButtons.length; i++) {
+      var btn = themeButtons[i];
+      var val = btn.getAttribute('data-theme-value');
+      var active = val === mode;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      btn.tabIndex = active ? 0 : -1;
+      if (val === 'auto') {
+        btn.setAttribute(
+          'aria-label',
+          'Auto (currently ' + (osIsDark ? 'dark' : 'light') + ')'
+        );
+      }
+    }
+  }
+
+  function notifyThemeChange() {
+    try {
+      document.dispatchEvent(new Event('rastreus:themechange'));
+    } catch (e) {}
+  }
+
+  function applyTheme(mode, persist) {
+    currentThemeMode = mode === 'light' || mode === 'dark' ? mode : 'auto';
+    if (themeMeta) {
+      themeMeta.content = currentThemeMode === 'auto' ? 'light dark' : currentThemeMode;
+    }
+    syncThemeColorMeta(currentThemeMode);
+    syncThemeUI(currentThemeMode);
+    if (persist) {
+      try {
+        if (currentThemeMode === 'auto') {
+          localStorage.removeItem('color-scheme');
+        } else {
+          localStorage.setItem('color-scheme', currentThemeMode);
+        }
+      } catch (e) {}
+    }
+    notifyThemeChange();
+  }
+
+  currentThemeMode = readStoredTheme();
+  syncThemeColorMeta(currentThemeMode);
+  syncThemeUI(currentThemeMode);
+
+  if (themeButtons.length > 0) {
+    var moveThemeSelection = function (index, focusBtn) {
+      var len = themeButtons.length;
+      var next = ((index % len) + len) % len;
+      var target = themeButtons[next];
+      applyTheme(target.getAttribute('data-theme-value'), true);
+      if (focusBtn) target.focus();
+    };
+
+    for (var ti = 0; ti < themeButtons.length; ti++) {
+      (function (idx, btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(btn.getAttribute('data-theme-value'), true);
+        });
+        btn.addEventListener('keydown', function (e) {
+          var key = e.key;
+          if (key === 'ArrowRight' || key === 'ArrowDown') {
+            e.preventDefault();
+            moveThemeSelection(idx + 1, true);
+          } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+            e.preventDefault();
+            moveThemeSelection(idx - 1, true);
+          } else if (key === 'Home') {
+            e.preventDefault();
+            moveThemeSelection(0, true);
+          } else if (key === 'End') {
+            e.preventDefault();
+            moveThemeSelection(themeButtons.length - 1, true);
+          }
+        });
+      })(ti, themeButtons[ti]);
+    }
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'color-scheme' || e.key === null) {
+      applyTheme(readStoredTheme(), false);
+    }
+  });
+
+  if (darkQuery) {
+    var onSystemChange = function () {
+      syncThemeUI(currentThemeMode);
+      notifyThemeChange();
+    };
+    if (darkQuery.addEventListener) {
+      darkQuery.addEventListener('change', onSystemChange);
+    } else if (darkQuery.addListener) {
+      darkQuery.addListener(onSystemChange);
+    }
+  }
+})();
