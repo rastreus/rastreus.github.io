@@ -145,6 +145,11 @@ a { color: inherit; }
   outline-offset: 3px;
   border-radius: 3px;
 }
+/* Skip-link target: the h1 on every page */
+h1:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
 @media (forced-colors: active) {
   :where(a:any-link, button, summary):focus-visible {
     outline: 2px solid Highlight;
@@ -439,10 +444,6 @@ a { color: inherit; }
   margin: 0;
   color: var(--ink);
 }
-.page-head h1:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
-}
 
 .list-group + .list-group {
   margin-top: clamp(2.5rem, 5dvh, 3.25rem);
@@ -731,10 +732,6 @@ footer details a { color: var(--ink-soft); }
   letter-spacing: -0.04em;
   color: var(--ink);
   margin: 0;
-}
-.not-found-code:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
 }
 .not-found-line {
   font-family: var(--serif);
