@@ -20,22 +20,34 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 - Moosewear — Moose, on the web — https://rastreus.github.io/moosewear/
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
-- Jpad — will link here when it exists — coming later
+- Jpad — Will link here when it exists — Coming later
 
 ## About (`https://rastreus.com/about.html`)
 
-I work as a software engineer.
+### rastreus
 
-I graduated from Harding University with a bachelor’s in Computer Science.
+No one handed it down.
+No dictionary claims it.
+It came empty — a handle to grab,
+a blank slate I filled in myself,
+one word holding every shifting plank:
+the name I chose, and keep choosing.
 
-I minored in Bible & Religion.
+Software engineer by profession.
 
-## Writing (`https://rastreus.com/writing.html`)
+A Computer Science degree from Harding University.
+
+Bible & Religion alongside it.
+
+## Writings (`https://rastreus.com/writing.html`)
 
 Occasional posts, when there’s something worth saying.
 
 ## Licensing
 
 The code for this site is licensed under the MIT License — use it, fork it, learn from it. The written content — posts and prose — is licensed under Creative Commons Attribution 4.0 (CC BY 4.0): share and adapt it with credit to Russell Dillin.
+
+- LICENSE — MIT, for the code — https://rastreus.com/LICENSE
+- LICENSE-CONTENT.md — CC BY 4.0, for the writing — https://rastreus.com/LICENSE-CONTENT.md
 
 © 2026 Russell Dillin · rastreus.com

@@ -8,8 +8,8 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with the generative Bayer ordered dither canvas and Russell's statement
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [About](https://rastreus.com/about.html): Brief plain biography
-- [Writing](https://rastreus.com/writing.html): Occasional posts (none published yet)
+- [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
+- [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
 ## About
 
@@ -35,9 +35,9 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Norman World](https://77smith-norm.github.io/norman-world/index.html): Norman World — live
 - Jpad: Will link here when it exists — coming later
 
-## Writing
+## Writings
 
-- [Writing — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
+- [Writings — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
 
 ## Repository docs
 
@@ -47,7 +47,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 ## For agents maintaining this site
 
-- Read the README first. Four static HTML pages (`index.html`, `links.html`, `about.html`, `writing.html`) share `styles.css`, `theme.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden).
+- Read the README first. Four static HTML pages (`index.html`, `links.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden).
 - Machine-readable companions live at the root: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
 - To add a link or project: copy an `<li>` inside the appropriate `<ul class="links">` in `links.html`, and mirror the change in `llms.txt` and `llms-full.txt`.
 - To publish Jpad: replace its `<div class="row is-soon">` placeholder in `links.html` with an `<a>` row, remove the "Coming later" pill, and update `llms.txt` / `llms-full.txt`.
