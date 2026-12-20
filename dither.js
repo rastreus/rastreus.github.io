@@ -66,7 +66,9 @@
   function updateToggleLabel() {
     if (!toggle) return;
     toggle.hidden = false;
-    toggle.textContent = userPaused ? 'Play' : 'Pause';
+    var label = userPaused ? 'Play' : 'Pause';
+    toggle.textContent = label;
+    toggle.setAttribute('aria-label', label + ' animation');
   }
 
   function measure() {
