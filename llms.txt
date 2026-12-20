@@ -10,6 +10,7 @@ A minimal index of his links, projects, and occasional writing. This file follow
 - Handle: rastreus
 - Role: Software engineer
 - Avatar: Mola Strata — 1-bit 64×64 Game Boy-era creature sprite at `/avatar.svg` (PNGs at `/avatar-256.png`, `/avatar-512.png`, `/avatar-1024.png`); earlier Strata Roundel emblem preserved in the footer at `/roundel.svg` (`/roundel-256.png`, `/roundel-512.png`, `/roundel-1024.png`)
+- Link preview card: Designed 1200×630 Open Graph / Twitter card at `/og-image.svg` and `/og-image.png`
 - Site: https://rastreus.com/
 - License: Code MIT; written content CC BY 4.0, credit Russell Dillin
 
