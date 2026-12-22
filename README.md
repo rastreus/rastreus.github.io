@@ -29,7 +29,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
 ├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
-├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, swipe, addresses, the board
+├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, swipe, notes, strata ruler, the board and kin
 ├── creature-*.svg      # Sixty-two gallery creatures (128x128 1-bit SVG masters)
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)

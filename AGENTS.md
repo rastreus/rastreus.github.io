@@ -31,9 +31,10 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
 - `blink.js` — the creatures blink, on every page. Holds the eye positions.
 - `dither.js` — the home hero's Bayer dither canvas. Home page only.
-- `gallery.js` — the gallery lightbox: zoom, pan, swipe, keyboard, piece
-  addresses, and the two steps back (the 8×8 board, then Mola Strata made of the set).
-  Gallery only.
+- `gallery.js` — the gallery lightbox: zoom, pan, swipe, pinch detent, specimen
+  notes, strata thumb ruler, keyboard shortcuts, piece addresses, and the two steps
+  back (the 8×8 board, then Mola Strata made of the set with XOR constellations and
+  a specimen loupe). Gallery only.
 - `creature-*.svg` — sixty-two 128×128 1-bit creatures, kin to Mola Strata. The SVG is
   the master: one path line per pixel row.
 - `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and

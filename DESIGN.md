@@ -154,19 +154,25 @@ a startup landing page, it does not belong here.
 - **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
   frame, top-left, beside the italic serif wordmark "rastreus"; nav right:
   **Writings · Links · Gallery · About**. The current page takes a quiet terracotta
-  underline (`aria-current="page"`). Up to 560px the
+  underline (`aria-current="page"`); tapping it while scrolled returns quietly to
+  the top. Up to 560px the
   links leave the header for a hairline-topped bar along the bottom edge, in reach of
   a thumb and always there; the hero still fills exactly what is left above it.
 - **Hero dither plate** — a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
-  the wave peaks. It animates at a calm ~600ms frame interval — a breathing
+  the wave peaks. Its phase tracks wall-clock time so the tide continues across
+  visits; it animates at a calm ~600ms frame interval — a breathing
   tide with a ~53s dominant period — pauses off-screen and when the tab is
   hidden, offers a Pause/Play control, and renders one curated still frame
   under `prefers-reduced-motion`. It answers a touch: a tap spreads one ring through
-  the blocks and is gone in 2.6s, and a mouse leaves a faint wake; the tide's own pace
-  never changes. And it is lived in: after 24 seconds of watching, Mola Strata swims
-  through from the right, one block a frame, each of her 64 pixels one block of the
-  tide, and shuts her eye once in passing; then not again for three and a half minutes.
+  the blocks and is gone in 2.6s, pressing and holding gathers the tide into a quiet
+  well before releasing a deeper embered crest, and a mouse leaves a faint wake; the
+  tide's own pace never changes. And it is lived in: after 24 seconds of watching
+  (or 14 if you visited a creature in the gallery during the current tab session,
+  which arrives first and alternates with her), Mola Strata swims through from the
+  right, one block a frame, scaled to fit whole with clear water above and below on
+  every screen, and shuts her real eye once in passing or when tapped (leaving a
+  ring with rare terracotta embers); then not again for three and a half minutes.
   Nothing announces her. Its colours are sampled from the theme
   tokens and redrawn on theme change.
 - **The entity** — Mola Strata: a 64×64 1-bit sunfish-spirit (sail crest,
@@ -183,8 +189,11 @@ a startup landing page, it does not belong here.
 - **Gallery** — the pieces in framed square plates on the wide stage, two across
   from 720px; Mola Strata and the Roundel first. Below 720px they fall into measures
   of eight (one large, two pairs, one large, one pair), so a phone gets a rhythm and
-  not one long column. A name in the italic
-  serif is the only caption. Art is sized by `round()` to `--art-step`, so every
+  not one long column. A quiet rail of eight 1-bit squares along the right edge
+  marks the eight strata: click to jump, hover to peek, or drag with a thumb to
+  scrub across all sixty-four. A name in the italic
+  serif is the only caption. Art is sized by `round()` to `--art-step` (floored to
+  keep paired phone tiles visible on 1× screens), so every
   source pixel covers the same whole number of device pixels at any width.
 - **Creatures** — `creature-*.svg`, sixty-two 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
@@ -221,24 +230,31 @@ a startup landing page, it does not belong here.
   One accepted exception (the owner, 2026-12-21): Nautilus Cairn and Corvus Flint sit
   within all three of each other and stay; the measures are a guardrail, the pieces unmistakable.
 - **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
-  its name, and a row of 7×7 pixel glyphs (previous, next, zoom, close). `1×` is
-  the largest whole-pixel size that fits; it zooms to 6×. Click for detail, drag or
+  its name, and a row of 7×7 pixel glyphs (specimen note, previous, next, zoom,
+  close). The note drawer reveals each piece's index, ink coverage, and field
+  description (from its alt text) without adding copy to the gallery grid. `1×` is
+  the largest whole-pixel size that fits; it zooms to 6×, and the scale readout
+  itself steps between whole piece, `1/8×`, and `1/64×`. Click for detail, drag or
   scroll to pan, click beside the piece or press Esc to close. A finger works the
   dissolve itself: a sideways drag brings the neighbour in under it and can be taken
-  back; pulling down dissolves the piece to paper and closes; two fingers zoom. On
-  phones the bar is two rows: the name and close, then previous and next in the
-  bottom corners with zoom between them. An open piece has an address
-  (`gallery.html#nautilus-cairn`), and Back closes it.
+  back; pulling down dissolves the piece to paper and closes; two fingers zoom (one
+  pinch stops at whole-piece scale). On phones the bar is two rows: the name, note,
+  and close, then previous and next in the bottom corners with zoom between them. An
+  open piece has an address (`gallery.html#nautilus-cairn`), and Back closes it.
 - **The board** — sixty-four pieces are eight rows of eight. Zooming out past `1×`
   steps back to the whole set as one plate, `1/8×`, with a terracotta frame on the
-  piece you came from; moving over it says each name, choosing one brings it forward.
+  piece you came from; moving over or scrubbing across it says each name, choosing
+  one brings it forward.
   The glyph beside the page title (sixteen dots on a 7×7 grid) opens it directly.
   A cell is always the piece at 1, ½, or ¼ of its pixels, never in between.
 - **The kin** — one step further back, `1/64×`, the set becomes Mola Strata. She is
   64 pixels square and there are sixty-four pieces, so every pixel of her is one of
   them: white on black where she is ink, black on white where she is paper. The piece
   at column x, row y is number x XOR y, so each appears once in every row and once in
-  every column. It is a view, not a sixty-fifth piece; nothing on the page announces it. Keys: `+` `-` `0` and
+  every column. Selecting or scrubbing any piece lights up all sixty-four of its
+  `x ⊕ y` positions in terracotta on Mola Strata and shows a crisp 1-bit specimen
+  loupe in the corner to open it directly. It is a view, not a sixty-fifth piece;
+  nothing on the page announces it. Keys: `+` `-` `0` `i` `b`, `Home`, `End`, and
   the arrows. It fades in over 180ms only when motion is allowed.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced
@@ -266,11 +282,13 @@ a startup landing page, it does not belong here.
 - **In-text external link** — the owner's words, underlined in the faint ink
   and closed by the same ⇗, generated in CSS so the sentence stays verbatim in
   the markup. Both turn terracotta on hover and focus.
-- **Footer** — a slim closing band, in order: Roundel plate + caption and the
+- **Footer** — a slim closing band, in order: Roundel plate + caption (linked to
+  `gallery.html#strata-roundel`) and the
   owner's name/© line; the Licensing accordion (MIT code, CC BY 4.0
   content); the theme toggle. Licensing and Theme are matching hairline-ruled
   rows: small tracked label left, control right. The accordion is a native
-  `<details>`; the whole row is its button, closed by a framed 7×7 pixel plus
+  `<details>` with a smooth intrinsic-height disclosure where motion is allowed;
+  the whole row is its button, closed by a framed 7×7 pixel plus
   that becomes a minus when open. Nothing else goes in the footer. It stands in
   the column of the page it closes: the wide stage (`.wrap-wide`) on home,
   under the hero, and on the gallery; the reading column (`.wrap`) everywhere else. Contents,
