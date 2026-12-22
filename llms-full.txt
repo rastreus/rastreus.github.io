@@ -48,6 +48,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Sopor Granite — https://rastreus.com/creature-sopor-granite.svg
 - Polypus Agate — https://rastreus.com/creature-polypus-agate.svg
 - Fumus Barite — https://rastreus.com/creature-fumus-barite.svg
+- Ala Selenite — https://rastreus.com/creature-ala-selenite.svg
+- Cometes Rime — https://rastreus.com/creature-cometes-rime.svg
+- Ovum Regolith — https://rastreus.com/creature-ovum-regolith.svg
+- Eclipsis Tektite — https://rastreus.com/creature-eclipsis-tektite.svg
+- Anulus Chondrite — https://rastreus.com/creature-anulus-chondrite.svg
+- Grus Iolite — https://rastreus.com/creature-grus-iolite.svg
+- Satelles Kamacite — https://rastreus.com/creature-satelles-kamacite.svg
+- Custos Pallasite — https://rastreus.com/creature-custos-pallasite.svg
 
 ## About (`https://rastreus.com/about.html`)
 

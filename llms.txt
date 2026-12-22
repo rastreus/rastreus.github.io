@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and twenty-two more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and thirty more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -62,6 +62,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Sopor Granite](https://rastreus.com/creature-sopor-granite.svg): 128×128; a granite giant curled asleep under a hill, pines along its back
 - [Polypus Agate](https://rastreus.com/creature-polypus-agate.svg): 128×128; eight banded arms curling from one eye, ringed like a cut stone
 - [Fumus Barite](https://rastreus.com/creature-fumus-barite.svg): 128×128; a being of black smoke risen from a sea-floor vent among tube worms
+- [Ala Selenite](https://rastreus.com/creature-ala-selenite.svg): 128×128; six wings around a calm face, the body a hanging blade of crystal
+- [Cometes Rime](https://rastreus.com/creature-cometes-rime.svg): 128×128; a hound of faceted ice, falling, its mane streaming out behind
+- [Ovum Regolith](https://rastreus.com/creature-ovum-regolith.svg): 128×128; a cratered moon broken open like an egg, something inside looking out
+- [Eclipsis Tektite](https://rastreus.com/creature-eclipsis-tektite.svg): 128×128; a black glass disc with its fire behind it, two eyes half shut
+- [Anulus Chondrite](https://rastreus.com/creature-anulus-chondrite.svg): 128×128; a small world looking sideways over its ring of rubble
+- [Grus Iolite](https://rastreus.com/creature-grus-iolite.svg): 128×128; a crane in flight with a constellation in its wing
+- [Satelles Kamacite](https://rastreus.com/creature-satelles-kamacite.svg): 128×128; an iron satellite with etched panels for wings and an eye in its dish
+- [Custos Pallasite](https://rastreus.com/creature-custos-pallasite.svg): 128×128; a crescent-headed keeper robed in iron and crystal, a small sun on a thread
 
 ## Writings
 
