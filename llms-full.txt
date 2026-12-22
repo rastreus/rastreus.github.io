@@ -80,6 +80,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Cervus Fulgurite — https://rastreus.com/creature-cervus-fulgurite.svg
 - Baiulus Dunite — https://rastreus.com/creature-baiulus-dunite.svg
 - Claviger Hematite — https://rastreus.com/creature-claviger-hematite.svg
+- Tripus Taenite — https://rastreus.com/creature-tripus-taenite.svg
+- Instar Olivine — https://rastreus.com/creature-instar-olivine.svg
+- Scissio Breccia — https://rastreus.com/creature-scissio-breccia.svg
+- Vesica Borax — https://rastreus.com/creature-vesica-borax.svg
+- Auris Troilite — https://rastreus.com/creature-auris-troilite.svg
+- Lingua Suevite — https://rastreus.com/creature-lingua-suevite.svg
+- Reticulum Perovskite — https://rastreus.com/creature-reticulum-perovskite.svg
+- Nidus Lonsdaleite — https://rastreus.com/creature-nidus-lonsdaleite.svg
 
 ## About (`https://rastreus.com/about.html`)
 

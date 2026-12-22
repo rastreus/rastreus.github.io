@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and fifty-four more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and sixty-two more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -94,6 +94,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Cervus Fulgurite](https://rastreus.com/creature-cervus-fulgurite.svg): 128×128; a stag with antlers of forked lightning glass, a flame at every tip
 - [Baiulus Dunite](https://rastreus.com/creature-baiulus-dunite.svg): 128×128; a bent giant carrying a hill by a strap across its brow, a village on the hill
 - [Claviger Hematite](https://rastreus.com/creature-claviger-hematite.svg): 128×128; a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised
+- [Tripus Taenite](https://rastreus.com/creature-tripus-taenite.svg): 128×128; three iron legs and no body above them, an eye for every knee, a mouth where they meet
+- [Instar Olivine](https://rastreus.com/creature-instar-olivine.svg): 128×128; one being at four ages, each inside the last, four eyes, then three, then two, then one
+- [Scissio Breccia](https://rastreus.com/creature-scissio-breccia.svg): 128×128; a being of broken stone becoming two, one long eye still shared between the halves
+- [Vesica Borax](https://rastreus.com/creature-vesica-borax.svg): 128×128; a striped gasbag with no face, its senses let down on strings
+- [Auris Troilite](https://rastreus.com/creature-auris-troilite.svg): 128×128; five horns to hear by and no face, something small speaking into the largest
+- [Lingua Suevite](https://rastreus.com/creature-lingua-suevite.svg): 128×128; a round thing, mostly mouths, one tongue out with an eye at its tip, looking back
+- [Reticulum Perovskite](https://rastreus.com/creature-reticulum-perovskite.svg): 128×128; six eyes and twelve bones, nothing inside but a small dark heart
+- [Nidus Lonsdaleite](https://rastreus.com/creature-nidus-lonsdaleite.svg): 128×128; a black comb with every age of the brood in it at once, the eldest climbing out
 
 ## Writings
 
