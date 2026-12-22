@@ -178,12 +178,17 @@ a startup landing page, it does not belong here.
   from 720px, one below; Mola Strata and the Roundel first. A name in the italic
   serif is the only caption. Art is sized by `round()` to `--art-step`, so every
   source pixel covers the same whole number of device pixels at any width.
-- **Creatures** — `creature-*.svg`, six 128-grid 1-bit pieces: Nautilus Cairn,
-  Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Each
-  crosses an animal with something from the ground, as Mola Strata does, and is
-  named the same way: the genus, then the material. Pure black on white, 2px
-  outlines, Bayer and checker shading, solid black masses, one telling eye, no
-  text. They invert via `--plate-filter` like the rest.
+- **Creatures** — `creature-*.svg`, fourteen 128-grid 1-bit pieces. Six cross an
+  animal with something from the ground, as Mola Strata does: Nautilus Cairn,
+  Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight
+  are stranger, crossing an idea with a stone: Nodus Gneiss (a knot), Lacuna Chert
+  (an absence), Rota Pyrite (wheels), Arcus Karst (a country that walks), Medusa
+  Obsidian (a night), Persona Mica (a mask), Chorus Tufa (one voice), Hydra Halite
+  (a crystal). All are named the same way: the being, then the material. Pure black
+  on white, 2px outlines, Bayer and checker shading, solid black masses, a telling
+  eye, no text. They invert via `--plate-filter` like the rest. Measure a new piece
+  against every other before it goes in: never within 2 points of ink coverage, 0.1
+  of aspect, and 0.1 of mirror symmetry all at once.
 - **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
   its name, and a row of 7×7 pixel glyphs (previous, next, zoom, close). `1×` is
   the largest whole-pixel size that fits; it zooms to 6×. Click for detail, drag or
