@@ -47,7 +47,9 @@ impl Rng {
         if slice.is_empty() {
             None
         } else {
-            let idx = (self.next_u64() as usize) % slice.len();
+            // Reduce before narrowing: usize is 32 bits in WASM, and a seed has
+            // to mean the same world in the browser as it does here.
+            let idx = (self.next_u64() % slice.len() as u64) as usize;
             slice.get(idx)
         }
     }
