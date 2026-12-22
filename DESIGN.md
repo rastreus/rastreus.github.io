@@ -26,12 +26,14 @@ typography:
     fontFamily: "Cormorant Garamond, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
     fontSize: "clamp(2.125rem, 0.9rem + 3.6vw, 4.75rem)"
     fontWeight: 400
-    lineHeight: 1.05
+    lineHeight: 1.2
+    letterSpacing: -0.012em
   h1:
     fontFamily: "Cormorant Garamond, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
     fontSize: "clamp(2.5rem, 1.5rem + 2.5vw, 3.75rem)"
     fontWeight: 500
-    lineHeight: 1.05
+    lineHeight: 1.15
+    letterSpacing: -0.012em
   body:
     fontFamily: "Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: 16px
@@ -105,9 +107,12 @@ a startup landing page, it does not belong here.
 
 - **Cormorant Garamond** (serif) carries the display voice: the owner's line
   on the home page, page titles, the About stanza, the 404. Regular to
-  semibold (400–600), tight leading; lining tabular numerals on the 404.
+  semibold (400–600); lining tabular numerals on the 404. Set it close but
+  never crowded: Cormorant's ascenders and descenders are long, so the owner's
+  line needs 1.2 leading, and only a trace of negative tracking.
 - **Manrope** (sans) carries everything functional: nav, list descriptions,
-  labels, footer. Labels are small, semibold (600), uppercase, widely tracked.
+  labels, footer. Its word space closes up at 13–15px, so descriptions and
+  footer text carry a little extra letter- and word-spacing. Labels are small, semibold (600), uppercase, widely tracked.
   One exception: the label over the About stanza is the owner's handle, so it
   keeps its lowercase — "rastreus".
 - Type size is rank: one scale, few steps. Never introduce a third typeface,

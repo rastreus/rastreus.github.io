@@ -402,23 +402,18 @@ h1:focus-visible {
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(2.125rem, 0.9rem + 3.6vw, 4.75rem);
-  line-height: 1.05;
-  letter-spacing: -0.026em;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
   color: var(--ink);
   text-wrap: pretty;
   margin: 0;
 }
 .hero-name {
   font-weight: 600;
-  letter-spacing: -0.03em;
 }
 .hero-sentence {
   display: block;
-  margin-top: 0.12em;
   font-style: italic;
-}
-@media (min-width: 640px) {
-  .hero-sentence { margin-top: 0.06em; }
 }
 
 .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
@@ -434,8 +429,8 @@ h1:focus-visible {
   font-family: var(--serif);
   font-weight: 500;
   font-size: clamp(2.5rem, 1.5rem + 2.5vw, 3.75rem);
-  line-height: 1.05;
-  letter-spacing: -0.024em;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
   text-wrap: balance;
   margin: 0;
   color: var(--ink);
@@ -480,6 +475,8 @@ h1:focus-visible {
 .links .desc {
   color: var(--ink-soft);
   font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  word-spacing: 0.06em;
   flex: 1;
   min-width: 0;
 }
@@ -588,7 +585,11 @@ h1:focus-visible {
 }
 
 /* ---------- Footer ---------- */
+/* Manrope's word space closes up at small sizes; here and in .links .desc,
+   a little tracking keeps the words apart. */
 footer {
+  letter-spacing: 0.01em;
+  word-spacing: 0.06em;
   padding: 1.5rem 0 1.75rem;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
