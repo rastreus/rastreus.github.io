@@ -40,6 +40,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
 ├── avatar-512.png      # Mola Strata PNG (512x512, favicon fallback)
 ├── avatar-1024.png     # Mola Strata PNG (1024x1024, JSON-LD Person image)
+├── og-image.mjs        # Draws the link-preview card: `node og-image.mjs` writes the two files below
 ├── og-image.svg        # Designed link-preview card master (1200x630 SVG)
 ├── og-image.png        # Designed link-preview card (1200x630, og:image / twitter:image)
 ├── roundel.svg         # Preserved Strata Roundel emblem (128x128 1-bit SVG)

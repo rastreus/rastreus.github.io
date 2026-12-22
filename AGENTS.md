@@ -45,7 +45,8 @@ human-facing maintainer guide. Read both before changing anything visual.
   avatar (header, favicon, manifest, social metadata).
 - `roundel.svg`, `roundel-256/512/1024.png` — the Strata Roundel, an earlier
   emblem preserved as a small framed plate in the footer. Not the logo.
-- `og-image.svg` / `og-image.png` — the designed 1200×630 link-preview card.
+- `og-image.svg` / `og-image.png` — the designed 1200×630 link-preview card, drawn by
+  `og-image.mjs` (`node og-image.mjs`, by hand; needs Chrome for the PNG, no packages).
 - `site.webmanifest`, `sitemap.xml`, `robots.txt`, `humans.txt` — platform
   and crawler companions.
 - `llms.txt`, `llms-full.txt` — agent-readable mirrors of the site's content.
