@@ -1,0 +1,299 @@
+pub mod battle;
+pub mod dialogue;
+pub mod rng;
+pub mod species;
+pub mod state;
+pub mod step;
+pub mod view;
+pub mod world;
+
+pub use battle::BattleAction;
+pub use species::{species_by_id, species_by_slug, ALL_SPECIES};
+pub use state::{
+    Ability, ActKind, BattleOutcome, Chime, Dir, GameState, ItemKind, KeyItem, Mode, Mood,
+    StoryBeat, TendKind,
+};
+pub use step::{step_game, Command, StepResult};
+pub use view::{build_view, render_ascii, GameView};
+pub use world::{TileKind, World};
+
+pub struct Game {
+    pub state: GameState,
+    pub world: World,
+}
+
+impl Game {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            state: GameState::new(seed),
+            world: World::load(),
+        }
+    }
+
+    pub fn step(&mut self, cmd: Command) -> StepResult {
+        step_game(&mut self.state, &self.world, cmd)
+    }
+
+    pub fn view(&self) -> GameView {
+        build_view(&self.state, &self.world)
+    }
+
+    pub fn view_json(&self) -> String {
+        serde_json::to_string(&self.view()).unwrap_or_else(|_| "{}".to_string())
+    }
+
+    pub fn render_ascii(&self) -> String {
+        render_ascii(&self.state, &self.world)
+    }
+
+    pub fn to_save_json(&self) -> String {
+        serde_json::to_string(&self.state).unwrap_or_else(|_| "{}".to_string())
+    }
+
+    pub fn from_save_json(raw: &str) -> Result<Self, String> {
+        let state: GameState =
+            serde_json::from_str(raw).map_err(|e| format!("invalid save json: {e}"))?;
+        Ok(Self {
+            state,
+            world: World::load(),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+    use std::path::PathBuf;
+
+    #[test]
+    fn rng_determinism() {
+        let mut a = rng::Rng::new(12345);
+        let mut b = rng::Rng::new(12345);
+        let seq_a: Vec<u64> = (0..20).map(|_| a.next_u64()).collect();
+        let seq_b: Vec<u64> = (0..20).map(|_| b.next_u64()).collect();
+        assert_eq!(seq_a, seq_b);
+
+        let mut c = rng::Rng::new(999);
+        let seq_c: Vec<u64> = (0..20).map(|_| c.next_u64()).collect();
+        assert_ne!(seq_a, seq_c);
+    }
+
+    #[test]
+    fn all_64_species_valid_and_svgs_exist() {
+        assert_eq!(ALL_SPECIES.len(), 64);
+        let mut slugs = BTreeSet::new();
+        let mut ids = BTreeSet::new();
+        let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("..");
+        for sp in ALL_SPECIES {
+            assert!(slugs.insert(sp.slug), "duplicate slug: {}", sp.slug);
+            assert!(ids.insert(sp.id), "duplicate id: {}", sp.id);
+            let svg_path = repo_root.join(sp.svg_file);
+            assert!(
+                svg_path.exists(),
+                "missing svg for {}: {}",
+                sp.slug,
+                svg_path.display()
+            );
+        }
+        assert_eq!(ids.len(), 64);
+    }
+
+    #[test]
+    fn all_maps_parse_and_portals_valid() {
+        let world = World::load();
+        assert_eq!(world.maps.len(), 10);
+        let dummy_player = {
+            let mut p = state::Player::new();
+            p.abilities.insert(Ability::VineStep);
+            p.abilities.insert(Ability::ResonantTap);
+            p.abilities.insert(Ability::LanternLure);
+            p.abilities.insert(Ability::AetherStep);
+            p.key_items.insert(KeyItem::HematiteKey);
+            p
+        };
+        for (id, map) in &world.maps {
+            assert!(
+                map.tile(map.spawn_x, map.spawn_y).is_walkable(&dummy_player),
+                "spawn not walkable in {id}: ({},{})",
+                map.spawn_x,
+                map.spawn_y
+            );
+            for p in &map.portals {
+                let target = world
+                    .maps
+                    .get(&p.target_map)
+                    .unwrap_or_else(|| panic!("missing target map {} from {id}", p.target_map));
+                let tile = target.tile(p.target_x, p.target_y);
+                assert!(
+                    tile.is_walkable(&dummy_player),
+                    "portal in {id} ({},{}) -> {} ({},{}) lands on non-walkable {:?}",
+                    p.x,
+                    p.y,
+                    p.target_map,
+                    p.target_x,
+                    p.target_y,
+                    tile
+                );
+                assert!(
+                    target.npc_at(p.target_x, p.target_y).is_none(),
+                    "portal in {id} lands on NPC in {}",
+                    p.target_map
+                );
+                assert!(
+                    target.portal_at(p.target_x, p.target_y).is_none(),
+                    "portal in {id} lands on another portal in {}",
+                    p.target_map
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn all_64_species_appear_in_world() {
+        let world = World::load();
+        let mut present = BTreeSet::new();
+        for map in world.maps.values() {
+            for &id in &map.wild_pool {
+                present.insert(id);
+            }
+            for npc in &map.npcs {
+                present.insert(npc.species_id);
+            }
+        }
+        let missing: Vec<&str> = ALL_SPECIES
+            .iter()
+            .filter(|s| !present.contains(&s.id))
+            .map(|s| s.slug)
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "species not placed in any map wild_pool or npc: {:?}",
+            missing
+        );
+    }
+
+    #[test]
+    fn movement_and_collision() {
+        let mut g = Game::new(7);
+        g.step(Command::Confirm);
+        assert_eq!(g.state.mode, Mode::Overworld);
+        let x0 = g.state.player.x;
+        g.step(Command::Move(Dir::Right));
+        assert_eq!(g.state.player.x, x0 + 1);
+
+        // Move straight up into water/wall/tree should eventually stop
+        g.state.player.map_id = "cottage".to_string();
+        g.state.player.x = 5;
+        g.state.player.y = 3;
+        g.step(Command::Move(Dir::Up));
+        g.step(Command::Move(Dir::Up));
+        assert_eq!(g.state.player.y, 1);
+        g.step(Command::Move(Dir::Up));
+        assert_eq!(g.state.player.y, 1);
+
+        // Bramble blocked without VineStep, passable with it
+        assert!(!TileKind::Bramble.is_walkable(&g.state.player));
+        g.state.player.abilities.insert(Ability::VineStep);
+        assert!(TileKind::Bramble.is_walkable(&g.state.player));
+    }
+
+    #[test]
+    fn encounter_determinism() {
+        let run = |seed| {
+            let mut g = Game::new(seed);
+            g.step(Command::Confirm);
+            g.state.player.x = 14;
+            g.state.player.y = 8;
+            for i in 0..40 {
+                let dir = if i % 2 == 0 { Dir::Right } else { Dir::Left };
+                g.step(Command::Move(dir));
+                if g.state.mode == Mode::Battle {
+                    return (i, g.state.battle.as_ref().unwrap().enemy_id);
+                }
+            }
+            panic!("expected encounter");
+        };
+        assert_eq!(run(42), run(42));
+    }
+
+    #[test]
+    fn battle_fight_and_level_up() {
+        let mut g = Game::new(10);
+        g.step(Command::Confirm);
+        battle::begin_battle(&mut g.state, 4, 1, false, None, "Shallows".to_string());
+        for _ in 0..20 {
+            if g.state.battle.as_ref().unwrap().outcome != BattleOutcome::Ongoing {
+                break;
+            }
+            g.step(Command::BattleAction(BattleAction::Fight));
+        }
+        assert_eq!(
+            g.state.battle.as_ref().unwrap().outcome,
+            BattleOutcome::WonFight
+        );
+        assert_eq!(g.state.battles_won_fight, 1);
+        assert!(g.state.player.xp >= 24);
+        assert!(g.state.player.level >= 1);
+        g.step(Command::Confirm);
+        assert_eq!(g.state.mode, Mode::Overworld);
+    }
+
+    #[test]
+    fn taming_and_monster_rancher_care() {
+        let mut g = Game::new(11);
+        g.step(Command::Confirm);
+        let target = species_by_slug("saturnia-shale").unwrap();
+        battle::begin_battle(&mut g.state, target.id, 1, false, None, "Shallows".to_string());
+
+        // Inspect reveals temperament & preferred acts
+        g.step(Command::BattleAction(BattleAction::Act(ActKind::Inspect)));
+        assert!(g.state.battle.as_ref().unwrap().inspected);
+
+        // Two preferred acts reach >= 100 trust
+        g.step(Command::BattleAction(BattleAction::Act(
+            target.preferred_acts[0],
+        )));
+        g.step(Command::BattleAction(BattleAction::Act(
+            target.preferred_acts[1],
+        )));
+        assert_eq!(g.state.battle.as_ref().unwrap().trust, 100);
+
+        g.step(Command::BattleAction(BattleAction::Befriend));
+        assert_eq!(
+            g.state.battle.as_ref().unwrap().outcome,
+            BattleOutcome::WonBefriend
+        );
+        assert_eq!(g.state.party.len(), 1);
+        assert_eq!(g.state.party[0].species_id, target.id);
+        g.step(Command::Confirm);
+
+        // Monster Rancher tend care
+        g.step(Command::TendCompanion {
+            index: 0,
+            kind: TendKind::Feed,
+        });
+        assert_eq!(g.state.party[0].mood, Mood::Eager);
+        g.step(Command::TendCompanion {
+            index: 0,
+            kind: TendKind::Rest,
+        });
+        assert_eq!(g.state.party[0].mood, Mood::Calm);
+    }
+
+    #[test]
+    fn save_load_roundtrip() {
+        let mut g = Game::new(777);
+        g.step(Command::Confirm);
+        g.step(Command::Move(Dir::Right));
+        g.step(Command::Move(Dir::Right));
+        g.state.add_item(ItemKind::PrismBiscuit, 3);
+        let saved = g.to_save_json();
+        let mut loaded = Game::from_save_json(&saved).expect("load save");
+        assert_eq!(g.view_json(), loaded.view_json());
+        assert_eq!(g.state.rng.next_u64(), loaded.state.rng.next_u64());
+    }
+}

@@ -1,0 +1,32 @@
+id: loom_vault
+name: Folded Loom Vault
+region: Stone Country
+interior: true
+wild_pool: trigon-beryl,furca-rutile,plica-talc,stella-galena,vortex-bismuth,umbra-graphite
+wild_rate: 16
+spawn: 11,14
+---
+########################
+#TT______HH__________TT#
+#T__""___++___""____T__#
+#___""___++___""_______#
+#______######__________#
+#___,,,#____#,,,_______#
+#___,,,______,,,___""__#
+#___,,,__++__,,,___""__#
+#___,,,__++__,,,_______#
+#______##__##__________#
+#___""___,,___""_______#
+#___""___,,___""_______#
+#________,,____________#
+#________++____________#
+#________,,d___________#
+########################
+---
+P 11,14 -> stone:15,3
+N 5,3 textrix_npc textrix-chrysotile
+N 17,3 tessera_npc tessera-slate
+N 11,6 libra_guard libra-zircon
+C 20,2 vault_chest tidestone:2
+C 3,13 vault_secret_chest prism_biscuit:1
+S 10,8 "Every angle here pretends it is simple."

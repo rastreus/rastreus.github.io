@@ -1,0 +1,51 @@
+id: shallows
+name: Tide Village
+region: Shallows
+interior: false
+wild_pool: hippocampus-fern,lophius-geode,saturnia-shale,corvus-flint,strix-burl
+wild_rate: 18
+spawn: 7,11
+---
+################################
+#TTTTTT...####....####...TTTTTT#
+#TT..TT...,..,,,,,.,..,,,..TT..#
+#T..H..,..,..d,.,,.,..d,..,..T.#
+#..,...,..,...,.,,.,...,..,....#
+#..,,,.,..,,..,.,,.,..,,..,,...#
+#....,.,,..,...,,,,...,,..,...##
+#.#d##,,..,.."""""",,..,.##,d###
+#..,,,..,,,..""""""..,,,..,,...#
+#..,,,,..,,,.""""""..,,..,,..,.#
+#..,,,,..,,,..,,,,..,,..,,...,.#
+#..,,,,,.,,,,.,,,,.,,,,,,,,,d,.#
+#..,,,..""""..,,..""""..,,,..,.#
+#..,,,..""""..,,..""""..,,,..,.#
+#..,,,..""""..,,..""""..,,,..,.#
+#..,,,,..,,,..,,...,,,..,,,..,.#
+#...,,,,,,,,..==..,,,,,,,,...,.#
+#~~~~~~,,,,,..==..,,,,,~~~~~~~~#
+#~~~~~~~~~~~..==..~~~~~~~~~~~~~#
+#~~~~~~~~~~~..==..~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~==~~~~~~~~~~~~~~~#
+################################
+---
+P 13,3 -> cottage:5,7
+P 22,3 -> cairn_study:5,7
+P 28,11 -> grown:3,11
+P 28,7 -> stone:3,11
+P 14,20 -> deep:15,17
+P 3,7 -> sky:4,18
+N 12,11 roundel_shrine strata-roundel
+N 15,15 corvus_npc corvus-flint
+N 20,10 strix_npc strix-burl
+N 27,10 limen_npc limen-travertine
+N 13,19 portitor_shallows portitor-lignite
+N 5,3 baiulus_npc baiulus-dunite
+C 26,3 secret_shallows_chest tidestone:2
+C 2,15 pier_chest salt_biscuit:2
+S 9,10 "Tide Village — Where the shallows remember Mola Strata."
+S 12,4 "Your cottage. A quilt waits inside."
+S 21,4 "Cairn Study — Nautilus Cairn keeps the strata ledgers."
+S 27,12 "East: The Grown Country (south arch) & Stone Country (north arch)."
+S 13,18 "South Pier: Portitor Lignite poles to The Deep."
+S 2,8 "North-West Spire: Path to The Sky (opens when the strata stir)."

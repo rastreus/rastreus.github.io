@@ -1,0 +1,42 @@
+id: sky
+name: The Sky
+region: The Sky
+interior: false
+wild_pool: ala-selenite,cometes-rime,ovum-regolith,eclipsis-tektite,anulus-chondrite,grus-iolite,satelles-kamacite
+wild_rate: 20
+spawn: 3,18
+---
+################################
+#~~~~~~~~~..####....####~~~~~~~#
+#~~~~~~~.."""..d.."""..~~~~~~~~#
+#~~~~~~.."""..,,,.."""..~~~~~~~#
+#~~~~~.."""..,,,.."""..~~~~~~~~#
+#~~~~.."""..,,,.."""..~~~~~~~~~#
+#~~~..,,,..,,,..,,,..,,,,.H.~~~#
+#~~.."""..""""..,,,..""""..,.~~#
+#~~.."""..""""..,,,..""""..,.~~#
+#~~.."""..""""..,,,..""""..,.~~#
+#~...,,,..,,..,,,.,,,..,,..,.~~#
+#~..""""..""..,,,.,,,..""..".~~#
+#~..""""..""..,,,.,,,..""..".~~#
+#~~..,,,..,,..,,,.,,,..,,..,.~~#
+#~~~..,,,..""..,,,..""..,,,.~~~#
+#~~~~..,,,..,,,.,,,.,,,..,.~~~~#
+#~~~~~.."""..,,,.,,,..""..~~~~~#
+#~~~...,,,.."""..,,,..""..~~~~~#
+#~~.,d,,,,.."""..,,,..""..~~~~~#
+#~~..,,,,,.."""..,,,..""..~~~~~#
+#~~..~~~~~..~~~..~~~..~~~~~~~~~#
+################################
+---
+P 3,18 -> shallows:3,8
+P 15,2 -> quiet_rim:13,18 [excubitor_open]
+N 9,15 claviger_npc claviger-hematite
+N 15,10 custos_boss custos-pallasite
+N 14,3 excubitor_npc excubitor-porphyry
+N 24,6 grus_npc grus-iolite
+C 26,11 sky_chest prism_biscuit:2
+C 25,14 sky_secret_chest tidestone:2
+S 4,17 "South-West: Back to Tide Village."
+S 14,12 "High Spire: Custos Pallasite holds the Chime of Sky."
+S 14,4 "North Gate: Excubitor Porphyry opens to the Quiet Rim."

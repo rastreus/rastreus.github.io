@@ -1,0 +1,24 @@
+id: cairn_study
+name: Cairn Study
+region: Shallows
+interior: true
+wild_pool:
+wild_rate: 0
+spawn: 5,8
+---
+############
+#TT__HH__TT#
+#T________T#
+#___++++___#
+#___++++___#
+#__________#
+#__T____T__#
+#____++____#
+#____d_____#
+############
+---
+P 5,8 -> shallows:22,4
+N 5,3 nautilus_mentor nautilus-cairn
+C 9,2 study_chest prism_biscuit:1
+S 3,2 "Stacks of field notes bound with hemp and salt."
+S 8,2 "A glass jar holding three polite river stones."

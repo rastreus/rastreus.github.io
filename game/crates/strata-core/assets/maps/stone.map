@@ -1,0 +1,41 @@
+id: stone
+name: Stone Country
+region: Stone Country
+interior: false
+wild_pool: nodus-gneiss,lacuna-chert,rota-pyrite,arcus-karst,medusa-obsidian,persona-mica,hydra-halite
+wild_rate: 22
+spawn: 2,11
+---
+################################
+#TTTTTT...####....####...TTTTTT#
+#TT..TT..."""..d.."""....TT..TT#
+#T...,.."""""..,,,..""""...,T..#
+#..""",,.."""..,,,.."""..,,....#
+#..""",,.."""..,,,.."""..,,..H.#
+#..""",,,..""..,,,..""..,,,....#
+#..""".,.."""..,,,.."""..,..RRR#
+#...,,,,..,,,.,,,.,,,..,,,,.R..#
+#.."""".."""..,,,.."""..""""R..#
+#.."""".."""..,,,.."""..""""...#
+#.,d,,,,,,,,,.,,,,,.,,,,,,,,,,.#
+#.."""".."""..,,,.."""..""""...#
+#.."""".."""..,,,.."""..""""...#
+#...,,,..,,,..,,,..,,,..,,,....#
+#.."""..""""..,,,.."""".."""...#
+#.."""..""""..,,,.."""".."""...#
+#.."""..""""..RRR.."""".."""...#
+#.."""..""""..,,,.."""".."""...#
+#.."""..""""..,,,.."""".."""...#
+#.."""""""""..,,,.."""""""""...#
+################################
+---
+P 2,11 -> shallows:28,8
+P 15,2 -> loom_vault:11,13
+N 8,10 vigil_npc vigil-dolerite
+N 15,15 chorus_boss chorus-tufa
+N 25,11 arcus_npc arcus-karst
+C 29,5 stone_chest strata_tonic:2
+C 15,19 stone_secret_chest prism_biscuit:1
+S 4,10 "West: Tide Village."
+S 14,3 "North: Folded Loom Vault."
+S 13,14 "South ridge: Chorus Tufa waits for a listener."
