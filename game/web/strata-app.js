@@ -32,6 +32,7 @@
   if (reducedQuery && reducedQuery.addEventListener) {
     reducedQuery.addEventListener('change', function (e) {
       isReduced = e.matches;
+      startLoop();
       render();
     });
   }
@@ -44,56 +45,25 @@
   ];
 
   // Theme token sampling (matches dither.js)
-  var colors = {
-    bg: '#fcfcfa',
-    bgSoft: '#f3f2ee',
-    ink: '#161613',
-    inkSoft: '#55554e',
-    inkFaint: '#6e6d65',
-    line: '#e3e1d8',
-    accent: '#7a3b1e',
-    accentSoft: '#f0e6dd'
-  };
-  var colorProbe = null;
-  var themeEpoch = 0;
+  var colors = {};
+  var colorProbe = document.createElement('span');
+  colorProbe.hidden = true;
+  document.body.appendChild(colorProbe);
 
-  function parseRgb(str, fallback) {
-    var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(str || '');
-    if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-    var h = /^#([0-9a-f]{6})$/i.exec(fallback || '#161613');
-    if (h) {
-      return [
-        parseInt(h[1].slice(0, 2), 16),
-        parseInt(h[1].slice(2, 4), 16),
-        parseInt(h[1].slice(4, 6), 16)
-      ];
-    }
-    return [22, 22, 19];
-  }
-
-  function readToken(prop, fallback) {
-    if (!colorProbe) {
-      colorProbe = document.createElement('span');
-      colorProbe.setAttribute('aria-hidden', 'true');
-      colorProbe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;transition:none';
-      (document.body || document.documentElement).appendChild(colorProbe);
-    }
+  function readToken(prop) {
     colorProbe.style.color = 'var(' + prop + ')';
-    var resolved = getComputedStyle(colorProbe).color;
-    return resolved && resolved !== 'rgba(0, 0, 0, 0)' ? resolved : fallback;
+    return getComputedStyle(colorProbe).color;
   }
 
   function readColors() {
-    var isDark = getComputedStyle(document.documentElement).getPropertyValue('--color-scheme').trim() === 'dark';
-    colors.bg = readToken('--bg', isDark ? '#000000' : '#fcfcfa');
-    colors.bgSoft = readToken('--bg-soft', isDark ? '#0e0e0c' : '#f3f2ee');
-    colors.ink = readToken('--ink', isDark ? '#f0efe9' : '#161613');
-    colors.inkSoft = readToken('--ink-soft', isDark ? '#b3b1a6' : '#55554e');
-    colors.inkFaint = readToken('--ink-faint', isDark ? '#8f8d82' : '#6e6d65');
-    colors.line = readToken('--line', isDark ? '#242420' : '#e3e1d8');
-    colors.accent = readToken('--accent', isDark ? '#d89b6a' : '#7a3b1e');
-    colors.accentSoft = readToken('--accent-soft', isDark ? '#211710' : '#f0e6dd');
-    themeEpoch++;
+    colors.bg = readToken('--bg');
+    colors.bgSoft = readToken('--bg-soft');
+    colors.ink = readToken('--ink');
+    colors.inkSoft = readToken('--ink-soft');
+    colors.inkFaint = readToken('--ink-faint');
+    colors.line = readToken('--line');
+    colors.accent = readToken('--accent');
+    colors.accentSoft = readToken('--accent-soft');
     tintedCache = {};
   }
 
@@ -104,7 +74,7 @@
 
   function getSprite(svgFile, opaqueBg) {
     if (!svgFile) return null;
-    var key = svgFile + '|' + (opaqueBg ? 'bg' : 'tr') + '|' + themeEpoch;
+    var key = svgFile + '|' + (opaqueBg ? 'bg' : 'tr');
     if (tintedCache[key]) return tintedCache[key];
 
     var img = rawImages[svgFile];
@@ -131,17 +101,16 @@
     off.height = size;
     var octx = off.getContext('2d');
     octx.imageSmoothingEnabled = false;
-    octx.fillStyle = '#ffffff';
-    octx.fillRect(0, 0, size, size);
+
     octx.drawImage(img, 0, 0, size, size);
     var idata = octx.getImageData(0, 0, size, size);
     var d = idata.data;
-    var inkRgb = parseRgb(colors.ink, '#161613');
-    var bgRgb = parseRgb(colors.bg, '#fcfcfa');
+    var inkRgb = colors.ink.match(/\d+/g);
+    var bgRgb = colors.bg.match(/\d+/g);
 
     for (var i = 0; i < d.length; i += 4) {
       var lum = d[i];
-      if (lum < 140) {
+      if (d[i + 3] && lum < 140) {
         d[i] = inkRgb[0];
         d[i + 1] = inkRgb[1];
         d[i + 2] = inkRgb[2];
@@ -271,6 +240,8 @@
   }
 
   function startRun() {
+    var field = document.getElementById('strata-seed');
+    if (field && !field.reportValidity()) return;
     var seed = nextSeed;
     nextSeed = randomSeed();
     dispatch({ NewRun: { seed: seed, echo: readEndings().last || null } });
@@ -287,6 +258,7 @@
     input.inputMode = 'numeric';
     input.autocomplete = 'off';
     input.maxLength = 9;
+    input.required = true;
     input.id = 'strata-seed';
     input.value = String(nextSeed);
     input.addEventListener('input', function () {
@@ -317,7 +289,7 @@
   }
 
   function persistSave(quiet) {
-    if (!engine) return;
+    if (!engine || view.mode === 'title') return;
     try {
       var json = engine.save();
       if (json) {
@@ -328,36 +300,38 @@
         }
       }
     } catch (e) {
-      if (!quiet && statusEl) {
+      if (statusEl) {
         statusEl.textContent = 'Save unavailable.';
       }
     }
   }
 
+  function restore(raw) {
+    var loaded = raw && engine.load(raw);
+    if (!loaded) return null;
+    view = loaded;
+    statusEl.textContent = '';
+    battleSub = 'root';
+    lastBeatCount = view.beats_visited;
+    lastMapId = view.map.id;
+    announce();
+    render();
+    syncUI();
+    return view;
+  }
+
   function loadSavedGame() {
-    if (!engine) return false;
     try {
-      var raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return false;
-      var loaded = engine.load(raw);
-      if (loaded) {
-        view = loaded;
-        battleSub = 'root';
-        lastBeatCount = view.beats_visited;
-        lastMapId = view.map.id;
-        announce();
-        render();
-        syncUI();
-        return true;
-      }
+      if (restore(localStorage.getItem(SAVE_KEY))) return;
     } catch (e) {}
-    return false;
+    statusEl.textContent = 'Could not open this save.';
   }
 
   function dispatch(cmd) {
     if (!engine) return;
     if (window.StrataAudio) window.StrataAudio.unlock();
     var res = engine.step(cmd);
+    if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
     if (window.StrataAudio && res.events && res.events.sounds) {
       for (var i = 0; i < res.events.sounds.length; i++) {
@@ -387,16 +361,24 @@
 
   function announce() {
     if (!liveEl || !view) return;
+    stageEl.classList.toggle('has-transcript', view.mode === 'dialogue' || view.mode === 'battle');
     if (view.mode === 'dialogue' && view.dialogue) {
       liveEl.textContent = view.dialogue.speaker + ': ' + view.dialogue.text;
+      if (view.dialogue.speaker_svg && !view.battle) {
+        var portrait = new Image(64, 64);
+        portrait.alt = '';
+        portrait.src = view.dialogue.speaker_svg;
+        liveEl.prepend(portrait);
+      }
     } else if (view.mode === 'battle' && view.battle) {
-      liveEl.textContent = view.battle.enemy_name + ' — ' + view.battle.log.join(' ');
-    } else if (view.toast) {
-      liveEl.textContent = view.toast;
+      var log = view.battle.log.join(' ');
+      var enemy = view.battle.enemy_name;
+      liveEl.textContent = (log.startsWith(enemy) ? log : enemy + ' — ' + log) +
+        ' HP ' + view.hp + '/' + view.max_hp + '. Trust ' + view.battle.trust + '/' + view.battle.trust_needed + '.';
     } else if (view.mode === 'victory') {
       liveEl.textContent = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
     } else {
-      liveEl.textContent = view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
+      liveEl.textContent = view.toast || view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
     }
   }
 
@@ -611,7 +593,9 @@
   function renderOverworld() {
     var map = view.map;
     var camX = Math.max(0, Math.min(map.width - COLS, view.player_x - Math.floor(COLS / 2)));
-    var camY = Math.max(0, Math.min(map.height - ROWS, view.player_y - Math.floor(ROWS / 2)));
+    // A conversation leaves only five complete rows above the text.
+    var visibleRows = view.dialogue ? 5 : ROWS;
+    var camY = Math.max(0, Math.min(map.height - visibleRows, view.player_y - Math.floor(visibleRows / 2)));
 
     ctx.imageSmoothingEnabled = false;
     for (var sy = 0; sy < ROWS; sy++) {
@@ -951,6 +935,12 @@
           : view.map.region + ' — ' + view.map.name + ' · Beat ' + view.current_beat_index + '/12: ' + view.current_beat_label;
     }
 
+    saveBtn.disabled = view.mode === 'title';
+    var focused = document.activeElement;
+    var inActions = actionsEl.contains(focused);
+    var inMenu = menuPanelEl.contains(focused);
+    var menuIndex = Array.prototype.indexOf.call(menuPanelEl.querySelectorAll('button'), focused);
+
     // Contextual action bar
     if (actionsEl) {
       actionsEl.innerHTML = '';
@@ -1035,6 +1025,16 @@
       }
     }
 
+    // Rebuilding the controls must not send keyboard users back to the page header.
+    if (inActions || inMenu) {
+      var next = inMenu && menuPanelEl.querySelectorAll('button')[menuIndex];
+      if (!next && view.mode === 'dialogue') next = actionsEl.querySelector('.is-accent');
+      if (!next) next = Array.from(actionsEl.querySelectorAll('button:enabled')).find(function (button) {
+        return button.textContent === focused.textContent;
+      });
+      next = next || actionsEl.querySelector('.is-active, .is-accent') || actionsEl.querySelector('button:enabled');
+      if (next) next.focus();
+    }
     if (deckEl) {
       deckEl.hidden = view.mode === 'title' || view.mode === 'victory';
     }
@@ -1154,7 +1154,7 @@
 
   // Keyboard support (only captures game keys when not inside header/footer/inputs)
   window.addEventListener('keydown', function (e) {
-    if (!engine || !view) return;
+    if (!engine || !view || e.ctrlKey || e.metaKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.target && e.target.closest && e.target.closest('header, footer, .site-nav')) return;
@@ -1166,15 +1166,17 @@
     else if (key === 'ArrowLeft' || key === 'a' || key === 'A') cmd = { Move: 'Left' };
     else if (key === 'ArrowRight' || key === 'd' || key === 'D') cmd = { Move: 'Right' };
     else if (key === 'Enter' || key === ' ' || key === 'z' || key === 'Z') {
-      if (tag === 'BUTTON' || tag === 'A') return;
+      if ((tag === 'BUTTON' || tag === 'A') && (key === 'Enter' || key === ' ')) return;
       cmd = 'Confirm';
     } else if (key === 'Escape' || key === 'x' || key === 'X') cmd = 'Cancel';
     else if (key === 'm' || key === 'M') cmd = 'OpenMenu';
     else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
 
     if (cmd) {
+      if (view.mode === 'title' && cmd !== 'Confirm') return;
       e.preventDefault();
-      dispatch(cmd);
+      if (view.mode === 'title' && cmd === 'Confirm') startRun();
+      else dispatch(cmd);
     }
   });
 
@@ -1195,6 +1197,11 @@
         repeatId = window.setInterval(function () { dispatch(cmd); }, 190);
       }
     });
+    // Keyboard and assistive clicks have no preceding pointerdown.
+    btn.addEventListener('click', function (e) {
+      if (e.detail === 0) dispatch(cmd);
+    });
+    window.addEventListener('blur', stop);
     btn.addEventListener('pointerup', stop);
     btn.addEventListener('pointerleave', stop);
     btn.addEventListener('pointercancel', stop);
@@ -1263,23 +1270,12 @@
       render();
       syncUI();
       startLoop();
-      // Expose read-only inspection & testing hook on window
+      // Expose the same input and restore paths for browser walkthroughs.
       window.StrataGame = {
         view: function () { return view; },
         step: function (cmd) { dispatch(cmd); return view; },
         save: function () { return engine.save(); },
-        load: function (json) {
-          var v = engine.load(json);
-          if (v) {
-            view = v;
-            battleSub = 'root';
-            lastMapId = view.map.id;
-            lastBeatCount = view.beats_visited;
-            render();
-            syncUI();
-          }
-          return view;
-        }
+        load: restore
       };
     })
     .catch(function (err) {

@@ -1446,6 +1446,32 @@ footer details a { color: var(--ink-soft); }
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+/* On phones, show the scene above the canvas text box and let the
+   live transcript wrap at reading size in its place. */
+@media (max-width: 560px) {
+  .game-stage.has-transcript {
+    aspect-ratio: 480 / 180;
+  }
+  .game-stage.has-transcript .game-canvas {
+    height: auto;
+  }
+  #strata-live img {
+    float: left;
+    margin: 0 0.75rem 0.25rem 0;
+    filter: var(--plate-filter);
+    image-rendering: pixelated;
+  }
+  .game-stage.has-transcript + #strata-live {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+}
 .game-actions {
   display: flex;
   flex-wrap: wrap;
