@@ -20,7 +20,7 @@ A 1-bit RPG
 - Stone Country — Chorus Tufa — https://rastreus.com/gallery.html#chorus-tufa
 - The Deep — Cetus Marl — https://rastreus.com/gallery.html#cetus-marl
 
-Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.github.io/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
+Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.com/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
 
 ## Links (`https://rastreus.com/links.html`)
 

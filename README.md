@@ -180,7 +180,7 @@ House rules: preserve semantic landmarks (`header`/`nav`/`main`/`section`/`foote
 
 ## Deployment
 
-Static hosting only — GitHub Pages serves this repo from the `main` branch root at https://rastreus.github.io/. The custom domain `rastreus.com` is a later step: when its DNS is set up, add a `CNAME` file containing `rastreus.com` at the root. Nothing to compile or deploy beyond publishing the files.
+Static hosting only — GitHub Pages serves this repo from the `main` branch root at https://rastreus.com/, the custom domain set by `CNAME`. `rastreus.github.io` and `www` redirect there, so every absolute URL to this site uses `https://rastreus.com/`. Nothing to compile or deploy beyond publishing the files.
 
 ## Licensing — split license
 
