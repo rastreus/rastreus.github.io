@@ -16,8 +16,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 
 ## Map
 
-- `index.html` — hero landing. The owner's name, the dither plate, the owner's
-  line; no sections.
+- `index.html` — hero landing. The owner's line above the dither plate; no
+  sections.
 - `writing.html` — Writings index (no posts yet).
 - `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
   Jpad "Coming later").

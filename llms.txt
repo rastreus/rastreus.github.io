@@ -6,7 +6,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 ## Pages
 
-- [Home](https://rastreus.com/): Hero landing with Russell's name over the generative Bayer ordered dither canvas, and Russell's statement below it
+- [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
 - [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and six more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography

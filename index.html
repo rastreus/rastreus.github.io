@@ -5,7 +5,7 @@
   ============================================================================
   AGENT / MAINTAINER GUIDE — read README.md before editing.
   Site pages:
-    index.html    Full-stage hero landing (name + Bayer dither canvas + statement)
+    index.html    Full-stage hero landing (statement + Bayer dither canvas)
     links.html    Outbound links and projects
     gallery.html  The 1-bit pixel pieces, at size
     about.html    Brief plain bio
@@ -149,7 +149,7 @@
 
     <main id="main" class="hero">
       <div class="wrap-wide hero-inner">
-        <p class="hero-owner">Russell Dillin</p>
+        <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. <span class="hero-sentence">I make things, and this is where they live.</span></h1>
         <div class="dither-figure">
           <div class="dither-plate" id="dither-plate">
             <canvas id="dither-canvas" aria-hidden="true"></canvas>
@@ -158,7 +158,6 @@
             <button type="button" class="dither-toggle" id="dither-toggle" aria-controls="dither-canvas" hidden>Pause</button>
           </div>
         </div>
-        <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. <span class="hero-sentence">I make things, and this is where they live.</span></h1>
       </div>
     </main>
 

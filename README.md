@@ -6,7 +6,7 @@ Live: https://rastreus.com/
 
 Five static HTML pages and a 404. Minimal text, no build step, no framework, no tracking, no cookies.
 
-- **Home** (`index.html`) — full-stage hero landing with the owner's name, the Bayer ordered dither canvas, and the statement
+- **Home** (`index.html`) — full-stage hero landing with the statement above the Bayer ordered dither canvas
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
 - **Gallery** (`gallery.html`) — the 1-bit pixel pieces at large size, with a zoomable lightbox

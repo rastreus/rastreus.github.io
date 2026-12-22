@@ -5,8 +5,6 @@ Retrieved as plain text for language models. This is the complete visible conten
 
 ## Home (`https://rastreus.com/`)
 
-Russell Dillin
-
 Russell Dillin — software engineer. I make things, and this is where they live.
 
 Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.github.io/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
