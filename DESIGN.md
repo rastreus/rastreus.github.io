@@ -178,7 +178,7 @@ a startup landing page, it does not belong here.
   from 720px, one below; Mola Strata and the Roundel first. A name in the italic
   serif is the only caption. Art is sized by `round()` to `--art-step`, so every
   source pixel covers the same whole number of device pixels at any width.
-- **Creatures** — `creature-*.svg`, forty-six 128-grid 1-bit pieces. Six cross an
+- **Creatures** — `creature-*.svg`, fifty-four 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight
   are stranger, crossing an idea with a stone: Nodus Gneiss (a knot), Lacuna Chert
@@ -196,7 +196,11 @@ a startup landing page, it does not belong here.
   Lycoperdon Chalk (a puffball), Clathrus Cinnabar (a cage fungus), Arum Onyx (an arum).
   Eight are shapes first, pure structure with intent: Trigon Beryl (a triangle), Furca
   Rutile (a fork), Plica Talc (a fold), Tessera Slate (a tile), Stella Galena (a star),
-  Vortex Bismuth (a whirl), Libra Zircon (a balance), Umbra Graphite (a shadow).
+  Vortex Bismuth (a whirl), Libra Zircon (a balance), Umbra Graphite (a shadow). Eight
+  are mythic, archetypes and never a named figure, each at some threshold: Portitor
+  Lignite (a ferryman), Textrix Chrysotile (a weaver), Limen Travertine (a gate), Vigil
+  Dolerite (a watcher), Excubitor Porphyry (a guardian), Cervus Fulgurite (a guide),
+  Baiulus Dunite (a bearer), Claviger Hematite (a keeper of keys).
   All are named the same way: the being, then the material. Pure black on white, 2px
   outlines, Bayer and checker shading, solid black masses, a telling eye, no text. They
   invert via `--plate-filter` like the rest.
