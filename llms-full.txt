@@ -24,6 +24,17 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
 - Jpad — Will link here when it exists — Coming later
 
+## Gallery (`https://rastreus.com/gallery.html`)
+
+- Mola Strata — https://rastreus.com/avatar.svg
+- Strata Roundel — https://rastreus.com/roundel.svg
+- Nautilus Cairn — https://rastreus.com/creature-nautilus-cairn.svg
+- Lophius Geode — https://rastreus.com/creature-lophius-geode.svg
+- Hippocampus Fern — https://rastreus.com/creature-hippocampus-fern.svg
+- Saturnia Shale — https://rastreus.com/creature-saturnia-shale.svg
+- Corvus Flint — https://rastreus.com/creature-corvus-flint.svg
+- Strix Burl — https://rastreus.com/creature-strix-burl.svg
+
 ## About (`https://rastreus.com/about.html`)
 
 ### rastreus

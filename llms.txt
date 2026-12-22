@@ -8,6 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's name over the generative Bayer ordered dither canvas, and Russell's statement below it
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and six more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -35,6 +36,17 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Norman World](https://77smith-norm.github.io/norman-world/index.html): Norman World — live
 - Jpad: Will link here when it exists — coming later
 
+## Gallery
+
+- [Mola Strata](https://rastreus.com/avatar.svg): 64×64; a sunfish spirit with a serrated sail crest, chanterelle horns, and a basalt keel
+- [Strata Roundel](https://rastreus.com/roundel.svg): 128×128; a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles
+- [Nautilus Cairn](https://rastreus.com/creature-nautilus-cairn.svg): 128×128; a chambered nautilus balanced on three river stones
+- [Lophius Geode](https://rastreus.com/creature-lophius-geode.svg): 128×128; an anglerfish with a crystal lure and a geode in its flank
+- [Hippocampus Fern](https://rastreus.com/creature-hippocampus-fern.svg): 128×128; a seahorse with fern fins and a fiddlehead tail
+- [Saturnia Shale](https://rastreus.com/creature-saturnia-shale.svg): 128×128; a moth with bedded shale wings, one slipped along a fault
+- [Corvus Flint](https://rastreus.com/creature-corvus-flint.svg): 128×128; a raven knapped from flint
+- [Strix Burl](https://rastreus.com/creature-strix-burl.svg): 128×128; an owl of bark and tree rings, one eye half shut
+
 ## Writings
 
 - [Writings — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
@@ -47,7 +59,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 ## For agents maintaining this site
 
-- Read the README first. Four static HTML pages (`index.html`, `links.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden).
+- Read the README first. Five static HTML pages (`index.html`, `links.html`, `gallery.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden).
 - Machine-readable companions live at the root: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
 - To add a link or project: copy an `<li>` inside the appropriate `<ul class="links">` in `links.html`, and mirror the change in `llms.txt` and `llms-full.txt`.
 - To publish Jpad: replace its `<div class="row is-soon">` placeholder in `links.html` with an `<a>` row, remove the "Coming later" pill, and update `llms.txt` / `llms-full.txt`.

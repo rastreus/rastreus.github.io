@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+  rastreus.com — Gallery (the 1-bit pixel pieces, at size).
+  Maintainer guide: README.md. Machine-readable index: llms.txt.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color-light" media="(prefers-color-scheme: light)" content="#fcfcfa" />
+    <meta name="theme-color" id="theme-color-dark" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      (function () {
+        var mode = 'auto';
+        try {
+          var saved = localStorage.getItem('color-scheme');
+          if (saved === 'light' || saved === 'dark') mode = saved;
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = mode === 'auto' ? 'light dark' : mode;
+        var lightTc = document.getElementById('theme-color-light');
+        var darkTc = document.getElementById('theme-color-dark');
+        if (lightTc) lightTc.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+        if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
+      })();
+    </script>
+    <title>Gallery — Russell Dillin</title>
+    <meta name="description" content="1-bit pixel pieces from Russell Dillin — Mola Strata, the Strata Roundel, and their kin." />
+    <meta name="author" content="Russell Dillin" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rastreus.com/gallery.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="rastreus.com" />
+    <meta property="og:url" content="https://rastreus.com/gallery.html" />
+    <meta property="og:title" content="Gallery — Russell Dillin" />
+    <meta property="og:description" content="1-bit pixel pieces from Russell Dillin — Mola Strata, the Strata Roundel, and their kin." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://rastreus.github.io/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rastreus" />
+    <meta name="twitter:creator" content="@rastreus" />
+    <meta name="twitter:title" content="Gallery — Russell Dillin" />
+    <meta name="twitter:description" content="1-bit pixel pieces from Russell Dillin — Mola Strata, the Strata Roundel, and their kin." />
+    <meta name="twitter:image" content="https://rastreus.github.io/og-image.png" />
+    <meta name="twitter:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+
+    <!-- Discovery -->
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt — index for AI agents" href="llms.txt" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ImageGallery",
+          "@id": "https://rastreus.com/gallery.html#page",
+          "url": "https://rastreus.com/gallery.html",
+          "name": "Gallery — Russell Dillin",
+          "description": "1-bit pixel pieces from Russell Dillin — Mola Strata, the Strata Roundel, and their kin.",
+          "dateModified": "2026-12-21",
+          "isPartOf": { "@id": "https://rastreus.com/#site" },
+          "author": { "@id": "https://rastreus.com/#russell" }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" href="avatar.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="avatar-256.png" type="image/png" sizes="256x256" />
+    <link rel="icon" href="avatar-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" sizes="256x256" href="avatar-256.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="expect" href="#main" blocking="render" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap-wide site-header-inner">
+        <a class="brand" href="index.html" aria-label="rastreus — home">
+          <span class="brand-avatar-frame"><img class="brand-avatar" src="avatar-256.png" alt="" width="32" height="32" decoding="async" /></span>
+          <span class="brand-name">rastreus</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="writing.html">Writings</a>
+          <a href="links.html">Links</a>
+          <a href="gallery.html" aria-current="page">Gallery</a>
+          <a href="about.html">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap-wide page-body">
+        <header class="page-head">
+          <h1 id="content" tabindex="-1">Gallery</h1>
+        </header>
+
+        <!-- Each piece links to its own SVG, so the page works without scripts.
+             data-grid is the piece's size in source pixels. -->
+        <ul class="gallery" role="list">
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="avatar.svg" data-grid="64"><img class="piece-art" src="avatar.svg" alt="Mola Strata: a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel" width="512" height="512" decoding="async" /></a>
+              <figcaption class="piece-name">Mola Strata</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="roundel.svg" data-grid="128"><img class="piece-art" src="roundel.svg" alt="Strata Roundel: a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles, composed as one emblem" width="512" height="512" decoding="async" /></a>
+              <figcaption class="piece-name">Strata Roundel</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="creature-nautilus-cairn.svg" data-grid="128"><img class="piece-art" src="creature-nautilus-cairn.svg" alt="Nautilus Cairn: a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones" width="512" height="512" loading="lazy" decoding="async" /></a>
+              <figcaption class="piece-name">Nautilus Cairn</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="creature-lophius-geode.svg" data-grid="128"><img class="piece-art" src="creature-lophius-geode.svg" alt="Lophius Geode: a round anglerfish with needle teeth and a crystal for a lure, its flank broken open on a hollow lined with crystals" width="512" height="512" loading="lazy" decoding="async" /></a>
+              <figcaption class="piece-name">Lophius Geode</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="creature-hippocampus-fern.svg" data-grid="128"><img class="piece-art" src="creature-hippocampus-fern.svg" alt="Hippocampus Fern: a ring-plated seahorse with a crest of curled young fronds, fern fins, and a tail wound like a fiddlehead" width="512" height="512" loading="lazy" decoding="async" /></a>
+              <figcaption class="piece-name">Hippocampus Fern</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="creature-saturnia-shale.svg" data-grid="128"><img class="piece-art" src="creature-saturnia-shale.svg" alt="Saturnia Shale: a moth with comb antennae and four eyespots, its wings bedded like shale and slipped along a fault on one side" width="512" height="512" loading="lazy" decoding="async" /></a>
+              <figcaption class="piece-name">Saturnia Shale</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="creature-corvus-flint.svg" data-grid="128"><img class="piece-art" src="creature-corvus-flint.svg" alt="Corvus Flint: a raven knapped from flint in flat rippled facets, standing on a struck stone among the chips" width="512" height="512" loading="lazy" decoding="async" /></a>
+              <figcaption class="piece-name">Corvus Flint</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="piece">
+              <a class="piece-frame" href="creature-strix-burl.svg" data-grid="128"><img class="piece-art" src="creature-strix-burl.svg" alt="Strix Burl: an owl with tree-ring eyes, one half shut, bark-plated wings, and bracket-fungus ears, perched on a log" width="512" height="512" loading="lazy" decoding="async" /></a>
+              <figcaption class="piece-name">Strix Burl</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </main>
+
+    <div class="wrap-wide">
+      <hr class="rule" />
+
+      <footer>
+        <figure class="roundel-feature">
+          <span class="roundel-frame"><img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="48" height="48" loading="lazy" decoding="async" /></span>
+          <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
+        </figure>
+        <div class="foot-row">
+          <span class="name">Russell Dillin</span>
+          <span>© <span id="year">2026</span> · rastreus.com</span>
+        </div>
+        <details>
+          <summary>
+            <span class="fold-label">Licensing</span>
+            <svg class="fold-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="3" width="5" height="1" />
+              <rect class="fold-glyph-stem" x="3" y="1" width="1" height="5" />
+            </svg>
+          </summary>
+          <p>The code for this site is licensed under the <strong>MIT License</strong> — use it, fork it, learn from it. The written content — posts and prose — is licensed under <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>: share and adapt it with credit to Russell Dillin.</p>
+          <ul class="machine-list" role="list">
+            <li><a href="LICENSE">LICENSE</a> <span class="path">— MIT, for the code</span></li>
+            <li><a href="LICENSE-CONTENT.md">LICENSE-CONTENT.md</a> <span class="path">— CC BY 4.0, for the writing</span></li>
+          </ul>
+        </details>
+        <div class="foot-theme">
+          <span class="theme-label" id="theme-group-label">Theme</span>
+          <div class="theme-switch" role="radiogroup" aria-labelledby="theme-group-label">
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="light">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Light</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="true" tabindex="0" data-theme-value="auto" aria-label="Auto">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="0" y="0" width="1" height="1" /><rect x="2" y="0" width="1" height="1" /><rect x="4" y="0" width="1" height="1" /><rect x="6" y="0" width="1" height="1" />
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="0" y="2" width="1" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="4" y="2" width="1" height="1" /><rect x="6" y="2" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="0" y="4" width="1" height="1" /><rect x="2" y="4" width="1" height="1" /><rect x="4" y="4" width="1" height="1" /><rect x="6" y="4" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                  <rect x="0" y="6" width="1" height="1" /><rect x="2" y="6" width="1" height="1" /><rect x="4" y="6" width="1" height="1" /><rect x="6" y="6" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Auto</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="dark">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-dark)" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="theme.js" defer></script>
+  </body>
+</html>
