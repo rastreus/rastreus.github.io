@@ -163,7 +163,10 @@ a startup landing page, it does not belong here.
   hidden, offers a Pause/Play control, and renders one curated still frame
   under `prefers-reduced-motion`. It answers a touch: a tap spreads one ring through
   the blocks and is gone in 2.6s, and a mouse leaves a faint wake; the tide's own pace
-  never changes. Its colours are sampled from the theme
+  never changes. And it is lived in: after 24 seconds of watching, Mola Strata swims
+  through from the right, one block a frame, each of her 64 pixels one block of the
+  tide, and shuts her eye once in passing; then not again for three and a half minutes.
+  Nothing announces her. Its colours are sampled from the theme
   tokens and redrawn on theme change.
 - **The entity** — Mola Strata: a 64×64 1-bit sunfish-spirit (sail crest,
   chanterelle brow-horns, basalt keel), drawn on a 64-grid, `pixelated`

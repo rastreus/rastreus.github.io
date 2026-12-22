@@ -159,6 +159,80 @@
     return sum;
   }
 
+  /* ---------- The passer-by ----------
+     Watch long enough and Mola Strata swims through, one block a frame, each of
+     her pixels one block of the tide. She is read from her own file. */
+  var MOLA = 64;
+  var firstVisit = 24; // seconds of watching, not of the page being open
+  var betweenVisits = 210;
+  var watched = 0;
+  var nextVisit = firstVisit;
+  var mola = null; // 0 not her, 1 ink, 2 paper
+  var molaX = null; // her left edge, in blocks; null while she is elsewhere
+
+  function fetchMola() {
+    var img = new Image();
+    img.onload = function () {
+      var sheet = document.createElement('canvas');
+      sheet.width = sheet.height = MOLA;
+      var pen = sheet.getContext('2d');
+      var data;
+      pen.imageSmoothingEnabled = false;
+      pen.drawImage(img, 0, 0, MOLA, MOLA);
+      try {
+        data = pen.getImageData(0, 0, MOLA, MOLA).data;
+      } catch (e) { return; } // opened as a file: she stays away
+      var body = [];
+      var i;
+      for (i = 0; i < MOLA * MOLA; i++) body[i] = data[i * 4] < 128 ? 1 : 2;
+      // The paper around her is not her: clear inward from the corner
+      var edge = [0];
+      while (edge.length) {
+        i = edge.pop();
+        if (body[i] !== 2) continue;
+        body[i] = 0;
+        if (i % MOLA > 0) edge.push(i - 1);
+        if (i % MOLA < MOLA - 1) edge.push(i + 1);
+        if (i >= MOLA) edge.push(i - MOLA);
+        if (i < MOLA * (MOLA - 1)) edge.push(i + MOLA);
+      }
+      // One block of clear water around her, so she reads against the tide
+      mola = body.map(function (v, k) {
+        if (v) return v;
+        return body[k - 1] || body[k + 1] || body[k - MOLA] || body[k + MOLA] ? 2 : 0;
+      });
+      molaX = cols;
+    };
+    img.src = 'avatar.svg';
+  }
+
+  function swim(dt) {
+    watched += dt;
+    if (molaX !== null) {
+      molaX -= dt / (frameIntervalMs / 1000);
+      if (molaX < -56) {
+        molaX = null;
+        nextVisit = watched + betweenVisits;
+      }
+    } else if (watched > nextVisit) {
+      nextVisit = Infinity; // until she has come and gone
+      if (mola) molaX = cols;
+      else fetchMola();
+    }
+  }
+
+  function passing(x, y) {
+    if (molaX === null) return 0;
+    var mx = x - Math.floor(molaX);
+    var my = y - Math.floor(rows / 2) + 29; // 29: the middle of her, crest to keel
+    if (mx < 0 || mx >= MOLA || my < 0 || my >= MOLA) return 0;
+    // She shuts her eye once, on her way past the middle
+    if (Math.floor(molaX) === Math.floor(cols / 2) - 22 && mx > 15 && mx < 24 && my > 27 && my < 33) {
+      return my === 31 ? 1 : 2;
+    }
+    return mola[my * MOLA + mx];
+  }
+
   function drawFrame(t) {
     var now = performance.now();
     drops = drops.filter(function (d) { return now - d.at < d.life; });
@@ -179,6 +253,11 @@
       var py = offsetY + y * block;
 
       for (var x = 0; x < cols; x++) {
+        var her = passing(x, y);
+        if (her) {
+          if (her === 1) inkPath.push(offsetX + x * block, py);
+          continue;
+        }
         var nx = (((x + 0.5) / cols) * 2 - 1) * (aspect * 0.58);
         var v = field(nx, ny, t);
         var threshold = (bayer4[by | (x & 3)] + 0.5) / 16;
@@ -242,6 +321,7 @@
       : frameIntervalMs / 1000;
     lastTick = now;
     phase += dt * phaseSpeed;
+    swim(dt);
     drawFrame(phase);
 
     scheduleNext();
@@ -323,6 +403,8 @@
       if (isReduced) {
         stopLoop();
         drops = [];
+        molaX = null;
+        nextVisit = watched + betweenVisits;
         phase = stillPhase;
         drawFrame(phase);
       } else {
