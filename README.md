@@ -10,6 +10,7 @@ Five static HTML pages and a 404. Minimal text, no build step, no framework, no 
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
 - **Gallery** (`gallery.html`) — the 1-bit pixel pieces at large size, with a zoomable lightbox
+- **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring all 64 gallery creatures
 - **About** (`about.html`) — the "rastreus" stanza and a brief plain biography
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 
@@ -23,6 +24,9 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── writing.html        # Writings — occasional posts
 ├── links.html          # Links — profiles and projects
 ├── gallery.html        # Gallery — the 1-bit pixel pieces
+├── game.html           # Game — Strata 1-bit Rust/WASM RPG
+├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
+│   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-audio.js, strata-app.js
 ├── about.html          # About — stanza and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
