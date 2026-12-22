@@ -147,4 +147,19 @@
       darkQuery.addListener(onSystemChange);
     }
   }
+
+  // Tapping the current nav link while scrolled returns quietly to the top.
+  var currentNav = document.querySelector('.site-nav a[aria-current="page"]');
+  if (currentNav) {
+    currentNav.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (window.scrollY > 24) {
+        e.preventDefault();
+        window.scrollTo({
+          top: 0,
+          behavior: stillQuery && stillQuery.matches ? 'auto' : 'smooth'
+        });
+      }
+    });
+  }
 })();

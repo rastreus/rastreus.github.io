@@ -255,6 +255,7 @@ h1:focus-visible {
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.875rem;
+  padding-top: max(0.875rem, env(safe-area-inset-top, 0px));
 }
 .brand {
   display: inline-flex;
@@ -337,7 +338,7 @@ h1:focus-visible {
 :root { --nav-bar: 0px; }
 @media (max-width: 560px) {
   :root { --nav-bar: 3.3125rem; } /* the links and their hairline */
-  html { scroll-padding-bottom: calc(var(--nav-bar) + 0.5rem); }
+  html { scroll-padding-bottom: calc(var(--nav-bar) + env(safe-area-inset-bottom, 0px) + 0.5rem); }
   body { padding-bottom: calc(var(--nav-bar) + env(safe-area-inset-bottom, 0px)); }
   .site-nav {
     position: fixed;
@@ -347,7 +348,7 @@ h1:focus-visible {
     flex-wrap: nowrap;
     gap: 0;
     margin: 0;
-    padding-inline: 0.5rem;
+    padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--bg);
     border-top: 1px solid var(--line);
@@ -357,6 +358,10 @@ h1:focus-visible {
     justify-content: center;
     min-height: 3.25rem;
     border-radius: 2px;
+  }
+  .site-header .site-nav a:active {
+    background-color: var(--bg-soft);
+    color: var(--ink);
   }
   .site-nav a:focus-visible { outline-offset: -4px; }
   .site-header .site-nav a[aria-current="page"]::after { inset-block-end: 0.8125rem; }
@@ -528,6 +533,7 @@ h1:focus-visible {
 }
 .links a:hover .name, .links a:focus-visible .name { color: var(--accent); }
 .links a:hover .arr, .links a:focus-visible .arr { color: var(--accent); }
+.links a:active { background-color: var(--bg-soft); }
 .links .name {
   font-family: var(--serif);
   font-size: 1.625rem;
@@ -593,7 +599,7 @@ h1:focus-visible {
 }
 .links a.has-mark:hover .link-mark-frame,
 .links a.has-mark:focus-visible .link-mark-frame {
-  border-color: var(--ink-faint);
+  border-color: var(--accent);
 }
 @media (max-width: 560px) {
   .links a, .links .row { flex-wrap: wrap; gap: 0.15rem 0.75rem; }
@@ -720,13 +726,15 @@ h1:focus-visible {
   border-radius: 2px;
 }
 .piece-frame:hover, .piece-frame:focus-visible { border-color: var(--ink-faint); }
+.piece-frame:active { border-color: var(--accent); }
+.piece:has(.piece-frame:hover, .piece-frame:focus-visible) .piece-name { color: var(--ink); }
 .piece-art {
   width: min(100%, 256px);
   height: auto;
   aspect-ratio: 1;
 }
 @supports (width: round(down, 100%, 64px)) {
-  .piece-art { width: round(down, 100%, var(--art-step)); }
+  .piece-art { width: max(min(100%, 64px), round(down, 100%, var(--art-step))); }
 }
 .piece-name {
   margin-top: 0.625rem;
@@ -759,7 +767,6 @@ h1:focus-visible {
 /* ---------- Gallery lightbox ----------
    gallery.js sizes the canvas; the stage scrolls, so touch, wheel, and
    assistive tech can all pan a zoomed piece without help. */
-html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox {
   width: 100%;
   height: 100dvh;
@@ -771,11 +778,16 @@ html:has(.lightbox[open]) { overflow: hidden; }
   background: var(--bg-soft);
   color: var(--ink);
 }
+.lightbox:modal { overscroll-behavior: contain; }
 .lightbox[open] {
   display: flex;
   flex-direction: column;
 }
-.lightbox::backdrop { background: var(--bg-soft); }
+.lightbox::backdrop {
+  background: var(--bg-soft);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
 .lightbox-stage {
   flex: 1;
   min-height: 0;
@@ -849,6 +861,10 @@ html:has(.lightbox[open]) { overflow: hidden; }
   cursor: pointer;
 }
 .lightbox-controls button:hover, .lightbox-controls button:focus-visible {
+  color: var(--ink);
+  background-color: var(--bg-soft);
+}
+.lightbox-controls button:active {
   color: var(--ink);
   background-color: var(--bg-soft);
 }
@@ -970,6 +986,12 @@ footer summary:hover .fold-glyph,
 footer details[open] > summary .fold-glyph { border-color: currentColor; }
 footer details[open] .fold-glyph-stem { display: none; }
 footer details[open] { padding-bottom: 1.25rem; }
+footer details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+footer details:not([open])::details-content { block-size: 0; }
 footer details p { max-width: 40em; margin: 0.25rem 0 0; line-height: 1.6; text-wrap: pretty; }
 footer details a { color: var(--ink-soft); }
 .machine-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
@@ -1048,6 +1070,9 @@ footer details a { color: var(--ink-soft); }
 .theme-option:hover {
   color: var(--ink);
   background: var(--bg-soft);
+}
+@media (max-width: 359px) {
+  .theme-option { padding-inline: 0.5rem; gap: 0.375rem; }
 }
 .theme-option[aria-checked="true"] {
   color: var(--ink);
@@ -1220,6 +1245,10 @@ footer details a { color: var(--ink-soft); }
   .not-found-home-label { transition: text-decoration-color 180ms ease; }
 
   .lightbox[open] { animation: lightbox-in 180ms ease; }
+  footer details::details-content {
+    transition: block-size 200ms ease, content-visibility 200ms ease, display 200ms ease;
+    transition-behavior: allow-discrete;
+  }
 
   /* Small responses to hover and focus */
   .skip { transition: transform 160ms ease; }

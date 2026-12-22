@@ -74,6 +74,7 @@
     'mark-norm': [[21, 37, 27, 44], [36, 37, 42, 44]]
   };
   var GRID = { 'mola-strata': 64, 'mark-moose': 64, 'mark-norm': 64 }; // the rest are 128
+  window.rastreusEyes = { eyes: EYES, grid: GRID };
 
   // Lid and lash, half way down or shut
   function drawLids(ctx, eyes, shut) {
@@ -102,8 +103,10 @@
 
   /* ---------- One blink ---------- */
   var busy = null;
+  var timers = [];
 
   function clear() {
+    while (timers.length) clearTimeout(timers.pop());
     if (busy) busy.remove();
     busy = null;
   }
@@ -124,15 +127,15 @@
     drawLids(ctx, EYES[piece], false);
     art.parentNode.appendChild(lid);
     busy = lid;
-    setTimeout(function () { drawLids(ctx, EYES[piece], true); }, 60);
-    setTimeout(function () {
+    timers.push(setTimeout(function () { drawLids(ctx, EYES[piece], true); }, 60));
+    timers.push(setTimeout(function () {
       ctx.clearRect(0, 0, lid.width, lid.height);
       drawLids(ctx, EYES[piece], false);
-    }, 170);
-    setTimeout(function () {
+    }, 170));
+    timers.push(setTimeout(function () {
       if (busy === lid) clear();
-      if (twice) setTimeout(function () { blink(art, piece, cell); }, 90);
-    }, 230);
+      if (twice) timers.push(setTimeout(function () { blink(art, piece, cell); }, 90));
+    }, 230));
   }
 
   /* ---------- Who, and when ---------- */
@@ -203,4 +206,10 @@
     clearTimeout(greet);
     greet = setTimeout(function () { if (box.open && !one.hidden) someone(false); }, 1100);
   });
+  if (box) {
+    box.addEventListener('close', function () {
+      clearTimeout(greet);
+      clear();
+    });
+  }
 })();
