@@ -2,29 +2,133 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::env;
 use std::io::{self, BufRead, Write};
 
+use strata_core::graph::{self, Anchor};
+use strata_core::pilot::{Pilot, Profile};
 use strata_core::species::species_by_id;
-use strata_core::{BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat};
+use strata_core::{ActKind, BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat};
+
+const HELP: &str = "\
+strata-cli                              play here, by typing (--seed N)
+  --walkthrough [--seed N]              the original scripted run
+  --census                              node and edge counts of the decision graph
+  --graph                               the whole graph as Graphviz source
+  --run PROFILE --seed N [--trace FILE] one headless run; PROFILE is befriend,
+                                        fight, opportunist, quiet, idler, random
+  --matrix [N...]                       every profile on every seed given
+  --world --seed N                      what the seed decided
+  --dump-json                           the opening view";
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    if args.iter().any(|a| a == "--walkthrough") {
-        let seed = args
-            .windows(2)
-            .find(|w| w[0] == "--seed")
-            .and_then(|w| w[1].parse::<u64>().ok())
-            .unwrap_or(42);
-        run_walkthrough(seed);
-        return;
+    let has = |f: &str| args.iter().any(|a| a == f);
+    let after = |f: &str| {
+        args.windows(2)
+            .find(|w| w[0] == f)
+            .map(|w| w[1].as_str())
+    };
+    let seed = after("--seed")
+        .and_then(|s| s.parse::<u64>().ok())
+        .unwrap_or(42);
+    if has("--help") {
+        println!("{HELP}");
+    } else if has("--walkthrough") {
+        let _ = run_walkthrough(seed);
+    } else if has("--dump-json") {
+        println!("{}", Game::new(seed).view_json());
+    } else if has("--census") {
+        census();
+    } else if has("--graph") {
+        print!("{}", graph::graph().to_dot());
+    } else if has("--world") {
+        world(seed);
+    } else if has("--matrix") {
+        let seeds: Vec<u64> = args.iter().filter_map(|a| a.parse().ok()).collect();
+        matrix(if seeds.is_empty() { &[42, 7, 1234] } else { &seeds });
+    } else if let Some(p) = after("--run") {
+        let Some(profile) = Profile::from_key(p) else {
+            eprintln!("no such profile: {p}\n\n{HELP}");
+            std::process::exit(2);
+        };
+        let mut pilot = Pilot::new(seed, profile);
+        match pilot.run() {
+            Ok(r) => println!("{}", serde_json::to_string(&r).unwrap()),
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        }
+        if let Some(path) = after("--trace") {
+            let raw = serde_json::to_string(&pilot.trace).unwrap();
+            std::fs::write(path, raw).expect("write the trace");
+        }
+    } else {
+        play(seed);
     }
-    if args.iter().any(|a| a == "--dump-json") {
-        let g = Game::new(42);
-        println!("{}", g.view_json());
-        return;
-    }
+}
 
-    let mut g = Game::new(42);
+fn census() {
+    let g = graph::graph();
+    println!("{}", serde_json::to_string_pretty(&g.census()).unwrap());
+    let mut by: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
+    for h in &g.hubs {
+        let place = match &h.anchor {
+            Anchor::Mark { map } => format!("mark  {map}"),
+            Anchor::Graft { .. } => "graft (conversations)".to_string(),
+            Anchor::Creature(_) => "creature (battle)".to_string(),
+        };
+        let e = by.entry(place).or_default();
+        e.0 += 1;
+        e.1 += h.nodes.len();
+        e.2 += h.nodes.iter().map(|n| n.choices.len()).sum::<usize>();
+    }
+    println!("{:24} {:>5} {:>6} {:>6}", "where", "hubs", "nodes", "edges");
+    for (k, (h, n, e)) in by {
+        println!("{k:24} {h:>5} {n:>6} {e:>6}");
+    }
+}
+
+fn world(seed: u64) {
+    let g = Game::new(seed);
+    println!("Seed {seed}");
+    for m in &g.state.run.marks {
+        let title = graph::graph().hub(&m.hub).map_or("", |h| h.title.as_str());
+        println!("  mark  {:13} ({:2},{:2})  {title}", m.map, m.x, m.y);
+    }
+    for h in &graph::graph().hubs {
+        if matches!(h.anchor, Anchor::Graft { .. }) && !graph::seed::present(seed, h) {
+            println!("  not this time  {}", h.title);
+        }
+    }
+    for map in ["shallows", "grown", "stone", "deep", "sky", "quiet_rim"] {
+        if let Some(v) = graph::seed::visitor(seed, &g.world, map) {
+            println!("  visitor  {map:10} {}", species_by_id(v).name);
+        }
+    }
+}
+
+fn matrix(seeds: &[u64]) {
+    println!(
+        "{:12} {:>6} {:>6} {:>5} {:>4} {:>5} {:>6} {:>5} {:>5}  ending",
+        "profile", "seed", "turns", "beats", "lvl", "chose", "friend", "fight", "falls"
+    );
+    for p in Profile::ALL {
+        for &s in seeds {
+            match Pilot::new(s, p).run() {
+                Ok(r) => println!(
+                    "{:12} {:>6} {:>6} {:>5} {:>4} {:>5} {:>6} {:>5} {:>5}  {}",
+                    r.profile, r.seed, r.turns, r.beats, r.level, r.decisions, r.befriended,
+                    r.fought, r.defeats, r.title
+                ),
+                Err(e) => println!("{:12} {s:>6}  FAILED {e}", p.key()),
+            }
+        }
+    }
+}
+
+fn play(seed: u64) {
+    let mut g = Game::new(seed);
     g.step(Command::Confirm);
-    println!("{}", g.render_ascii());
+    show(&g);
     let stdin = io::stdin();
     let mut stdout = io::stdout();
     loop {
@@ -34,6 +138,7 @@ fn main() {
         if stdin.lock().read_line(&mut line).unwrap_or(0) == 0 {
             break;
         }
+        let act = |a| Command::BattleAction(BattleAction::Act(a));
         let cmd = match line.trim() {
             "n" | "u" | "up" => Command::Move(Dir::Up),
             "s" | "d" | "down" => Command::Move(Dir::Down),
@@ -42,21 +147,73 @@ fn main() {
             "a" | "ok" | "enter" => Command::Confirm,
             "b" | "cancel" => Command::Cancel,
             "m" | "menu" => Command::OpenMenu,
+            "fight" => Command::BattleAction(BattleAction::Fight),
+            "speak" => Command::BattleAction(BattleAction::Speak),
+            "befriend" => Command::BattleAction(BattleAction::Befriend),
+            "skill" => Command::BattleAction(BattleAction::Skill),
+            "flee" => Command::BattleAction(BattleAction::Flee),
+            "inspect" => act(ActKind::Inspect),
+            "listen" => act(ActKind::Listen),
+            "offer" => act(ActKind::Offer),
+            "mirror" => act(ActKind::Mirror),
+            "soothe" => act(ActKind::Soothe),
+            "journal" => {
+                let v = g.view();
+                println!("{}", v.hum);
+                for d in v.decisions {
+                    let note = if d.unpicked { " (unpicked)" } else { "" };
+                    println!("  {} — {}{note}", d.place, d.choice);
+                }
+                continue;
+            }
             "json" => {
                 println!("{}", g.view_json());
                 continue;
             }
             "quit" | "q" => break,
-            _ => {
-                println!("Commands: n/s/e/w, a (confirm), b (cancel), m (menu), json, quit");
-                continue;
-            }
+            other => match other.parse::<usize>() {
+                Ok(n) if n >= 1 => Command::Select(n - 1),
+                _ => {
+                    println!(
+                        "Commands: n/s/e/w, a (confirm), b (cancel), m (menu), 1-9 (answer), \
+                         journal, json, quit\nIn battle: fight, speak, inspect, listen, offer, \
+                         mirror, soothe, befriend, skill, flee"
+                    );
+                    continue;
+                }
+            },
         };
         g.step(cmd);
-        println!("{}", g.render_ascii());
-        if let Some(t) = &g.state.toast {
-            println!("* {t}");
+        show(&g);
+    }
+}
+
+fn show(g: &Game) {
+    let v = g.view();
+    if let Some(d) = &v.dialogue {
+        println!("{}: {}", d.speaker, d.text);
+        for (i, c) in d.choices.iter().enumerate() {
+            println!("  {}. {c}", i + 1);
         }
+    } else if let Some(b) = &v.battle {
+        println!(
+            "{} HP {}/{} Trust {}/{} | You HP {}/{} SP {}",
+            b.enemy_name, b.enemy_hp, b.enemy_max_hp, b.trust, b.trust_needed, v.hp, v.max_hp, v.sp
+        );
+        for l in &b.log {
+            println!("  {l}");
+        }
+    } else if let (Mode::Victory, Some(e)) = (g.state.mode, &v.ending) {
+        println!("{}", e.title);
+        for l in &e.lines {
+            println!("  {l}");
+        }
+        println!("  Seed {}, {} turns", v.seed, v.turn);
+    } else {
+        println!("{}", g.render_ascii());
+    }
+    if let Some(t) = &v.toast {
+        println!("* {t}");
     }
 }
 
@@ -234,7 +391,7 @@ fn warp(g: &mut Game, target: &str) {
     walk(g, p.x, p.y, false);
 }
 
-fn run_walkthrough(seed: u64) {
+fn run_walkthrough(seed: u64) -> u64 {
     let mut g = Game::new(seed);
     g.step(Command::Confirm);
     let mut last_beats = 0;
@@ -315,4 +472,14 @@ fn run_walkthrough(seed: u64) {
     });
     println!("{summary}");
     assert_eq!(g.state.mode, Mode::Victory);
+    g.state.turn
+}
+
+#[cfg(test)]
+mod tests {
+    /// The decision graph is woven around the original run, never into it.
+    #[test]
+    fn seed_42_walkthrough_still_takes_546_turns() {
+        assert_eq!(super::run_walkthrough(42), 546);
+    }
 }
