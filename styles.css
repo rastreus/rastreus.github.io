@@ -585,6 +585,30 @@ h1:focus-visible {
 .about-lines p + p {
   margin-top: 0.625rem;
 }
+/* External link inside a sentence. The ⇗ is generated, so the owner's text
+   stays verbatim in the markup; the empty alt keeps it silent, like .arr. */
+.about-lines a {
+  white-space: nowrap; /* the arrow never wraps away from its words */
+  text-decoration: underline;
+  text-decoration-color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.about-lines a::after {
+  content: "⇗";
+  content: "⇗" / "";
+  display: inline-block; /* keeps the underline off the arrow */
+  margin-inline-start: 0.2em;
+  font-variant-emoji: text;
+  font-size: 0.75em;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+.about-lines a:hover, .about-lines a:focus-visible,
+.about-lines a:hover::after, .about-lines a:focus-visible::after {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
 /* Small enough that the stanza's longest line holds at 320px */
 @media (max-width: 374px) {
   .about-lines p { font-size: 1.125rem; }
@@ -893,6 +917,9 @@ footer details a { color: var(--ink-soft); }
   .not-found-home {
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
   }
+  .about-lines a { transition: color 180ms ease, text-decoration-color 180ms ease; }
+  .about-lines a::after { transition: color 180ms ease, transform 160ms ease; }
+  .about-lines a:hover::after, .about-lines a:focus-visible::after { transform: translate(2px, -2px); }
   .not-found-home-label { transition: text-decoration-color 180ms ease; }
 
   /* Small responses to hover and focus */

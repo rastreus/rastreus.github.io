@@ -16,7 +16,7 @@ A minimal static personal site with no build step and no framework. This file fo
 - Name: Russell Dillin
 - Handle: rastreus
 - Role: Software engineer
-- Education: Bachelor's degree in Computer Science, Harding University; minor in Bible & Religion
+- Education: Bachelor's degree in Computer Science, [Harding University](https://www.harding.edu/); minor in Bible & Religion
 - Avatar: Mola Strata — 1-bit 64×64 Game Boy-era creature sprite at `/avatar.svg` (PNGs at `/avatar-256.png`, `/avatar-512.png`, `/avatar-1024.png`); earlier Strata Roundel emblem preserved in the footer at `/roundel.svg` (`/roundel-256.png`, `/roundel-512.png`, `/roundel-1024.png`)
 - Link preview card: Designed 1200×630 Open Graph / Twitter card at `/og-image.svg` and `/og-image.png`
 - Site: https://rastreus.com/

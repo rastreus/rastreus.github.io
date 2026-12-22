@@ -188,6 +188,9 @@ a startup landing page, it does not belong here.
 - **Lists** — hairline-divided rows; the name in serif, external links closed
   by a text ⇗ (U+21D7). No bullets, no cards, no stock thumbnails — only the
   site's own framed link marks on `links.html`.
+- **In-text external link** — the owner's words, underlined in the faint ink
+  and closed by the same ⇗, generated in CSS so the sentence stays verbatim in
+  the markup. Both turn terracotta on hover and focus.
 - **Footer** — a slim closing band, in order: Roundel plate + caption and the
   owner's name/© line; a collapsible Licensing note (MIT code, CC BY 4.0
   content); the theme toggle. Nothing else goes in the footer. It stands in
