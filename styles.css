@@ -702,7 +702,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding: 0.5rem;
+  touch-action: none; /* gallery.js reads the swipes and the pinch */
 }
+.lightbox-stage.is-zoomed { touch-action: pan-x pan-y; }
 .lightbox-stage::-webkit-scrollbar { display: none; }
 .lightbox-stage:focus-visible {
   outline: 2px solid var(--accent);
@@ -772,6 +774,24 @@ html:has(.lightbox[open]) { overflow: hidden; }
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
+}
+/* Phones: two rows, always the same height, laid out for a thumb. Previous and
+   next sit in the bottom corners, zoom between them, close above. */
+@media (max-width: 560px) {
+  .lightbox-bar {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr auto auto auto 1fr 2.75rem;
+    gap: 0;
+    padding-inline: 0.75rem;
+  }
+  .lightbox-controls { display: contents; }
+  .lightbox-name { grid-area: 1 / 1 / 2 / 7; padding-inline-start: 0.5rem; }
+  .lightbox-controls [data-act="close"] { grid-area: 1 / 7; }
+  .lightbox-controls [data-act="prev"] { grid-area: 2 / 1; }
+  .lightbox-controls [data-act="out"] { grid-area: 2 / 3; }
+  .lightbox-zoom { grid-area: 2 / 4; }
+  .lightbox-controls [data-act="in"] { grid-area: 2 / 5; }
+  .lightbox-controls [data-act="next"] { grid-area: 2 / 7; }
 }
 
 /* ---------- Footer ---------- */

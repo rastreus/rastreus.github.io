@@ -108,15 +108,15 @@
   }
 
   // from → to, p of the way. side: 1 arrives from the right, -1 from the left,
-  // 0 everywhere at once.
+  // 2 from the top, 0 everywhere at once.
   function mix(from, to, p, side) {
     var now = new Uint8Array(SIDE * SIDE);
     for (var y = 0; y < SIDE; y++) {
       var by = Math.floor(y / BLOCK);
       for (var x = 0; x < SIDE; x++) {
         var bx = Math.floor(x / BLOCK);
-        var far = (bx * BLOCK) / (SIDE - BLOCK);
-        if (side > 0) far = 1 - far;
+        var far = ((side === 2 ? by : bx) * BLOCK) / (SIDE - BLOCK);
+        if (side === 1) far = 1 - far;
         var t = side ? (p * (1 + SPREAD) - far) / SPREAD : p;
         var i = y * SIDE + x;
         var v = t > (BAYER[((by & 3) << 2) | (bx & 3)] + 0.5) / 16 ? to[i] : from[i];
@@ -129,19 +129,20 @@
     ctx.putImageData(pixels, 0, 0);
   }
 
-  function dissolve(to, side) {
+  // Runs from a to b, both between 0 (all from) and 1 (all to).
+  function dissolve(from, to, side, a, b) {
     cancelAnimationFrame(frame);
-    if (still.matches) return mix(to, to, 1, 0);
-    var from = shown;
+    if (still.matches) return mix(from, to, b, side);
+    var ms = Math.max(1, DISSOLVE_MS * Math.abs(b - a));
     var start = 0;
     var step = -1;
     frame = requestAnimationFrame(function tick(now) {
       start = start || now;
-      var p = Math.min(1, (now - start) / DISSOLVE_MS);
-      var next = Math.floor(p * 16);
-      if (next !== step) mix(from, to, next / 16, side);
+      var t = Math.min(1, (now - start) / ms);
+      var next = Math.floor(t * 16);
+      if (next !== step) mix(from, to, a + (b - a) * (next / 16), side);
       step = next;
-      if (p < 1) frame = requestAnimationFrame(tick);
+      if (t < 1) frame = requestAnimationFrame(tick);
     });
   }
 
@@ -155,7 +156,7 @@
     layout();
     load(current, function (ink, img) {
       if (links[current] !== link) return;
-      if (ink) dissolve(ink, side || 0);
+      if (ink) dissolve(shown, ink, side || 0, 0, 1);
       else ctx.drawImage(img, 0, 0, SIDE, SIDE);
       // The neighbours are fetched now, so the next step never waits
       [1, -1].forEach(function (d) { load(current + d, function () {}); });
@@ -248,6 +249,85 @@
     if (!inside) box.close();
     else zoomTo(level > 0 ? 0 : DETAIL, e.clientX, e.clientY);
   });
+
+  /* ---------- Touch ----------
+     At 1× a finger works the dissolve itself: drag sideways and the neighbour
+     comes in under it, block by block, or goes back if you change your mind.
+     Pull down and the piece dissolves away; let go and the lightbox closes. Two
+     fingers zoom at any size. A zoomed piece pans by native scrolling. */
+  var touch = null;
+  function apart(t) {
+    return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  }
+  function letGo() { // put a half-turned piece back
+    if (touch && touch.to) dissolve(touch.from, touch.to, touch.side, touch.p, 0);
+    touch = null;
+  }
+
+  stage.addEventListener('touchstart', function (e) {
+    letGo();
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      touch = { apart: apart(e.touches) };
+    } else if (e.touches.length === 1 && level === 0) {
+      touch = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        at: e.timeStamp,
+        from: loaded[links[current].href]
+      };
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', function (e) {
+    if (!touch) return;
+    if (touch.apart) {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      var ratio = apart(e.touches) / touch.apart;
+      if (ratio > 0.74 && ratio < 1.35) return;
+      touch.apart = apart(e.touches);
+      zoomTo(level + (ratio > 1 ? 1 : -1),
+        (e.touches[0].clientX + e.touches[1].clientX) / 2,
+        (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      return;
+    }
+    var dx = e.touches[0].clientX - touch.x;
+    var dy = e.touches[0].clientY - touch.y;
+    if (!touch.axis) {
+      if (Math.hypot(dx, dy) < 8) return;
+      touch.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : dy > 0 ? 'down' : 'none';
+      cancelAnimationFrame(frame);
+    }
+    if (!touch.from || touch.axis === 'none') return;
+    if (touch.axis === 'x') {
+      touch.side = dx < 0 ? 1 : -1;
+      touch.to = loaded[links[(current + touch.side + links.length) % links.length].href];
+      touch.p = Math.min(1, Math.abs(dx) / (stage.clientWidth * 0.75));
+      touch.far = Math.abs(dx);
+    } else {
+      touch.side = 2;
+      touch.to = paper;
+      touch.far = dy;
+      touch.p = Math.max(0, Math.min(1, dy / (stage.clientHeight * 0.6)));
+    }
+    if (touch.to) mix(touch.from, touch.to, touch.p, touch.side);
+  }, { passive: false });
+
+  stage.addEventListener('touchend', function (e) {
+    if (!touch || touch.apart || !touch.to) {
+      if (!e.touches.length) touch = null;
+      return;
+    }
+    var t = touch;
+    var flick = t.far > 24 && t.far / (e.timeStamp - t.at) > 0.25; // px per ms
+    if (t.p < 0.32 && !flick) return letGo();
+    touch = null;
+    if (t.side === 2) return box.close();
+    show(current + t.side, t.side);
+    dissolve(t.from, t.to, t.side, t.p, 1); // carry on from under the finger
+  });
+  stage.addEventListener('touchcancel', letGo);
 
   // Trackpad pinch and Ctrl + wheel zoom the piece, not the page.
   var pinch = 0;
