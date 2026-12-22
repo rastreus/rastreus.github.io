@@ -232,6 +232,35 @@
       </footer>
     </div>
 
+    <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-name" aria-describedby="lightbox-keys">
+      <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0" autofocus>
+        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas></div>
+      </div>
+      <div class="lightbox-bar">
+        <p class="lightbox-name" id="lightbox-name" aria-live="polite"></p>
+        <div class="lightbox-controls">
+          <button type="button" data-act="prev" aria-label="Previous piece">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1zM4 5h1v1h-1z" /></svg>
+          </button>
+          <button type="button" data-act="next" aria-label="Next piece">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 1h1v1h-1zM3 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z" /></svg>
+          </button>
+          <button type="button" data-act="out" aria-label="Zoom out">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5z" /></svg>
+          </button>
+          <output class="lightbox-zoom" id="lightbox-zoom" aria-label="Zoom">1×</output>
+          <button type="button" data-act="in" aria-label="Zoom in">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5zM3 1h1v5h-1z" /></svg>
+          </button>
+          <button type="button" data-act="close" aria-label="Close">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z" /></svg>
+          </button>
+        </div>
+      </div>
+      <p id="lightbox-keys" hidden>Plus and minus zoom, zero fits the piece to the screen. Arrow keys move around a zoomed piece, or go to the previous and next piece. Escape closes.</p>
+    </dialog>
+
     <script src="theme.js" defer></script>
+    <script src="gallery.js" defer></script>
   </body>
 </html>
