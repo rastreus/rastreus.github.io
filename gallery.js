@@ -547,7 +547,7 @@
     letGo();
     if (e.touches.length === 2) {
       e.preventDefault();
-      touch = { apart: apart(e.touches) };
+      touch = { apart: apart(e.touches), range: limits() };
     } else if (e.touches.length === 1 && level === 0) {
       touch = {
         x: e.touches[0].clientX,
@@ -566,7 +566,7 @@
       var ratio = apart(e.touches) / touch.apart;
       if (ratio > 0.74 && ratio < 1.35) return;
       touch.apart = apart(e.touches);
-      zoomTo(level + (ratio > 1 ? 1 : -1),
+      pinchBy(ratio > 1 ? 1 : -1, touch.range,
         (e.touches[0].clientX + e.touches[1].clientX) / 2,
         (e.touches[0].clientY + e.touches[1].clientY) / 2);
       return;
@@ -608,14 +608,30 @@
   });
   stage.addEventListener('touchcancel', letGo);
 
+  // One pinch stops at the whole piece; stepping back from it, or from the board
+  // to a zoomed piece, takes another. From 1× or the set, it moves one step out.
+  function limits() {
+    return { least: level > 0 ? 0 : level - 1, most: level < 0 ? 0 : ZOOMS.length - 1 };
+  }
+  function pinchBy(d, range, x, y) {
+    if (level + d >= range.least && level + d <= range.most) zoomTo(level + d, x, y);
+  }
+
   // Trackpad pinch and Ctrl + wheel zoom the piece, not the page.
   var pinch = 0;
+  var pinched = 0; // when the last of it came in; a pause starts a new pinch
+  var range = null;
   stage.addEventListener('wheel', function (e) {
     if (!e.ctrlKey) return;
     e.preventDefault();
+    if (e.timeStamp - pinched > 250) {
+      range = limits();
+      pinch = 0;
+    }
+    pinched = e.timeStamp;
     pinch += e.deltaY;
     if (Math.abs(pinch) < 40) return;
-    zoomTo(level + (pinch < 0 ? 1 : -1), e.clientX, e.clientY);
+    pinchBy(pinch < 0 ? 1 : -1, range, e.clientX, e.clientY);
     pinch = 0;
   }, { passive: false });
 
