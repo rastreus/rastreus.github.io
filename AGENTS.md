@@ -25,7 +25,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `gallery.html` — the 1-bit pieces at size: Mola Strata, the Strata Roundel,
   then the creatures. Each links to its SVG; `gallery.js` opens it in a lightbox.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
-  compiled bundle in `game/web/`.
+  compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
+  `node --test game/tests/gamepad.test.js`; `pad-*.svg` are the three controller drawings.
 - `about.html` — the owner's statement, the "rastreus" stanza, then three bio
   lines. All are the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout

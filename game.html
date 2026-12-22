@@ -120,8 +120,41 @@
               <span class="game-status" id="strata-status" aria-live="polite"></span>
               <button type="button" class="game-btn-sm" id="strata-save">Save</button>
               <button type="button" class="game-btn-sm" id="strata-mute" aria-pressed="false">Sound On</button>
+              <button type="button" class="game-btn-sm" id="strata-pad-toggle" aria-expanded="false" aria-controls="strata-pad-panel">Controller</button>
             </div>
           </div>
+
+          <section class="game-pad-panel" id="strata-pad-panel" aria-labelledby="strata-pad-title" hidden>
+            <div class="pad-head">
+              <h2 id="strata-pad-title">Controller</h2>
+              <button type="button" class="game-btn-sm" id="strata-pad-close">Close</button>
+            </div>
+            <p class="pad-status" id="strata-pad-status" role="status"></p>
+            <fieldset class="pad-families">
+              <legend class="game-subhead">Layout</legend>
+              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="auto" checked />Auto</label>
+              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="dualsense" />PlayStation 5 DualSense</label>
+              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="xbox" />Xbox controller</label>
+              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="switchpro" />Nintendo Switch Pro Controller</label>
+            </fieldset>
+            <div class="pad-map">
+              <div class="pad-side">
+                <figure class="pad-figure">
+                  <div class="pad-plate">
+                    <img id="strata-pad-art" alt="" width="160" height="120" />
+                    <svg id="strata-pad-marks" viewBox="0 0 160 120" shape-rendering="crispEdges" aria-hidden="true"></svg>
+                  </div>
+                  <figcaption id="strata-pad-name"></figcaption>
+                </figure>
+                <p class="game-muted">Choose an action, then press the button you want for it. The left stick always moves.</p>
+                <p class="pad-note" id="strata-pad-note" role="status"></p>
+              </div>
+              <div class="pad-keys">
+                <ol class="pad-list" id="strata-pad-list" role="list" aria-label="Button for each action"></ol>
+                <button type="button" class="game-btn" id="strata-pad-reset">Reset to Defaults</button>
+              </div>
+            </div>
+          </section>
 
           <div class="game-stage" id="strata-stage" role="region" aria-label="Game screen">
             <canvas id="strata-canvas" class="game-canvas" width="480" height="320" role="img" aria-label="Strata 1-bit RPG canvas"></canvas>
@@ -146,7 +179,7 @@
             </div>
           </div>
 
-          <p class="game-help">Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser.</p>
+          <p class="game-help">Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser.</p>
         </section>
       </div>
     </main>
@@ -223,6 +256,8 @@
     <script src="blink.js" defer></script>
     <script src="game/web/strata-wasm.js" defer></script>
     <script src="game/web/strata-audio.js" defer></script>
+    <script src="game/web/strata-pad.js" defer></script>
+    <script src="game/web/strata-pad-panel.js" defer></script>
     <script src="game/web/strata-app.js" defer></script>
   </body>
 </html>

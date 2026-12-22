@@ -26,7 +26,8 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── gallery.html        # Gallery — the 1-bit pixel pieces
 ├── game.html           # Game — Strata 1-bit Rust/WASM RPG
 ├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
-│   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-audio.js, strata-app.js
+│   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-audio.js, strata-app.js,
+│                       # strata-pad.js (controller mapping), strata-pad-panel.js (its settings), pad-*.svg
 ├── about.html          # About — statement, stanza, and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
@@ -145,6 +146,13 @@ The game's decisions are data: `game/crates/strata-core/assets/graph/*.graph`, o
 4. Rebuild the browser copy with `sh build-wasm.sh` and commit `game/web/strata.wasm` with the change.
 
 Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`, never from the game's own dice, or old seeds stop meaning the same world.
+
+### Change what a controller does
+
+- `game/web/strata-pad.js` holds all of it: button names and default buttons for each family, how an `id` is recognised, the stick's deadzone, and what each action means on each screen. It never touches the page. Run `node --test game/tests/gamepad.test.js` after any change (Node only, nothing to install).
+- `game/web/strata-pad-panel.js` is the Controller settings. If a drawing (`game/web/pad-*.svg`, 160×120) changes, its button positions in `SPOTS` must follow.
+- Choices are kept in `localStorage["strata-pad-v1"]`, one map per family. Button names and defaults are also listed in `llms-full.txt`.
+- The tests and a virtual pad cannot vouch for real hardware. Check by hand: connect each controller, open Controller, press every button, and see the right one ring on the drawing; then unplug it mid-step and carry on with the keyboard.
 
 ### Update shared design or chrome
 

@@ -24,6 +24,8 @@
   var liveEl = document.getElementById('strata-live');
   var deckEl = document.getElementById('strata-deck');
   var stageEl = document.getElementById('strata-stage');
+  var cabinetEl = canvas.closest('.game-cabinet');
+  var padPanel = window.StrataPadPanel;
 
   var reducedQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -1154,7 +1156,12 @@
 
   // Keyboard support (only captures game keys when not inside header/footer/inputs)
   window.addEventListener('keydown', function (e) {
+    if (cabinetEl) cabinetEl.classList.remove('is-pad');
     if (!engine || !view || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (padPanel && padPanel.isOpen()) {
+      if (e.key === 'Escape') padPanel.escape();
+      return;
+    }
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.target && e.target.closest && e.target.closest('header, footer, .site-nav')) return;
@@ -1213,6 +1220,155 @@
   document.querySelectorAll('[data-pad-cmd]').forEach(function (btn) {
     bindPadButton(btn, btn.getAttribute('data-pad-cmd'));
   });
+
+  // Controllers. The Gamepad API has no button events, so while one is connected
+  // it is read every frame; with none, nothing runs. What a button means is
+  // decided in strata-pad.js. This part only carries it out.
+  var padReaders = {};
+  var padFrame = 0;
+  var padShown = null;
+
+  function connectedPads() {
+    try {
+      return Array.prototype.filter.call(navigator.getGamepads(), function (p) { return p && p.connected; });
+    } catch (e) {
+      return []; // No Gamepad API here, or the page may not use it.
+    }
+  }
+
+  function screenName() {
+    if (padPanel.isOpen()) return 'settings';
+    return view ? view.mode : null;
+  }
+
+  function padScope() {
+    var parts = padPanel.isOpen() ? [padPanel.el] : [saveBtn.parentNode, actionsEl, menuPanelEl];
+    var found = [];
+    parts.forEach(function (part) {
+      part.querySelectorAll('button:enabled, .pad-family').forEach(function (el) {
+        if (el.offsetParent) found.push(el);
+      });
+    });
+    return found;
+  }
+
+  function padFocused(scope) {
+    var at = document.activeElement;
+    return scope.indexOf((at && at.closest('.pad-family')) || at);
+  }
+
+  function focusControl(el) {
+    if (el) (el.querySelector('input') || el).focus();
+  }
+
+  // Where the screen puts a controller's focus: on the choice it already favours.
+  function focusFavoured() {
+    if (padPanel.isOpen()) focusControl(padPanel.el.querySelector('.pad-family:has(:checked)'));
+    else focusControl(actionsEl.querySelector('.is-active, .is-accent') || actionsEl.querySelector('button:enabled'));
+  }
+
+  function moveFocus(dir) {
+    var scope = padScope();
+    var at = padFocused(scope);
+    if (at < 0) return focusFavoured();
+    var next = window.StrataPad.nextBox(scope.map(function (el) { return el.getBoundingClientRect(); }), at, dir);
+    if (next >= 0) focusControl(scope[next]);
+    else if (dir === 'Up' || dir === 'Down') window.scrollBy(0, dir === 'Up' ? -120 : 120);
+  }
+
+  function runPadCommand(cmd) {
+    if (cmd.game) {
+      // Walking rebuilds the action bar at every step. Focus left there would
+      // pull the page down to it each time.
+      if (view.mode === 'overworld' && actionsEl.contains(document.activeElement)) document.activeElement.blur();
+      dispatch(cmd.game);
+    } else if (cmd.ui === 'Focus') moveFocus(cmd.dir);
+    else if (cmd.ui === 'Press') {
+      if (padFocused(padScope()) >= 0) document.activeElement.click();
+      else focusFavoured();
+    } else if (cmd.ui === 'Back') {
+      if (view.battle.outcome !== 'ongoing') dispatch('Cancel');
+      else if (battleSub !== 'root') {
+        battleSub = 'root';
+        syncUI();
+      } else {
+        // Point at Flee, but leave the choice to Confirm.
+        focusControl(Array.from(actionsEl.children).find(function (b) { return b.textContent === 'Flee'; }));
+      }
+    } else if (cmd.ui === 'Save') saveBtn.click();
+    else if (cmd.ui === 'Sound') muteBtn.click();
+    else if (cmd.ui === 'Controls') padPanel.toggle();
+  }
+
+  function settlePads() {
+    Object.keys(padReaders).forEach(function (k) { padReaders[k].settle(); });
+  }
+
+  // Everywhere but the open country, a controller works by the focused control.
+  function showPadFocus() {
+    if (screenName() !== 'overworld' && padFocused(padScope()) < 0) focusFavoured();
+  }
+
+  function readPad(pad, now) {
+    var reader = padReaders[pad.index] || (padReaders[pad.index] = window.StrataPad.createReader());
+    var screen = screenName();
+    var news = reader.read(pad, padPanel.mapFor(pad), now, window.StrataPad.paceFor(screen));
+    if (!news.pressed.length && !news.actions.length) return;
+    if (!document.hasFocus() || !view) return;
+    padShown = pad;
+    cabinetEl.classList.add('is-pad');
+    if (padPanel.isListening()) {
+      if (news.pressed.length) {
+        padPanel.bind(news.pressed[0]);
+        reader.settle();
+      }
+      return;
+    }
+    for (var i = 0; i < news.actions.length; i++) {
+      var cmd = window.StrataPad.commandFor(news.actions[i], screen);
+      if (cmd) runPadCommand(cmd);
+      if (screenName() !== screen) {
+        // A direction held into a new scene must not choose anything there.
+        settlePads();
+        break;
+      }
+    }
+    showPadFocus();
+  }
+
+  function pollPads(now) {
+    padFrame = 0;
+    var pads = connectedPads();
+    Object.keys(padReaders).forEach(function (k) {
+      if (!pads.some(function (p) { return String(p.index) === k; })) delete padReaders[k];
+    });
+    var was = padShown;
+    padShown = pads.find(function (p) { return was && p.index === was.index; }) || pads[0] || null;
+    if (Boolean(was) !== Boolean(padShown) && !padPanel.isOpen()) {
+      statusEl.textContent = padShown ? 'Controller connected.' : 'Controller disconnected.';
+      if (padShown && view && document.hasFocus() && document.activeElement === document.body) {
+        cabinetEl.classList.add('is-pad');
+        showPadFocus();
+      }
+    }
+    if (pads.length) padFrame = window.requestAnimationFrame(pollPads);
+    pads.forEach(function (pad) { readPad(pad, now); });
+    var down = [];
+    if (padShown) {
+      padShown.buttons.forEach(function (b, i) { if (b.pressed || b.value >= 0.5) down.push(i); });
+    }
+    padPanel.show(padShown, down);
+  }
+
+  if (padPanel) {
+    var startPads = function () {
+      if (!padFrame) padFrame = window.requestAnimationFrame(pollPads);
+    };
+    window.addEventListener('gamepadconnected', startPads);
+    window.addEventListener('gamepaddisconnected', startPads);
+    window.addEventListener('pointerdown', function () { cabinetEl.classList.remove('is-pad'); });
+    startPads();
+  }
 
   if (saveBtn) {
     saveBtn.addEventListener('click', function () {

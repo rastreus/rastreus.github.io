@@ -305,6 +305,15 @@ a startup landing page, it does not belong here.
   `--plate-filter-norm` (`invert(1) hue-rotate(180deg) brightness(0.94)`) so
   the ink becomes paper, the ground becomes black, and the orb stays warm in
   dark mode.
+- **Controller settings** — in Strata, behind the Controller button. They stand where the
+  game was until closed: the connection in a sentence, four layouts as ink-filled choices,
+  the controller's drawing, and a hairline-ruled list of the sixteen actions. The drawings
+  (`game/web/pad-dualsense.svg`, `pad-xbox.svg`, `pad-switch-pro.svg`) are 160×120, pure
+  black on white, Bayer-shaded, and original: true to each controller's arrangement, with
+  no logo or wordmark; the maker's own button is left blank. They invert via `--plate-filter`
+  and sit at whole device pixels (`--pad-step`). Each mapped button carries its action's
+  number from the list in terracotta pixel numerals; the chosen action's button, and any
+  button held down, takes a ring. The numbers are drawn over the art, never in the file.
 - **Lists** — hairline-divided rows; the name in serif, external links closed
   by a text ⇗ (U+21D7). No bullets, no cards, no stock thumbnails — only the
   site's own framed link marks on `links.html`.
