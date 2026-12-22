@@ -576,7 +576,10 @@
 
     <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-name" aria-describedby="lightbox-keys">
       <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0" autofocus>
-        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All sixty-four pieces, eight by eight" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
+        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All sixty-four pieces, eight by eight" hidden></canvas><canvas class="lightbox-constellation" id="lightbox-constellation" aria-hidden="true" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
+        <button type="button" class="lightbox-loupe-btn" id="lightbox-loupe-btn" aria-label="Open highlighted piece" hidden>
+          <canvas class="lightbox-loupe" id="lightbox-loupe" width="128" height="128" aria-hidden="true"></canvas>
+        </button>
       </div>
       <div class="lightbox-note" id="lightbox-note" hidden>
         <span class="lightbox-meta" id="lightbox-meta"></span>

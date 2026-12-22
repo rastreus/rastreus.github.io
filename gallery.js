@@ -23,6 +23,9 @@
   var ACROSS = 8;
   var set = document.getElementById('lightbox-set');
   var mark = document.getElementById('lightbox-mark');
+  var constellationEl = document.getElementById('lightbox-constellation');
+  var loupeBtn = document.getElementById('lightbox-loupe-btn');
+  var loupeEl = document.getElementById('lightbox-loupe');
   var plate = art.parentNode;
   var current = 0;
   var last = links[0]; // where focus goes on closing
@@ -70,10 +73,12 @@
           : 'Scale 1/64×, open highlighted piece';
     zoomEl.textContent = scaleText;
     zoomEl.setAttribute('aria-label', nextLabel);
+    constellationEl.hidden = level !== KIN;
+    loupeBtn.hidden = level !== KIN;
     label();
     button('out').setAttribute('aria-disabled', String(level === KIN));
-    button('prev').setAttribute('aria-disabled', String(level === KIN));
-    button('next').setAttribute('aria-disabled', String(level === KIN));
+    button('prev').setAttribute('aria-disabled', 'false');
+    button('next').setAttribute('aria-disabled', 'false');
     button('in').setAttribute('aria-disabled', String(level === ZOOMS.length - 1));
   }
 
@@ -128,6 +133,32 @@
     }
     descEl.textContent = noteText(current);
   }
+  function drawConstellation() {
+    if (level !== KIN || !constellationEl) return;
+    if (constellationEl.width !== KIN_SIDE || constellationEl.height !== KIN_SIDE) {
+      constellationEl.width = constellationEl.height = KIN_SIDE;
+    }
+    var cctx = constellationEl.getContext('2d');
+    var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#7a3b1e';
+    cctx.clearRect(0, 0, KIN_SIDE, KIN_SIDE);
+    cctx.fillStyle = accent;
+    for (var x = 0; x < KIN_SIDE; x++) {
+      cctx.fillRect(x, x ^ current, 1, 1);
+    }
+  }
+  function drawLoupe() {
+    if (level !== KIN || !loupeEl || !loupeBtn) return;
+    var index = current;
+    loupeBtn.setAttribute('aria-label', 'Open ' + name(index));
+    load(index, function (ink, img) {
+      if (level !== KIN || current !== index) return;
+      var lctx = loupeEl.getContext('2d');
+      lctx.fillStyle = '#fff';
+      lctx.fillRect(0, 0, SIDE, SIDE);
+      if (ink) lctx.putImageData(stamp(lctx, ink, SIDE), 0, 0);
+      else lctx.drawImage(img, 0, 0, SIDE, SIDE);
+    });
+  }
   function label() { // the name, and in the set, the mark on the piece it names
     if (nameEl.textContent !== name(current)) nameEl.textContent = name(current);
     mark.hidden = level !== BOARD;
@@ -135,6 +166,10 @@
     mark.style.left = (current % ACROSS) * (100 / ACROSS) + '%';
     mark.style.top = Math.floor(current / ACROSS) * (100 / ACROSS) + '%';
     updateNote();
+    if (level === KIN) {
+      drawConstellation();
+      drawLoupe();
+    }
   }
 
   // A piece on fewer pixels: each takes the ink of the area it stands for
@@ -278,9 +313,11 @@
       if (level === KIN) {
         var r = set.getBoundingClientRect();
         var w = r.width / KIN_SIDE;
-        if (x === undefined) { // by key: out of the middle
-          x = r.left + r.width / 2;
-          y = r.top + r.height / 2;
+        if (x === undefined) { // by key or loupe: one of this piece's own cells near the middle
+          var kx = 32;
+          var ky = kx ^ current;
+          x = r.left + (kx + 0.5) * w;
+          y = r.top + (ky + 0.5) * w;
         }
         from = { left: x - w / 2, top: y - w / 2, width: w };
       } else {
@@ -491,7 +528,6 @@
   });
 
   function step(d) {
-    if (level === KIN) return;
     if (level < 0) choose((current + d + links.length) % links.length);
     else show(current + d, d);
   }
@@ -553,18 +589,31 @@
 
   /* ---------- Pointer ---------- */
   // Touch pans by native scrolling; a mouse or pen drags.
+  // In the set (1/8× and 1/64×), touching or dragging scrubs the highlight live.
   var drag = null;
   var dragged = false;
+  var scrub = null;
   stage.addEventListener('pointerdown', function (e) {
     dragged = false;
+    if (level < 0) {
+      var hit = cellAt(e.clientX, e.clientY);
+      if (hit >= 0) choose(hit);
+      if (e.pointerType === 'touch') {
+        scrub = { x: e.clientX, y: e.clientY };
+        stage.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
     if (e.pointerType === 'touch' || e.button !== 0 || level <= 0) return;
     drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', function (e) {
     if (level < 0) { // in the set, whatever the pointer or finger is over says its name
+      if (scrub && Math.hypot(e.clientX - scrub.x, e.clientY - scrub.y) > 10) dragged = true;
       var over = cellAt(e.clientX, e.clientY);
       if (over >= 0 && over !== current) choose(over);
+      return;
     }
     if (!drag) return;
     var dx = e.clientX - drag.x;
@@ -577,10 +626,19 @@
   });
   function endDrag() {
     drag = null;
+    scrub = null;
     stage.classList.remove('is-panning');
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
+
+  loupeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    zoomTo(0);
+  });
+  document.addEventListener('rastreus:themechange', function () {
+    if (level === KIN) drawConstellation();
+  });
 
   // On the piece: into the detail, or back out. Beside it: close.
   stage.addEventListener('click', function (e) {

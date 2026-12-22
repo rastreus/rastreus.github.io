@@ -789,6 +789,7 @@ h1:focus-visible {
   overscroll-behavior: contain;
 }
 .lightbox-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -821,6 +822,44 @@ h1:focus-visible {
   position: absolute;
   border: 2px solid var(--accent);
   pointer-events: none;
+}
+.lightbox-constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.lightbox-constellation[hidden] { display: none; }
+.lightbox-loupe-btn {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 2;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--plate-bg);
+  cursor: pointer;
+}
+.lightbox-loupe-btn[hidden] { display: none; }
+.lightbox-loupe-btn:hover, .lightbox-loupe-btn:focus-visible { border-color: var(--ink); }
+.lightbox-loupe {
+  display: block;
+  width: 64px;
+  height: 64px;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  filter: var(--plate-filter);
+}
+@media (max-width: 560px) {
+  .lightbox-loupe-btn { inset-block-start: 0.5rem; inset-inline-start: 0.5rem; }
+  .lightbox-loupe { width: 48px; height: 48px; }
 }
 .is-panning .lightbox-plate { cursor: grabbing; }
 .lightbox-note {
