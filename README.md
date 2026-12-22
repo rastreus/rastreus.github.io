@@ -4,11 +4,12 @@ Russell Dillin — software engineer. I make things, and this is where they live
 
 Live: https://rastreus.com/
 
-Four static HTML pages and a 404. Minimal text, no build step, no framework, no tracking, no cookies.
+Five static HTML pages and a 404. Minimal text, no build step, no framework, no tracking, no cookies.
 
 - **Home** (`index.html`) — full-stage hero landing with the owner's name, the Bayer ordered dither canvas, and the statement
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
+- **Gallery** (`gallery.html`) — the 1-bit pixel pieces at large size, with a zoomable lightbox
 - **About** (`about.html`) — the "rastreus" stanza and a brief plain biography
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 
@@ -21,11 +22,14 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── index.html          # Home — hero landing page
 ├── writing.html        # Writings — occasional posts
 ├── links.html          # Links — profiles and projects
+├── gallery.html        # Gallery — the 1-bit pixel pieces
 ├── about.html          # About — stanza and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
+├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, keyboard
+├── creature-*.svg      # Six gallery creatures (128x128 1-bit SVG masters)
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
 ├── avatar-512.png      # Mola Strata PNG (512x512, favicon fallback)
@@ -114,17 +118,24 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 3. Add it to `sitemap.xml` (canonical `https://rastreus.com/…` URL), `llms.txt`, and `llms-full.txt`.
 4. Written posts are content, not code — they fall under CC BY 4.0 (below).
 
+### Add a gallery piece
+
+1. Add the art as a square 1-bit SVG, 64 or 128 pixels to a side: pure black on white, `shape-rendering="crispEdges"`, no text.
+2. In `gallery.html`, copy an `<li>` in `<ul class="gallery">`; set `href`, `src`, `alt`, `data-grid` (the side in source pixels), and the caption.
+3. Add the piece to `llms.txt` and `llms-full.txt`.
+
 ### Update shared design or chrome
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
 - In `styles.css`, transitions live in the Motion section and touch sizes in the final Touch targets section (it must stay last to win the cascade).
-- If you edit the header, footer, or inline theme bootstrap, mirror the change across all four HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page, `.wrap` elsewhere (see `DESIGN.md`).
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all five HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page and the gallery, `.wrap` elsewhere (see `DESIGN.md`).
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
 
-- [ ] All four pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
-- [ ] Theme persists when navigating between `index.html`, `links.html`, `about.html`, and `writing.html`
+- [ ] All five pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
+- [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
+- [ ] Gallery lightbox opens, zooms, pans, and closes by keyboard alone, and focus returns to the piece
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
 - [ ] JSON-LD in `<head>` still matches visible content

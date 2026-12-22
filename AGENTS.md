@@ -21,6 +21,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `writing.html` — Writings index (no posts yet).
 - `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
   Jpad "Coming later").
+- `gallery.html` — the 1-bit pieces at size: Mola Strata, the Strata Roundel,
+  then the creatures. Each links to its SVG; `gallery.js` opens it in a lightbox.
 - `about.html` — the "rastreus" stanza, then three bio lines. Both texts are
   the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout
@@ -28,6 +30,9 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `styles.css` — the one shared stylesheet; all design tokens live here.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
 - `dither.js` — the home hero's Bayer dither canvas. Home page only.
+- `gallery.js` — the gallery lightbox (zoom, pan, keyboard). Gallery only.
+- `creature-*.svg` — six 128×128 1-bit creatures, kin to Mola Strata. The SVG is
+  the master: one path line per pixel row.
 - `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and
   avatar (header, favicon, manifest, social metadata).
 - `roundel.svg`, `roundel-256/512/1024.png` — the Strata Roundel, an earlier
@@ -41,7 +46,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 ## How it works
 
 - Every page carries the same header (avatar + wordmark + nav
-  **Writings · Links · About**) and the same slim footer (Roundel plate,
+  **Writings · Links · Gallery · About**) and the same slim footer (Roundel plate,
   Licensing, theme toggle). There is no templating: a chrome change is the
   same edit on every page, plus `404.html`.
 - Theming: each page has an inline `<head>` bootstrap that reads

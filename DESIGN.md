@@ -81,9 +81,9 @@ agent can extend it without diluting it.
 ## Overview
 
 A personal site with the confidence to be quiet. Warm paper, near-black ink,
-one earthy accent, a large serif voice, and two pieces of 1-bit pixel art — a
-small entity who stands for the owner, and a slow dithered tide that breathes
-on the home page. Very little text, deliberately: every word on the site is
+one earthy accent, a large serif voice, and 1-bit pixel art — a small entity who
+stands for the owner, a slow dithered tide that breathes on the home page, and a
+gallery where the entity and its kin get their full size. Very little text, deliberately: every word on the site is
 the owner's. The mood is sophisticated but not corporate, intriguing but not
 cryptic — a front door, not a résumé. If a proposed addition could appear on
 a startup landing page, it does not belong here.
@@ -153,8 +153,9 @@ a startup landing page, it does not belong here.
 
 - **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
   frame, top-left, beside the italic serif wordmark "rastreus"; nav right:
-  **Writings · Links · About**. The current page takes a quiet terracotta
-  underline (`aria-current="page"`).
+  **Writings · Links · Gallery · About**. The current page takes a quiet terracotta
+  underline (`aria-current="page"`). Up to 440px the links sit closer so the header
+  holds one row; up to 384px it stacks in two.
 - **Hero dither plate** — a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
   the wave peaks. It animates at a calm ~600ms frame interval — a breathing
@@ -172,7 +173,22 @@ a startup landing page, it does not belong here.
   frame.
 - **The Strata Roundel** — a 128-grid 1-bit composed emblem, preserved as a
   small framed plate in the footer with the caption "Strata Roundel". It is a
-  featured artefact, not the logo; keep it small.
+  featured artefact, not the logo; keep it small everywhere but the gallery.
+- **Gallery** — the pieces in framed square plates on the wide stage, two across
+  from 720px, one below; Mola Strata and the Roundel first. A name in the italic
+  serif is the only caption. Art is sized by `round()` to `--art-step`, so every
+  source pixel covers the same whole number of device pixels at any width.
+- **Creatures** — `creature-*.svg`, six 128-grid 1-bit pieces: Nautilus Cairn,
+  Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Each
+  crosses an animal with something from the ground, as Mola Strata does, and is
+  named the same way: the genus, then the material. Pure black on white, 2px
+  outlines, Bayer and checker shading, solid black masses, one telling eye, no
+  text. They invert via `--plate-filter` like the rest.
+- **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
+  its name, and a row of 7×7 pixel glyphs (previous, next, zoom, close). `1×` is
+  the largest whole-pixel size that fits; it zooms to 6×. Click for detail, drag or
+  scroll to pan, click beside the piece or press Esc to close. Keys: `+` `-` `0` and
+  the arrows. It fades in over 180ms only when motion is allowed.
 - **Link marks** — four 64×64 square marks (`mark-x`, `mark-github`,
   `mark-moose`, `mark-norm`; `.svg` master plus `-256.png` / `-512.png`
   exports) drawn in the entity's bold 1-bit Bayer-dithered pixel language,
@@ -198,7 +214,7 @@ a startup landing page, it does not belong here.
   `<details>`; the whole row is its button, closed by a framed 7×7 pixel plus
   that becomes a minus when open. Nothing else goes in the footer. It stands in
   the column of the page it closes: the wide stage (`.wrap-wide`) on home,
-  under the hero; the reading column (`.wrap`) everywhere else. Contents,
+  under the hero, and on the gallery; the reading column (`.wrap`) everywhere else. Contents,
   order, and closed height are the same on every page — only the wrapper differs.
   This is deliberate: at 1440 a narrow footer on home lines up with nothing
   above it. Don't unify the widths, and don't split the difference (a wide
@@ -229,7 +245,7 @@ a startup landing page, it does not belong here.
 - Don't add emoji, icon fonts, or stock imagery. The only imagery is the
   site's own 1-bit art and the dither.
 - Don't introduce new colours, typefaces, or rounded shapes; don't speed the
-  dither up; don't make the Roundel prominent again; don't let the footer
+  dither up; don't make the Roundel prominent outside the gallery; don't let the footer
   grow back into a second page.
 - Don't reword the owner's texts (the home line, the About stanza and bio
   lines) — they are content, not styling.
