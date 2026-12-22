@@ -357,7 +357,14 @@ h1:focus-visible {
     flex: 1 1 auto;
     justify-content: center;
     min-height: 3.25rem;
+    padding-inline: 0.25rem;
     border-radius: 2px;
+  }
+  @media (max-width: 400px) {
+    .site-header .site-nav a {
+      font-size: 0.75rem;
+      letter-spacing: 0.02em;
+    }
   }
   .site-header .site-nav a:active {
     background-color: var(--bg-soft);
@@ -1371,6 +1378,278 @@ footer details a { color: var(--ink-soft); }
   font-size: 1.125rem;
   line-height: 1;
 }
+/* ---------- Game page (Strata) ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.game-cabinet {
+  max-width: 45rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.game-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.game-meta {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.game-tool-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.game-status {
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.game-stage {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--plate-bg);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.game-btn,
+.game-btn-sm {
+  appearance: none;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.game-btn {
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  min-height: 2.375rem;
+}
+.game-btn-sm {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  min-height: 2rem;
+}
+.game-btn:hover,
+.game-btn-sm:hover,
+.game-btn:focus-visible,
+.game-btn-sm:focus-visible {
+  border-color: var(--ink);
+  background: var(--bg-soft);
+}
+.game-btn.is-accent,
+.pad-btn.is-accent {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.game-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.game-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.game-menu-panel {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg-soft);
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+}
+.game-menu-panel[hidden] { display: none; }
+.game-muted { color: var(--ink-soft); font-size: 0.8125rem; }
+.game-empty { margin: 0; color: var(--ink-soft); }
+.game-subhead {
+  margin: 0.875rem 0 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.game-party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+.game-card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.625rem;
+}
+.game-card-sprite {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background: var(--plate-bg);
+  border: 1px solid var(--line);
+  filter: var(--plate-filter);
+}
+.game-card-body { min-width: 0; flex: 1 1 auto; }
+.game-card-acts,
+.game-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+.game-bag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid var(--line);
+}
+.game-bag-row:last-child { border-bottom: 0; }
+.game-key-list {
+  margin: 0;
+  padding-left: 1.125rem;
+}
+.game-bestiary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.game-best-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.25rem;
+  min-height: 4.25rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink-faint);
+  font-size: 0.6875rem;
+  text-align: center;
+  text-decoration: none;
+}
+.game-best-cell.is-seen { color: var(--ink); }
+.game-best-cell.is-seen:hover { border-color: var(--accent); color: var(--accent); }
+.game-best-cell img {
+  image-rendering: pixelated;
+  filter: var(--plate-filter);
+}
+.game-journal {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.game-journal li { color: var(--ink-faint); }
+.game-journal li.is-done { color: var(--ink); }
+.game-journal li.is-cur strong { color: var(--accent); }
+
+.game-deck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.25rem 0.25rem;
+  border-top: 1px solid var(--line);
+}
+.game-deck[hidden] { display: none; }
+.game-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 2.75rem);
+  grid-template-rows: repeat(3, 2.75rem);
+  gap: 0.25rem;
+}
+.dpad-up { grid-area: 1 / 2; }
+.dpad-left { grid-area: 2 / 1; }
+.dpad-center { grid-area: 2 / 2; border: 1px solid var(--line); background: var(--bg-soft); border-radius: 2px; }
+.dpad-right { grid-area: 2 / 3; }
+.dpad-down { grid-area: 3 / 2; }
+.dpad-btn,
+.pad-btn {
+  appearance: none;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.dpad-btn:active,
+.pad-btn:active {
+  background: var(--bg-soft);
+  border-color: var(--ink);
+}
+.game-pad-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.pad-btn {
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+}
+.game-help {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
 /* ---------- Motion ----------
    Every transition lives here, so reduced motion gets none of them.
    Only elements that set their own colour list `color`: fading an inherited
@@ -1438,6 +1717,16 @@ footer details a { color: var(--ink-soft); }
   }
 
   /* Small responses to hover and focus */
+  .game-btn,
+  .game-btn-sm,
+  .dpad-btn,
+  .pad-btn,
+  .game-stage,
+  .game-menu-panel,
+  .game-card,
+  .game-best-cell {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  }
   .skip { transition: transform 160ms ease; }
   .links .arr { transition: color 180ms ease, transform 160ms ease; }
   .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); }
@@ -1454,6 +1743,7 @@ footer details a { color: var(--ink-soft); }
   .brand, .site-nav a, .dither-toggle, .theme-option { min-height: 2.75rem; }
   .site-nav a[aria-current="page"]::after { inset-block-end: 0.5625rem; }
   .lightbox-controls button { width: 2.75rem; height: 2.75rem; }
+  .game-btn, .game-btn-sm, .dpad-btn, .pad-btn { min-height: 2.75rem; min-width: 2.75rem; }
   .strata-pip { width: 1.25rem; height: 2.25rem; }
   @media (max-width: 560px) and (max-height: 620px) { .strata-pip { height: 1.5rem; } }
   @media (min-width: 561px) { .strata-pip { width: 2rem; } }

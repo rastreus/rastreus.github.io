@@ -1,0 +1,228 @@
+<!doctype html>
+<!--
+  rastreus.com — Strata (1-bit Rust/WASM RPG).
+  Maintainer guide: README.md. Machine-readable index: llms.txt.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color-light" media="(prefers-color-scheme: light)" content="#fcfcfa" />
+    <meta name="theme-color" id="theme-color-dark" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      (function () {
+        var mode = 'auto';
+        try {
+          var saved = localStorage.getItem('color-scheme');
+          if (saved === 'light' || saved === 'dark') mode = saved;
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = mode === 'auto' ? 'light dark' : mode;
+        var lightTc = document.getElementById('theme-color-light');
+        var darkTc = document.getElementById('theme-color-dark');
+        if (lightTc) lightTc.content = mode === 'dark' ? '#000000' : '#fcfcfa';
+        if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
+      })();
+    </script>
+    <title>Strata — Russell Dillin</title>
+    <meta name="description" content="Strata: a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring all 64 gallery creatures." />
+    <meta name="author" content="Russell Dillin" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rastreus.com/game.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="rastreus.com" />
+    <meta property="og:url" content="https://rastreus.com/game.html" />
+    <meta property="og:title" content="Strata — Russell Dillin" />
+    <meta property="og:description" content="A 1-bit Rust/WASM RPG across the layers around the sleeping Mola Strata, starring all 64 gallery creatures." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://rastreus.github.io/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rastreus" />
+    <meta name="twitter:creator" content="@rastreus" />
+    <meta name="twitter:title" content="Strata — Russell Dillin" />
+    <meta name="twitter:description" content="A 1-bit Rust/WASM RPG across the layers around the sleeping Mola Strata, starring all 64 gallery creatures." />
+    <meta name="twitter:image" content="https://rastreus.github.io/og-image.png" />
+    <meta name="twitter:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+
+    <!-- Discovery -->
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt — index for AI agents" href="llms.txt" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "VideoGame",
+          "@id": "https://rastreus.com/game.html#page",
+          "url": "https://rastreus.com/game.html",
+          "name": "Strata",
+          "description": "A 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring all 64 gallery creatures.",
+          "dateModified": "2026-12-22",
+          "gamePlatform": "Web Browser (WebAssembly)",
+          "isPartOf": { "@id": "https://rastreus.com/#site" },
+          "author": { "@id": "https://rastreus.com/#russell" }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" href="avatar.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="avatar-256.png" type="image/png" sizes="256x256" />
+    <link rel="icon" href="avatar-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" sizes="256x256" href="avatar-256.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="expect" href="#main" blocking="render" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap-wide site-header-inner">
+        <a class="brand" href="index.html" aria-label="rastreus — home">
+          <span class="brand-avatar-frame"><img class="brand-avatar" src="avatar-256.png" alt="" width="32" height="32" decoding="async" /></span>
+          <span class="brand-name">rastreus</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="writing.html">Writings</a>
+          <a href="links.html">Links</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="game.html" aria-current="page">Game</a>
+          <a href="about.html">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="wrap-wide page-body game-page">
+        <header class="page-head">
+          <h1 id="content" tabindex="-1">Strata</h1>
+        </header>
+
+        <section class="game-cabinet" aria-label="Strata 1-bit RPG">
+          <div class="game-toolbar">
+            <p class="game-meta" id="strata-meta">Loading Rust/WASM core…</p>
+            <div class="game-tool-btns">
+              <span class="game-status" id="strata-status" aria-live="polite"></span>
+              <button type="button" class="game-btn-sm" id="strata-save">Save</button>
+              <button type="button" class="game-btn-sm" id="strata-mute" aria-pressed="false">Sound On</button>
+            </div>
+          </div>
+
+          <div class="game-stage" id="strata-stage" role="region" aria-label="Game screen">
+            <canvas id="strata-canvas" class="game-canvas" width="480" height="320" role="img" aria-label="Strata 1-bit RPG canvas"></canvas>
+          </div>
+
+          <div class="game-actions" id="strata-actions" role="group" aria-label="Game actions"></div>
+          <div class="game-menu-panel" id="strata-menu-panel" hidden></div>
+
+          <div class="game-deck" id="strata-deck" aria-label="Touch controls" hidden>
+            <div class="game-dpad" role="group" aria-label="Directional pad">
+              <button type="button" class="dpad-btn dpad-up" data-pad-dir="Up" aria-label="Move up">↑</button>
+              <button type="button" class="dpad-btn dpad-left" data-pad-dir="Left" aria-label="Move left">←</button>
+              <span class="dpad-center" aria-hidden="true"></span>
+              <button type="button" class="dpad-btn dpad-right" data-pad-dir="Right" aria-label="Move right">→</button>
+              <button type="button" class="dpad-btn dpad-down" data-pad-dir="Down" aria-label="Move down">↓</button>
+            </div>
+            <div class="game-pad-actions" role="group" aria-label="Action buttons">
+              <button type="button" class="pad-btn" data-pad-cmd="OpenMenu" aria-label="Menu">Menu</button>
+              <button type="button" class="pad-btn" data-pad-cmd="Cancel" aria-label="Back or cancel">B</button>
+              <button type="button" class="pad-btn is-accent" data-pad-cmd="Confirm" aria-label="Interact or confirm">A</button>
+            </div>
+          </div>
+
+          <p class="game-help">Move with Arrow keys or WASD, confirm with Enter / Space / Z, back with Esc / X, menu with M. In battle, Inspect reveals how a creature wants to be approached — befriending is always a real path. Saves stay in localStorage.</p>
+          <p class="sr-only" id="strata-live" aria-live="polite"></p>
+        </section>
+      </div>
+    </main>
+
+    <div class="wrap-wide">
+      <hr class="rule" />
+
+      <footer>
+        <figure class="roundel-feature">
+          <a class="roundel-link" href="gallery.html#strata-roundel">
+            <span class="roundel-frame"><img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="48" height="48" loading="lazy" decoding="async" /></span>
+            <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
+          </a>
+        </figure>
+        <div class="foot-row">
+          <span class="name">Russell Dillin</span>
+          <span>© <span id="year">2026</span> · rastreus.com</span>
+        </div>
+        <details>
+          <summary>
+            <span class="fold-label">Licensing</span>
+            <svg class="fold-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="3" width="5" height="1" />
+              <rect class="fold-glyph-stem" x="3" y="1" width="1" height="5" />
+            </svg>
+          </summary>
+          <p>The code for this site is licensed under the <strong>MIT License</strong> — use it, fork it, learn from it. The written content — posts and prose — is licensed under <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>: share and adapt it with credit to Russell Dillin.</p>
+          <ul class="machine-list" role="list">
+            <li><a href="LICENSE">LICENSE</a> <span class="path">— MIT, for the code</span></li>
+            <li><a href="LICENSE-CONTENT.md">LICENSE-CONTENT.md</a> <span class="path">— CC BY 4.0, for the writing</span></li>
+          </ul>
+        </details>
+        <div class="foot-theme">
+          <span class="theme-label" id="theme-group-label">Theme</span>
+          <div class="theme-switch" role="radiogroup" aria-labelledby="theme-group-label">
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="light">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Light</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="true" tabindex="0" data-theme-value="auto" aria-label="Auto">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-light)" />
+                <g fill="var(--swatch-dark)">
+                  <rect x="0" y="0" width="1" height="1" /><rect x="2" y="0" width="1" height="1" /><rect x="4" y="0" width="1" height="1" /><rect x="6" y="0" width="1" height="1" />
+                  <rect x="1" y="1" width="1" height="1" /><rect x="3" y="1" width="1" height="1" /><rect x="5" y="1" width="1" height="1" />
+                  <rect x="0" y="2" width="1" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="4" y="2" width="1" height="1" /><rect x="6" y="2" width="1" height="1" />
+                  <rect x="1" y="3" width="1" height="1" /><rect x="3" y="3" width="1" height="1" /><rect x="5" y="3" width="1" height="1" />
+                  <rect x="0" y="4" width="1" height="1" /><rect x="2" y="4" width="1" height="1" /><rect x="4" y="4" width="1" height="1" /><rect x="6" y="4" width="1" height="1" />
+                  <rect x="1" y="5" width="1" height="1" /><rect x="3" y="5" width="1" height="1" /><rect x="5" y="5" width="1" height="1" />
+                  <rect x="0" y="6" width="1" height="1" /><rect x="2" y="6" width="1" height="1" /><rect x="4" y="6" width="1" height="1" /><rect x="6" y="6" width="1" height="1" />
+                </g>
+              </svg>
+              <span>Auto</span>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-theme-value="dark">
+              <svg class="theme-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect width="7" height="7" fill="var(--swatch-dark)" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="theme.js" defer></script>
+    <script src="blink.js" defer></script>
+    <script src="game/web/strata-wasm.js" defer></script>
+    <script src="game/web/strata-audio.js" defer></script>
+    <script src="game/web/strata-app.js" defer></script>
+  </body>
+</html>
