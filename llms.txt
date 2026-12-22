@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and six more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and fourteen more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -46,6 +46,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Saturnia Shale](https://rastreus.com/creature-saturnia-shale.svg): 128×128; a moth with bedded shale wings, one slipped along a fault
 - [Corvus Flint](https://rastreus.com/creature-corvus-flint.svg): 128×128; a raven knapped from flint
 - [Strix Burl](https://rastreus.com/creature-strix-burl.svg): 128×128; an owl of bark and tree rings, one eye half shut
+- [Nodus Gneiss](https://rastreus.com/creature-nodus-gneiss.svg): 128×128; an endless banded body tied in a knot, one eye open in the grain
+- [Lacuna Chert](https://rastreus.com/creature-lacuna-chert.svg): 128×128; a hollow in the rock with an eye and one arm out through the edge
+- [Rota Pyrite](https://rastreus.com/creature-rota-pyrite.svg): 128×128; two interlocked wheels of eyes around a watching cube
+- [Arcus Karst](https://rastreus.com/creature-arcus-karst.svg): 128×128; a limestone country walking on eight legs, its eye underneath
+- [Medusa Obsidian](https://rastreus.com/creature-medusa-obsidian.svg): 128×128; a drifting bell of black glass with a night sky inside
+- [Persona Mica](https://rastreus.com/creature-persona-mica.svg): 128×128; a mask split into sheets and slid out of line, one eye shut
+- [Chorus Tufa](https://rastreus.com/creature-chorus-tufa.svg): 128×128; ten open-mouthed pipes on one crust, something looking out of the tallest
+- [Hydra Halite](https://rastreus.com/creature-hydra-halite.svg): 128×128; a salt crystal with five necks, a one-eyed cube on each
 
 ## Writings
 

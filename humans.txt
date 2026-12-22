@@ -17,7 +17,7 @@ Stack: Five static HTML pages (index, writing, links, gallery, about)
        off-screen/hidden), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
        and preserved Strata Roundel (roundel.svg, roundel-*.png),
-       six more 1-bit creatures for the gallery (creature-*.svg),
+       fourteen more 1-bit creatures for the gallery (creature-*.svg),
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
 Standards: HTML5, semantic landmarks, JSON-LD (Person / WebSite /

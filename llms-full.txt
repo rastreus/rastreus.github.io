@@ -32,6 +32,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Saturnia Shale — https://rastreus.com/creature-saturnia-shale.svg
 - Corvus Flint — https://rastreus.com/creature-corvus-flint.svg
 - Strix Burl — https://rastreus.com/creature-strix-burl.svg
+- Nodus Gneiss — https://rastreus.com/creature-nodus-gneiss.svg
+- Lacuna Chert — https://rastreus.com/creature-lacuna-chert.svg
+- Rota Pyrite — https://rastreus.com/creature-rota-pyrite.svg
+- Arcus Karst — https://rastreus.com/creature-arcus-karst.svg
+- Medusa Obsidian — https://rastreus.com/creature-medusa-obsidian.svg
+- Persona Mica — https://rastreus.com/creature-persona-mica.svg
+- Chorus Tufa — https://rastreus.com/creature-chorus-tufa.svg
+- Hydra Halite — https://rastreus.com/creature-hydra-halite.svg
 
 ## About (`https://rastreus.com/about.html`)
 
