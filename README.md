@@ -29,7 +29,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
 ├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
-├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, keyboard
+├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, swipe, addresses, the board
 ├── creature-*.svg      # Sixty-two gallery creatures (128x128 1-bit SVG masters)
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
@@ -57,7 +57,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 Every page carries:
 
 - The identical inline theme bootstrap right after `<meta name="color-scheme">` in `<head>` (FOUC prevention)
-- `<link rel="stylesheet" href="styles.css" />` (root-absolute in `404.html`) and `<script src="theme.js" defer></script>`
+- `<link rel="stylesheet" href="styles.css" />` (root-absolute in `404.html`) and `<script src="theme.js" defer></script>`, `<script src="blink.js" defer></script>`
 - Identical `<header class="site-header">` with `aria-current="page"` on the active link (or the brand link on `index.html`)
 - Identical `<footer>` with the Strata Roundel specimen plate, the Licensing accordion (native `<details>`), and the three-way Light / Auto / Dark theme radiogroup
 - Per-page `<title>`, `<meta name="description">`, canonical URL, Open Graph / Twitter metadata (sharing `og-image.png`), and JSON-LD

@@ -218,6 +218,8 @@ a startup landing page, it does not belong here.
   invert via `--plate-filter` like the rest.
   Measure a new piece against every other before it goes in: never within 2 points of
   ink coverage, 0.1 of aspect, and 0.1 of mirror symmetry all at once.
+  One accepted exception (the owner, 2026-12-21): Nautilus Cairn and Corvus Flint sit
+  within all three of each other and stay; the measures are a guardrail, the pieces unmistakable.
 - **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
   its name, and a row of 7×7 pixel glyphs (previous, next, zoom, close). `1×` is
   the largest whole-pixel size that fits; it zooms to 6×. Click for detail, drag or

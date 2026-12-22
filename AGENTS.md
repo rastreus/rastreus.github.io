@@ -31,7 +31,9 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
 - `blink.js` — the creatures blink, on every page. Holds the eye positions.
 - `dither.js` — the home hero's Bayer dither canvas. Home page only.
-- `gallery.js` — the gallery lightbox (zoom, pan, keyboard). Gallery only.
+- `gallery.js` — the gallery lightbox: zoom, pan, swipe, keyboard, piece
+  addresses, and the two steps back (the 8×8 board, then Mola Strata made of the set).
+  Gallery only.
 - `creature-*.svg` — sixty-two 128×128 1-bit creatures, kin to Mola Strata. The SVG is
   the master: one path line per pixel row.
 - `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and
@@ -103,7 +105,8 @@ happened once and was only caught by audit.
 - Headless-browser pass on every changed page at 1440px and 390px, in light
   and dark: no horizontal overflow, no console errors, theme toggle works,
   and the persisted theme survives navigation to another page.
-- `prefers-reduced-motion` respected: the dither renders a still frame.
+- `prefers-reduced-motion` respected: the dither renders a still frame, nothing
+  blinks, and pages, themes, and gallery pieces change at once.
 - Screenshots of changed pages actually viewed, not just captured.
 - The sync rule above satisfied; `git status` clean; final report quotes any
   changed visible text verbatim.
