@@ -123,7 +123,45 @@
     return v;
   }
 
+  /* ---------- Touch ----------
+     A tap or click leaves a ring that spreads and is gone in under three seconds;
+     a mouse crossing the plate leaves a faint wake. The ring needs quicker frames
+     than the tide, but the tide itself keeps its pace. */
+  var drops = []; // { x, y } in blocks, when it fell, how strong, how long it lasts
+  var ringIntervalMs = 90;
+
+  function drop(event, strength, lifeMs) {
+    if (!shouldRun()) return;
+    var rect = canvas.getBoundingClientRect();
+    drops.push({
+      x: ((event.clientX - rect.left) * (width / rect.width) - offsetX) / block - 0.5,
+      y: ((event.clientY - rect.top) * (height / rect.height) - offsetY) / block - 0.5,
+      at: performance.now(),
+      strength: strength,
+      life: lifeMs
+    });
+    if (drops.length > 6) drops.shift();
+    clearTimeout(timerId); // answer now, not at the tide's next frame
+    timerId = 0;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function ripple(x, y, now) {
+    var sum = 0;
+    for (var i = 0; i < drops.length; i++) {
+      var d = drops[i];
+      var age = (now - d.at) / 1000;
+      var from = Math.sqrt((x - d.x) * (x - d.x) + (y - d.y) * (y - d.y)) - age * 8 - 0.5;
+      var crest = Math.exp(-(from * from) / 2.6);
+      var trough = Math.exp(-((from + 3.4) * (from + 3.4)) / 4);
+      sum += (crest - 0.35 * trough) * d.strength * (1 - (now - d.at) / d.life);
+    }
+    return sum;
+  }
+
   function drawFrame(t) {
+    var now = performance.now();
+    drops = drops.filter(function (d) { return now - d.at < d.life; });
     if (width <= 0 || height <= 0) {
       if (!measure()) return;
     }
@@ -146,7 +184,8 @@
         var threshold = (bayer4[by | (x & 3)] + 0.5) / 16;
 
         // Ordered dither: rare accent ember along the highest wave crests
-        if (v * 0.95 > threshold) {
+        var lift = drops.length ? ripple(x, y, now) : 0;
+        if (v * 0.95 + lift > threshold) {
           if (v > 0.68 && ((x + y) & 1) === 0 && threshold > 0.34 && threshold < 0.78) {
             accentPath.push(offsetX + x * block, py);
           } else {
@@ -191,7 +230,7 @@
       timerId = 0;
       if (!shouldRun()) return;
       rafId = requestAnimationFrame(tick);
-    }, frameIntervalMs);
+    }, drops.length ? ringIntervalMs : frameIntervalMs);
   }
 
   function tick(now) {
@@ -230,6 +269,15 @@
       syncLoop();
     });
   }
+
+  plate.addEventListener('click', function (event) { drop(event, 0.5, 2600); });
+  var wake = null;
+  plate.addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return; // a finger here is scrolling
+    if (wake && Math.hypot(event.clientX - wake.x, event.clientY - wake.y) < 70) return;
+    wake = { x: event.clientX, y: event.clientY };
+    drop(event, 0.2, 1100);
+  });
 
   // Pause when tab is hidden
   document.addEventListener('visibilitychange', function () {
@@ -274,6 +322,7 @@
       updateToggleLabel();
       if (isReduced) {
         stopLoop();
+        drops = [];
         phase = stillPhase;
         drawFrame(phase);
       } else {
