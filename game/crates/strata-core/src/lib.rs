@@ -3,6 +3,7 @@ pub mod dialogue;
 pub mod graph;
 pub mod pilot;
 pub mod rng;
+mod save;
 pub mod species;
 pub mod state;
 pub mod step;
@@ -56,6 +57,7 @@ impl Game {
         let mut state: GameState =
             serde_json::from_str(raw).map_err(|e| format!("invalid save json: {e}"))?;
         let world = World::load();
+        save::validate(&state, &world)?;
         // Saves from before the graph existed get this run's marks on load.
         graph::seed::plant(&mut state, &world);
         Ok(Self { state, world })

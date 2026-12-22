@@ -519,6 +519,9 @@ pub struct RunState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GameState {
+    // The original unversioned JSON is version one.
+    #[serde(default = "original_version")]
+    pub save_version: u32,
     pub mode: Mode,
     pub rng: Rng,
     pub seed: u64,
@@ -544,6 +547,10 @@ pub struct GameState {
     pub run: RunState,
 }
 
+fn original_version() -> u32 {
+    1
+}
+
 impl GameState {
     pub fn new(seed: u64) -> Self {
         let mut inventory = BTreeMap::new();
@@ -565,6 +572,7 @@ impl GameState {
         );
 
         Self {
+            save_version: 1,
             mode: Mode::Title,
             rng: Rng::new(seed),
             seed,
