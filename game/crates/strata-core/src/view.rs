@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::dialogue::start_npc_dialogue;
+use crate::graph;
 use crate::species::{species_by_id, ALL_SPECIES};
 use crate::state::{
     Ability, ActKind, BattleOutcome, Chime, GameState, ItemKind, KeyItem, Mode, StoryBeat,
@@ -16,6 +18,24 @@ pub struct MapEntityView {
     pub x: i32,
     pub y: i32,
     pub active: bool,
+    /// Has a decision waiting beyond its usual conversation.
+    #[serde(default)]
+    pub beckons: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DecisionView {
+    pub place: String,
+    pub choice: String,
+    pub unpicked: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EndingView {
+    pub id: String,
+    pub title: String,
+    pub lines: Vec<String>,
+    pub total: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -113,6 +133,7 @@ pub struct BattleView {
     pub can_flee: bool,
     pub outcome: String,
     pub log: Vec<String>,
+    pub can_speak: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -157,6 +178,11 @@ pub struct GameView {
     pub trading_complete: bool,
     pub flags: Vec<String>,
     pub available_actions: Vec<String>,
+    /// The Roundel's reading of the run so far.
+    pub hum: String,
+    pub decisions: Vec<DecisionView>,
+    pub ending: Option<EndingView>,
+    pub endings_total: usize,
 }
 
 pub fn build_view(state: &GameState, world: &World) -> GameView {
@@ -186,6 +212,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             x: npc.x,
             y: npc.y,
             active,
+            beckons: beckons(state, &npc.id),
         });
     }
     for chest in &map.chests {
@@ -198,6 +225,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             x: chest.x,
             y: chest.y,
             active: !state.has_flag(&chest.id),
+            beckons: false,
         });
     }
     for p in &map.portals {
@@ -215,6 +243,20 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             x: p.x,
             y: p.y,
             active: unlocked,
+            beckons: false,
+        });
+    }
+    for (hub, x, y) in graph::open_marks(state) {
+        entities.push(MapEntityView {
+            kind: "mark".to_string(),
+            id: hub.id.clone(),
+            name: hub.title.clone(),
+            slug: None,
+            svg_file: None,
+            x,
+            y,
+            active: true,
+            beckons: true,
         });
     }
 
@@ -370,9 +412,11 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
                 BattleOutcome::WonBefriend => "won_befriend",
                 BattleOutcome::Fled => "fled",
                 BattleOutcome::Defeated => "defeated",
+                BattleOutcome::Parted => "parted",
             }
             .to_string(),
             log: b.log.clone(),
+            can_speak: graph::can_speak(state),
         }
     });
 
@@ -405,6 +449,9 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
                     }
                     v.push("Befriend".to_string());
                     v.push("Skill".to_string());
+                    if graph::can_speak(state) {
+                        v.push("Speak".to_string());
+                    }
                     if b.can_flee {
                         v.push("Flee".to_string());
                     }
@@ -486,7 +533,35 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
         trading_complete: state.has_flag("trading_complete"),
         flags: state.flags.iter().cloned().collect(),
         available_actions,
+        endings_total: graph::graph().endings.len(),
+        hum: graph::hum(state).to_string(),
+        decisions: graph::journal(state)
+            .into_iter()
+            .map(|(place, choice, unpicked)| DecisionView {
+                place: place.to_string(),
+                choice: choice.to_string(),
+                unpicked,
+            })
+            .collect(),
+        ending: state
+            .run
+            .ending
+            .as_deref()
+            .and_then(|id| graph::graph().ending(id))
+            .map(|e| EndingView {
+                id: e.id.clone(),
+                title: e.title.clone(),
+                lines: e.close.clone(),
+                total: graph::graph().endings.len(),
+            }),
     }
+}
+
+/// Asks the real conversation code, on a copy, whether it would offer more.
+pub fn beckons(state: &GameState, npc_id: &str) -> bool {
+    let mut probe = state.clone();
+    start_npc_dialogue(&mut probe, npc_id);
+    probe.run.active.is_some()
 }
 
 pub fn render_ascii(state: &GameState, world: &World) -> String {
@@ -510,6 +585,8 @@ pub fn render_ascii(state: &GameState, world: &World) -> String {
                 out.push('@');
             } else if map.npc_at(x, y).is_some() {
                 out.push('N');
+            } else if graph::mark_at(state, x, y).is_some() {
+                out.push('?');
             } else if let Some(c) = map.chest_at(x, y) {
                 if !state.has_flag(&c.id) {
                     out.push('C');

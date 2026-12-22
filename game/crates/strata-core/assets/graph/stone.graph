@@ -1,0 +1,307 @@
+// Stone Country and the Folded Loom Vault.
+
+@mark half_statue map=stone always
+title The Half-Finished Giant
+:start
+> Somebody began carving a giant here and stopped at the shoulders. The chisel is still in the groove, and still warm.
+* Give it a face -> face {strike+1, flag:statue_faced}
+* Carve a door in its chest -> door {bargain+1, flag:statue_door}
+* Put the chisel down -> down {hush+1, flag:statue_left}
+:face
+> You are no sculptor. It has your eyebrows. One of its eyes is noticeably more interested in things than the other.
+* Give it a mouth -> end {listen+1, flag:statue_speaks}
+* Decide it is safer without one -> end {hush+1}
+:door
+> You only meant it as a joke. The handle turns.
+* Look in -> end {xp+24, listen+1}
+* Hang a sign: BACK SOON -> end {bargain+1, item:strata_tonic+1}
+:down
+> You lay the chisel in the grass. The shoulders drop about an inch.
+* Sit against it for a bit -> end {rest+1, heal}
+* Blow the dust off -> end {listen+1, xp+10}
+
+@mark echo_well map=stone sometimes
+title The Well That Goes First
+:start
+> "HELLO?" says the well. You have not said anything yet.
+* Say hello, to be polite -> ?early/late/yours {listen+1}
+* Say something else entirely -> trick {strike+1}
+* Drop in a pebble [pebbles>=1] -> pebble {pebbles-1, bargain+1}
+:early
+> "NO, YOU ARE RIGHT, I SHOULD HAVE ASKED HER FIRST," says the well, sadly, and will not go into it.
+* Remember that -> end {listen+1, omen:resurrection:trust+20}
+* Ask who -> end {xp+20}
+:late
+> "OW," says the well. You check the edge for loose stones, and knock one in.
+* Apologise -> end {listen+1, xp+18}
+* Aim better next time -> end {strike+1}
+:yours
+> "IT'S ME," says the well, in your voice, but tired, and from very far down. Then, "DON'T TAKE THE STAIR."
+* Ask it how it is -> end {listen+1, flag:stair_warned}
+* Take a step back -> end {hush+1, flag:stair_warned}
+:trick
+> There is a pause. "THAT IS NOT WHAT YOU SAY," says the well, and turns some pages.
+* Say it anyway -> end {strike+1, xp+20}
+* Ask what you do say -> end {bargain+1, xp+12}
+:pebble
+> You wait for the splash. It does not come. A hand comes, puts the pebble back on the rim, and pats it.
+* Leave it there -> end {hush+1}
+* Take it, it is a lucky one now -> end {item:tidestone+1}
+
+@mark worker_tally map=stone sometimes
+title The Quarry Downs Tools
+:start
+> The stones are on strike. They have been holding things up for eleven thousand years and would like that looked at.
+* Stand with them -> with {listen+1, flag:strike_joined}
+* Offer to negotiate -> talks {bargain+1, flag:strike_settled}
+* Go round -> round {hush+1}
+:with
+> You stand. That is the whole of it. After an hour the stone next to you says, "Good, isn't it," and you have to agree.
+* Stand another hour -> end {rest+1, omen:chime_stone:trust+20}
+* Write them a slogan -> end {strike+1, omen:chime_stone:trust+20}
+:talks
+> They want one day in every thousand years to be light things. Feathers, say. Management is a cliff.
+* Recommend it -> end {listen+1, xp+22}
+* Get them two days -> end {bargain+1, xp+22, standing:stone+1}
+:round
+> You take the long way. The stones watch you do it, and note that at least somebody walked.
+* Tip your hat -> end {listen+1}
+* Keep walking -> end {xp+8}
+
+@mark cairn_quarrel map=stone sometimes
+title Two Cairns, Arguing
+:start
+> Two cairns are arguing over which is taller. Each has asked you. Each is watching your hands.
+* Add a stone to the left one -> tall {strike+1}
+* Swap their top stones -> swap {bargain+1}
+* Say it is hard to tell from here -> tell {hush+1}
+:tall
+> The right-hand cairn says it did not want to be tall anyway, in a voice that settles about half an inch.
+* Add one to the right as well -> end {listen+1, xp+12}
+* Put your hat on the left -> end {strike+1}
+:swap
+> Each now has the other's top stone, and with it the other's side of the argument. They go very quiet.
+* Leave them to it -> end {hush+1, xp+16}
+* Ask who is winning -> end {bargain+1}
+:tell
+> "WHERE would you have to stand?" they ask, together, and it is the first thing they have said together in a century.
+* On the ground between them -> end {listen+1, rest+1}
+* On top of one of them -> end {strike+1, xp+14}
+
+@mark slow_clock map=stone sometimes
+title The Clock with One Hand
+:start
+> A stone clock with one hand. The hand points at a word, not a number. The word is NEARLY.
+* Wind it -> wind {strike+1, flag:clock_wound}
+* Stop it -> stop {rest+1, flag:clock_stopped}
+* Set it by your stomach -> lunch {bargain+1, flag:clock_lunch}
+:wind
+> It takes both hands. Behind you the whole of Stone Country gets on with something it had been putting off.
+* Wind it tight -> end {strike+1, omen:chime_sky:atk+1, xp+24}
+* One turn is plenty -> end {xp+16}
+:stop
+> It stops at NEARLY. You feel a great many appointments go sliding gently past.
+* Lie down on the warm step -> end {rest+2, heal}
+* Mark the place with a pebble -> end {hush+1}
+:lunch
+> The hand swings round to NOW. Quite a lot of moss comes out of the walls with little plates.
+* Share your biscuits [item:salt_biscuit>=1] -> end {item:salt_biscuit-1, listen+1, standing:stone+1, bond+12}
+* Say you have just eaten -> end {hush+1, item:salt_biscuit+1}
+
+@mark statue_turned map=stone always
+title The Giant Has Moved
+when statue_faced|statue_door|statue_left & chimes>=2
+:start
+> The half-finished giant is not where you left it. There are two long grooves in the ground, and it is at the end of them, facing the sea.
+* Ask it what it sees [statue_speaks] -> sees {listen+1}
+* Knock at the door [statue_door] -> room {bargain+1}
+* Stand beside it and look too -> look {rest+1}
+* Carve it some legs -> legs {strike+1}
+:sees
+> "Eyebrows," it says, after a good long time. It has seen itself in the water. It does not sound unhappy.
+* Raise yours -> end {listen+1, bond+12}
+* Tell it that they run in the family -> end {bargain+1, xp+26}
+:room
+> Inside there is a chair, a lamp, and a coat like yours. It has been kept very nicely for someone who was BACK SOON.
+* Sit in the chair -> end {rest+2, heal}
+* Leave the lamp burning -> end {hush+1, xp+26}
+:look
+> There is only the flat line where the tide used to be. You both look at it as if it were about to say something.
+* Wait until it does -> end {hush+1, omen:resurrection:trust+15}
+* Say it for it -> end {strike+1, xp+26}
+:legs
+> You get as far as the knees before it stops you, with great tact, by standing up.
+* Watch it go -> end {listen+1, stray:sky:arcus-karst, xp+26}
+* Walk with it as far as the border -> end {bond+16}
+
+@mark folded_map map=loom_vault sometimes
+title A Map Folded Wrong
+:start
+> A map of the strata has been folded so often that the Sky touches the Deep. Along the crease there is a small, real draught.
+* Unfold it flat -> flat {listen+1}
+* Fold it once more -> fold {strike+1, stray:deep:cometes-rime, stray:sky:stilla-calcite}
+* Post something through the crease -> post {bargain+1}
+:flat
+> It is much bigger than the room. For a moment you are standing in the middle of everywhere, holding two corners.
+* Let go of one -> end {hush+1, xp+20}
+* Find yourself on it -> end {xp+30}
+:fold
+> Somewhere far below a comet says "excuse me" to a whale.
+* Fold it back -> end {rest+1}
+* Leave it like that -> end {strike+1, xp+18}
+:post
+> You push a biscuit through. A minute later, a different biscuit is pushed back.
+* Eat it -> end {hp+30, listen+1}
+* Post a thank-you note -> end {bargain+1, item:prism_biscuit+1}
+
+@mark dropped_stitch map=loom_vault sometimes
+title A Dropped Stitch
+:start
+> One loose stitch in the vault wall. Through it you can see the room you are in, with nobody in it.
+* Pick it up -> pick {listen+1}
+* Pull the thread -> pull {strike+1}
+* Put your eye to it -> eye {hush+1}
+:pick
+> You hook it back over. The wall sighs and pulls straight, and you are quite definitely in the room.
+* Tie it off -> end {item:strata_tonic+1, xp+12}
+* Check behind you -> end {hush+1, flag:followed}
+:pull
+> A yard of wall comes away in your hand. It is good strong thread. It is also, you now see, holding up a corner of the ceiling.
+* Hold the ceiling until someone comes -> end {rest+1, hp-8, xp+30}
+* Wind it up and walk off whistling -> end {strike+1, item:tidestone+2}
+:eye
+> The empty room waits a while. Then you come in, on the far side, and cross to the wall, and put your eye to it.
+* Blink first -> end {rest+1}
+* Do not blink -> end {strike+1, xp+20, flag:followed}
+
+@graft vigil_eyes on=vigil_npc always
+title The Third Horizon
+who vigil-dolerite
+keep Thank all three eyes
+:start
+* Ask about the third horizon -> third {listen+1}
+* Offer to keep watch for an hour -> hour {rest+1}
+* Mention the house with one window [window_knocked|window_sat|window_waved] -> window {listen+1}
+:third
+> "East," says the first eye. "North," says the second. The third has been watching you since you came in, and says nothing.
+* Look into it -> end {strike+1, xp+24}
+* Give it something nicer to look at -> end {listen+1, item:tidestone+1}
+:hour
+> Vigil Dolerite closes three eyes for the first time in an age. It takes some practice. One of them keeps springing open.
+* Keep the hour faithfully -> end {join:vigil-dolerite, rest+1}
+* Nod off yourself -> end {rest+2, heal}
+:window
+> "That's my sister," it says. "She reads. I look. We thought that between us we would find out what happens."
+* Carry a message to her -> end {bargain+1, join:vigil-dolerite}
+* Tell it she is on a good chapter -> end {listen+1, bond+12}
+
+@graft arcus_daisy on=arcus_npc sometimes
+title The Daisy
+who arcus-karst
+keep Walk on
+:start
+* Move the daisy out of its way -> move {strike+1}
+* Walk a while beside it -> beside {rest+1}
+:move
+> You carry the daisy to a safe place. Arcus Karst comes round in a wide careful circle and stops in front of it again.
+* Put it back where it was -> end {listen+1, xp+16}
+* Plant it on the ridge's own back -> end {listen+1, stray:grown:arcus-karst, bond+10}
+:beside
+> It takes one step a day. You match it. It is much harder than it looks and nobody has ever tried before.
+* Take tomorrow's step as well -> end {rest+1, xp+24}
+* Tell it to go on ahead -> end {hush+1, item:tidestone+1}
+
+@graft chorus_parley on=chorus_intro always
+title Ten Pipes, One Complaint
+who chorus-tufa
+keep Listen closely
+:start
+* Sing badly, on purpose -> bad {rest+1}
+* Hum the note it is missing -> note {listen+1}
+* Hand it the bell's stone tooth [bell_clapper] -> tooth {bargain+1}
+* Say you stood with the quarry [strike_joined] -> picket {listen+1}
+* Bang a pot -> pot {strike+1}
+:bad
+> Nine pipes wince. The tenth, the little one on the end, laughs out loud and then pretends it was the wind.
+* Teach the little one the words -> end {win:chime_stone, rest+1, xp+52}
+* Go for the high note -> end {strike+1, omen:chime_stone:trust+25, fight:chime_stone}
+:note
+> You try several. On the fifth, ten stone throats close round it like hands round a cup.
+* Hold it as long as they do -> end {win:chime_stone, listen+1, join:chorus-tufa, xp+52}
+* Let them have it, and stop -> end {win:chime_stone, hush+1, xp+52}
+:tooth
+> The smallest pipe has had a hole in it since the first quarry. You had been wondering what the tooth was from.
+* Give it freely -> end {win:chime_stone, listen+1, xp+52}
+* Name a price -> end {win:chime_stone, bargain+1, pebbles+25, xp+52}
+:picket
+> "Were you there?" says the lowest pipe. "Were you there the first day?" The other nine have already started on the marching song.
+* March on the spot -> end {win:chime_stone, rest+1, xp+52}
+* Take the descant -> end {win:chime_stone, listen+1, xp+52}
+:pot
+> All ten pipes turn toward you. The air goes tight. You have, you realise, only the one pot.
+* Bang it again -> end {strike+1, omen:chime_stone:hp-20, fight:chime_stone}
+* Hand the pot over -> end {bargain+1, omen:chime_stone:trust+30, fight:chime_stone}
+
+@graft textrix_unpick on=textrix_after always
+title The Weaver Offers to Unpick
+who textrix-chrysotile
+keep Leave her to her weaving
+:start
+* Ask if she can undo a thing you did -> undo {bargain+1}
+* Ask what she is weaving -> cloth {listen+1}
+:undo
+> "One thread," says Textrix Chrysotile. "The last loose one. What you got for it you may keep. What it meant, I take out."
+* Let her unpick it -> end {unpick, rest+1}
+* On second thought, no -> end {strike+1, xp+20}
+* Ask what it costs -> cost
+:cost
+> "Oh, it costs. Somebody else will remember it instead of you." The shuttle goes across. "They usually don't mind."
+* Let her unpick it -> end {unpick, bargain+1}
+* Keep it, then, all of it -> end {listen+1, xp+24}
+:cloth
+> It is you, from the pier to about here. She has been generous with the chin. The part after this is bare warp, humming.
+* Ask her to leave it bare -> end {hush+1, xp+20}
+* Ask her to come and see how it goes -> end {join:textrix-chrysotile, listen+1}
+
+@graft tessera_loose on=tessera_after sometimes
+title One Awake Tile
+who tessera-slate
+keep Enjoy the breeze with it
+:start
+* Pick it up and pocket it -> pocket {bargain+1}
+* Wake one of its neighbours -> wake {strike+1}
+:pocket
+> "Oh, I can see so much sideways from here," says Tessera Slate, from your pocket. The gap in the floor whistles, lonely.
+* Fill the gap with a biscuit [item:salt_biscuit>=1] -> end {item:salt_biscuit-1, join:tessera-slate, listen+1}
+* Fill the gap with a pebble -> end {pebbles-1, join:tessera-slate}
+* Put it back after all -> end {hush+1, xp+18}
+:wake
+> You knock. The tile next door opens one corner. "Is it morning?" The whole floor stirs. "IS IT MORNING?"
+* "Not yet" -> end {rest+1, xp+18}
+* "Yes!" -> end {strike+1, stray:shallows:trigon-beryl, xp+26}
+
+@graft libra_scale on=libra_intro always
+title The Beam
+who libra-zircon
+keep Test your poise
+:start
+* Put your debts on the scale [stall_robbed|seeds_owed|minnow_owes|letter_sworn] -> debts {bargain+1}
+* Stand exactly in the middle -> middle {rest+1}
+* Sit on one end -> end_seat {strike+1}
+* Show it a receipt [stall_paid|stall_gift|seeds_paid] -> receipt {bargain+1}
+:debts
+> The beam goes down on your side, a long way, and stays there. "Hm," say the circle and the square. "You are carrying a lot of people."
+* Say you mean to pay -> end {win:libra_vault, bargain+1, xp+40}
+* Shift a little weight to the square -> end {strike+1, fight:libra_vault}
+:middle
+> Nothing moves. Nothing goes on moving. Libra Zircon has been waiting for this for so long that it does not know what to do next.
+* Suggest a dance -> end {win:libra_vault, listen+1, join:libra-zircon, xp+40}
+* Step off very gently -> end {win:libra_vault, hush+1, xp+40}
+:end_seat
+> The other end goes up, with Libra Zircon's square on it, squeaking.
+* Bounce -> end {strike+1, omen:libra_vault:hp-14, fight:libra_vault}
+* Get down and apologise to the square -> end {omen:libra_vault:trust+30, fight:libra_vault}
+:receipt
+> It weighs the receipt against a feather, then against a lie. It has clearly never enjoyed anything so much.
+* Let it keep the receipt -> end {win:libra_vault, listen+1, xp+40}
+* Ask for a certified copy -> end {win:libra_vault, bargain+1, item:tidestone+2, xp+40}

@@ -1,5 +1,7 @@
 pub mod battle;
 pub mod dialogue;
+pub mod graph;
+pub mod pilot;
 pub mod rng;
 pub mod species;
 pub mod state;
@@ -24,10 +26,10 @@ pub struct Game {
 
 impl Game {
     pub fn new(seed: u64) -> Self {
-        Self {
-            state: GameState::new(seed),
-            world: World::load(),
-        }
+        let world = World::load();
+        let mut state = GameState::new(seed);
+        graph::seed::plant(&mut state, &world);
+        Self { state, world }
     }
 
     pub fn step(&mut self, cmd: Command) -> StepResult {
@@ -51,12 +53,12 @@ impl Game {
     }
 
     pub fn from_save_json(raw: &str) -> Result<Self, String> {
-        let state: GameState =
+        let mut state: GameState =
             serde_json::from_str(raw).map_err(|e| format!("invalid save json: {e}"))?;
-        Ok(Self {
-            state,
-            world: World::load(),
-        })
+        let world = World::load();
+        // Saves from before the graph existed get this run's marks on load.
+        graph::seed::plant(&mut state, &world);
+        Ok(Self { state, world })
     }
 }
 

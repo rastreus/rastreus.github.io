@@ -1,0 +1,602 @@
+//! Headless players. Each profile walks the real maps, one command at a time,
+//! from the title to an ending. Used by the CLI and the tests; nothing in the
+//! game calls it, so it is stripped from the WASM build.
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use crate::battle::BattleAction;
+use crate::dialogue::start_npc_dialogue;
+use crate::graph::{self, Anchor, Choice, Effect, Hub, Lean, Target, KEEP};
+use crate::rng::Rng;
+use crate::species::species_by_id;
+use crate::state::{BattleOutcome, Dir, ItemKind, Mode};
+use crate::step::Command;
+use crate::Game;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Profile {
+    /// Befriends everything and listens first.
+    Befriend,
+    /// Settles things by force where it can.
+    Fight,
+    /// Takes whatever looks like a good deal.
+    Opportunist,
+    /// Leaves things be.
+    Quiet,
+    /// Sits down wherever sitting is offered.
+    Idler,
+    /// Presses anything, for fuzzing.
+    Random,
+}
+
+impl Profile {
+    pub const ALL: [Profile; 6] = [
+        Profile::Befriend,
+        Profile::Fight,
+        Profile::Opportunist,
+        Profile::Quiet,
+        Profile::Idler,
+        Profile::Random,
+    ];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Profile::Befriend => "befriend",
+            Profile::Fight => "fight",
+            Profile::Opportunist => "opportunist",
+            Profile::Quiet => "quiet",
+            Profile::Idler => "idler",
+            Profile::Random => "random",
+        }
+    }
+
+    pub fn from_key(s: &str) -> Option<Self> {
+        Profile::ALL.into_iter().find(|p| p.key() == s)
+    }
+
+    fn weight(self, lean: Lean) -> i32 {
+        let favourite = match self {
+            Profile::Befriend => Lean::Listen,
+            Profile::Fight => Lean::Strike,
+            Profile::Opportunist => Lean::Bargain,
+            Profile::Quiet => Lean::Hush,
+            Profile::Idler => Lean::Rest,
+            Profile::Random => return 0,
+        };
+        if lean == favourite {
+            6
+        } else {
+            -1
+        }
+    }
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct Report {
+    pub profile: String,
+    pub seed: u64,
+    pub turns: u64,
+    pub ending: String,
+    pub title: String,
+    pub beats: usize,
+    pub level: u32,
+    pub decisions: usize,
+    pub befriended: u32,
+    pub fought: u32,
+    pub left_free: usize,
+    pub defeats: u32,
+    pub tallies: BTreeMap<String, u32>,
+}
+
+pub struct Pilot {
+    pub game: Game,
+    pub profile: Profile,
+    pub trace: Vec<Command>,
+    pub nodes_seen: BTreeSet<String>,
+    dice: Rng,
+    heard: BTreeSet<String>,
+    skipped: BTreeSet<String>,
+    defeats: u32,
+    limit: usize,
+}
+
+type Res<T> = Result<T, String>;
+
+const PASTURES: [&str; 4] = ["grown", "stone", "deep", "sky"];
+
+impl Pilot {
+    pub fn new(seed: u64, profile: Profile) -> Self {
+        Self {
+            game: Game::new(seed),
+            profile,
+            trace: Vec::new(),
+            nodes_seen: BTreeSet::new(),
+            dice: Rng::new(seed ^ 0x57A7_A000 ^ profile as u64),
+            heard: BTreeSet::new(),
+            skipped: BTreeSet::new(),
+            defeats: 0,
+            limit: 12_000,
+        }
+    }
+
+    fn step(&mut self, cmd: Command) -> Res<()> {
+        if self.trace.len() >= self.limit {
+            return Err(self.stuck("ran out of patience"));
+        }
+        self.trace.push(cmd.clone());
+        self.game.step(cmd);
+        if let Some((h, n)) = &self.game.state.run.active {
+            self.nodes_seen.insert(format!("{h}/{n}"));
+        }
+        Ok(())
+    }
+
+    fn stuck(&self, why: &str) -> String {
+        let s = &self.game.state;
+        format!(
+            "{why}: {} seed {} at {} ({},{}) mode {:?} beat {} active {:?}",
+            self.profile.key(),
+            s.seed,
+            s.player.map_id,
+            s.player.x,
+            s.player.y,
+            s.mode,
+            s.current_beat.label(),
+            s.run.active
+        )
+    }
+
+    /// Plays one whole run.
+    pub fn run(&mut self) -> Res<Report> {
+        let seed = self.game.state.seed;
+        self.step(Command::NewRun { seed, echo: None })?;
+
+        self.story("called_to_adventure", "shallows", "roundel_shrine")?;
+        self.story("refusal_seen", "cottage", "cottage_bed")?;
+        self.explore()?;
+        self.story("mentor_met", "cairn_study", "nautilus_mentor")?;
+        self.explore()?;
+        self.visit("shallows")?;
+        self.story("threshold_crossed", "shallows", "limen_npc")?;
+
+        let mut order = PASTURES;
+        for i in (1..order.len()).rev() {
+            order.swap(i, self.dice.range(0, i as u32) as usize);
+        }
+        for map in order {
+            self.visit(map)?;
+            let (flag, npc) = match map {
+                "grown" => ("chime_growth", "radix_boss"),
+                "stone" => ("chime_stone", "chorus_boss"),
+                "deep" => ("chime_deep", "cetus_boss"),
+                _ => ("chime_sky", "custos_boss"),
+            };
+            self.story(flag, map, npc)?;
+            self.explore()?;
+        }
+        // Two slower laps, for whatever the first lap set in motion.
+        if self.profile != Profile::Random || self.dice.chance(60) {
+            for map in ["shallows", "grown", "stone", "deep", "sky"].repeat(2) {
+                self.visit(map)?;
+            }
+        }
+        self.story("excubitor_open", "sky", "excubitor_npc")?;
+        self.visit("quiet_rim")?;
+        self.story("ordeal_won", "quiet_rim", "reticulum_boss")?;
+        self.story("road_back_seen", "quiet_rim", "cervus_npc")?;
+        self.explore()?;
+        self.story("mola_awake", "quiet_rim", "mola_crown")?;
+        self.explore()?;
+        self.story("elixir_returned", "shallows", "roundel_shrine")?;
+        self.report()
+    }
+
+    pub fn report(&self) -> Res<Report> {
+        let s = &self.game.state;
+        let e = s
+            .run
+            .ending
+            .as_deref()
+            .and_then(|id| graph::graph().ending(id))
+            .ok_or_else(|| self.stuck("no ending"))?;
+        if s.mode != Mode::Victory {
+            return Err(self.stuck("not at the ending screen"));
+        }
+        Ok(Report {
+            profile: self.profile.key().to_string(),
+            seed: s.seed,
+            turns: s.turn,
+            ending: e.id.clone(),
+            title: e.title.clone(),
+            beats: s.visited_beats.len(),
+            level: s.player.level,
+            decisions: graph::journal(s).len(),
+            befriended: s.battles_won_befriend,
+            fought: s.battles_won_fight,
+            left_free: s.run.kith.len(),
+            defeats: self.defeats,
+            tallies: s.run.tallies.clone(),
+        })
+    }
+
+    /// Goes to a story character until the story has moved.
+    fn story(&mut self, flag: &str, map: &str, npc: &str) -> Res<()> {
+        for _ in 0..40 {
+            if self.game.state.has_flag(flag) {
+                return Ok(());
+            }
+            self.travel(map)?;
+            self.talk(npc)?;
+        }
+        Err(self.stuck(&format!("story never reached {flag}")))
+    }
+
+    fn visit(&mut self, map: &str) -> Res<()> {
+        self.travel(map)?;
+        self.explore()?;
+        let inside = match map {
+            "shallows" => vec!["cottage", "cairn_study"],
+            "grown" => vec!["conservatory"],
+            "stone" => vec!["loom_vault"],
+            _ => vec![],
+        };
+        for room in inside {
+            self.travel(room)?;
+            self.explore()?;
+        }
+        self.travel(map)
+    }
+
+    /// Everything on this map worth walking to: caches, marks, and people with
+    /// something new to say.
+    fn explore(&mut self) -> Res<()> {
+        for _ in 0..80 {
+            let Some((name, x, y, on)) = self.next_errand() else {
+                return Ok(());
+            };
+            let map = self.game.state.player.map_id.clone();
+            let arrived = self.walk(x, y, !on)?;
+            if self.game.state.player.map_id != map {
+                self.travel(&map)?;
+                continue;
+            }
+            if !arrived {
+                self.skipped.insert(name);
+                continue;
+            }
+            if on {
+                self.step(Command::Confirm)?;
+                // Marks left undecided are not tried again.
+                self.skipped.insert(name);
+            } else {
+                self.face(x, y)?;
+            }
+            self.settle()?;
+        }
+        Err(self.stuck("never finished exploring"))
+    }
+
+    fn next_errand(&mut self) -> Option<(String, i32, i32, bool)> {
+        let s = &self.game.state;
+        let map = self.game.world.map(&s.player.map_id);
+        for c in &map.chests {
+            if !s.has_flag(&c.id) && !self.skipped.contains(&c.id) {
+                return Some((c.id.clone(), c.x, c.y, false));
+            }
+        }
+        for (hub, x, y) in graph::open_marks(s) {
+            if !self.skipped.contains(&hub.id) {
+                if self.profile == Profile::Random && self.dice.chance(25) {
+                    self.skipped.insert(hub.id.clone());
+                    continue;
+                }
+                return Some((hub.id.clone(), x, y, true));
+            }
+        }
+        for n in &map.npcs {
+            let mut probe = s.clone();
+            start_npc_dialogue(&mut probe, &n.id);
+            let Some(d) = probe.dialogue else { continue };
+            let story_fight = d
+                .after_action
+                .as_deref()
+                .is_some_and(|a| a.ends_with("_battle") && a != "start_libra_battle");
+            let topic = format!("{}:{}:{}", n.id, d.id, d.choices.len() > 1);
+            if story_fight || d.id == "roundel_return" || self.heard.contains(&topic) {
+                continue;
+            }
+            self.heard.insert(topic.clone());
+            return Some((topic, n.x, n.y, false));
+        }
+        None
+    }
+
+    fn talk(&mut self, npc: &str) -> Res<()> {
+        let at = self
+            .game
+            .world
+            .map(&self.game.state.player.map_id)
+            .npcs
+            .iter()
+            .find(|n| n.id == npc)
+            .map(|n| (n.x, n.y))
+            .ok_or_else(|| self.stuck(&format!("no {npc} here")))?;
+        if self.walk(at.0, at.1, true)? {
+            self.face(at.0, at.1)?;
+            self.settle()?;
+        }
+        Ok(())
+    }
+
+    fn face(&mut self, x: i32, y: i32) -> Res<()> {
+        let p = &self.game.state.player;
+        let dir = match (x - p.x, y - p.y) {
+            (1, 0) => Dir::Right,
+            (-1, 0) => Dir::Left,
+            (0, 1) => Dir::Down,
+            _ => Dir::Up,
+        };
+        self.step(Command::Move(dir))
+    }
+
+    /// Finishes whatever conversation or battle is going on.
+    fn settle(&mut self) -> Res<()> {
+        loop {
+            match self.game.state.mode {
+                Mode::Dialogue => self.converse()?,
+                Mode::Battle => self.fight()?,
+                _ => return Ok(()),
+            }
+        }
+    }
+
+    fn travel(&mut self, target: &str) -> Res<()> {
+        for _ in 0..60 {
+            let here = self.game.state.player.map_id.clone();
+            if here == target {
+                return Ok(());
+            }
+            let (x, y) = self
+                .route(&here, target)
+                .ok_or_else(|| self.stuck(&format!("no way to {target}")))?;
+            self.walk(x, y, false)?;
+        }
+        Err(self.stuck(&format!("never arrived at {target}")))
+    }
+
+    /// The first doorway on the shortest way from one map to another.
+    fn route(&self, from: &str, to: &str) -> Option<(i32, i32)> {
+        let s = &self.game.state;
+        let mut q = VecDeque::from([(from.to_string(), None)]);
+        let mut seen = BTreeSet::from([from.to_string()]);
+        while let Some((m, first)) = q.pop_front() {
+            if m == to {
+                return first;
+            }
+            for p in &self.game.world.map(&m).portals {
+                let open = p.req_flag.as_deref().is_none_or(|f| s.has_flag(f));
+                if open && seen.insert(p.target_map.clone()) {
+                    q.push_back((p.target_map.clone(), first.or(Some((p.x, p.y)))));
+                }
+            }
+        }
+        None
+    }
+
+    /// Walks to a tile (or beside it). False if it cannot be reached, or if
+    /// something carried the player to another map on the way.
+    fn walk(&mut self, x: i32, y: i32, beside: bool) -> Res<bool> {
+        let map = self.game.state.player.map_id.clone();
+        loop {
+            let p = &self.game.state.player;
+            if p.map_id != map {
+                return Ok(false);
+            }
+            let there = if beside {
+                (p.x - x).abs() + (p.y - y).abs() == 1
+            } else {
+                (p.x, p.y) == (x, y)
+            };
+            if there {
+                return Ok(true);
+            }
+            let Some(dir) = self.first_step(x, y, beside) else {
+                return Ok(false);
+            };
+            self.step(Command::Move(dir))?;
+            self.settle()?;
+        }
+    }
+
+    fn first_step(&self, tx: i32, ty: i32, beside: bool) -> Option<Dir> {
+        let s = &self.game.state;
+        let map = self.game.world.map(&s.player.map_id);
+        let free = |x: i32, y: i32| {
+            map.tile(x, y).is_walkable(&s.player)
+                && map.npc_at(x, y).is_none()
+                && map.chest_at(x, y).is_none_or(|c| s.has_flag(&c.id))
+                && (s.player.map_id != "shallows" || s.has_flag("threshold_crossed") || x < 28)
+        };
+        let start = (s.player.x, s.player.y);
+        let mut seen = BTreeSet::from([start]);
+        let mut q: VecDeque<((i32, i32), Option<Dir>)> = VecDeque::from([(start, None)]);
+        while let Some(((x, y), first)) = q.pop_front() {
+            for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+                let (dx, dy) = d.delta();
+                let n = (x + dx, y + dy);
+                if !free(n.0, n.1) || !seen.insert(n) {
+                    continue;
+                }
+                let step = first.or(Some(d));
+                let door = map.portal_at(n.0, n.1).is_some();
+                let hit = if beside {
+                    !door && (n.0 - tx).abs() + (n.1 - ty).abs() == 1
+                } else {
+                    n == (tx, ty)
+                };
+                if hit {
+                    return step;
+                }
+                if !door {
+                    q.push_back((n, step));
+                }
+            }
+        }
+        None
+    }
+
+    fn converse(&mut self) -> Res<()> {
+        while self.game.state.mode == Mode::Dialogue {
+            let Some(d) = self.game.state.dialogue.clone() else {
+                return Err(self.stuck("dialogue mode without a dialogue"));
+            };
+            let last = d.line_idx + 1 >= d.lines.len();
+            if !last || d.choices.is_empty() {
+                self.step(Command::Confirm)?;
+                continue;
+            }
+            let pick = if self.profile == Profile::Random {
+                self.dice.range(0, d.choices.len() as u32 - 1) as usize
+            } else {
+                let ids: Vec<&str> = d.choices.iter().map(|c| c.next_id.as_str()).collect();
+                self.best(&ids)
+            };
+            self.step(Command::Select(pick))?;
+        }
+        Ok(())
+    }
+
+    fn best(&self, ids: &[&str]) -> usize {
+        let Some((hub, node)) = graph::active_node(&self.game.state) else {
+            return 0;
+        };
+        let score = |id: &str| -> i32 {
+            if id == KEEP {
+                // Meeting a guardian plainly is worth a point to those two.
+                return match self.profile {
+                    Profile::Befriend | Profile::Fight => 5,
+                    _ => -1,
+                };
+            }
+            id.strip_prefix("graph:")
+                .and_then(|n| n.parse::<usize>().ok())
+                .and_then(|n| node.choices.get(n))
+                .map_or(0, |c| self.worth(hub, c, 4))
+        };
+        let mut top = (i32::MIN, 0);
+        for (i, id) in ids.iter().enumerate() {
+            let s = score(id);
+            if s > top.0 {
+                top = (s, i);
+            }
+        }
+        top.1
+    }
+
+    fn worth(&self, hub: &Hub, c: &Choice, depth: u32) -> i32 {
+        let own: i32 = c
+            .effects
+            .iter()
+            .map(|e| match e {
+                Effect::Tally(l, n) => self.profile.weight(*l) * *n as i32,
+                Effect::Join(_) | Effect::JoinFoe if self.profile == Profile::Befriend => 4,
+                Effect::Kith if self.profile == Profile::Quiet => 2,
+                Effect::Fight(_) if self.profile == Profile::Fight => 6,
+                Effect::Item(_, n) if self.profile == Profile::Opportunist => *n,
+                _ => 0,
+            })
+            .sum();
+        if depth == 0 {
+            return own;
+        }
+        // Guess the best that can follow; the player cannot see rolls either.
+        let ahead = c
+            .target
+            .nodes()
+            .iter()
+            .filter_map(|n| hub.node(n))
+            .map(|n| {
+                n.choices
+                    .iter()
+                    .filter(|c| graph::holds(&self.game.state, &c.cond))
+                    .map(|c| self.worth(hub, c, depth - 1))
+                    .max()
+                    .unwrap_or(0)
+            })
+            .max()
+            .unwrap_or(0);
+        own + ahead - matches!(c.target, Target::Leave) as i32
+    }
+
+    fn fight(&mut self) -> Res<()> {
+        let mut rounds = 0;
+        while self.game.state.mode == Mode::Battle {
+            rounds += 1;
+            let s = &self.game.state;
+            let Some(b) = &s.battle else {
+                return Err(self.stuck("battle mode without a battle"));
+            };
+            if b.outcome != BattleOutcome::Ongoing {
+                if b.outcome == BattleOutcome::Defeated {
+                    self.defeats += 1;
+                }
+                self.step(Command::Confirm)?;
+                return Ok(());
+            }
+            let action = self.battle_action(rounds);
+            self.step(Command::BattleAction(action))?;
+            if self.game.state.mode == Mode::Dialogue {
+                self.converse()?;
+            }
+        }
+        Ok(())
+    }
+
+    fn battle_action(&mut self, rounds: u32) -> BattleAction {
+        let s = &self.game.state;
+        let b = s.battle.as_ref().expect("checked by the caller");
+        let kind = |s: &crate::GameState| {
+            let sp = species_by_id(b.enemy_id);
+            if b.trust >= if b.tidestone_used { 75 } else { 100 } {
+                BattleAction::Befriend
+            } else if b.is_boss && s.item_count(ItemKind::Tidestone) > 1 && !b.tidestone_used {
+                BattleAction::Item(ItemKind::Tidestone)
+            } else {
+                BattleAction::Act(sp.preferred_acts[(rounds % 2) as usize])
+            }
+        };
+        if self.profile == Profile::Random && rounds < 30 {
+            let gentle = kind(s);
+            return match self.dice.range(0, 9) {
+                0..=2 => BattleAction::Fight,
+                3 | 4 => BattleAction::Speak,
+                5 => BattleAction::Skill,
+                6 => BattleAction::Item(ItemKind::ALL[self.dice.range(0, 3) as usize]),
+                7 => BattleAction::Flee,
+                _ => gentle,
+            };
+        }
+        if s.player.hp < 18.max(s.player.max_hp / 3) {
+            for i in [ItemKind::PrismBiscuit, ItemKind::SaltBiscuit] {
+                if s.item_count(i) > 0 {
+                    return BattleAction::Item(i);
+                }
+            }
+        }
+        match self.profile {
+            Profile::Fight => BattleAction::Fight,
+            Profile::Befriend => kind(s),
+            _ if graph::can_speak(s) => BattleAction::Speak,
+            _ => kind(s),
+        }
+    }
+}
+
+/// The hub's kind, for reporting.
+pub fn anchor_name(hub: &Hub) -> &'static str {
+    match hub.anchor {
+        Anchor::Mark { .. } => "mark",
+        Anchor::Graft { .. } => "graft",
+        Anchor::Creature(_) => "creature",
+    }
+}

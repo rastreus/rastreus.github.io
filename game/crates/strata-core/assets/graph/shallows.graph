@@ -1,0 +1,381 @@
+// Tide Village, the cottage, and the Cairn Study.
+
+@mark pier_letter map=shallows always
+title The Letter in the Rope
+:start
+> A bottle is knotted into a coil of pier rope. The letter inside is addressed, in neat ink, to Whoever Comes After.
+* Open it -> read {flag:letter_read}
+* Carry it unopened -> carry {flag:letter_sealed, hush+1}
+* Let the water have it -> sink {flag:letter_sunk}
+:read
+> "Do not trust the last line of this letter," it begins. The last line says you will do very well.
+* Believe the first line -> end {strike+1, xp+12}
+* Believe the last line -> end {listen+1, heal}
+* Look at the handwriting again -> hand
+:hand
+> The g has the little hook you put on yours. You have never written this letter. The ink is dry, but not very.
+* Fold it away and say nothing -> end {hush+1}
+* Practise the hook in the sand -> end {listen+1}
+:carry
+> The wax is warm. Whoever sealed it was in a hurry, or still is.
+* Swear out loud to deliver it -> end {bargain+1, flag:letter_sworn}
+* Just carry it -> end
+:sink
+> It floats for exactly as long as you watch. When you look back the rope is tied again, around nothing.
+* Untie the nothing -> end {strike+1}
+* Leave the nothing tied -> end {hush+1}
+
+@mark tide_pool map=shallows sometimes
+title The Pool the Tide Forgot
+:start
+> When the tide stopped, it left one pool behind. One minnow is going round it, not quickly.
+* Carry it to the sea in your hands -> sea {flag:minnow_sea, listen+1}
+* Ask what it would like -> asked
+* Tell it the pool is its own now -> king {flag:minnow_king, hush+1}
+:sea
+> It weighs nothing. At the edge it stops in your palm a second longer than it needs to, then it is gone, downward.
+* Wash your hands of salt -> end {xp+10}
+* Do not -> end {bond+8}
+:asked
+> It thinks about this for two full laps. Then it swims to the edge nearest the sea and looks at you sideways.
+* Take the hint -> sea {flag:minnow_sea, listen+1}
+* Ask for something in exchange -> paid {bargain+1, flag:minnow_owes}
+:king
+> It goes round once more, slower, and with its chin up.
+* Bow -> end {rest+1}
+* Salute -> end {pebbles+3}
+:paid
+> It has one scale to its name. It gives you half. You put it back in the sea, feeling you may have been outplayed.
+* Keep the half scale -> end {item:tidestone+1}
+* Throw it in after -> end {listen+1}
+
+@mark pole_net map=shallows sometimes
+title The Net That Knots Itself
+:start
+> A net hangs on a pole. Every time you blink there is one more knot in it.
+* Cut it down -> cut {strike+1, flag:knot_cut}
+* Undo one knot, properly -> undo {listen+1, flag:knot_undone}
+* Add a knot of your own -> add {flag:knot_added, bargain+1}
+:cut
+> It drops without a sound. All night, somewhere north, something taut has been leaning on it.
+* Coil the rope -> end {item:strata_tonic+1, omen:ordeal:atk+2}
+* Leave it where it fell -> end {omen:ordeal:hp-15}
+:undo
+> It takes the whole afternoon, or what would be afternoon if the light were moving. The knot, undone, says thank you.
+* Do one more -> end {listen+1, hp-6, omen:ordeal:trust+20}
+* Call it a day -> end {rest+1}
+:add
+> You tie the one your hands know. The net stops. It appears to be counting, and to have got the number it wanted.
+* Ask what it was counting -> end {omen:ordeal:trust+10}
+* Back away -> end {hush+1}
+
+@mark soft_bell map=shallows sometimes
+title The Bell with No Sound
+:start
+> The harbour bell swings on its post, hard, as if in weather. It makes no sound. There is no weather.
+* Ring it properly -> rung {strike+1, flag:bell_rung}
+* Hold it still -> held {rest+1, flag:bell_held}
+* Take the clapper out -> clapper {bargain+1, flag:bell_clapper}
+:rung
+> You put your shoulder into it. Nothing. Then, a long way up, in the sky, something answers.
+* Ring it again -> end {strike+1, omen:chime_sky:atk+2, omen:chime_sky:hp-20}
+* Wait for the rest of the answer -> end {listen+1}
+:held
+> It shivers against your palms like a horse. Gradually it stops. You could swear it says "oh, good."
+* Keep hold a while longer -> end {rest+1, heal}
+* Let go, one finger at a time -> end {hush+1}
+:clapper
+> It is a stone tooth, worn smooth on one side. The bell goes on swinging, much relieved.
+* Pocket it -> end {omen:chime_stone:trust+15}
+* Leave six pebbles for it [pebbles>=6] -> end {pebbles-6, listen+1, omen:chime_stone:trust+15}
+
+@mark honest_stall map=shallows sometimes
+title The Honest Stall
+:start
+> A stall with nobody at it. A box says PAY WHAT IT IS WORTH. The box is chained down. The goods are not.
+* Pay what it is worth [pebbles>=8] -> ?fair/odd {pebbles-8, bargain+1, flag:stall_paid}
+* Take a biscuit and go -> took {item:salt_biscuit+1, flag:stall_robbed}
+* Leave something on the counter -> left {flag:stall_gift, listen+1}
+:fair
+> The lid lifts from inside. A small hand puts your parcel out, and one pebble of change.
+* Thank the hand -> end {item:tidestone+2, pebbles+1}
+* Count the change -> end {item:tidestone+2, pebbles+1, bargain+1}
+:odd
+> The lid lifts from inside. There has been a mistake with your order, and it is much too good to return.
+* Say nothing about it -> end {item:prism_biscuit+2, hush+1}
+* Point out the mistake -> end {item:prism_biscuit+1, listen+1}
+:took
+> It is a very good biscuit. Behind you, faintly, the box writes something down.
+* Go back and pay double [pebbles>=6] -> end {pebbles-6, bargain+1, flag:stall_paid}
+* Eat it on the way -> end {hp+22, strike+1, shut:seed_seller}
+:left
+> You set down a warm stone from your pocket. By the time you have turned round there is a price on it, and it is high.
+* Feel rather proud -> end {xp+10}
+* Mark it down a little -> end {bargain+1, pebbles+4}
+
+@mark lit_window map=shallows sometimes
+title The House with One Window
+:start
+> A house with no door and one lit window. Somebody inside is doing something slow at a table.
+* Knock on the glass -> knock {flag:window_knocked, strike+1}
+* Sit under the window -> sit {flag:window_sat, rest+1}
+* Hold up a hand and wait -> hand {flag:window_waved, listen+1}
+:knock
+> The light goes out. A moment later it comes on again, in the house behind you. That house has no window.
+* Knock on that one too -> end {strike+1, xp+10}
+* Apologise to the wall -> end {listen+1}
+:sit
+> You hear a page turn, and later another. It is the best company you have had in days.
+* Stay until the book is finished -> end {rest+1, heal}
+* Go before the ending -> end {hush+1}
+:hand
+> The figure puts up a hand too. It has rather a lot of fingers. It counts you with them and seems pleased.
+* Count back -> end {item:tidestone+1}
+* Go on waving -> end {bond+8}
+
+@mark second_cup map=cottage always
+title The Second Cup
+:start
+> You live alone. There are two cups on the table, and one of them is warm.
+* Sit down and drink the other -> sit {rest+1, flag:cup_shared}
+* Wash both and put them away -> wash {strike+1, flag:cup_washed}
+* Leave it, and set out a biscuit [item:salt_biscuit>=1] -> set {item:salt_biscuit-1, listen+1, flag:cup_kept}
+:sit
+> It is the tea you like. The warm cup empties at about your speed. You do not mention it and neither does it.
+* Say goodnight to the chair -> end {rest+1}
+* Leave while it is still nice -> end {hush+1}
+:wash
+> When you turn round there are two cups on the table.
+* Fine -> end {rest+1}
+* Wash them again -> end {strike+1, xp+8}
+:set
+> You go to the door, count to ten, and look. The biscuit has been broken in half. One half is on your side.
+* Eat your half -> end {hp+22, listen+1}
+* Put your half back with the other -> end {hush+1, bond+6}
+
+@mark under_floor map=cottage sometimes
+title Breathing Under the Floor
+:start
+> The floorboards rise and fall about a finger's width. You have always put this down to the house.
+* Knock twice -> knock {flag:floor_knocked, listen+1}
+* Breathe along with it -> breathe {rest+1, flag:floor_breathed}
+* Nail the loose one down -> nail {strike+1, flag:floor_nailed}
+:knock
+> Two knocks come back, so gently that the cups do not move. Then a third, which you take for a question.
+* Knock yes -> end {bargain+1}
+* Knock "I don't know" -> end {listen+1}
+:breathe
+> In. Out. After a while you are not sure which of you is following. The whole village seems to lean on the out.
+* Keep going -> end {rest+2, heal}
+* Break the rhythm -> end {hush+1}
+:nail
+> The hammer goes down. Under the hill, someone enormous says "ow," very quietly, trying not to be heard.
+* Pull the nail out again -> end {listen+1, hp-4}
+* Pretend you heard nothing -> end {hush+1, standing:shallows-1}
+
+@mark fourth_stone map=cairn_study sometimes
+title The Missing River Stone
+:start
+> Nautilus Cairn stands on three river stones. On the shelf there is a fourth, marked, in pencil, DO NOT.
+* Do not -> not {hush+1}
+* Take it -> take {flag:stone_taken, strike+1, item:tidestone+1}
+* Put it under the cairn -> put {flag:stone_placed, listen+1}
+:not
+> You stand in front of the shelf not doing it. This turns out to be a skill, and you can feel it improving.
+* Go on not doing it -> end {rest+1, xp+12}
+* Write DO NOT, neater -> end {bargain+1}
+:take
+> Your pocket is warmer by exactly one stone. Across the room, Nautilus Cairn counts something and looks at the shelf.
+* Meet its eye -> end {strike+1}
+* Study the ceiling -> end {hush+1}
+:put
+> For a breath the cairn stands perfectly level for the first time in nine hundred years. It hates it. It is very polite.
+* Take the stone out again -> end {listen+1}
+* Suggest it might get used to it -> end {bargain+1}
+
+@mark ledger_name map=cairn_study always
+title A Line in the Ledger
+:start
+> The ledger lists everyone who ever went east. The last line has today's date, and no name.
+* Sign it -> sign {flag:name_written, bargain+1}
+* Sign someone else's name -> false {flag:name_false}
+* Leave it blank -> blank {flag:name_blank, hush+1}
+:sign
+> The ink dries before you finish the last letter. You notice the whole page is in that same quick ink.
+* Read the names aloud -> end {listen+1, xp+10}
+* Close the book on it -> end {strike+1}
+:false
+> You write the first name you think of. Far below you something says "present!" and sounds delighted.
+* Cross it out -> end {strike+1}
+* Let them have the adventure -> end {rest+1, stray:shallows:talpa-anthracite}
+:blank
+> The empty line looks at you with great interest.
+* Look back -> end {hush+1}
+* Draw a very small fish on it -> end {listen+1}
+
+@graft limen_test on=limen_ready always
+title Limen's Doorway
+who limen-travertine
+keep Meet Persona Mica
+:start
+* Wear a mask of your own -> mask {bargain+1}
+* Walk through before they are ready -> rush {strike+1}
+* Show it your plain face -> plain {listen+1}
+:mask
+who persona-mica
+> You hold a flat stone up in front of your face. Persona Mica is thrilled. It asks where you got it, and whether they do hats.
+* Swap masks -> end {win:threshold, flag:mask_traded, xp+36}
+* Spar, masks on -> end {omen:threshold:trust+30, fight:threshold}
+:rush
+> You are halfway through Limen's chest when Persona Mica catches your sleeve. All three of its faces look put out.
+* Shake it off -> end {strike+1, omen:threshold:atk+1, omen:threshold:hp-12, fight:threshold}
+* Go back and start again politely -> end {omen:threshold:trust+20, fight:threshold}
+:plain
+who persona-mica
+> It goes through every face it owns looking for one to answer yours. It stops on one it has clearly never used.
+* Say that one suits it -> end {win:threshold, listen+1, xp+36}
+* Say nothing, and nod -> end {win:threshold, hush+1, xp+36}
+
+@graft limen_open on=limen_open always
+title The Door in Two Places
+who limen-travertine
+keep Pass through
+:start
+* Ask what it is like, being a door -> ask {listen+1}
+* Close it behind you -> shut {hush+1}
+:ask
+> "Everyone thanks the room," says Limen Travertine. "I would like, once, to go somewhere."
+* Invite it along -> end {join:limen-travertine, listen+1}
+* Offer to describe the places instead -> end {bargain+1, item:tidestone+1}
+* Tell it that it already is somewhere -> end {hush+1, xp+15}
+:shut
+> No one has ever closed Limen before. It stands there with its eyes shut, having, it says, a lovely time.
+* Leave it be -> end {rest+1}
+* Lean on it a while -> end {rest+1, heal}
+
+@graft baiulus_strap on=baiulus_npc always
+title The Man Under the Village
+who baiulus-dunite
+keep Tread lightly and go
+:start
+* Ask what he is standing on -> under {listen+1}
+* Offer to hold the strap a minute -> strap {rest+1}
+* Own up about the nail [floor_nailed] -> nail {listen+1}
+* Tell him that was you knocking [floor_knocked] -> knock {listen+1}
+:under
+> Baiulus looks down for the first time in a long while. "Oh," he says. "Do you know, I had never checked."
+* Look with him -> end {xp+16, flag:baiulus_looked}
+* Tell him it is probably fine -> end {hush+1}
+* Suggest he takes one step -> end {strike+1, stray:shallows:arcus-karst}
+:strap
+> The strap comes into your hands and with it, for one second, every roof and pot and sleeping dog in Tide Village.
+* Hold on for one more second -> end {strike+1, xp+30, hp-12}
+* Give it straight back -> end {join:baiulus-dunite, rest+1}
+:nail
+> "It is a very small nail," he says kindly. "I have been thinking of it as a sort of badge."
+* Promise to be careful with hammers -> end {join:baiulus-dunite}
+* Give him something warm for it [item:tidestone>=1] -> end {item:tidestone-1, bond+14, listen+1}
+:knock
+> "The third knock was me asking if you were happy," says Baiulus. "I realised afterwards that it was a lot for a knock."
+* Answer him now -> end {join:baiulus-dunite, listen+1}
+* Say you are still working it out -> end {rest+1, xp+16}
+
+@graft corvus_terms on=corvus_after always
+title Corvus Names a Price
+who corvus-flint
+keep Say caw back
+:start
+* Ask what it does with all of it -> hoard {listen+1}
+* Propose a second trade -> trade {bargain+1}
+* Take back the spore while it blinks -> steal {strike+1}
+:hoard
+> "Nobody asks!" It shows you: spoons, buckles, a good word somebody dropped. Everything is arranged by how lonely it had looked.
+* Add something of yours [pebbles>=5] -> end {pebbles-5, listen+1}
+* Ask to be arranged with the buckles -> end {rest+1, bond+8}
+:trade
+> "One of my secrets for one of yours. Mine first, so you can see the quality. There is a stair in The Deep that lies."
+* Tell it a true secret -> end {listen+1, flag:stair_warned, xp+16}
+* Tell it a splendid false one -> end {bargain+1, flag:stair_warned, flag:corvus_fooled}
+:steal
+> You are quick. Corvus Flint is a crow. You find you are holding your own bootlace.
+* Laugh -> end {listen+1}
+* Try again -> end {strike+1, hp-6, shut:pearl_wager, spar:corvus-flint:3}
+
+@graft strix_watch on=strix_after sometimes
+title What the Owl Did Not Say
+who strix-burl
+keep Blink back
+:start
+* Tell it Sopor was humming flat -> flat {listen+1}
+* Ask it to watch the house tonight -> watch {bargain+1}
+:flat
+> Strix Burl turns its head all the way round, once, slowly, which is as near as it gets to crying.
+* Hum it the right note -> end {listen+1, omen:chime_deep:trust+15}
+* Turn your head as far as it goes -> end {hush+1, bond+8}
+:watch
+> "I shall need paying in quiet," it says. "One evening. Do not be interesting."
+* Agree -> end {rest+2, heal}
+* Admit you cannot promise that -> end {strike+1, xp+14}
+
+@graft mentor_lesson on=mentor_progress always
+title A Lesson, If You Want One
+who nautilus-cairn
+keep Thank it and go
+:start
+* "Teach me to listen" -> listen {listen+1}
+* "Teach me to win" -> win {strike+1}
+* "Teach me when to stop" -> stop {rest+1}
+* Give back the fourth stone [stone_taken] -> stone {listen+1}
+:listen
+> "Say nothing for as long as it takes me to finish this sentence," says Nautilus Cairn, and does not finish it.
+* Wait -> end {hush+1, xp+24}
+* Finish it for them -> end {strike+1, xp+10}
+:win
+> "Stand here. Now I shall push you over." It does not move. You feel yourself begin, slowly, to topple.
+* Push first -> end {strike+1, xp+24}
+* Fall over -> end {rest+1, heal, xp+10}
+:stop
+> "Ah," says Nautilus Cairn, and puts the lesson away, and gets out the biscuits.
+* Take one -> end {item:salt_biscuit+2, rest+1}
+* Ask if that was the lesson -> end {xp+20}
+:stone
+> It takes the stone and puts it on the shelf, and rubs out DO NOT, and pencils in PERHAPS.
+* Leave it at perhaps -> end {join:nautilus-cairn}
+* Ask what the stone is for -> end {xp+30, flag:stone_placed}
+
+@graft mentor_leave on=mentor_ready always
+title The Archivist Considers a Holiday
+who nautilus-cairn
+keep Head for the Sky
+:start
+* Ask it to come with you -> come {listen+1}
+* Ask what is written about you -> read {bargain+1}
+* Ask how being level feels [stone_placed] -> level {listen+1}
+:come
+> "I have not left this room since it was a beach," says Nautilus Cairn. All three stones are already packed.
+* Carry the middle stone -> end {join:nautilus-cairn, rest+1}
+* Tell it someone should keep the lamp lit -> end {hush+1, item:prism_biscuit+1}
+:level
+> "Dreadful," says Nautilus Cairn, happily. "I can see the tops of the shelves. There is a whole book up there I had forgotten that I wrote."
+* Fetch it down -> end {join:nautilus-cairn, listen+1}
+* Ask what it is about -> end {xp+36, rest+1}
+:read
+> It turns the ledger round. Under today it says: ARRIVED. The ink is quick, and wet, and in your hand.
+* Write something after it -> end {bargain+1}
+* Close the ledger -> end {hush+1}
+
+@graft roundel_kin on=roundel_done always
+title The Emblem Itself
+who strata-roundel
+keep Leave it humming
+:start
+* Ask if it would like to see the sea -> sea {listen+1}
+* Straighten it on its post -> straight {rest+1}
+:sea
+> It has been a picture of the sea for as long as there has been a village. It has never actually been asked.
+* Carry it down the pier -> end {join:strata-roundel, listen+1}
+* Bring the sea here in your hands -> end {bond+20}
+:straight
+> It was never crooked. It lets you do it anyway.
+* Step back and admire it -> end {xp+20}
+* Tap it once, for luck -> end {join:strata-roundel}

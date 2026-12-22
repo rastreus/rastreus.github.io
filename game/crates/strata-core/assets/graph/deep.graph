@@ -1,0 +1,288 @@
+// The Deep.
+
+@mark drowned_stair map=deep always
+title The Stair That Goes On Down
+:start
+> There is a stair in the seabed. The Deep is meant to be the bottom. The stair does not appear to have been told.
+* Go down -> ?landing/kitchen/again {strike+1}
+* Count the steps from here -> count {hush+1}
+* Go down backwards, as you were warned to [stair_warned] -> back {listen+1}
+:landing
+> At the first landing there is a coat hook with your name on it. The coat below it is wet. The stair goes on.
+* Hang up your coat -> end {rest+1, xp+24}
+* Go back up, faster than you came -> end {hush+1, hp-8, xp+30}
+:kitchen
+> At the bottom is a kitchen. Somebody has just left it. The pot is on, and it is set for one more than there are chairs.
+* Stir the pot -> end {listen+1, heal, xp+20}
+* Take the good spoon -> end {strike+1, item:prism_biscuit+1}
+:again
+> At the bottom is the seabed, a stair, and the back of someone in a scarf, just going down.
+* Follow them -> end {strike+1, xp+34, flag:followed}
+* Let them get ahead -> end {hush+1, xp+20, flag:followed}
+:count
+> Forty. You count again. Forty-one. You are fairly sure that it was looking at you.
+* Say forty-two, to get ahead of it -> end {strike+1, xp+18}
+* Wish it goodnight -> end {rest+1, xp+12}
+:back
+> Backwards, it is only eleven steps, and at the bottom is a small dry room with a window full of stars.
+* Sit at the window -> end {rest+1, omen:chime_sky:trust+25}
+* Leave a lamp for the next person -> end {listen+1, xp+30}
+
+@mark letter_due map=deep always
+title To Whoever Comes After
+when letter_sealed
+:start
+> A post box is bolted to a rock on the floor of the sea. It says ALL COLLECTIONS LATE. The letter in your pocket has begun to hum.
+* Post it, as you swore to [letter_sworn] -> kept {listen+1}
+* Post it -> posted {hush+1}
+* Open it after all -> open {strike+1, flag:letter_read}
+:kept
+> The box takes the letter and also, for a moment, your hand, and shakes it.
+* Shake back -> end {bargain+1, xp+34}
+* Ask who it is for -> end {listen+1, item:prism_biscuit+1}
+:posted
+> You hear it fall. You go on hearing it fall. You are some way off when, quite distinctly, someone says "Oh! For me?"
+* Smile, and keep walking -> end {hush+1, xp+24}
+* Go back and listen -> end {listen+1, omen:chime_deep:trust+20}
+:open
+> The page inside says only: "I knew you would." You are nearly sure the ink says it fondly.
+* Post the envelope -> end {bargain+1}
+* Keep the page -> end {rest+1, bond+10}
+
+@mark minnow_grown map=deep always
+title Someone You Knew When They Were Small
+when minnow_sea|minnow_owes|minnow_king
+:start
+> A fish the size of a barn comes up out of the dark, stops a yard from your nose, and looks at you sideways.
+* Hold out your hands, like before [minnow_sea] -> hands {listen+1}
+* Return the half scale [minnow_owes] -> scale {listen+1}
+* Ask how the kingdom is [minnow_king] -> king {bargain+1}
+* Pretend you have not met -> stranger {hush+1}
+:hands
+> It lowers one enormous fin into them. It stays a second longer than it needs to.
+* Tell it that it has grown -> end {bond+14, omen:chime_deep:trust+30}
+* Hold still -> end {hush+1, omen:chime_deep:trust+30}
+:scale
+> It fits, just. It is the size of a sequin on the side of a cathedral. The fish turns round twice to show you.
+* Applaud -> end {listen+1, xp+34}
+* Ask for the other half back -> end {bargain+1, item:tidestone+3}
+:king
+> "I ran it well," it says, "and then I gave it to a crab." It seems to be waiting for you to say that was right.
+* Say that was right -> end {rest+1, xp+34}
+* Ask about the crab -> end {listen+1, stray:shallows:oniscus-basalt}
+:stranger
+> "No," it agrees, after a while. "I expect it was somebody else who had time to talk to a minnow."
+* Admit it -> end {listen+1, omen:chime_deep:trust+15}
+* Leave it there -> end {hush+1}
+
+@mark root_grove map=deep always
+title An Upside-Down Garden
+when root_planted
+:start
+> Your seed went the wrong way with total confidence. There is an orchard hanging from the roof of the sea, all of it in flower, pointing down.
+* Pick something -> pick {bargain+1}
+* Lie underneath and look up at down -> lie {rest+1}
+* Prune it, properly -> prune {listen+1}
+:pick
+> It comes off with a small upside-down plop.
+* Eat it here -> end {heal, xp+24}
+* Take one for the whale -> end {listen+1, omen:chime_deep:trust+35}
+:lie
+> Petals fall up past you. Small blind things have come from miles round, and lie with their faces turned to the smell.
+* Budge up and make room -> end {rest+1, bond+14, standing:deep+1}
+* Do not let on that it was you -> end {hush+2}
+:prune
+> You are nearly done when you notice somebody has been here before you, and cut it exactly how you would have.
+* Cut the last branch the other way -> end {strike+1, xp+24}
+* Leave them the last branch -> end {listen+1, flag:followed}
+
+@mark lantern_field map=deep sometimes
+title A Field of Small Lights
+:start
+> A thousand little lights stand on the silt, each about as bright as one good idea. As you come near they all lean away.
+* Put yours out -> dark {hush+1}
+* Walk straight through -> through {strike+1}
+* Ask one to come closer -> one {listen+1}
+:dark
+> The dark is complete. Then, one after another, they come back, nearer. They had only been shy of the glare.
+* Stand among them -> end {rest+1, omen:chime_deep:trust+15}
+* Relight yours, very low -> end {listen+1, xp+16}
+:through
+> They scatter like sparks. Behind you there is a dark path the exact width of a person.
+* Walk back the same way, smaller -> end {listen+1, xp+12}
+* Keep going -> end {strike+1, stray:deep:lophius-geode, shut:dark_offer, xp+20}
+:one
+> One does. It has a face like a dropped stitch. It would like to know what is up there, and whether it is bright.
+* "Very" -> end {listen+1, xp+16}
+* "Not so bright as here" -> end {bargain+1, item:strata_tonic+1}
+
+@mark whale_fall map=deep sometimes
+title The Ribs
+:start
+> The ribs of an older whale stand up from the silt like a hall. The current goes through them, and it is nearly a tune.
+* Sing the rest of it -> sing {listen+1, flag:rib_song}
+* Walk through without a sound -> hush {hush+1, flag:rib_quiet}
+* Take a small bone -> bone {strike+1, flag:rib_taken}
+:sing
+> You guess the last four notes. A long way off, someone who knew the song stops what he is doing.
+* Sing it again, so he can find it -> end {listen+1, omen:chime_deep:trust+25}
+* Leave it unfinished again -> end {hush+1}
+:hush
+> You come out at the tail end feeling that you have been to something, and that you were dressed right for it.
+* Look back once -> end {listen+1, xp+16}
+* Do not look back -> end {rest+1, xp+16}
+:bone
+> It is light, and exactly the shape of the inside of your hand. The tune now has a gap in it.
+* Put it back -> end {listen+1, xp+12}
+* Whistle through it -> end {strike+1, omen:chime_deep:atk+2, item:strata_tonic+2}
+
+@mark dark_offer map=deep sometimes
+title The Dark Makes an Offer
+:start
+> "One afternoon," says the dark, pleasantly. "One you hardly use. And I will hold the way open for you, all the way down and back."
+* Sell it an afternoon -> sold {bargain+2, flag:memory_sold, item:prism_biscuit+2, pebbles+20}
+* Offer it a new one, now -> share {listen+1}
+* Turn your light up -> light {strike+1}
+:sold
+> Done. You feel fine. There was something you used to think of, whenever you smelled cut grass, and now you just smell grass.
+* Ask which one it took -> end {listen+1}
+* Do not ask -> end {hush+1}
+:share
+> You spend the afternoon with the dark. You play a game with pebbles, which it wins, being better at not being seen.
+* Best of three -> end {rest+1, bond+12}
+* Let it keep the pebbles -> end {pebbles-3, listen+1, xp+26}
+:light
+> The dark goes back about a yard and folds its arms. "I did ask nicely," it says.
+* Walk at it -> end {strike+1, shut:lantern_field, spar:fumus-barite:4}
+* Concede that it did -> end {listen+1}
+
+@mark pearl_wager map=deep sometimes
+title Three Shells
+:start
+> Three shells in a row on a flat rock. One goes up a crack. "Which of us," it says, "is not a shell?"
+* The left -> ?right_one/wrong_one {bargain+1}
+* The middle -> ?wrong_one/right_one {bargain+1}
+* "I'm not" -> third {listen+1}
+:right_one
+> It stands up on eight neat legs, tips itself like a hat, and pays out.
+* Play again with its own money -> end {bargain+1, pebbles+9}
+* Quit while you are ahead -> end {pebbles+18}
+:wrong_one
+> It is a shell. It is quite hurt that you asked.
+* Make it up to it -> end {pebbles-5, listen+1, xp+14}
+* Demand to see the other two -> end {strike+1, xp+18}
+:third
+> Silence. Then a lot of clicking. They seem to have had this game for generations and nobody ever got it.
+* Accept the prize -> end {item:tidestone+2, xp+20}
+* Take a place in the row -> end {rest+2}
+
+@graft ferry_fare on=portitor_after always
+title Fare Paid for Life
+who portitor-lignite
+keep Step along the pier
+:start
+* Ask what happens to people who can't pay -> poor {listen+1}
+* Take the pole yourself -> pole {strike+1}
+* Show the ticket from the coat [has_ticket] -> ticket {bargain+1}
+:poor
+> "I take them across," says Portitor Lignite. "Don't put that about."
+* Pay for the next one [pebbles>=10] -> end {pebbles-10, listen+1, join:portitor-lignite}
+* Keep the secret -> end {hush+1, join:portitor-lignite}
+* Say it is no way to run a boat -> end {strike+1, xp+16}
+:pole
+> You go in a circle. The watching boat watches you. Portitor sits in the passenger's seat with its hands folded, radiant.
+* Go round again, for its sake -> end {rest+1, join:portitor-lignite}
+* Give the pole back -> end {listen+1, xp+18}
+:ticket
+> It is dated tomorrow. "Ah," says Portitor Lignite, and punches it, and will not meet your eye. "Mind the step, that day."
+* Ask which step -> end {xp+30, flag:stair_warned}
+* Do not ask which step -> end {hush+1, xp+20}
+
+@graft sopor_dream on=sopor_sleep always
+title Leaning on the Hill
+who sopor-granite
+keep Let it sleep
+:start
+* Lie down against its side -> lie {rest+1}
+* Whisper that the tide has stopped -> tell {listen+1}
+* Wake it -> wake {strike+1, flag:sopor_stirred}
+:lie
+> You dream what it dreams. It is a dream of being a hill, asleep, with somebody small and warm against its side.
+* Go deeper -> deeper {rest+1}
+* Wake up gently -> end {heal, xp+16}
+:deeper
+> Under that dream there is another sleeper, much larger. She turns over. She makes room.
+* Lie down there too -> end {rest+2, flag:slept_near_her, heal}
+* Leave her the blanket -> end {listen+1, omen:resurrection:trust+20}
+:tell
+> The breathing stops. Then, without waking, Sopor Granite says, "I know, dear. She is only at the bottom of the breath."
+* Remember that for later -> end {listen+1, omen:resurrection:trust+20}
+* Hold your own breath too -> end {hush+1, xp+18}
+:wake
+> One eyelid lifts, and a forest slides off it. "Is it over?" it says. And then, hopefully, "Is it not over?"
+* "Not yet. Sleep." -> end {rest+1, join:sopor-granite}
+* "Get up. She needs waking." -> end {strike+2, omen:resurrection:hp-25, omen:resurrection:atk+2}
+
+@graft talpa_mittens on=talpa_sleep sometimes
+title Hands Like Mittens
+who talpa-anthracite
+keep Tiptoe away
+:start
+* Put a biscuit in one of the mittens [item:salt_biscuit>=1] -> biscuit {item:salt_biscuit-1, listen+1}
+* Tuck the coal in round it -> tuck {rest+1}
+:biscuit
+> The mitten closes. Talpa Anthracite does not wake, but it begins to snore in a very satisfied key.
+* Hum along -> end {listen+1, bond+10}
+* Leave a second one, for the other hand [item:salt_biscuit>=1] -> end {item:salt_biscuit-1, rest+1, standing:deep+1, xp+26}
+* Leave before the crumbs are noticed -> end {hush+1, xp+14}
+:tuck
+> Underneath, the coal is warm, and has been hollowed out in the shape of two moles.
+* Look about for the other one -> end {listen+1, stray:deep:talpa-anthracite, xp+14}
+* Say nothing, and tuck in the empty half too -> end {hush+1, rest+1}
+
+@graft cetus_parley on=cetus_intro always
+title The Rhythm Beneath the Waves
+who cetus-marl
+keep Try to remember it
+:start
+* Admit that you do not -> admit {listen+1}
+* Sing the song from the ribs [rib_song] -> ribs {listen+1}
+* Say you kept quiet among the ribs [rib_quiet] -> quiet {hush+1}
+* Give him back the small bone [rib_taken] -> bone {listen+1}
+* Tell him there is a way up now [root_open] -> open {listen+1}
+* Beat it out on your chest -> beat {strike+1}
+* Tell him who shut out the light [root_shut] -> light {hush+1}
+* Name what you want for remembering -> price {bargain+1}
+:admit
+> "No," says Cetus Marl, and all the silt goes up a little, and comes down. "Nor do I. I have been so worried someone would ask."
+* Make up a new one, together -> end {win:chime_deep, listen+1, join:cetus-marl, xp+60}
+* Listen for it, together -> end {win:chime_deep, hush+1, xp+60}
+:ribs
+> He joins in on the fourth note. It was his mother's. He had thought he was the only one left who had it.
+* Let him finish it alone -> end {win:chime_deep, hush+1, xp+60}
+* Stay on the low part -> end {win:chime_deep, listen+1, join:cetus-marl, xp+60}
+:quiet
+> "I know," says Cetus Marl. "I heard you doing it. People run, in there, or they hum to keep their spirits up. You went through like a guest."
+* Say whose house it was -> end {win:chime_deep, listen+1, xp+60}
+* Bow your head -> end {win:chime_deep, hush+1, join:cetus-marl, xp+60}
+:bone
+> He turns it over with the very tip of a fin the size of a field. "That was the high note," he says. "I wondered where that had gone."
+* Hold it while he sings -> end {win:chime_deep, listen+1, xp+60}
+* Ask to keep it, now he knows -> end {bargain+1, omen:chime_deep:trust+30, fight:chime_deep}
+:open
+> "I am too big for a door," says Cetus Marl. "But I put my eye to it. It was green, all the way up. I did not know that it went on."
+* Tell him what is above the green -> end {win:chime_deep, listen+1, xp+60}
+* Offer to widen it -> end {strike+1, win:chime_deep, stray:shallows:catena-opal, xp+60}
+:beat
+> The big eye opens wider. Far off something falls over. He begins, slowly, to beat it back at you, with his whole body.
+* Louder -> end {strike+1, omen:chime_deep:hp-25, fight:chime_deep}
+* Slower -> end {rest+1, omen:chime_deep:trust+30, fight:chime_deep}
+:light
+> "So that was you," says Cetus Marl. "There was one green light, up there. I used to swim under it." He is not angry. You wish he were.
+* Promise to open it again -> end {bargain+2, win:chime_deep, stray:deep:filix-malachite, xp+60}
+* Say you are sorry, and nothing else -> end {win:chime_deep, hush+1, xp+60}
+* Say it was cold -> end {strike+1, omen:chime_deep:atk+1, fight:chime_deep}
+:price
+> "Everything down here was dropped by somebody," says Cetus Marl. "Take what you like. Only tell me what it was for."
+* Explain one spoon, at length -> end {win:chime_deep, bargain+1, pebbles+30, xp+60}
+* Explain everything, badly -> end {bargain+1, omen:chime_deep:trust+35, fight:chime_deep}

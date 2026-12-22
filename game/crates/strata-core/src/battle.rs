@@ -1,9 +1,11 @@
 use serde::{Deserialize, Serialize};
 
 use crate::dialogue::grant_boss_victory_rewards;
+use crate::graph::{self, Lean};
 use crate::species::{species_by_id, SkillKind};
 use crate::state::{
-    ActKind, BattleOutcome, BattleState, Companion, GameState, ItemKind, KeyItem, Mode, Mood,
+    ActKind, BattleOutcome, BattleState, Companion, GameState, ItemKind, KeyItem, Memory, Mode,
+    Mood,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -15,6 +17,8 @@ pub enum BattleAction {
     Item(ItemKind),
     SwapCompanion(usize),
     Flee,
+    /// Open the creature's decision subgraph.
+    Speak,
 }
 
 pub fn begin_battle(
@@ -55,9 +59,43 @@ pub fn begin_battle(
         turn_in_battle: 1,
         outcome: BattleOutcome::Ongoing,
         acted_history: Vec::new(),
+        spoken: false,
     };
+    let battle = colour_battle(state, battle);
     state.battle = Some(battle);
     state.mode = Mode::Battle;
+}
+
+/// Lets earlier decisions reach into this battle: omens on story battles, and
+/// whatever this species remembers of you.
+fn colour_battle(state: &GameState, mut b: BattleState) -> BattleState {
+    if let Some(o) = b.boss_tag.as_ref().and_then(|t| state.run.omens.get(t)) {
+        b.trust = (b.trust + o.trust).clamp(0, 70);
+        b.enemy_max_hp = (b.enemy_max_hp + o.hp).max(24);
+        b.enemy_hp = b.enemy_max_hp;
+        b.enemy_atk = (b.enemy_atk + o.atk).max(1);
+        if o.trust > 0 || o.hp < 0 || o.atk < 0 {
+            b.log.push("Word of you has arrived ahead of you.".to_string());
+        } else if o.trust < 0 || o.hp > 0 || o.atk > 0 {
+            b.log.push("It has already heard about you, and not kindly.".to_string());
+        }
+    }
+    match state.run.memories.get(&b.enemy_id) {
+        Some(Memory::LeftFree) => {
+            b.trust = (b.trust + 40).min(100);
+            b.log.push("It remembers being left free. (+40 Trust)".to_string());
+        }
+        Some(Memory::Dealt) => {
+            b.trust = (b.trust + 15).min(100);
+            b.log.push("It remembers a fair deal. (+15 Trust)".to_string());
+        }
+        Some(Memory::Pressed) => {
+            b.enemy_atk += 1;
+            b.log.push("It remembers being pushed.".to_string());
+        }
+        None => {}
+    }
+    b
 }
 
 pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Option<&'static str> {
@@ -69,6 +107,17 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
         // Any confirmation after outcome closes battle back to overworld
         state.mode = Mode::Overworld;
         return Some("confirm");
+    }
+
+    if action == BattleAction::Speak {
+        state.battle = Some(battle);
+        if graph::speak(state) {
+            return Some("blip");
+        }
+        if let Some(b) = state.battle.as_mut() {
+            b.log = vec![format!("{} has heard all you have to say.", b.enemy_name)];
+        }
+        return Some("cancel");
     }
 
     let sp = species_by_id(battle.enemy_id);
@@ -153,6 +202,17 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                             sp.happy_line
                         ));
                         battle.log.push(format!("Trust +{}! ({}/100)", gain, battle.trust));
+                        sound = Some("trust");
+                    } else if graph::seed::appetite(state.seed, sp.slug).act() == other {
+                        // Not its usual taste, but the run's seed says today it is.
+                        let gain = 35 + feather_bonus;
+                        battle.trust = (battle.trust + gain).min(100);
+                        battle.log.push(format!(
+                            "You {} {}. Today, of all days, that helps. (+{} Trust)",
+                            other.name().to_lowercase(),
+                            sp.name,
+                            gain
+                        ));
                         sound = Some("trust");
                     } else {
                         let gain = 20 + feather_bonus;
@@ -328,6 +388,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                 sound = Some("cancel");
             }
         }
+        BattleAction::Speak => unreachable!("handled above"),
     }
 
     if end_turn && battle.outcome == BattleOutcome::Ongoing {
@@ -379,6 +440,9 @@ fn finish_battle_fight(state: &mut GameState, battle: &mut BattleState) {
     battle.outcome = BattleOutcome::WonFight;
     state.battles_won_fight += 1;
     state.mark_defeated(sp.id);
+    if battle.is_boss {
+        graph::add_tally(state, Lean::Strike, 1);
+    }
     let xp_gain = 16 + battle.enemy_level * 8 + if battle.is_boss { 20 } else { 0 };
     let pebble_gain = 5 + battle.enemy_level * 3;
     grant_xp_and_loot(state, battle, xp_gain, pebble_gain);
@@ -397,6 +461,9 @@ fn finish_battle_befriend(state: &mut GameState, battle: &mut BattleState) {
     battle.outcome = BattleOutcome::WonBefriend;
     state.battles_won_befriend += 1;
     state.mark_befriended(sp.id);
+    if battle.is_boss {
+        graph::add_tally(state, Lean::Listen, 1);
+    }
 
     let already_owned = state.party.iter().any(|c| c.species_id == sp.id)
         || state.sanctuary.iter().any(|c| c.species_id == sp.id);
@@ -433,9 +500,35 @@ fn finish_battle_befriend(state: &mut GameState, battle: &mut BattleState) {
     }
 }
 
-fn grant_xp_and_loot(state: &mut GameState, battle: &mut BattleState, xp: u32, pebbles: u32) {
+/// The creature being spoken with joins, by agreement rather than by Trust.
+pub fn settle_befriend(state: &mut GameState) {
+    if let Some(mut b) = state.battle.take() {
+        finish_battle_befriend(state, &mut b);
+        state.battle = Some(b);
+    }
+}
+
+/// The creature being spoken with goes its own way. Story battles still count.
+pub fn settle_part(state: &mut GameState) {
+    let Some(mut b) = state.battle.take() else {
+        return;
+    };
+    let name = species_by_id(b.enemy_id).name;
+    b.outcome = BattleOutcome::Parted;
+    b.log.push(format!("{name} goes its own way, on good terms."));
+    let xp = 18 + b.enemy_level * 9 + if b.is_boss { 22 } else { 0 };
+    let pebbles = 6 + b.enemy_level * 3;
+    grant_xp_and_loot(state, &mut b, xp, pebbles);
+    if let Some(tag) = b.boss_tag.clone() {
+        b.log.extend(grant_boss_victory_rewards(state, &tag));
+    }
+    state.battle = Some(b);
+}
+
+/// Adds experience and returns a line for each level gained.
+pub fn gain_xp(state: &mut GameState, xp: u32) -> Vec<String> {
+    let mut lines = Vec::new();
     state.player.xp += xp;
-    state.player.pebbles += pebbles;
     while state.player.xp >= state.player.xp_for_next_level() {
         state.player.xp -= state.player.xp_for_next_level();
         state.player.level += 1;
@@ -443,18 +536,16 @@ fn grant_xp_and_loot(state: &mut GameState, battle: &mut BattleState, xp: u32, p
         state.player.max_sp += 3;
         state.player.hp = state.player.max_hp;
         state.player.sp = state.player.max_sp;
-        battle
-            .log
-            .push(format!("Level up! You reached Lv. {}!", state.player.level));
+        lines.push(format!("Level up! You reached Lv. {}!", state.player.level));
     }
+    lines
+}
+
+fn grant_xp_and_loot(state: &mut GameState, battle: &mut BattleState, xp: u32, pebbles: u32) {
+    state.player.pebbles += pebbles;
+    battle.log.extend(gain_xp(state, xp));
     for c in &mut state.party {
-        c.bond_xp += 10;
-        if c.bond_xp >= c.level * 25 {
-            c.bond_xp -= c.level * 25;
-            c.level += 1;
-            c.max_hp += 4;
-            c.hp = c.max_hp;
-        }
+        c.gain_bond(10);
     }
 }
 

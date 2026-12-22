@@ -1,0 +1,60 @@
+// Checked in order; the first whose condition holds is the one you get.
+
+@ending quilt
+title The Traded Quilt
+when lean:rest & story:lingered
+hum "Hmmm," goes the Roundel, slow and low, the way a person hums with their eyes already shut.
+home The Roundel does not ring. It clears its throat, quietly, because you are asleep.
+home Mola Strata has carried you down from the Rim on her back, tucked in to the chin.
+home "Somebody has to do the sleeping," she tells the village. "They offered. It was the kindest thing anyone has said to me."
+close She wears your scarf now, and walks the pier each morning asking after everyone's knees.
+close You sleep in the Crown Basin, warm to the ears. The tide comes in when you breathe out.
+close Any night you like, you can trade back. Neither of you has mentioned it.
+echo 'Day 412: slept wonderfully. Somebody has been wearing my boots.'
+
+@ending bell
+title The Struck Bell
+when lean:strike
+hum The Roundel answers with one hard, bright note, and holds it slightly longer than is comfortable.
+home The Roundel rings before you touch it. It rings the way a struck thing rings.
+home The tide comes in all at once, over the pier and up to the third step, and stops there, breathing hard.
+home Mola Strata is awake. She has been awake since you hit the Chord, and she is looking for whoever did that.
+close She woke because you would not let her sleep. The layers move again, a little faster than before.
+close Nobody in Tide Village naps at noon now. The boats go out early. The bell never quite stops.
+close Some mornings she surfaces off the pier and looks at you, and you look back, and neither of you is sorry.
+echo 'Day 9: my hand still rings.'
+
+@ending quiet
+title The Open Quiet
+when lean:hush
+hum The Roundel makes no sound at all. It takes you a moment to notice that it is doing this on purpose.
+home You lay a palm on the Roundel. It does not ring. It leans, very slightly, into your hand.
+home The tide has come back without a sound. Gulls stand in it, looking down, astonished at their feet.
+home Out past the pier one great eye is open. She is awake. She is only listening, the way you did.
+close She woke and said nothing, and nothing turned out to be what the layers had been waiting to hear.
+close The waves break in Tide Village without a sound now. Children have learned to hear them anyway.
+close You are asked, sometimes, what you did up there. You leave the question where it is.
+echo 'Day    :                                   .'
+
+@ending loan
+title The Tide on Loan
+when lean:bargain
+hum The Roundel ticks under your palm like something being counted, first one way and then the other.
+home The Roundel rings twice: once for what is delivered, and once for what is owed.
+home The tide comes in, brimming, right to the line you agreed on. Then, politely, it starts to go out again.
+home "Half of each day," says Mola Strata from the deep water. "That was the bargain. You did read it?"
+close You promised something to everyone, and she has agreed to pay it for you, in water, a little at a time.
+close So the sea goes out twice a day to settle your accounts, and twice a day it comes home with the change.
+close The village had never seen a low tide before. They have found the most remarkable things down there.
+echo 'Day 30: low tide again at noon. I believe we are nearly paid up with the crabs.'
+
+@ending chord
+title The Chord Held
+hum The Roundel finds your note and settles in a third above it, like someone joining in from the next room.
+home The emblem rings bright and clear across Tide Village.
+home Warm ripples roll past the pier, carrying salt, light, and every friend you met.
+home Mola Strata watches calmly from the deep water. The strata are awake.
+close You listened until she had something to wake for. All four chimes hold, and she hums the fifth part.
+close The tide returns to Tide Village, carrying light, salt, and every friend you met.
+close Thank you for listening to the quiet.
+echo 'Day 1, again: drew a sunfish. This time it hummed.'

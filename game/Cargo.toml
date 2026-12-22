@@ -11,3 +11,7 @@ opt-level = "z"
 lto = true
 codegen-units = 1
 strip = true
+
+# The graph proofs play thousands of runs; unoptimised they take minutes.
+[profile.dev]
+opt-level = 2

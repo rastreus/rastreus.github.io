@@ -2,8 +2,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::battle::{begin_battle, close_finished_battle, execute_battle_action, BattleAction};
 use crate::dialogue::{
-    apply_after_action, make_dialogue, open_dialogue, resolve_choice, start_npc_dialogue,
+    apply_after_action, close_dialogue, make_dialogue, open_dialogue, resolve_choice, start_npc_dialogue,
 };
+use crate::graph;
 use crate::species::species_by_id;
 use crate::state::{
     Ability, BattleOutcome, GameState, ItemKind, Mode, Mood, TendKind,
@@ -24,6 +25,8 @@ pub enum Command {
     SwapParty { party_idx: usize, sanctuary_idx: usize },
     UseFieldItem(ItemKind),
     ContinueAfterVictory,
+    /// A new run on a chosen seed. `echo` names how the last one ended.
+    NewRun { seed: u64, echo: Option<String> },
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -38,9 +41,14 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
     state.toast = None;
 
     match cmd {
-        Command::NewGame => {
-            let seed = state.seed;
+        Command::NewGame | Command::NewRun { .. } => {
+            let (seed, echo) = match cmd {
+                Command::NewRun { seed, echo } => (seed, echo),
+                _ => (state.seed, None),
+            };
             *state = GameState::new(seed);
+            state.run.echo = echo;
+            graph::seed::plant(state, world);
             state.mode = Mode::Overworld;
             state.toast = Some("Welcome to Tide Village. Visit the Roundel Shrine east of here.".to_string());
             res.sounds.push("chime".to_string());
@@ -235,6 +243,10 @@ fn handle_move(
         return;
     }
 
+    if let Some(hub) = graph::mark_at(state, nx, ny) {
+        state.toast = Some(format!("{}. Interact to look closer.", hub.title));
+    }
+
     // Wild encounters in wild tiles
     if tile == TileKind::Wild && map.wild_rate > 0 && !map.wild_pool.is_empty() {
         // Guarantee steady deterministic spacing (never two steps back-to-back)
@@ -250,6 +262,7 @@ fn handle_move(
                     "quiet_rim" => 6,
                     _ => 1,
                 };
+                let sp_id = graph::seed::vary_encounter(state, world, &map.id, sp_id);
                 begin_battle(
                     state,
                     sp_id,
@@ -270,6 +283,12 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     let (dx, dy) = state.player.facing.delta();
     let fx = state.player.x + dx;
     let fy = state.player.y + dy;
+
+    // Standing on a decision mark
+    if let Some(hub) = graph::mark_at(state, state.player.x, state.player.y) {
+        open_mark(state, hub, res);
+        return;
+    }
 
     // Facing NPC
     if let Some(npc) = map.npc_at(fx, fy) {
@@ -301,6 +320,12 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
                 return;
             }
         }
+    }
+
+    // Facing a decision mark
+    if let Some(hub) = graph::mark_at(state, fx, fy) {
+        open_mark(state, hub, res);
+        return;
     }
 
     // Facing or standing on sign
@@ -353,6 +378,52 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     res.sounds.push("blip".to_string());
 }
 
+fn open_mark(state: &mut GameState, hub: &'static graph::Hub, res: &mut StepResult) {
+    graph::open_node(state, hub, "start");
+    res.sounds.push("blip".to_string());
+    res.events.push(format!("mark:{}", hub.id));
+}
+
+/// Takes answer `idx` of the open conversation, wherever it was declared.
+fn answer(
+    state: &mut GameState,
+    world: &World,
+    d: crate::state::DialogueState,
+    idx: usize,
+    active: Option<(String, String)>,
+    res: &mut StepResult,
+) {
+    let next_id = d.choices[idx].next_id.clone();
+    if next_id == graph::KEEP {
+        finish_dialogue(state, world, d.after_action, res);
+        return;
+    }
+    let eff = match next_id.strip_prefix("graph:").and_then(|n| n.parse().ok()) {
+        Some(n) => {
+            state.run.active = active;
+            let region = world.map(&state.player.map_id).region.clone();
+            res.events.push(format!("decide:{}", d.id));
+            graph::choose(state, n, &region, d.after_action.as_deref())
+        }
+        None => resolve_choice(state, &next_id),
+    };
+    apply_dialogue_effect(state, world, eff, res);
+}
+
+fn finish_dialogue(
+    state: &mut GameState,
+    world: &World,
+    after: Option<String>,
+    res: &mut StepResult,
+) {
+    close_dialogue(state);
+    res.sounds.push("confirm".to_string());
+    if let Some(act) = after {
+        let eff = apply_after_action(state, &act);
+        apply_dialogue_effect(state, world, eff, res);
+    }
+}
+
 fn open_chest(state: &mut GameState, chest_id: &str, item_spec: &str, qty: u32, res: &mut StepResult) {
     state.set_flag(chest_id);
     let item = match item_spec {
@@ -380,10 +451,11 @@ fn open_chest(state: &mut GameState, chest_id: &str, item_spec: &str, qty: u32, 
 
 fn handle_dialogue_cmd(state: &mut GameState, world: &World, cmd: Command, res: &mut StepResult) {
     let Some(mut d) = state.dialogue.take() else {
-        state.mode = Mode::Overworld;
+        close_dialogue(state);
         return;
     };
 
+    let active = state.run.active.clone();
     let at_last_line = d.line_idx + 1 >= d.lines.len();
     match cmd {
         Command::Move(crate::state::Dir::Up) | Command::Move(crate::state::Dir::Left) => {
@@ -402,22 +474,22 @@ fn handle_dialogue_cmd(state: &mut GameState, world: &World, cmd: Command, res: 
         }
         Command::Select(idx) => {
             if at_last_line && idx < d.choices.len() {
-                let next_id = d.choices[idx].next_id.clone();
-                let eff = resolve_choice(state, &next_id);
-                apply_dialogue_effect(state, world, eff, res);
+                answer(state, world, d, idx, active, res);
             } else {
                 state.dialogue = Some(d);
             }
         }
         Command::Cancel => {
-            if at_last_line && !d.choices.is_empty() {
-                state.dialogue = None;
-                state.mode = Mode::Overworld;
-                res.sounds.push("cancel".to_string());
+            res.sounds.push("cancel".to_string());
+            // Past its first page a decision wants an answer; every node has
+            // at least one that is always open, so this can never trap anyone.
+            let committed = d.id.starts_with("graph:")
+                && active.as_ref().is_some_and(|(_, node)| node != "start");
+            if committed {
+                d.line_idx = d.lines.len().saturating_sub(1);
+                state.dialogue = Some(d);
             } else {
-                state.dialogue = None;
-                state.mode = Mode::Overworld;
-                res.sounds.push("cancel".to_string());
+                close_dialogue(state);
             }
         }
         Command::Confirm => {
@@ -426,18 +498,10 @@ fn handle_dialogue_cmd(state: &mut GameState, world: &World, cmd: Command, res: 
                 res.sounds.push("blip".to_string());
                 state.dialogue = Some(d);
             } else if !d.choices.is_empty() {
-                let next_id = d.choices[d.choice_idx].next_id.clone();
-                let eff = resolve_choice(state, &next_id);
-                apply_dialogue_effect(state, world, eff, res);
+                let idx = d.choice_idx;
+                answer(state, world, d, idx, active, res);
             } else {
-                let after = d.after_action.clone();
-                state.dialogue = None;
-                state.mode = Mode::Overworld;
-                res.sounds.push("confirm".to_string());
-                if let Some(act) = after {
-                    let eff = apply_after_action(state, &act);
-                    apply_dialogue_effect(state, world, eff, res);
-                }
+                finish_dialogue(state, world, d.after_action, res);
             }
         }
         _ => {

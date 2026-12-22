@@ -327,6 +327,18 @@ pub struct Companion {
     pub met_in: String,
 }
 
+impl Companion {
+    pub fn gain_bond(&mut self, xp: u32) {
+        self.bond_xp += xp;
+        if self.bond_xp >= self.level * 25 {
+            self.bond_xp -= self.level * 25;
+            self.level += 1;
+            self.max_hp += 4;
+            self.hp = self.max_hp;
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BestiaryEntry {
     pub seen: bool,
@@ -416,6 +428,8 @@ pub enum BattleOutcome {
     WonBefriend,
     Fled,
     Defeated,
+    /// Talked it through and went separate ways.
+    Parted,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -440,6 +454,67 @@ pub struct BattleState {
     pub turn_in_battle: u32,
     pub outcome: BattleOutcome,
     pub acted_history: Vec<ActKind>,
+    /// The one chance to speak has been used.
+    #[serde(default)]
+    pub spoken: bool,
+}
+
+/// A decision mark, placed on the ground by the run's seed.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarkState {
+    pub hub: String,
+    pub map: String,
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Decision {
+    pub hub: String,
+    pub node: String,
+    pub choice: usize,
+    pub unpicked: bool,
+}
+
+/// How an earlier decision changes a later story battle.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+pub struct Omen {
+    pub trust: i32,
+    pub hp: i32,
+    pub atk: i32,
+}
+
+/// What a species remembers of the last time you spoke.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Memory {
+    LeftFree,
+    Dealt,
+    Pressed,
+}
+
+/// Everything the decision graph has written about this run.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RunState {
+    pub tallies: BTreeMap<String, u32>,
+    pub standing: BTreeMap<String, i32>,
+    /// Hubs decided, or shut by a decision elsewhere.
+    pub closed: BTreeSet<String>,
+    pub planted: bool,
+    pub marks: Vec<MarkState>,
+    pub decisions: Vec<Decision>,
+    /// Hub and node currently open, if any.
+    pub active: Option<(String, String)>,
+    pub notes: Vec<String>,
+    pub kith: Vec<u8>,
+    pub memories: BTreeMap<u8, Memory>,
+    pub strays: BTreeMap<String, Vec<u8>>,
+    pub omens: BTreeMap<String, Omen>,
+    pub meetings: u32,
+    pub ending: Option<String>,
+    /// How the previous run on this device ended. Changes one page of the
+    /// Tide Journal and nothing else.
+    pub echo: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -465,6 +540,8 @@ pub struct GameState {
     pub battles_won_befriend: u32,
     pub toast: Option<String>,
     pub ended_note: Option<String>,
+    #[serde(default)]
+    pub run: RunState,
 }
 
 impl GameState {
@@ -509,6 +586,7 @@ impl GameState {
             battles_won_befriend: 0,
             toast: None,
             ended_note: None,
+            run: RunState::default(),
         }
     }
 

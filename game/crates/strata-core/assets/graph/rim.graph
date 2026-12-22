@@ -1,0 +1,328 @@
+// The Quiet Rim, the Ordeal, and the waking.
+
+@mark writing_desk map=quiet_rim always
+title The Desk at the Edge
+when letter_read|letter_sealed|letter_sunk
+:start
+> A desk stands at the edge of everything, with a sheet of paper, a bottle, and a pen that is still wet. The chair is pulled out for you.
+* Write the letter you read [letter_read] -> same {rest+1}
+* Write what you hope the sealed one said [letter_sealed] -> hope {listen+1}
+* Write the one you let sink [letter_sunk] -> sunk {listen+1}
+* Do not write it -> no {strike+1}
+:same
+> "Do not trust the last line of this letter," you put. Then you have to think of a last line. You think of someone on a pier, reading.
+* "You will do very well" -> end {listen+1, xp+40, bond+14}
+* Leave the last line off -> end {hush+2, xp+40}
+:hope
+> You write it straight out, as if you had always known it, and seal it before you can read it back.
+* Address it, in neat ink -> end {xp+40, omen:resurrection:trust+20}
+* Hurry. The wax is still warm -> end {strike+1, xp+40}
+:sunk
+> You write it knowing that it will not be read. It is much the best of the three.
+* Tie it on with a good knot -> end {rest+1, xp+40}
+* Tie the knot round nothing -> end {hush+2, xp+40}
+:no
+> You put the cap on the pen. Somewhere a pier goes on having a coil of rope on it, and nothing in the rope, and a person walks by.
+* Good -> end {strike+1, xp+40}
+* Write only "Good morning" -> end {bargain+1, listen+1, xp+40}
+
+@mark kith_road map=quiet_rim always
+title The Ones You Left Free
+when kith>=3
+:start
+> You had thought the noise was the wind. They have come a long way to be here, from every layer, and each has pretended it was going this way anyhow.
+* Say all of their names -> names {listen+2}
+* Tell them that they need not have come -> need {hush+2}
+* Ask them to fight -> fight {strike+2}
+:names
+> It takes some time. Nobody minds. When you get one slightly wrong it answers to it, and keeps it.
+* Go up together -> end {omen:ordeal:trust+35, omen:road_back:trust+45, bond+20}
+* Go on alone, with them watching -> end {omen:ordeal:trust+35, hush+1, xp+40}
+:need
+> "No," they agree. No one goes home.
+* Sit down with them for a bit -> end {rest+1, heal, omen:ordeal:trust+35}
+* Let them walk where they like -> end {omen:ordeal:trust+20, omen:resurrection:trust+25}
+:fight
+> They look at one another. Then the smallest one rolls up a sleeve that it does not have.
+* Lead on -> end {strike+1, omen:ordeal:hp-40, omen:road_back:hp-30, shut:last_biscuit}
+* Think better of it -> end {listen+1, omen:ordeal:trust+30}
+
+@mark walker map=quiet_rim always
+title Someone Going the Other Way
+:start
+> Someone in a scarf is coming down the path as you go up it. They are humming. They look very well rested.
+* Nod, and step aside -> nod {hush+1}
+* Ask how it turns out -> ask {bargain+1}
+* Stop them [followed] -> stop {strike+1}
+* Put on the mask you swapped for [mask_traded] -> mask {bargain+1}
+* Compare coats [coat_swapped|coat_mended|coat_felled] -> coat {listen+1}
+* Offer them the second cup [cup_shared|cup_kept|cup_washed] -> cup {rest+1}
+:nod
+> They step aside too, to the same side. Then to the other side. You both laugh in exactly the same place.
+* After you -> end {rest+1, xp+30}
+* No, after you -> end {listen+1, xp+30}
+:ask
+> "Oh, are you still doing it?" they say. "I shouldn't say. But eat something first. And you were right about the last bit."
+* Ask which last bit -> end {listen+1, item:prism_biscuit+1}
+* Eat something -> end {hp+30, rest+1, xp+20}
+:stop
+> "You've been behind me the whole way," you say. "Behind?" they say, kindly. "I have been holding all the doors."
+* Say thank you -> end {listen+1, xp+44}
+* Take the next one yourself -> end {strike+1, omen:ordeal:hp-20, xp+20}
+:mask
+> They put one on as well. It is your face, as Persona Mica saw it: rather brave, and with better ears.
+* Swap again -> end {bargain+1, bond+16}
+* Take yours off first -> end {listen+1, xp+40}
+:coat
+> Theirs has the same mended elbow, and the same missing button. They have the button. They were keeping it for you.
+* Sew it on -> end {rest+1, bond+16}
+* Tell them to hang on to it -> end {hush+1, xp+40}
+:cup
+> "That was you?" They sit straight down on the path. "I used to think that the house was just being nice to me."
+* Pour -> end {listen+1, rest+1, heal}
+* Tell them it was that as well -> end {hush+1, xp+40}
+
+@mark last_biscuit map=quiet_rim sometimes
+title Half a Biscuit
+:start
+> Something the size of a thimble has half a biscuit and is looking at the stair, and at the biscuit, and at the stair.
+* Carry it up -> up {listen+1}
+* Swap it a whole one for the half [item:salt_biscuit>=1] -> swap {item:salt_biscuit-1, bargain+1}
+* Sit with it until it decides -> sit {rest+1}
+:up
+> It eats the whole of the biscuit on the way, out of nerves, and at the top is very sorry not to have anything to offer you.
+* Say that you are full -> end {hush+1, xp+26}
+* Ask it to say something nice instead -> end {bargain+1, bond+12}
+:swap
+> It breaks the whole one in two, and gives you a half. You are now both back where you started, and one biscuit better off.
+* Do it again -> end {bargain+1, hp+30}
+* Shake on it -> end {listen+1, omen:ordeal:trust+15}
+:sit
+> It does not decide. It is not that kind of evening. After a time it leans its whole weight on your thumb.
+* Keep the thumb where it is -> end {rest+1, heal}
+* Tell it about the pier -> end {listen+1, xp+26}
+
+@mark loud_dark map=quiet_rim sometimes
+title Where Sounds Go
+:start
+> All the sounds that went quiet have ended up here in a drift, like leaves: gulls, bells, someone calling someone in to supper.
+* Kick through them -> kick {strike+1}
+* Find the supper one -> supper {listen+1}
+* Pull some up over you -> under {rest+1}
+:kick
+> Everything goes off at once. For about a minute it is a Saturday in the harbour. Then it settles, in a different order.
+* Again -> end {strike+1, omen:resurrection:hp-15}
+* Leave them the new order -> end {hush+1, xp+26}
+:supper
+> It is calling your name. You had it down as somebody else's name, all this time, because of how nicely it was being said.
+* Answer it -> end {listen+1, heal, xp+26}
+* Put it in your pocket -> end {hush+1, omen:resurrection:trust+15}
+:under
+> They are warm. It is a good deal like being a child on a bench at a party with coats on you.
+* Stay until the end of the party -> end {rest+2, heal}
+* Get up while you still can -> end {xp+26}
+
+@mark promises map=quiet_rim always
+title What You Said You Would Do
+when ring_promised|favour_owed|minnow_owes|letter_sworn|corvus_fooled|memory_traded|strike_settled
+:start
+> Every promise you made on the way up is standing here in a line, in good order, with its hat in its hands.
+* Go down the line and promise again -> again {bargain+2}
+* Let them all off -> off {hush+1}
+* Ask her to stand surety -> surety {bargain+2}
+:again
+> They get a little taller as you go by. The last is one you made when you were seven. It has waited to be seen to.
+* See to it -> end {listen+1, xp+44}
+* Tell it: soon -> end {bargain+1, xp+30}
+:off
+> They thank you, and do not leave. "We'd rather be kept," says one of them. "If it's the same to you."
+* Keep them, then -> end {listen+1, bargain+1, xp+30}
+* It is not the same to you -> end {hush+1, xp+30}
+:surety
+> You look up at the Crown Basin. Asleep, she lifts one fin about an inch, which in law is quite enough.
+* Write that down -> end {bargain+2, omen:resurrection:trust+15}
+* Tear up what you wrote -> end {hush+1, omen:resurrection:trust+15}
+
+@graft nidus_brood on=nidus_npc always
+title Every Age at Once
+who nidus-lonsdaleite
+keep Climb on past the comb
+:start
+* Ask the oldest one how it ends -> old {listen+1}
+* Ask the youngest how it begins -> young {listen+1}
+* Hold one for a minute -> hold {rest+1}
+:old
+> The oldest leans out of its cell. "It's only got the one end," it says, "and you're holding it. Pull gently."
+* Pull gently -> end {join:nidus-lonsdaleite, xp+20}
+* Pull -> end {strike+1, omen:ordeal:hp-20}
+:young
+> The youngest has not hatched. It thinks about it. The egg says, muffled, but with confidence: "Wet."
+* Write that down -> end {bargain+1, xp+26}
+* Tell it that it is quite right -> end {listen+1, join:nidus-lonsdaleite}
+:hold
+> It goes through its entire life in your hands, is a grandmother, is an egg again, and looks up at you, new.
+* Give it back very carefully -> end {hush+1, xp+36}
+* "Again?" -> end {rest+1, join:nidus-lonsdaleite}
+
+@graft ordeal_knot on=reticulum_intro always
+title The Knot
+who reticulum-perovskite
+keep Hold steady
+:start
+* Look for the end of the string -> end_of {listen+1}
+* Show it a knot of your own [knot_cut|knot_undone|knot_added] -> net {bargain+1}
+* Put your hand in, up to the elbow -> hand {strike+1}
+* Tell it that it can put this down now -> down {rest+1}
+:end_of
+> There isn't one. It is a loop. Reticulum Perovskite has been holding a knot in a thing that has no ends, and is so tired.
+* Hold a side of it -> held {listen+1}
+* Tell it: no ends, so no hurry -> end {rest+1, omen:ordeal:trust+40, fight:ordeal}
+:held
+> With two of you the loop goes slack. For the first time in the history of the Rim, it is a circle, and that is all it is.
+* Step into it -> end {win:ordeal, listen+1, join:reticulum-perovskite, xp+76}
+* Hang it on a post -> end {win:ordeal, hush+1, xp+76}
+:net
+> Six eyes come round. "The harbour net," it says. "That was the other side of this. I felt you doing it. I wondered who."
+* "I cut it" [knot_cut] -> end {strike+1, omen:ordeal:hp-40, fight:ordeal}
+* "I undid one, for practice" [knot_undone] -> end {win:ordeal, listen+1, xp+76}
+* "I tied one on" [knot_added] -> end {win:ordeal, bargain+1, xp+76}
+* "I hoped it helped" -> end {listen+1, omen:ordeal:trust+30, fight:ordeal}
+:hand
+> It is cold as far as the wrist, and then it is not. Something in there takes your hand as if it had been about to fall.
+* Pull -> end {strike+2, omen:ordeal:hp-30, omen:ordeal:atk+2, fight:ordeal}
+* Hold on, and do not pull -> end {win:ordeal, hush+1, xp+76}
+:down
+> "If I let go, everything starts," it says. "I know," you say. It looks at the twelve bones as if they were somebody else's.
+* "Then we'll start" -> end {strike+1, omen:ordeal:trust+40, fight:ordeal}
+* "I'll wait here while you decide" -> end {win:ordeal, rest+1, xp+76}
+
+@graft road_shadow on=cervus_roadback always
+title The Startled Shadow
+who cervus-fulgurite
+keep Meet it in the road
+:start
+* Ask what startled it -> what {listen+1}
+* Stand between it and the light -> between {hush+1}
+* Tell it there are many of you [kith>=3] -> many {bargain+1}
+* Charge -> charge {strike+1}
+:what
+who eclipsis-tektite
+> "You did," says Eclipsis Tektite. "You came round the corner with that thing all lit up. I am a shadow. How did you think it would feel?"
+* Cover the Chord with your coat -> end {win:road_back, listen+1, join:eclipsis-tektite, xp+76}
+* Say you had not thought -> end {win:road_back, rest+1, xp+76}
+:between
+who eclipsis-tektite
+> You stand there and make a shade. It fits itself into it, sighs, and turns out to be exactly your size.
+* Walk up the hill like that -> end {win:road_back, hush+1, xp+76}
+* Ask it whose it is -> end {listen+1, omen:road_back:trust+45, fight:road_back}
+:many
+> Behind you, a good many creatures try to look like more creatures.
+* Offer it a place in the line -> end {win:road_back, bargain+1, join:eclipsis-tektite, xp+76}
+* Let them see it off -> end {strike+1, omen:road_back:hp-40, fight:road_back}
+:charge
+who eclipsis-tektite
+> It gets much bigger. That is what they do, if you run at them with a light.
+* Keep running -> end {strike+1, omen:road_back:hp-24, omen:road_back:atk+2, fight:road_back}
+* Put out the light -> end {hush+1, omen:road_back:trust+45, fight:road_back}
+
+@graft cervus_glass on=cervus_idle always
+title Lightning, Kept
+who cervus-fulgurite
+keep Go on up quietly
+:start
+* Ask if it hurt, the lightning -> hurt {listen+1}
+* Ask it for a light -> light {bargain+1}
+:hurt
+> "Once," says Cervus Fulgurite. "Then I had it, you see. It can only be on its way to you until it gets there."
+* Walk with it a little -> end {join:cervus-fulgurite, rest+1}
+* Keep that -> end {hush+1, xp+36}
+:light
+> It lowers its head. The tips of the antlers are still going, faintly, from a storm older than the hill.
+* Take the smallest spark -> end {item:strata_tonic+2, bargain+1}
+* Blow on them for it -> end {join:cervus-fulgurite, listen+1}
+
+@graft waking on=mola_wake_intro always
+title How You Wake Her
+who mola-strata
+keep Play the Chord, softly
+:start
+* Play it with everyone you know [party>=2] -> all {listen+2}
+* Strike it like a bell -> strike {strike+2}
+* Set the Chord down and say nothing -> nothing {hush+2}
+* Read out everything you owe, and to whom [bargain>=4] -> owe {bargain+2}
+* Lie down beside her [rest>=4] -> lie {rest+2}
+* Breathe with her, as you did with the house [floor_breathed] -> breath {rest+2}
+:all
+> They come in one at a time, some of them flat. It does not matter. It has never been a tune for one.
+* Leave a gap in it for her -> end {listen+1, omen:resurrection:trust+30, fight:resurrection}
+* Louder, everyone -> end {strike+1, omen:resurrection:hp-20, fight:resurrection}
+:strike
+> The whole Rim rings. Cracks run away from your feet in every direction. In the basin, something enormous stops breathing out.
+* Hit it again -> end {strike+2, omen:resurrection:hp-35, omen:resurrection:atk+2, fight:resurrection}
+* Damp it with your hand -> end {hush+1, omen:resurrection:trust+15, fight:resurrection}
+:nothing
+> You put it down on the stone between you. It does not get any quieter. It gets so that you can hear what sort of quiet it is.
+* Go on not saying anything -> asleep {hush+2}
+* Say good morning -> end {listen+1, omen:resurrection:trust+40, fight:resurrection}
+:asleep
+> A long time goes by. Then you see that her eye has been open for most of it, and that she has been keeping quiet so as not to disturb you.
+* Stay a little longer -> end {win:resurrection, hush+1, xp+88}
+* Smile -> end {win:resurrection, listen+1, xp+88}
+:owe
+> It takes until dark. There is a beetle in it, and a minnow, and thirteen mushrooms. Near the end one great eye opens to see how it comes out.
+* "...and I said you'd help" -> end {win:resurrection, bargain+2, xp+88}
+* "...and I'll see to it all myself" -> end {listen+1, omen:resurrection:trust+45, fight:resurrection}
+:breath
+> In. Out. It is the same breath. It was never the house, and it was not altogether Baiulus. You lean on the out, and she leans on the in.
+* Lead her up into the morning -> end {win:resurrection, listen+1, xp+88}
+* Let her lead -> lie {rest+1}
+:lie
+> The stone is warm where she has been. She moves over. She has been dreaming of a village, and a quilt, and somebody getting up.
+* "Stay in bed a little longer," you tell her -> end {win:resurrection, listen+1, xp+88}
+* "I could do this for a while, if you like" [story:lingered] -> swap {rest+3}
+* Fall asleep -> end {rest+2, win:resurrection, xp+88}
+:swap
+> No one has ever offered. She thinks about it for one entire breath, and far below you, in a harbour, the water rises to look.
+* Pull up the covers -> end {win:resurrection, rest+3, xp+88}
+* "Only joking" -> end {win:resurrection, strike+1, xp+88}
+
+@graft her_eye on=mola_awake_talk always
+title One Question
+who mola-strata
+keep Go home with the tide
+:start
+* "What was it like?" -> like {listen+1}
+* "The flowers. Could you leave them up?" [favour_owed] -> flowers {bargain+1}
+* "The mushrooms want to know what you think" [ring_promised] -> ring {bargain+1}
+* "Did you see me, when I slept?" [slept_near_her] -> saw {rest+1}
+* "Sopor Granite is up and about" [sopor_stirred] -> sopor {listen+1}
+* "What is Baiulus standing on?" [baiulus_looked] -> under {listen+1}
+* "Were you ever really asleep?" -> really {hush+1}
+:like
+> "Like being the bottom of something," says Mola Strata. "People kept putting things down on me. It was mostly very kind."
+* "And now?" -> end {listen+1, xp+40}
+* Pick one of the things up -> end {rest+1, bond+16}
+:flowers
+> "Did the beetle put you up to this?" She sounds delighted. "It has asked me every spring since there was one. Nobody ever brought it before."
+* "I owed it" -> end {bargain+1, xp+40}
+* "I liked them" -> end {listen+1, xp+40}
+:ring
+> "I think that thirteen is a good number for it," she says, after consideration. "Tell them to keep one asleep."
+* Promise that you will tell them -> end {bargain+1, xp+40}
+* Wonder which one it will be -> end {rest+1, xp+40}
+:saw
+> "You took up no room at all," she says. "I had been so cold down that one side."
+* Say nothing for a bit -> end {hush+1, bond+16}
+* "Any time" -> end {rest+1, bond+16}
+:sopor
+> "Oh dear," says Mola Strata. "We take it in turns, you see. Somebody has to be under, or it all floats off." She glances down the hill.
+* Offer to sing Sopor back down -> end {bargain+1, rest+1, xp+40}
+* Hold on to something -> end {strike+1, xp+40}
+:under
+> "Me," says Mola Strata. "He's very good about it. Every hundred years or so he shifts his weight and says pardon."
+* Laugh until it echoes -> end {listen+1, bond+16}
+* Decide not to tell him -> end {hush+1, xp+40}
+:really
+> She looks at you with the one eye, and then, slowly, shuts it, and opens it again. It is as much of an answer as anybody has had.
+* Wink back -> end {listen+1, xp+40}
+* Leave it there -> end {hush+1, xp+40}

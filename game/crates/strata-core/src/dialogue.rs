@@ -1,3 +1,4 @@
+use crate::graph;
 use crate::species::species_by_slug;
 use crate::state::{
     Ability, Chime, Companion, DialogueChoice, DialogueState, GameState, ItemKind, KeyItem, Mode,
@@ -51,21 +52,47 @@ pub fn make_dialogue(
 pub fn open_dialogue(state: &mut GameState, d: DialogueState) {
     state.dialogue = Some(d);
     state.mode = Mode::Dialogue;
+    state.run.active = None;
+}
+
+/// Back to wherever the conversation started: the world, or a battle.
+pub fn close_dialogue(state: &mut GameState) {
+    state.dialogue = None;
+    state.run.active = None;
+    state.mode = if state.battle.is_some() {
+        Mode::Battle
+    } else {
+        Mode::Overworld
+    };
+}
+
+/// The after-action that begins each story battle.
+pub fn battle_action_for(tag: &str) -> Option<&'static str> {
+    Some(match tag {
+        "threshold" => "start_threshold_battle",
+        "chime_growth" => "start_radix_battle",
+        "chime_stone" => "start_chorus_battle",
+        "libra_vault" => "start_libra_battle",
+        "chime_deep" => "start_cetus_battle",
+        "chime_sky" => "start_custos_battle",
+        "ordeal" => "start_ordeal_battle",
+        "road_back" => "start_roadback_battle",
+        "resurrection" => "start_mola_battle",
+        _ => return None,
+    })
 }
 
 pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'static str> {
     let d = match npc_id {
         "roundel_shrine" => {
             if state.has_flag("mola_awake") && !state.has_flag("elixir_returned") {
+                // How she woke decides how the tide comes home.
+                let home = &graph::resolve_ending(state).homecoming;
                 make_dialogue(
                     "roundel_return",
                     "Strata Roundel",
                     Some("strata-roundel"),
-                    vec![
-                        "The emblem rings bright and clear across Tide Village.",
-                        "Warm ripples roll past the pier, carrying salt, light, and every friend you met.",
-                        "Mola Strata watches calmly from the deep water. The strata are awake.",
-                    ],
+                    home.iter().map(|s| s.as_str()).collect(),
                     vec![],
                     Some("complete_return"),
                 )
@@ -77,6 +104,18 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     vec![
                         "The Roundel hums softly in the sunlit village.",
                         "You're free to wander, tend companions, or greet any creature still waiting in the layers.",
+                    ],
+                    vec![],
+                    Some("heal_all"),
+                )
+            } else if state.has_flag("mentor_met") {
+                make_dialogue(
+                    "roundel_hum",
+                    "Strata Roundel",
+                    Some("strata-roundel"),
+                    vec![
+                        "You rest a hand on the emblem. It hums back whatever you have been bringing it.",
+                        graph::hum(state),
                     ],
                     vec![],
                     Some("heal_all"),
@@ -129,17 +168,18 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                 )
             }
         }
-        "cottage_desk" => make_dialogue(
-            "cottage_desk",
-            "Tide Journal",
-            None,
-            vec![
+        "cottage_desk" => {
+            let mut lines = vec![
                 "Your notebook reads: 'Day 1: drew a sunfish. Day 2: sunfish blinked at me. Day 3: tide went quiet.'",
                 "Remember: in battle, Inspect tells you what a creature appreciates. Befriending is always a real choice.",
-            ],
-            vec![],
-            None,
-        ),
+            ];
+            // A page from a run this one has no way of knowing about.
+            if let Some(e) = state.run.echo.as_deref().and_then(|id| graph::graph().ending(id)) {
+                lines.push("One page near the back is in your handwriting. You do not remember writing it.");
+                lines.push(&e.echo);
+            }
+            make_dialogue("cottage_desk", "Tide Journal", None, lines, vec![], None)
+        }
         "nautilus_mentor" => {
             if !state.has_flag("mentor_met") {
                 make_dialogue(
@@ -879,7 +919,10 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
         }
         _ => return None,
     };
+    let mut d = d;
+    let active = graph::graft(state, &mut d);
     open_dialogue(state, d);
+    state.run.active = active;
     Some("blip")
 }
 
@@ -889,6 +932,7 @@ pub fn resolve_choice(state: &mut GameState, next_id: &str) -> DialogueEffect {
         "refusal_linger" => {
             state.advance_beat(StoryBeat::Refusal);
             state.set_flag("refusal_seen");
+            state.set_flag("lingered");
             state.heal_all();
             make_dialogue(
                 "refusal_linger_done",
@@ -968,8 +1012,7 @@ pub fn resolve_choice(state: &mut GameState, next_id: &str) -> DialogueEffect {
             )
         }
         _ => {
-            state.dialogue = None;
-            state.mode = Mode::Overworld;
+            close_dialogue(state);
             return eff;
         }
     };
@@ -1125,9 +1168,9 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
         "complete_return" => {
             state.set_flag("elixir_returned");
             state.advance_beat(StoryBeat::ReturnWithElixir);
-            state.ended_note = Some(
-                "The tide returns to Tide Village, carrying light, salt, and every friend you met.".to_string(),
-            );
+            let ending = graph::resolve_ending(state);
+            state.run.ending = Some(ending.id.clone());
+            state.ended_note = Some(ending.close.join(" "));
             eff.trigger_victory = true;
             eff.sound = Some("victory");
         }
