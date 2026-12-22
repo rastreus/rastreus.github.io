@@ -3,6 +3,10 @@
   var canvas = document.getElementById('strata-canvas');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
+  var SCALE = 2;
+  canvas.width = 480 * SCALE;
+  canvas.height = 320 * SCALE;
+  ctx.scale(SCALE, SCALE);
 
   var SAVE_KEY = 'strata-save-v1';
   var VIEW_W = 480;
@@ -353,15 +357,28 @@
     } else if (ch === 'T') {
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.ink;
-      // Crisp pixel tree/pillar
-      ctx.fillRect(sx + 6, sy + 2, 20, 14);
-      ctx.fillRect(sx + 2, sy + 6, 28, 12);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx + 10, sy + 6, 4, 2);
-      ctx.fillRect(sx + 18, sy + 10, 4, 2);
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(sx + 12, sy + 18, 8, 12);
+      if (view && view.map && view.map.interior) {
+        // Interior bookcase / stone pillar
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(sx + 3, sy + 2, 26, 28);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(sx + 6, sy + 5, 20, 6);
+        ctx.fillRect(sx + 6, sy + 14, 20, 6);
+        ctx.fillRect(sx + 6, sy + 23, 20, 4);
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(sx + 8, sy + 6, 3, 5);
+        ctx.fillRect(sx + 18, sy + 15, 4, 5);
+      } else {
+        // Crisp pixel tree
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(sx + 6, sy + 2, 20, 14);
+        ctx.fillRect(sx + 2, sy + 6, 28, 12);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(sx + 10, sy + 6, 4, 2);
+        ctx.fillRect(sx + 18, sy + 10, 4, 2);
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(sx + 12, sy + 18, 8, 12);
+      }
     } else if (ch === '~') {
       // Bayer-dithered tide wave
       var phase = isReduced ? 0 : (animTick % 4);
@@ -479,13 +496,13 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Slow Bayer tide band across bottom
+    // Slow Bayer tide band across bottom (kept clear of subtitle)
     var phase = isReduced ? 1.4 : animTick * 0.25;
-    for (var y = 200; y < VIEW_H; y += 8) {
+    for (var y = 224; y < VIEW_H; y += 8) {
       for (var x = 0; x < VIEW_W; x += 8) {
         var nx = (x / VIEW_W) * 2 - 1;
-        var ny = (y - 200) / 120;
-        var swell = 0.35 + ny * 0.5 + 0.18 * Math.sin(nx * 3.5 + phase);
+        var ny = (y - 224) / (VIEW_H - 224);
+        var swell = 0.26 + ny * 0.62 + 0.16 * Math.sin(nx * 3.5 + phase);
         var th = bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16;
         if (swell > th) {
           ctx.fillStyle = swell > 0.92 ? colors.accent : colors.ink;
@@ -497,22 +514,22 @@
     // Mola Strata emblem frame
     var mola = getSprite('avatar.svg', true);
     ctx.fillStyle = colors.bg;
-    ctx.fillRect(174, 24, 132, 132);
+    ctx.fillRect(178, 18, 124, 124);
     ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(174, 24, 132, 132);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(178, 18, 124, 124);
     if (mola) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(mola, 176, 26, 128, 128);
+      ctx.drawImage(mola, 180, 20, 120, 120);
     }
 
     ctx.textAlign = 'center';
     ctx.fillStyle = colors.ink;
     ctx.font = 'italic 600 32px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Strata', VIEW_W / 2, 190);
+    ctx.fillText('Strata', VIEW_W / 2, 178);
     ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText('THE SLEEPING MOLA  ·  64 CREATURES  ·  RUST / WASM', VIEW_W / 2, 212);
+    ctx.fillText('THE SLEEPING MOLA  ·  64 CREATURES  ·  RUST / WASM', VIEW_W / 2, 200);
   }
 
   function renderOverworld() {
