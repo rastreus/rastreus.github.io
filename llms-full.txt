@@ -95,9 +95,13 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring all 64 gallery creatures.
 
-Move with Arrow keys or WASD, confirm with Enter / Space / Z, back with Esc / X, menu with M. In battle, Inspect reveals how a creature wants to be approached — befriending is always a real path. Saves stay in localStorage.
+64 creatures · 12 Hero’s Journey beats · 5 endings
 
-Controls: Save, Sound On/Off, Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats), and touch D-pad with A / B / Menu buttons.
+Move with Arrow keys or WASD, confirm with Enter / Space / Z, back with Esc / X, menu with M. In battle, Inspect reveals how a creature wants to be approached — befriending is always a real path, and Speak gives you one conversation to get it right. Small stacks of stones are places that want an answer: stand on one and interact. The same seed is always the same world. Saves stay in localStorage.
+
+Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and touch D-pad with A / B / Menu buttons.
+
+The victory screen names the ending reached, its closing lines, the seed, the turns taken, and how many of the five endings this browser has found. The endings are The Chord Held, The Struck Bell, The Open Quiet, The Tide on Loan, and The Traded Quilt. What decides between them is left for the player to find.
 
 ## About (`https://rastreus.com/about.html`)
 

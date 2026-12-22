@@ -244,6 +244,67 @@
   var animTick = 0;
   var animTimer = 0;
   var hasSavedGame = false;
+  var ENDINGS_KEY = 'strata-endings-v1';
+  var nextSeed = randomSeed();
+
+  function randomSeed() {
+    return 1 + Math.floor(Math.random() * 999999);
+  }
+
+  // Which endings this browser has seen, and the last one. The last one is
+  // passed to the next run, where it changes a single page of the Tide Journal.
+  function readEndings() {
+    try {
+      var e = JSON.parse(localStorage.getItem(ENDINGS_KEY));
+      if (e && Array.isArray(e.seen)) return e;
+    } catch (err) {}
+    return { seen: [], last: null };
+  }
+
+  function recordEnding(id) {
+    var e = readEndings();
+    if (e.seen.indexOf(id) < 0) e.seen.push(id);
+    e.last = id;
+    try {
+      localStorage.setItem(ENDINGS_KEY, JSON.stringify(e));
+    } catch (err) {}
+  }
+
+  function startRun() {
+    var seed = nextSeed;
+    nextSeed = randomSeed();
+    dispatch({ NewRun: { seed: seed, echo: readEndings().last || null } });
+  }
+
+  // The seed is shown, can be typed over, and can be drawn again.
+  function appendSeedControls(first) {
+    var field = document.createElement('label');
+    field.className = 'game-seed';
+    var name = document.createElement('span');
+    name.textContent = 'Seed';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.maxLength = 9;
+    input.id = 'strata-seed';
+    input.value = String(nextSeed);
+    input.addEventListener('input', function () {
+      input.value = input.value.replace(/[^0-9]/g, '');
+      if (input.value) nextSeed = parseInt(input.value, 10);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') startRun();
+    });
+    field.appendChild(name);
+    field.appendChild(input);
+    actionsEl.appendChild(makeBtn('New Journey', startRun, { accent: first }));
+    actionsEl.appendChild(field);
+    actionsEl.appendChild(makeBtn('Another Seed', function () {
+      nextSeed = randomSeed();
+      input.value = String(nextSeed);
+    }));
+  }
   var lastBeatCount = 0;
   var lastMapId = '';
 
@@ -315,6 +376,7 @@
       evs.some(function (e) { return e.indexOf('battle_end:') === 0; });
     lastMapId = view.map.id;
     lastBeatCount = view.beats_visited;
+    if (evs.indexOf('victory') >= 0 && view.ending) recordEnding(view.ending.id);
     if (shouldSave && view.mode !== 'title') {
       persistSave(true);
     }
@@ -332,7 +394,7 @@
     } else if (view.toast) {
       liveEl.textContent = view.toast;
     } else if (view.mode === 'victory') {
-      liveEl.textContent = 'The strata are awake. Return with the Elixir complete.';
+      liveEl.textContent = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
     } else {
       liveEl.textContent = view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
     }
@@ -532,6 +594,20 @@
     ctx.fillText('THE SLEEPING MOLA  ·  64 CREATURES  ·  RUST / WASM', VIEW_W / 2, 200);
   }
 
+  // A decision mark: three small stones, the top one warm
+  function drawMark(x, y) {
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(x + 4, y + 4, 24, 26);
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(x + 6, y + 22, 20, 6);
+    ctx.fillRect(x + 9, y + 14, 14, 6);
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(x + 12, y + 6, 8, 6);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(x + 8, y + 24, 4, 2);
+    ctx.fillRect(x + 18, y + 16, 2, 2);
+  }
+
   function renderOverworld() {
     var map = view.map;
     var camX = Math.max(0, Math.min(map.width - COLS, view.player_x - Math.floor(COLS / 2)));
@@ -548,7 +624,7 @@
       }
     }
 
-    // Entities (chests & NPCs)
+    // Entities (chests, NPCs & decision marks)
     var bob = isReduced ? 0 : (animTick % 2);
     for (var i = 0; i < map.entities.length; i++) {
       var e = map.entities[i];
@@ -564,6 +640,8 @@
         ctx.fillRect(ex + 7, ey + 11, 18, 5);
         ctx.fillStyle = colors.bg;
         ctx.fillRect(ex + 14, ey + 15, 4, 4);
+      } else if (e.kind === 'mark') {
+        drawMark(ex, ey);
       } else if (e.kind === 'npc' && e.svg_file) {
         var sp = getSprite(e.svg_file, false);
         ctx.fillStyle = colors.bg;
@@ -576,6 +654,13 @@
         } else {
           ctx.fillStyle = colors.ink;
           ctx.fillRect(ex + 10, ey + 10, 12, 12);
+        }
+        if (e.beckons) {
+          // One terracotta pixel: there is more to say here than usual
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(ex + 22, ey, 10, 10);
+          ctx.fillStyle = colors.accent;
+          ctx.fillRect(ex + 24, ey + 2, 6, 6);
         }
       }
     }
@@ -603,27 +688,32 @@
     );
 
     if (view.toast) {
+      ctx.font = '500 11px "Manrope", sans-serif';
+      var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
+      var th = 12 + tl.length * 14;
       ctx.fillStyle = colors.bg;
-      ctx.fillRect(10, VIEW_H - 34, VIEW_W - 20, 26);
+      ctx.fillRect(10, VIEW_H - 8 - th, VIEW_W - 20, th);
       ctx.strokeStyle = colors.ink;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(10, VIEW_H - 34, VIEW_W - 20, 26);
+      ctx.strokeRect(10, VIEW_H - 8 - th, VIEW_W - 20, th);
       ctx.textAlign = 'center';
-      ctx.font = '500 11px "Manrope", sans-serif';
       ctx.fillStyle = colors.ink;
-      ctx.fillText(view.toast.slice(0, 64), VIEW_W / 2, VIEW_H - 17);
+      for (var t = 0; t < tl.length; t++) {
+        ctx.fillText(tl[t], VIEW_W / 2, VIEW_H - th + 9 + t * 14);
+      }
     }
   }
 
   function renderDialogue() {
-    renderOverworld();
+    if (view.battle) renderBattle();
+    else renderOverworld();
     var d = view.dialogue;
     if (!d) return;
 
     var bx = 12;
-    var by = VIEW_H - 114;
+    var by = VIEW_H - 130;
     var bw = VIEW_W - 24;
-    var bh = 102;
+    var bh = 118;
     ctx.fillStyle = colors.bg;
     ctx.fillRect(bx, by, bw, bh);
     ctx.strokeStyle = colors.ink;
@@ -637,7 +727,7 @@
       ctx.fillRect(bx + 10, by + 18, 64, 64);
       ctx.strokeStyle = colors.line;
       ctx.lineWidth = 1;
-      ctx.strokeRect(bx + 10, by + 18, 64, 64);
+      ctx.strokeRect(bx + 8.5, by + 16.5, 67, 67);
       if (portrait) {
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(portrait, bx + 10, by + 18, 64, 64);
@@ -753,6 +843,9 @@
       ctx.fillText(lead.mood + ' · ' + lead.skill_name, VIEW_W - 76, 148);
     }
 
+    // A conversation is drawn over the log, so leave its place empty.
+    if (view.dialogue) return;
+
     // Battle log panel
     ctx.fillStyle = colors.bgSoft;
     ctx.fillRect(14, 186, VIEW_W - 28, 118);
@@ -791,45 +884,43 @@
     var mola = getSprite('avatar.svg', true);
     var roundel = getSprite('roundel.svg', true);
     ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(118, 30, 108, 108);
-    ctx.strokeRect(254, 30, 108, 108);
-    if (mola) {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(mola, 122, 34, 100, 100);
-    }
-    if (roundel) {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(roundel, 258, 34, 100, 100);
-    }
+    ctx.lineWidth = 1;
+    ctx.strokeRect(163.5, 21.5, 67, 67);
+    ctx.strokeRect(249.5, 21.5, 67, 67);
+    ctx.imageSmoothingEnabled = false;
+    if (mola) ctx.drawImage(mola, 165, 23, 64, 64);
+    if (roundel) ctx.drawImage(roundel, 251, 23, 64, 64);
 
+    var end = view.ending;
     ctx.textAlign = 'center';
     ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText('The strata are awake.', VIEW_W / 2, 178);
-
-    ctx.font = '600 11px "Manrope", sans-serif';
-    ctx.fillStyle = colors.accent;
-    ctx.fillText(
-      'BEATS ' + view.beats_visited + '/12  ·  LV ' + view.level + '  ·  TURNS ' + view.turn,
-      VIEW_W / 2, 208
-    );
+    ctx.fillText(end ? end.title : 'The strata are awake.', VIEW_W / 2, 120);
 
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
+    var y = 144;
+    (end ? end.lines : [view.ended_note || '']).forEach(function (line) {
+      wrapText(line, 400).forEach(function (l) {
+        ctx.fillText(l, VIEW_W / 2, y);
+        y += 16;
+      });
+      y += 4;
+    });
+
+    ctx.font = '600 10px "Manrope", sans-serif';
+    ctx.fillStyle = colors.accent;
     ctx.fillText(
-      'Met ' + view.seen_count + '/64  ·  Befriended ' + view.battles_won_befriend +
-      '  ·  Fought ' + view.battles_won_fight,
-      VIEW_W / 2, 234
+      'SEED ' + view.seed + '  ·  ' + view.turn + ' TURNS' +
+      (end ? '  ·  ENDINGS FOUND ' + Math.max(1, readEndings().seen.length) + ' OF ' + end.total : ''),
+      VIEW_W / 2, 282
     );
+    ctx.fillStyle = colors.inkFaint;
     ctx.fillText(
-      'Trading chain: ' + (view.trading_complete ? 'Complete' : 'In progress') +
-      '  ·  Chimes: ' + view.chimes.length + '/4',
-      VIEW_W / 2, 256
+      'MET ' + view.seen_count + '/64  ·  BEFRIENDED ' + view.befriend_count +
+      '  ·  FOUGHT ' + view.battles_won_fight + '  ·  DECIDED ' + view.decisions.length,
+      VIEW_W / 2, 299
     );
-    ctx.font = 'italic 14px "Cormorant Garamond", Georgia, serif';
-    ctx.fillStyle = colors.ink;
-    ctx.fillText('Thank you for listening to the quiet.', VIEW_W / 2, 288);
   }
 
   function render() {
@@ -856,7 +947,7 @@
     if (metaEl) {
       metaEl.textContent =
         view.mode === 'title'
-          ? '64 creatures · 12 Hero’s Journey beats · Seed ' + view.seed
+          ? '64 creatures · 12 Hero’s Journey beats · ' + view.endings_total + ' endings'
           : view.map.region + ' — ' + view.map.name + ' · Beat ' + view.current_beat_index + '/12: ' + view.current_beat_label;
     }
 
@@ -864,7 +955,7 @@
     if (actionsEl) {
       actionsEl.innerHTML = '';
       if (view.mode === 'title') {
-        actionsEl.appendChild(makeBtn('New Journey', function () { dispatch('NewGame'); }, { accent: true }));
+        appendSeedControls(true);
         if (hasSavedGame) {
           actionsEl.appendChild(makeBtn('Continue', function () { loadSavedGame(); }));
         }
@@ -877,7 +968,7 @@
       } else if (view.mode === 'dialogue' && view.dialogue) {
         if (view.dialogue.choices && view.dialogue.choices.length > 0) {
           view.dialogue.choices.forEach(function (label, idx) {
-            actionsEl.appendChild(makeBtn(label, function () { dispatch({ Select: idx }); }, { accent: idx === 0 }));
+            actionsEl.appendChild(makeBtn(label, function () { dispatch({ Select: idx }); }, { accent: idx === view.dialogue.choice_idx }));
           });
         } else {
           actionsEl.appendChild(makeBtn(view.dialogue.has_more ? 'Next' : 'OK', function () { dispatch('Confirm'); }, { accent: true }));
@@ -907,6 +998,9 @@
           actionsEl.appendChild(makeBtn('Back', function () { battleSub = 'root'; syncUI(); }));
         } else {
           var canBefriend = bt.trust >= bt.trust_needed;
+          if (bt.can_speak) {
+            actionsEl.appendChild(makeBtn('Speak', function () { dispatch({ BattleAction: 'Speak' }); }));
+          }
           actionsEl.appendChild(makeBtn('Fight', function () { dispatch({ BattleAction: 'Fight' }); }));
           actionsEl.appendChild(makeBtn('Act', function () { battleSub = 'act'; syncUI(); }, { accent: !canBefriend }));
           actionsEl.appendChild(makeBtn('Befriend (' + bt.trust + '/' + bt.trust_needed + ')', function () {
@@ -925,7 +1019,7 @@
         actionsEl.appendChild(makeBtn('Close', function () { dispatch('Cancel'); }, { accent: true }));
       } else if (view.mode === 'victory') {
         actionsEl.appendChild(makeBtn('Keep Exploring', function () { dispatch('ContinueAfterVictory'); }, { accent: true }));
-        actionsEl.appendChild(makeBtn('New Journey', function () { dispatch('NewGame'); }));
+        appendSeedControls(false);
       }
     }
 
@@ -1020,7 +1114,24 @@
         (b.visited ? ' — <span class="game-muted">' + b.summary + '</span>' : ' — <span class="game-muted">Unreached</span>') +
         '</li>';
     });
-    return jh + '</ol>';
+    jh += '</ol><p class="game-subhead">The Roundel</p><p class="game-hum">' + v.hum + '</p>';
+    jh += '<p class="game-subhead">What you decided</p>';
+    if (v.decisions.length === 0) {
+      return jh + '<p class="game-empty">Nothing yet. Small stacks of stones mark places that want an answer.</p>';
+    }
+    // One line per conversation: answers given in a row at one place belong together.
+    var talks = [];
+    v.decisions.forEach(function (d) {
+      var last = talks[talks.length - 1];
+      if (last && last.place === d.place && last.unpicked === d.unpicked) last.choices.push(d.choice);
+      else talks.push({ place: d.place, unpicked: d.unpicked, choices: [d.choice] });
+    });
+    jh += '<ul class="game-decisions">';
+    talks.forEach(function (t) {
+      jh += '<li' + (t.unpicked ? ' class="is-unpicked"' : '') + '><strong>' + t.place + '</strong> — ' +
+        '<span class="game-muted">' + t.choices.join(' · ') + (t.unpicked ? ' (unpicked)' : '') + '</span></li>';
+    });
+    return jh + '</ul>';
   }
 
   function wireMenuPanel(panel) {
@@ -1059,6 +1170,7 @@
       cmd = 'Confirm';
     } else if (key === 'Escape' || key === 'x' || key === 'X') cmd = 'Cancel';
     else if (key === 'm' || key === 'M') cmd = 'OpenMenu';
+    else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
 
     if (cmd) {
       e.preventDefault();
@@ -1123,7 +1235,7 @@
 
   if (stageEl) {
     stageEl.addEventListener('click', function () {
-      if (view && view.mode === 'title') dispatch('NewGame');
+      if (view && view.mode === 'title') startRun();
     });
   }
 
@@ -1144,8 +1256,7 @@
   window.StrataWasm.load('game/web/strata.wasm')
     .then(function (api) {
       engine = api;
-      var seed = 42;
-      view = engine.init(seed);
+      view = engine.init(nextSeed);
       lastMapId = view.map.id;
       lastBeatCount = view.beats_visited;
       if (statusEl) statusEl.textContent = hasSavedGame ? 'Saved journey ready.' : 'Ready.';

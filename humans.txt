@@ -12,7 +12,8 @@ Language: English
 Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        and a 404, shared styles.css, theme.js, blink.js, dither.js, and gallery.js (plus inline
        head bootstrap for FOUC-free theming), a pure-Rust/WASM 1-bit RPG
-       (game/ compiled to static game/web/strata.wasm), Google Fonts
+       (game/ compiled to static game/web/strata.wasm) with a seeded
+       decision graph and five endings, Google Fonts
        (Cormorant Garamond + Manrope), lightweight canvas Bayer
        dither animation (honors prefers-reduced-motion, pauses
        off-screen/hidden), local 1-bit Mola Strata creature avatar
