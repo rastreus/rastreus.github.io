@@ -192,11 +192,14 @@ a startup landing page, it does not belong here.
   and closed by the same ⇗, generated in CSS so the sentence stays verbatim in
   the markup. Both turn terracotta on hover and focus.
 - **Footer** — a slim closing band, in order: Roundel plate + caption and the
-  owner's name/© line; a collapsible Licensing note (MIT code, CC BY 4.0
-  content); the theme toggle. Nothing else goes in the footer. It stands in
+  owner's name/© line; the Licensing accordion (MIT code, CC BY 4.0
+  content); the theme toggle. Licensing and Theme are matching hairline-ruled
+  rows: small tracked label left, control right. The accordion is a native
+  `<details>`; the whole row is its button, closed by a framed 7×7 pixel plus
+  that becomes a minus when open. Nothing else goes in the footer. It stands in
   the column of the page it closes: the wide stage (`.wrap-wide`) on home,
   under the hero; the reading column (`.wrap`) everywhere else. Contents,
-  order, and height are the same on every page — only the wrapper differs.
+  order, and closed height are the same on every page — only the wrapper differs.
   This is deliberate: at 1440 a narrow footer on home lines up with nothing
   above it. Don't unify the widths, and don't split the difference (a wide
   hairline over narrow content, or a narrow footer set flush left).

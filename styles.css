@@ -624,8 +624,11 @@ footer {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.625rem 1.5rem;
+  --foot-gap: 0.625rem;
+  gap: var(--foot-gap) 1.5rem;
 }
+/* Three bands: identity, Licensing, Theme. The last two are matching ruled
+   rows, label left and control right. */
 .roundel-feature {
   grid-column: 1;
   display: inline-flex;
@@ -665,21 +668,38 @@ footer {
 .foot-row .name { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink-soft); }
 footer details {
   grid-column: 1 / -1;
+  margin-top: 0.625rem;
+  border-top: 1px solid var(--line);
   color: var(--ink-faint);
   font-size: 0.8125rem;
 }
 footer summary {
   cursor: pointer;
-  display: inline-flex;
+  display: flex; /* also drops the native triangle; the glyph replaces it */
   align-items: center;
-  min-height: 2rem;
-  font-weight: 600;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
   color: var(--ink-soft);
-  padding: 0.125rem 0;
 }
-footer details p { max-width: 38em; margin: 0.5rem 0 0; line-height: 1.6; text-wrap: pretty; }
+footer summary::-webkit-details-marker { display: none; }
+footer summary:focus-visible { outline-offset: 0; } /* clear of the open panel's text */
+footer summary:hover, footer details[open] > summary { color: var(--ink); }
+/* A pixel plus, drawn like the theme swatches; open, it loses its stem */
+.fold-glyph {
+  box-sizing: content-box;
+  display: block;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 1px solid var(--swatch-frame);
+}
+footer summary:hover .fold-glyph,
+footer details[open] > summary .fold-glyph { border-color: currentColor; }
+footer details[open] .fold-glyph-stem { display: none; }
+footer details[open] { padding-bottom: 1.25rem; }
+footer details p { max-width: 40em; margin: 0.25rem 0 0; line-height: 1.6; text-wrap: pretty; }
 footer details a { color: var(--ink-soft); }
-.machine-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.machine-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
 .machine-list li { padding: 0.2rem 0; }
 .machine-list a { font-weight: 600; text-decoration: none; }
 .machine-list a:hover, .machine-list a:focus-visible { color: var(--accent); text-decoration: underline; }
@@ -688,7 +708,7 @@ footer details a { color: var(--ink-soft); }
 @media (max-width: 520px) {
   footer {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
+    --foot-gap: 0.5rem;
   }
   .roundel-feature,
   .foot-row {
@@ -707,7 +727,7 @@ footer details a { color: var(--ink-soft); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.625rem 1.25rem;
-  margin-top: 0.375rem;
+  margin-top: calc(-1 * var(--foot-gap)); /* closes the grid gap: Licensing sits on this rule */
   padding-top: 0.875rem;
   border-top: 1px solid var(--line);
 }
@@ -715,13 +735,14 @@ footer details a { color: var(--ink-soft); }
 @media (scripting: none) {
   .foot-theme { display: none; }
 }
+.fold-label,
 .theme-label {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-faint);
 }
+.theme-label { color: var(--ink-faint); }
 .theme-switch {
   display: inline-flex;
   align-items: stretch;
@@ -883,6 +904,8 @@ footer details a { color: var(--ink-soft); }
   .roundel-frame,
   .not-found-plate,
   .link-mark-frame,
+  footer details,
+  .fold-glyph,
   .foot-theme,
   .theme-switch,
   .theme-option,
@@ -934,7 +957,7 @@ footer details a { color: var(--ink-soft); }
 /* ---------- Touch targets ----------
    Kept last: these must outrank the equally specific base rules above. */
 @media (pointer: coarse) {
-  .brand, .site-nav a, footer summary, .dither-toggle, .theme-option { min-height: 2.75rem; }
+  .brand, .site-nav a, .dither-toggle, .theme-option { min-height: 2.75rem; }
   .site-nav a[aria-current="page"]::after { inset-block-end: 0.5625rem; }
   .machine-list a { padding-block: 0.8125rem; } /* inline: enlarges the target, not the line */
   .machine-list li { padding-block: 0.75rem; }

@@ -54,7 +54,7 @@ Every page carries:
 - The identical inline theme bootstrap right after `<meta name="color-scheme">` in `<head>` (FOUC prevention)
 - `<link rel="stylesheet" href="styles.css" />` (root-absolute in `404.html`) and `<script src="theme.js" defer></script>`
 - Identical `<header class="site-header">` with `aria-current="page"` on the active link (or the brand link on `index.html`)
-- Identical `<footer>` with the Strata Roundel specimen plate, the Licensing disclosure, and the three-way Light / Auto / Dark theme radiogroup
+- Identical `<footer>` with the Strata Roundel specimen plate, the Licensing accordion (native `<details>`), and the three-way Light / Auto / Dark theme radiogroup
 - Per-page `<title>`, `<meta name="description">`, canonical URL, Open Graph / Twitter metadata (sharing `og-image.png`), and JSON-LD
 
 Type: Cormorant Garamond (serif) + Manrope (sans), loaded from Google Fonts — the only external request.
