@@ -290,8 +290,9 @@ a startup landing page, it does not belong here.
   delete — too much text is the failure mode of this design.
 - Do sample every colour from the tokens, in both themes, and check the dark
   theme as a first-class citizen, not an afterthought.
-- Do respect motion preferences everywhere; calm is a feature. Theme changes
-  transition over 180ms only when the visitor allows motion.
+- Do respect motion preferences everywhere; calm is a feature. Where motion is
+  allowed, pages and chosen themes dissolve in over 320ms, in Bayer order, in whole 8px
+  blocks (a theme change that comes from the OS keeps the plain 180ms transition).
 - Don't add shadows, gradients, blur, or glow — flat is the aesthetic.
 - Don't add emoji, icon fonts, or stock imagery. The only imagery is the
   site's own 1-bit art and the dither.

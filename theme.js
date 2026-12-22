@@ -73,6 +73,25 @@
     notifyThemeChange();
   }
 
+  // A chosen theme arrives as the pages do: dissolved in, block by block (styles.css)
+  var stillQuery = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  function chooseTheme(mode) {
+    var root = document.documentElement;
+    if (!document.startViewTransition || document.hidden || !stillQuery || stillQuery.matches) {
+      return applyTheme(mode, true);
+    }
+    root.classList.add('is-dissolving');
+    var change = document.startViewTransition(function () { applyTheme(mode, true); });
+    latest = change;
+    change.ready.catch(function () {}); // a second press skips the first dissolve
+    change.finished.finally(function () {
+      if (latest === change) root.classList.remove('is-dissolving');
+    });
+  }
+  var latest = null;
+
   currentThemeMode = readStoredTheme();
   syncThemeColorMeta(currentThemeMode);
   syncThemeUI(currentThemeMode);
@@ -82,14 +101,14 @@
       var len = themeButtons.length;
       var next = ((index % len) + len) % len;
       var target = themeButtons[next];
-      applyTheme(target.getAttribute('data-theme-value'), true);
+      chooseTheme(target.getAttribute('data-theme-value'));
       if (focusBtn) target.focus();
     };
 
     for (var ti = 0; ti < themeButtons.length; ti++) {
       (function (idx, btn) {
         btn.addEventListener('click', function () {
-          applyTheme(btn.getAttribute('data-theme-value'), true);
+          chooseTheme(btn.getAttribute('data-theme-value'));
         });
         btn.addEventListener('keydown', function (e) {
           var key = e.key;
