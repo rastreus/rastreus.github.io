@@ -31,7 +31,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
 - `dither.js` — the home hero's Bayer dither canvas. Home page only.
 - `gallery.js` — the gallery lightbox (zoom, pan, keyboard). Gallery only.
-- `creature-*.svg` — twenty-two 128×128 1-bit creatures, kin to Mola Strata. The SVG is
+- `creature-*.svg` — thirty 128×128 1-bit creatures, kin to Mola Strata. The SVG is
   the master: one path line per pixel row.
 - `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and
   avatar (header, favicon, manifest, social metadata).
