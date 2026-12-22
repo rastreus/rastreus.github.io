@@ -1,17 +1,17 @@
 # rastreus.com
 
-Russell Dillin — software engineer. I make things, and this is where they live.
+The home of *Strata*, a 1-bit RPG played in the browser, and Russell Dillin's personal site.
 
 Live: https://rastreus.com/
 
-Five static HTML pages and a 404. Minimal text, no build step, no framework, no tracking, no cookies.
+Six static HTML pages and a 404. Minimal text, no build step, no framework, no tracking, no cookies.
 
-- **Home** (`index.html`) — full-stage hero landing with the statement above the Bayer ordered dither canvas
+- **Home** (`index.html`) — the way into *Strata*: title, premise, and Play above the Bayer ordered dither canvas, then the four chimes and their keepers
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
 - **Gallery** (`gallery.html`) — the 1-bit pixel pieces at large size, with a zoomable lightbox
 - **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring all 64 gallery creatures
-- **About** (`about.html`) — the "rastreus" stanza and a brief plain biography
+- **About** (`about.html`) — Russell's statement, the "rastreus" stanza and a brief plain biography
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 
 This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or anyone else) should be able to maintain the site from this file; `DESIGN.md` is the design authority and `AGENTS.md` the brief for coding agents.
@@ -20,14 +20,14 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 
 ```
 .
-├── index.html          # Home — hero landing page
+├── index.html          # Home — the way into Strata
 ├── writing.html        # Writings — occasional posts
 ├── links.html          # Links — profiles and projects
 ├── gallery.html        # Gallery — the 1-bit pixel pieces
 ├── game.html           # Game — Strata 1-bit Rust/WASM RPG
 ├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
 │   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-audio.js, strata-app.js
-├── about.html          # About — stanza and concise bio
+├── about.html          # About — statement, stanza, and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
@@ -130,6 +130,11 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 3. If it has open eyes, add their boxes to `EYES` in `blink.js`, or it will never blink.
 4. Add the piece to `llms.txt` and `llms-full.txt`.
 
+### Change the home page
+
+- The premise is the Strata Roundel's own line from `game/crates/strata-core/src/dialogue.rs` (`roundel_call`). If the game's line changes, change it in `index.html` and `llms-full.txt` too.
+- Each row of the four chimes is one `<li>` in `<ul class="layer-list">`: the layer's name, its keeper, and a link to the keeper's gallery address. Mirror changes in `llms.txt` and `llms-full.txt`.
+
 ### Change what happens in Strata
 
 The game's decisions are data: `game/crates/strata-core/assets/graph/*.graph`, one file per region plus `creatures.graph` and `endings.graph`. The engine that reads them is `game/crates/strata-core/src/graph/`.
@@ -145,12 +150,12 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
 - In `styles.css`, transitions live in the Motion section and touch sizes in the final Touch targets section (it must stay last to win the cascade).
-- If you edit the header, footer, or inline theme bootstrap, mirror the change across all five HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page and the gallery, `.wrap` elsewhere (see `DESIGN.md`).
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all six HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page, the gallery, and the game, `.wrap` elsewhere (see `DESIGN.md`).
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
 
-- [ ] All five pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
+- [ ] All six pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
 - [ ] Gallery lightbox opens, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the piece
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`

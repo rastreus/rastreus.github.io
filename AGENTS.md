@@ -1,6 +1,7 @@
 # AGENTS.md — rastreus.github.io
 
-Russell Dillin's personal website (rastreus.com). Plain semantic HTML, CSS, and
+The home of Strata, a 1-bit RPG, and Russell Dillin's personal website
+(rastreus.com). The game is the site's primary focus. Plain semantic HTML, CSS, and
 vanilla JS — no framework, no build step, no dependencies. GitHub Pages serves
 `main` at the root. This file is the cold-start brief for any coding agent
 working here; `DESIGN.md` is the design authority and `README.md` is the
@@ -16,15 +17,17 @@ human-facing maintainer guide. Read both before changing anything visual.
 
 ## Map
 
-- `index.html` — hero landing. The owner's line above the dither plate; no
-  sections.
+- `index.html` — the way into Strata: title, premise, and Play above the dither
+  plate, then the four chimes (the game's layers and their keepers).
 - `writing.html` — Writings index (no posts yet).
 - `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
   Jpad "Coming later").
 - `gallery.html` — the 1-bit pieces at size: Mola Strata, the Strata Roundel,
   then the creatures. Each links to its SVG; `gallery.js` opens it in a lightbox.
-- `about.html` — the "rastreus" stanza, then three bio lines. Both texts are
-  the owner's own words (see Content rules).
+- `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
+  compiled bundle in `game/web/`.
+- `about.html` — the owner's statement, the "rastreus" stanza, then three bio
+  lines. All are the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout
   because Pages serves it at any depth.
 - `styles.css` — the one shared stylesheet; all design tokens live here.
@@ -50,7 +53,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 ## How it works
 
 - Every page carries the same header (avatar + wordmark + nav
-  **Writings · Links · Gallery · About**) and the same slim footer (Roundel plate,
+  **Writings · Links · Gallery · Game · About**) and the same slim footer (Roundel plate,
   Licensing, theme toggle). There is no templating: a chrome change is the
   same edit on every page, plus `404.html`.
 - Theming: each page has an inline `<head>` bootstrap that reads
@@ -64,9 +67,12 @@ human-facing maintainer guide. Read both before changing anything visual.
 
 ## Content rules — these are the owner's words, not copy to revise
 
-- The home line, verbatim, is the site's h1:
+- The owner's statement, verbatim, opens `about.html`:
   "Russell Dillin — software engineer. I make things, and this is where they live."
-- The About stanza and the three bio lines are verbatim owner text. Do not
+  It left the home page and the card text at the owner's direction; don't put it back.
+- The home page's premise is the game's own line (the Strata Roundel's, in
+  `dialogue.rs`). Keep the two the same.
+- The About statement, stanza, and three bio lines are verbatim owner text. Do not
   reword, re-punctuate, or "improve" them. If a task seems to require it,
   stop and surface it instead.
 - Add no personal information beyond what the pages already carry: no

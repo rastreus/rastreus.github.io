@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: rastreus
-description: "A minimal personal site: warm paper, ink, one terracotta accent, 1-bit pixel art, and a slow Bayer-dither tide. Confident and quiet."
+description: "The home of Strata, a 1-bit RPG, on its maker's personal site: warm paper, ink, one terracotta accent, 1-bit pixel art, and a slow Bayer-dither tide. Confident and quiet."
 colors:
   bg: "#fcfcfa"
   bg-soft: "#f3f2ee"
@@ -22,9 +22,15 @@ colors:
   accent-soft-dark: "#211710"
   selection-dark: "#3a2d1d"
 typography:
+  title:
+    fontFamily: "Cormorant Garamond, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
+    fontSize: "clamp(5.5rem, 21vw, 17rem); min(39vw, 18svh) up to 640px"
+    fontWeight: 500
+    lineHeight: 0.74
+    letterSpacing: -0.03em
   display:
     fontFamily: "Cormorant Garamond, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "clamp(2.125rem, 0.9rem + 3.6vw, 4.75rem)"
+    fontSize: "clamp(1.5rem, 6.7vw, 3rem)"
     fontWeight: 400
     lineHeight: 1.2
     letterSpacing: -0.012em
@@ -80,11 +86,17 @@ agent can extend it without diluting it.
 
 ## Overview
 
-A personal site with the confidence to be quiet. Warm paper, near-black ink,
-one earthy accent, a large serif voice, and 1-bit pixel art — a small entity who
-stands for the owner, a slow dithered tide that breathes on the home page, and a
-gallery where the entity and its kin get their full size. Very little text, deliberately: every word on the site is
-the owner's. The mood is sophisticated but not corporate, intriguing but not
+The home of Strata, with the confidence to be quiet. The game is the site's
+primary focus (the owner's direction, 2026-12-22: "now the game takes priority. It is
+not only a portfolio link tree. It has its own purpose."). It is still Russell
+Dillin's site: his name is in the footer of every page, and his statement — once
+the home page's headline — opens About. Home leads with the game, not the man.
+
+Warm paper, near-black ink, one earthy accent, a large serif voice, and 1-bit pixel
+art — a small entity who stands for the owner and sleeps at the heart of the game, a
+slow dithered tide that breathes on the home page, and a gallery where the entity and
+its kin get their full size. Very little text, deliberately: a few plain labels, and
+otherwise the owner's words or the game's. The mood is sophisticated but not corporate, intriguing but not
 cryptic — a front door, not a résumé. If a proposed addition could appear on
 a startup landing page, it does not belong here.
 
@@ -105,11 +117,13 @@ a startup landing page, it does not belong here.
 
 ## Typography
 
-- **Cormorant Garamond** (serif) carries the display voice: the owner's line
-  on the home page, page titles, the About stanza, the 404. Regular to
+- **Cormorant Garamond** (serif) carries the display voice: the game's title
+  and premise on the home page, the owner's statement on About, page titles, the About stanza, the 404. Regular to
   semibold (400–600); lining tabular numerals on the 404. Set it close but
   never crowded: Cormorant's ascenders and descenders are long, so the owner's
-  line needs 1.2 leading, and only a trace of negative tracking.
+  statement needs 1.2 leading, and only a trace of negative tracking. The one word
+  "Strata" on home has no descenders: its line box is cut to the capital, and it is
+  the largest type on the site by far.
 - **Manrope** (sans) carries everything functional: nav, list descriptions,
   labels, footer. Its word space closes up at 13–15px, so descriptions and
   footer text carry a little extra letter- and word-spacing. Labels are small, semibold (600), uppercase, widely tracked.
@@ -123,11 +137,12 @@ a startup landing page, it does not belong here.
 - A wide stage: hero content to `84rem`, reading content narrower. Pages are
   a single column with generous vertical air; sections are separated by
   spacing and hairlines, not boxes.
-- The home page is a landing, not a document: header, the hero (the owner's
-  line, then the dither plate), footer. The line comes first and the art
-  second; the line sits above the plate, never on it. The plate's height gives
-  way, down to a minimum, so header + hero fill one viewport, on phones too.
-  Nothing scrolls into a second act.
+- The home page is the way into the game, in two acts. First the hero: the title,
+  the premise, and the way in, then the dither plate; words sit above the plate,
+  never on it. The plate's height gives way, down to a minimum, so header + hero fill
+  one viewport, on phones too — title, premise, Play, and tide are all met before
+  any scroll. Then the four chimes, a cross-section of the game's layers, Sky to
+  Deep. There is no third act.
 - Subpages repeat one rhythm: page label/title, then quiet list groups.
   Responsive behaviour is fluid (`clamp()` type and plate sizes); verify at
   1440, 390, and 320 — nothing may overflow, ever.
@@ -153,12 +168,26 @@ a startup landing page, it does not belong here.
 
 - **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
   frame, top-left, beside the italic serif wordmark "rastreus"; nav right:
-  **Writings · Links · Gallery · About**. The current page takes a quiet terracotta
+  **Writings · Links · Gallery · Game · About**. The current page takes a quiet terracotta
   underline (`aria-current="page"`); tapping it while scrolled returns quietly to
   the top. Up to 560px the
   links leave the header for a hairline-topped bar along the bottom edge, in reach of
   a thumb and always there; the hero still fills exactly what is left above it.
-- **Hero dither plate** — a framed canvas of 4×4 Bayer ordered dithering in
+- **The way in** — "Strata" at title size; the premise in the game's own words (the
+  Strata Roundel's, `roundel_call` in `dialogue.rs`: if the game's line changes, so
+  does this one); one solid ink link, "Play Strata", to `game.html`, terracotta on
+  hover and focus; and beside it, in faint sans, what the thing is. No other link on
+  the site is a solid block.
+- **The four chimes** — below the hero, one row for each layer whose keeper holds a
+  chime: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus
+  Tufa), The Deep (Cetus Marl). Down the left runs one unbroken core sample, the 4×4
+  Bayer matrix in 8px blocks at 2, 5, 8, and 13 of 16, denser with depth. It is
+  decoration, still, and drawn in `--ink` through a CSS mask. Its widths (32, 96,
+  160px) and the row heights (160, 192px) are multiples of the 32px tile, so it never
+  breaks. Each keeper stands at 128px, a whole number of device pixels at 1x, 2x, and
+  3x, blinks like the rest, and links to its gallery plate; a keeper opened there is
+  the next to swim through the tide above.
+- **Hero dither plate** — the creatures' habitat, under the way in: a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
   the wave peaks. Its phase tracks wall-clock time so the tide continues across
   visits; it animates at a calm ~600ms frame interval — a breathing
@@ -291,7 +320,7 @@ a startup landing page, it does not belong here.
   the whole row is its button, closed by a framed 7×7 pixel plus
   that becomes a minus when open. Nothing else goes in the footer. It stands in
   the column of the page it closes: the wide stage (`.wrap-wide`) on home,
-  under the hero, and on the gallery; the reading column (`.wrap`) everywhere else. Contents,
+  under the four chimes, on the gallery, and on the game; the reading column (`.wrap`) everywhere else. Contents,
   order, and closed height are the same on every page — only the wrapper differs.
   This is deliberate: at 1440 a narrow footer on home lines up with nothing
   above it. Don't unify the widths, and don't split the difference (a wide
@@ -327,7 +356,8 @@ a startup landing page, it does not belong here.
 - Don't introduce new colours, typefaces, or rounded shapes; don't speed the
   dither up; don't make the Roundel prominent outside the gallery; don't let the footer
   grow back into a second page.
-- Don't put the owner's statement back in card text: a shared link presents the site as
+- Don't put the owner's statement back on the home page or in card text; it lives on
+  About. A shared link presents the site as
   the home of Strata.
-- Don't reword the owner's texts (the home line, the About stanza and bio
+- Don't reword the owner's texts (the About statement, stanza, and bio
   lines) — they are content, not styling.

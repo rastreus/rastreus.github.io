@@ -1,11 +1,24 @@
-# Russell Dillin
+# rastreus.com — the home of Strata
 
 Source: https://rastreus.com/
 Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-22.
 
 ## Home (`https://rastreus.com/`)
 
-Russell Dillin — software engineer. I make things, and this is where they live.
+### Strata
+
+Mola Strata has slept too deeply. The four chimes—Growth, Stone, Deep, and Sky—have gone flat.
+
+Play Strata — https://rastreus.com/game.html
+
+A 1-bit RPG
+
+### The four chimes
+
+- The Sky — Custos Pallasite — https://rastreus.com/gallery.html#custos-pallasite
+- Grown Country — Radix Peat — https://rastreus.com/gallery.html#radix-peat
+- Stone Country — Chorus Tufa — https://rastreus.com/gallery.html#chorus-tufa
+- The Deep — Cetus Marl — https://rastreus.com/gallery.html#cetus-marl
 
 Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.github.io/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
 
@@ -104,6 +117,8 @@ Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, So
 The victory screen names the ending reached, its closing lines, the seed, the turns taken, and how many of the five endings this browser has found. The endings are The Chord Held, The Struck Bell, The Open Quiet, The Tide on Loan, and The Traded Quilt. What decides between them is left for the player to find.
 
 ## About (`https://rastreus.com/about.html`)
+
+Russell Dillin — software engineer. I make things, and this is where they live.
 
 ### rastreus
 

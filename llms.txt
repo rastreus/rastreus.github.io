@@ -6,11 +6,11 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 ## Pages
 
-- [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
+- [Home](https://rastreus.com/): The way into Strata — its title, premise, and Play link above the generative Bayer ordered dither canvas, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its gallery plate
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
 - [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and sixty-two more creatures
 - [Game](https://rastreus.com/game.html): Strata — a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring all 64 gallery creatures
-- [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
+- [About](https://rastreus.com/about.html): Russell's statement, the "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
 ## About
@@ -18,6 +18,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 - Name: Russell Dillin
 - Handle: rastreus
 - Role: Software engineer
+- Statement: Russell Dillin — software engineer. I make things, and this is where they live.
 - Education: Bachelor's degree in Computer Science, [Harding University](https://www.harding.edu/); minor in Bible & Religion
 - Avatar: Mola Strata — 1-bit 64×64 Game Boy-era creature sprite at `/avatar.svg` (PNGs at `/avatar-256.png`, `/avatar-512.png`, `/avatar-1024.png`); earlier Strata Roundel emblem preserved in the footer at `/roundel.svg` (`/roundel-256.png`, `/roundel-512.png`, `/roundel-1024.png`)
 - Link preview card: Designed 1200×630 Open Graph / Twitter card at `/og-image.svg` and `/og-image.png`

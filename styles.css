@@ -395,10 +395,80 @@ h1:focus-visible {
   }
 }
 
-/* The statement leads; the art follows. The plate takes the height one viewport
-   leaves under the statement, within its min and max, so header + hero fit
-   without scrolling. svh, not dvh: the plate must not resize as a phone's
-   browser bars collapse. */
+/* The game leads; the tide follows. The plate takes the height one viewport
+   leaves under the title, premise, and way in, within its min and max, so header
+   + hero fit without scrolling. svh, not dvh: the plate must not resize as a
+   phone's browser bars collapse. */
+.hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 2svh, 1.5rem) clamp(2rem, 5vw, 5rem);
+}
+/* The line box is cut to the capital, so the S meets the margin above it */
+.hero-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(5.5rem, 21vw, 17rem);
+  line-height: 0.74;
+  letter-spacing: -0.03em;
+  margin: 0;
+  margin-inline-start: -0.065em; /* the S, not its side bearing, meets the edge */
+  margin-block-end: -0.04em;
+  padding-top: 0.04em;
+  color: var(--ink);
+}
+.hero-lead { flex: 1 1 20rem; max-width: 30rem; }
+@media (max-width: 640px) {
+  .hero-title { font-size: min(39vw, 18svh); }
+}
+/* The shortest phones: title, premise, way in, and tide still end at the nav bar */
+@media (max-width: 560px) and (max-height: 620px) {
+  .hero-inner { padding-block: 0.875rem 0.25rem; }
+  .hero-inner .hero-premise { font-size: 1.125rem; }
+  .hero-inner .dither-figure { margin-top: 0.875rem; }
+}
+.hero-premise {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: pretty;
+  margin: 0;
+}
+.hero-enter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: clamp(0.875rem, 2.2svh, 1.5rem) 0 0;
+}
+.play-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+.play-link:hover, .play-link:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.hero-kind {
+  font-size: 0.8125rem;
+  letter-spacing: 0.015em;
+  word-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
 .dither-figure {
   flex: 1 1 auto;
   display: flex;
@@ -474,23 +544,74 @@ h1:focus-visible {
   background-color: var(--bg-soft);
 }
 
-.hero-statement {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.125rem, 0.9rem + 3.6vw, 4.75rem);
-  line-height: 1.2;
-  letter-spacing: -0.012em;
+/* ---------- Home: the four chimes ----------
+   A cross-section, Sky to Deep. Down its left side runs one core sample: the
+   site's 4×4 Bayer matrix in whole 8px blocks, denser with every layer. Rows are
+   a multiple of 32px (one tile) high, so the core never breaks between them. */
+.layers {
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(2.5rem, 7svh, 4.5rem) clamp(3rem, 8svh, 5.5rem);
+}
+.layer-list { list-style: none; margin: 0; padding: 0; }
+.layer {
+  --core: 32px;
+  --core-gap: clamp(0.625rem, 3.5vw, 3rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--core) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--core-gap);
+  height: 160px;
   color: var(--ink);
-  text-wrap: pretty;
-  margin: 0;
+  text-decoration: none;
 }
-.hero-name {
-  font-weight: 600;
+@media (min-width: 720px) {
+  .layer { --core: 96px; height: 192px; }
+  /* A hairline from name to keeper, clear of the core */
+  .layer-list li + li .layer::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto calc(var(--core) + var(--core-gap));
+    border-top: 1px solid var(--line);
+  }
 }
-.hero-sentence {
+@media (min-width: 1200px) {
+  .layer { --core: 160px; }
+}
+.layer-name {
   display: block;
-  font-style: italic;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
 }
+.layer-keeper {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+@media (max-width: 360px) {
+  .layer-name { font-size: 1.3125rem; }
+}
+.layer:hover .layer-name, .layer:focus-visible .layer-name { color: var(--accent); }
+.layer:hover .layer-frame, .layer:focus-visible .layer-frame { border-color: var(--ink-faint); }
+.layer-bed {
+  align-self: stretch;
+  background: var(--ink);
+  mask-size: 32px 32px;
+}
+.layer-sky .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 2h1v1h-1z'/%3E%3C/svg%3E"); }
+.layer-grown .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1z'/%3E%3C/svg%3E"); }
+.layer-stone .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E"); }
+.layer-deep .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E"); }
+/* Room for art at 128px: whole device pixels at 1x, 2x, and 3x. The 2px over keeps
+   round() in .piece-art from falling a step short. */
+.layer .layer-frame { width: 146px; padding: 7px; }
 
 .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
 
@@ -526,6 +647,21 @@ h1:focus-visible {
 }
 /* The owner's handle is always written lowercase */
 .list-label.is-handle { text-transform: none; }
+
+/* The owner's statement, verbatim, at the head of About */
+.about-statement {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 6.7vw, 3rem); /* the first sentence holds one line, from 360px up */
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: pretty;
+  margin: 0;
+}
+.statement-name { font-weight: 600; }
+.statement-sentence { display: block; font-style: italic; }
+.about-statement + .list-group { margin-top: clamp(2.5rem, 5dvh, 3.25rem); }
 
 /* Link / project list */
 .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -1729,6 +1865,9 @@ footer details a { color: var(--ink-soft); }
   .site-header,
   .site-nav,
   .hero,
+  .layers,
+  .layer::before,
+  .layer-bed,
   .rule,
   .links,
   .links li,
@@ -1750,7 +1889,13 @@ footer details a { color: var(--ink-soft); }
   .brand,
   .site-nav a,
   .dither-toggle,
-  .hero-statement,
+  .hero-title,
+  .hero-premise,
+  .hero-kind,
+  .play-link,
+  .layer-name,
+  .layer-keeper,
+  .about-statement,
   .page-head h1,
   .list-label,
   .links .name,

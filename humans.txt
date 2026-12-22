@@ -7,6 +7,7 @@ X: https://x.com/rastreus
 GitHub: https://github.com/rastreus
 
 /* SITE */
+Purpose: The home of Strata, a 1-bit RPG
 Last update: 2026-12-22
 Language: English
 Stack: Six static HTML pages (index, writing, links, gallery, game, about)

@@ -1,14 +1,15 @@
 <!doctype html>
 <!--
   ============================================================================
-  rastreus.com — Russell Dillin · home (hero landing)
+  rastreus.com — home of Strata
   ============================================================================
   AGENT / MAINTAINER GUIDE — read README.md before editing.
   Site pages:
-    index.html    Full-stage hero landing (statement + Bayer dither canvas)
+    index.html    Strata: title, premise, way in, the tide, and the four chimes
     links.html    Outbound links and projects
     gallery.html  The 1-bit pixel pieces, at size
-    about.html    Brief plain bio
+    game.html     Strata itself, the 1-bit Rust/WASM RPG
+    about.html    The owner's statement, the stanza, and a brief plain bio
     writing.html  Occasional posts (currently empty)
   Shared assets:
     styles.css    Design tokens, light/dark schemes, layout, header, footer
@@ -153,18 +154,77 @@
       </div>
     </header>
 
-    <main id="main" class="hero">
-      <div class="wrap-wide hero-inner">
-        <h1 id="content" class="hero-statement" tabindex="-1"><span class="hero-name">Russell Dillin</span> — software engineer. <span class="hero-sentence">I make things, and this is where they live.</span></h1>
-        <div class="dither-figure">
-          <div class="dither-plate" id="dither-plate">
-            <canvas id="dither-canvas" aria-hidden="true"></canvas>
+    <main id="main">
+      <div class="hero">
+        <div class="wrap-wide hero-inner">
+          <div class="hero-head">
+            <h1 id="content" class="hero-title" tabindex="-1">Strata</h1>
+            <div class="hero-lead">
+              <!-- The Strata Roundel's own words, from the game (dialogue.rs, roundel_call) -->
+              <p class="hero-premise">Mola Strata has slept too deeply. The four chimes—Growth, Stone, Deep, and Sky—have gone flat.</p>
+              <p class="hero-enter"><a class="play-link" href="game.html">Play Strata</a> <span class="hero-kind">A 1-bit RPG</span></p>
+            </div>
           </div>
-          <div class="dither-bar">
-            <button type="button" class="dither-toggle" id="dither-toggle" aria-controls="dither-canvas" hidden>Pause</button>
+          <div class="dither-figure">
+            <div class="dither-plate" id="dither-plate">
+              <canvas id="dither-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div class="dither-bar">
+              <button type="button" class="dither-toggle" id="dither-toggle" aria-controls="dither-canvas" hidden>Pause</button>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Sky to Deep: each layer and the keeper of its chime. A keeper opened in the
+           gallery is the next to swim through the tide above (dither.js). -->
+      <section class="layers" aria-labelledby="layers-h">
+        <div class="wrap-wide">
+          <h2 class="list-label" id="layers-h">The four chimes</h2>
+          <ul class="layer-list" role="list">
+            <li>
+              <a class="layer layer-sky" href="gallery.html#custos-pallasite">
+                <span class="layer-bed" aria-hidden="true"></span>
+                <span class="layer-text">
+                  <span class="layer-name">The Sky</span>
+                  <span class="layer-keeper">Custos Pallasite</span>
+                </span>
+                <span class="piece-frame layer-frame"><img class="piece-art" src="creature-custos-pallasite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>
+              </a>
+            </li>
+            <li>
+              <a class="layer layer-grown" href="gallery.html#radix-peat">
+                <span class="layer-bed" aria-hidden="true"></span>
+                <span class="layer-text">
+                  <span class="layer-name">Grown Country</span>
+                  <span class="layer-keeper">Radix Peat</span>
+                </span>
+                <span class="piece-frame layer-frame"><img class="piece-art" src="creature-radix-peat.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>
+              </a>
+            </li>
+            <li>
+              <a class="layer layer-stone" href="gallery.html#chorus-tufa">
+                <span class="layer-bed" aria-hidden="true"></span>
+                <span class="layer-text">
+                  <span class="layer-name">Stone Country</span>
+                  <span class="layer-keeper">Chorus Tufa</span>
+                </span>
+                <span class="piece-frame layer-frame"><img class="piece-art" src="creature-chorus-tufa.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>
+              </a>
+            </li>
+            <li>
+              <a class="layer layer-deep" href="gallery.html#cetus-marl">
+                <span class="layer-bed" aria-hidden="true"></span>
+                <span class="layer-text">
+                  <span class="layer-name">The Deep</span>
+                  <span class="layer-keeper">Cetus Marl</span>
+                </span>
+                <span class="piece-frame layer-frame"><img class="piece-art" src="creature-cetus-marl.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
     </main>
 
     <div class="wrap-wide">
