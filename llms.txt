@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and thirty-eight more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and forty-six more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -78,6 +78,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Lycoperdon Chalk](https://rastreus.com/creature-lycoperdon-chalk.svg): 128×128; a puffball asleep and breathing out spores, some already looking around
 - [Clathrus Cinnabar](https://rastreus.com/creature-clathrus-cinnabar.svg): 128×128; a cage fungus risen from its torn egg, something small and dark holding the bars
 - [Arum Onyx](https://rastreus.com/creature-arum-onyx.svg): 128×128; a striped hood grown from a corm, two level eyes and a long pale nose in its dark
+- [Trigon Beryl](https://rastreus.com/creature-trigon-beryl.svg): 128×128; an impossible triangle of three beams, an eye on each
+- [Furca Rutile](https://rastreus.com/creature-furca-rutile.svg): 128×128; a block with two shoulders and three legs, a boot on every one
+- [Plica Talc](https://rastreus.com/creature-plica-talc.svg): 128×128; one long strip folded until it stood up, the last fold a beaked head
+- [Tessera Slate](https://rastreus.com/creature-tessera-slate.svg): 128×128; a pavement of sleeping faces fitted edge to edge, one come loose and awake
+- [Stella Galena](https://rastreus.com/creature-stella-galena.svg): 128×128; a many-pointed solid standing on two of its points, a slit eye in its one flat face
+- [Vortex Bismuth](https://rastreus.com/creature-vortex-bismuth.svg): 128×128; a square stair turning down inside itself, two small eyes at the bottom
+- [Libra Zircon](https://rastreus.com/creature-libra-zircon.svg): 128×128; a circle and a square balanced on one beam, each with an eye on the other
+- [Umbra Graphite](https://rastreus.com/creature-umbra-graphite.svg): 128×128; a small plain cube, and its shadow bending over to look at it
 
 ## Writings
 

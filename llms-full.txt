@@ -64,6 +64,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Lycoperdon Chalk — https://rastreus.com/creature-lycoperdon-chalk.svg
 - Clathrus Cinnabar — https://rastreus.com/creature-clathrus-cinnabar.svg
 - Arum Onyx — https://rastreus.com/creature-arum-onyx.svg
+- Trigon Beryl — https://rastreus.com/creature-trigon-beryl.svg
+- Furca Rutile — https://rastreus.com/creature-furca-rutile.svg
+- Plica Talc — https://rastreus.com/creature-plica-talc.svg
+- Tessera Slate — https://rastreus.com/creature-tessera-slate.svg
+- Stella Galena — https://rastreus.com/creature-stella-galena.svg
+- Vortex Bismuth — https://rastreus.com/creature-vortex-bismuth.svg
+- Libra Zircon — https://rastreus.com/creature-libra-zircon.svg
+- Umbra Graphite — https://rastreus.com/creature-umbra-graphite.svg
 
 ## About (`https://rastreus.com/about.html`)
 
