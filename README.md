@@ -130,6 +130,17 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 3. If it has open eyes, add their boxes to `EYES` in `blink.js`, or it will never blink.
 4. Add the piece to `llms.txt` and `llms-full.txt`.
 
+### Change what happens in Strata
+
+The game's decisions are data: `game/crates/strata-core/assets/graph/*.graph`, one file per region plus `creatures.graph` and `endings.graph`. The engine that reads them is `game/crates/strata-core/src/graph/`.
+
+1. Edit a `.graph` file. Each hub is a floor mark, extra answers on an existing conversation, or a creature's Speak conversation.
+2. From `game/`, run `cargo test`. It proves every node, answer, and ending is reachable, that no state is a dead end, and that the original seed-42 walkthrough still takes 546 turns.
+3. Look at the result: `cargo run -p strata-cli -- --census` counts the graph, `--graph` prints it for Graphviz, `--matrix 42 7 1234` plays every profile on each seed, and `--world --seed N` lists what a seed decided.
+4. Rebuild the browser copy with `sh build-wasm.sh` and commit `game/web/strata.wasm` with the change.
+
+Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`, never from the game's own dice, or old seeds stop meaning the same world.
+
 ### Update shared design or chrome
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
