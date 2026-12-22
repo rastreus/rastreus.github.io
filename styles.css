@@ -332,37 +332,46 @@ h1:focus-visible {
     background: Highlight;
   }
 }
-/* Phones: closer links hold the header to one row; the narrowest stack it. */
-@media (max-width: 440px) {
-  .site-header-inner { gap: 0.5rem; }
-  .site-nav { --nav-pad: 0.375rem; }
-}
-@media (max-width: 384px) {
-  .site-header-inner {
-    flex-wrap: wrap;
-    gap: 0.375rem 0.75rem;
-    padding-block: 0.75rem 0.625rem;
-  }
+/* Phones: the four links leave the header for the bottom edge, under the thumb and
+   always there. The header is one row at every width. */
+:root { --nav-bar: 0px; }
+@media (max-width: 560px) {
+  :root { --nav-bar: 3.3125rem; } /* the links and their hairline */
+  html { scroll-padding-bottom: calc(var(--nav-bar) + 0.5rem); }
+  body { padding-bottom: calc(var(--nav-bar) + env(safe-area-inset-bottom, 0px)); }
   .site-nav {
-    --nav-pad: 0.625rem;
-    justify-content: flex-start;
-    margin-inline-start: calc(-1 * var(--nav-pad));
-    margin-inline-end: 0;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 5;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0;
+    padding-inline: 0.5rem;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
   }
+  .site-header .site-nav a {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 3.25rem;
+    border-radius: 2px;
+  }
+  .site-nav a:focus-visible { outline-offset: -4px; }
+  .site-header .site-nav a[aria-current="page"]::after { inset-block-end: 0.8125rem; }
 }
 
 /* ---------- Home Hero Landing ---------- */
 /* --chrome-h is the header plus the hairlines, so header + hero fill exactly
-   one viewport in each header layout (compact, touch, wrapped). */
+   one viewport (above the nav bar, on phones). */
 :root { --chrome-h: 4.25rem; }
 @media (pointer: coarse) { :root { --chrome-h: 4.625rem; } }
-@media (max-width: 384px) { :root { --chrome-h: 6.5rem; } }
-@media (max-width: 384px) and (pointer: coarse) { :root { --chrome-h: 7.375rem; } }
 .hero {
   border-bottom: 1px solid var(--line);
 }
 .hero-inner {
-  min-height: calc(100svh - var(--chrome-h));
+  min-height: calc(100svh - var(--chrome-h) - var(--nav-bar) - env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -406,6 +415,10 @@ h1:focus-visible {
     min-height: 18rem;
     contain-intrinsic-size: auto none auto 480px;
   }
+}
+/* The shortest phones: the plate gives way so the hero still ends at the nav bar */
+@media (max-width: 560px) and (max-height: 620px) {
+  .dither-plate { flex-basis: 9rem; min-height: 9rem; }
 }
 @media (forced-colors: active) {
   .dither-plate { border-color: CanvasText; }
@@ -1154,6 +1167,7 @@ footer details a { color: var(--ink-soft); }
   /* Theme change: page, surfaces, and text move together */
   body,
   .site-header,
+  .site-nav,
   .hero,
   .rule,
   .links,

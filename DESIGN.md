@@ -154,8 +154,9 @@ a startup landing page, it does not belong here.
 - **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
   frame, top-left, beside the italic serif wordmark "rastreus"; nav right:
   **Writings · Links · Gallery · About**. The current page takes a quiet terracotta
-  underline (`aria-current="page"`). Up to 440px the links sit closer so the header
-  holds one row; up to 384px it stacks in two.
+  underline (`aria-current="page"`). Up to 560px the
+  links leave the header for a hairline-topped bar along the bottom edge, in reach of
+  a thumb and always there; the hero still fills exactly what is left above it.
 - **Hero dither plate** — a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
   the wave peaks. It animates at a calm ~600ms frame interval — a breathing
