@@ -508,9 +508,9 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = colors.ink;
-    ctx.font = 'italic 600 32px Georgia, serif';
+    ctx.font = 'italic 600 32px "Cormorant Garamond", Georgia, serif';
     ctx.fillText('Strata', VIEW_W / 2, 190);
-    ctx.font = '600 11px sans-serif';
+    ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
     ctx.fillText('THE SLEEPING MOLA  ·  64 CREATURES  ·  RUST / WASM', VIEW_W / 2, 212);
   }
@@ -572,7 +572,7 @@
     ctx.fillStyle = colors.line;
     ctx.fillRect(0, 23, VIEW_W, 1);
     ctx.textAlign = 'left';
-    ctx.font = '600 11px sans-serif';
+    ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     ctx.fillText(map.name.toUpperCase(), 10, 16);
     ctx.textAlign = 'right';
@@ -592,7 +592,7 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(10, VIEW_H - 34, VIEW_W - 20, 26);
       ctx.textAlign = 'center';
-      ctx.font = '500 11px sans-serif';
+      ctx.font = '500 11px "Manrope", sans-serif';
       ctx.fillStyle = colors.ink;
       ctx.fillText(view.toast.slice(0, 64), VIEW_W / 2, VIEW_H - 17);
     }
@@ -629,11 +629,11 @@
     }
 
     ctx.textAlign = 'left';
-    ctx.font = 'italic 600 15px Georgia, serif';
+    ctx.font = 'italic 600 15px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.accent;
     ctx.fillText(d.speaker, tx, by + 22);
 
-    ctx.font = '400 12px sans-serif';
+    ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     var lines = wrapText(d.text, bx + bw - tx - 16);
     for (var i = 0; i < Math.min(lines.length, 4); i++) {
@@ -641,7 +641,7 @@
     }
 
     ctx.textAlign = 'right';
-    ctx.font = '600 10px sans-serif';
+    ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkFaint;
     if (d.choices && d.choices.length > 0) {
       ctx.fillText('CHOOSE BELOW', bx + bw - 12, by + bh - 10);
@@ -687,10 +687,10 @@
 
     // Enemy info (left)
     ctx.textAlign = 'left';
-    ctx.font = 'italic 600 18px Georgia, serif';
+    ctx.font = 'italic 600 18px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
     ctx.fillText(b.enemy_name, 16, 40);
-    ctx.font = '600 10px sans-serif';
+    ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
     ctx.fillText(b.temperament.toUpperCase() + '  ·  LV ' + b.enemy_level, 16, 56);
 
@@ -703,14 +703,14 @@
     drawBar(16, 114, 140, 10, b.trust / b.trust_needed, colors.accent);
 
     if (b.preferred_acts && b.preferred_acts.length > 0) {
-      ctx.font = '500 10px sans-serif';
+      ctx.font = '500 10px "Manrope", sans-serif';
       ctx.fillStyle = colors.inkFaint;
       ctx.fillText('Likes: ' + b.preferred_acts.join(', '), 16, 140);
     }
 
     // Hero + Lead companion (right)
     ctx.textAlign = 'right';
-    ctx.font = '600 10px sans-serif';
+    ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     ctx.fillText('YOU  LV ' + view.level, VIEW_W - 16, 38);
     ctx.fillStyle = colors.inkSoft;
@@ -729,7 +729,7 @@
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(lspr, VIEW_W - 66, 114, 48, 48);
       }
-      ctx.font = '500 10px sans-serif';
+      ctx.font = '500 10px "Manrope", sans-serif';
       ctx.fillStyle = colors.inkSoft;
       ctx.fillText(lead.name, VIEW_W - 76, 134);
       ctx.fillStyle = colors.inkFaint;
@@ -744,7 +744,7 @@
     ctx.strokeRect(14, 186, VIEW_W - 28, 118);
 
     ctx.textAlign = 'left';
-    ctx.font = '400 12px sans-serif';
+    ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     var y = 210;
     for (var i = 0; i < b.log.length; i++) {
@@ -787,18 +787,18 @@
     }
 
     ctx.textAlign = 'center';
-    ctx.font = 'italic 600 28px Georgia, serif';
+    ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
     ctx.fillText('The strata are awake.', VIEW_W / 2, 178);
 
-    ctx.font = '600 11px sans-serif';
+    ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.accent;
     ctx.fillText(
       'BEATS ' + view.beats_visited + '/12  ·  LV ' + view.level + '  ·  TURNS ' + view.turn,
       VIEW_W / 2, 208
     );
 
-    ctx.font = '400 12px sans-serif';
+    ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
     ctx.fillText(
       'Met ' + view.seen_count + '/64  ·  Befriended ' + view.battles_won_befriend +
@@ -810,7 +810,7 @@
       '  ·  Chimes: ' + view.chimes.length + '/4',
       VIEW_W / 2, 256
     );
-    ctx.font = 'italic 14px Georgia, serif';
+    ctx.font = 'italic 14px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
     ctx.fillText('Thank you for listening to the quiet.', VIEW_W / 2, 288);
   }
@@ -847,7 +847,7 @@
     if (actionsEl) {
       actionsEl.innerHTML = '';
       if (view.mode === 'title') {
-        actionsEl.appendChild(makeBtn('New Journey', function () { dispatch({ NewGame: null }); }, { accent: true }));
+        actionsEl.appendChild(makeBtn('New Journey', function () { dispatch('NewGame'); }, { accent: true }));
         if (hasSavedGame) {
           actionsEl.appendChild(makeBtn('Continue', function () { loadSavedGame(); }));
         }
@@ -908,7 +908,7 @@
         actionsEl.appendChild(makeBtn('Close', function () { dispatch('Cancel'); }, { accent: true }));
       } else if (view.mode === 'victory') {
         actionsEl.appendChild(makeBtn('Keep Exploring', function () { dispatch('ContinueAfterVictory'); }, { accent: true }));
-        actionsEl.appendChild(makeBtn('New Journey', function () { dispatch({ NewGame: null }); }));
+        actionsEl.appendChild(makeBtn('New Journey', function () { dispatch('NewGame'); }));
       }
     }
 
@@ -1106,7 +1106,7 @@
 
   if (stageEl) {
     stageEl.addEventListener('click', function () {
-      if (view && view.mode === 'title') dispatch({ NewGame: null });
+      if (view && view.mode === 'title') dispatch('NewGame');
     });
   }
 

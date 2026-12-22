@@ -47,7 +47,7 @@
           return this.view();
         },
         step: function (cmd) {
-          var payload = typeof cmd === 'string' ? cmd : JSON.stringify(cmd);
+          var payload = JSON.stringify(cmd);
           var buf = writeString(ex, mem, payload);
           var rc = ex.game_step(buf.ptr, buf.len);
           ex.wasm_dealloc(buf.ptr, buf.len);
