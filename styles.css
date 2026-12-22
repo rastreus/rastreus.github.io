@@ -823,6 +823,36 @@ h1:focus-visible {
   pointer-events: none;
 }
 .is-panning .lightbox-plate { cursor: grabbing; }
+.lightbox-note {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0.625rem clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+.lightbox-note[hidden] { display: none; }
+.lightbox-meta {
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.lightbox-desc {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
 .lightbox-bar {
   display: flex;
   flex-wrap: wrap;
@@ -869,6 +899,9 @@ h1:focus-visible {
   background-color: var(--bg-soft);
 }
 .lightbox-controls button:focus-visible { outline-offset: -2px; }
+.lightbox-controls button[aria-expanded="true"] {
+  color: var(--accent);
+}
 .lightbox-controls button[aria-disabled="true"] {
   color: var(--ink-faint);
   background: transparent;
@@ -876,31 +909,40 @@ h1:focus-visible {
   cursor: default;
 }
 .pixel-glyph { display: block; }
-.lightbox-zoom {
+.lightbox-controls button.lightbox-zoom {
+  width: auto;
   min-width: 2.75rem;
-  text-align: center;
+  padding-inline: 0.375rem;
+  font-family: var(--sans);
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
+  white-space: nowrap;
 }
-/* Phones: two rows, always the same height, laid out for a thumb. Previous and
-   next sit in the bottom corners, zoom between them, close above. */
+/* Phones: two rows, laid out for a thumb. Name, note, and close on top;
+   previous and next in the bottom corners, zoom between them. */
 @media (max-width: 560px) {
   .lightbox-bar {
-    display: grid;
-    grid-template-columns: 2.75rem 1fr auto auto auto 1fr 2.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0;
-    padding-inline: 0.75rem;
+    padding-inline: 0.5rem;
+  }
+  .lightbox-bar::after {
+    content: "";
+    flex-basis: 100%;
+    order: 4;
   }
   .lightbox-controls { display: contents; }
-  .lightbox-name { grid-area: 1 / 1 / 2 / 7; padding-inline-start: 0.5rem; }
-  .lightbox-controls [data-act="close"] { grid-area: 1 / 7; }
-  .lightbox-controls [data-act="prev"] { grid-area: 2 / 1; }
-  .lightbox-controls [data-act="out"] { grid-area: 2 / 3; }
-  .lightbox-zoom { grid-area: 2 / 4; }
-  .lightbox-controls [data-act="in"] { grid-area: 2 / 5; }
-  .lightbox-controls [data-act="next"] { grid-area: 2 / 7; }
+  .lightbox-name { order: 1; flex: 1 1 0; min-width: 0; padding-inline: 0.5rem 0.25rem; font-size: 1.25rem; }
+  .lightbox-controls [data-act="note"] { order: 2; flex: 0 0 2.75rem; }
+  .lightbox-controls [data-act="close"] { order: 3; flex: 0 0 2.75rem; }
+  .lightbox-controls [data-act="prev"] { order: 5; margin-inline-end: auto; }
+  .lightbox-controls [data-act="out"] { order: 6; }
+  .lightbox-controls .lightbox-zoom { order: 7; }
+  .lightbox-controls [data-act="in"] { order: 8; }
+  .lightbox-controls [data-act="next"] { order: 9; margin-inline-start: auto; }
 }
 
 /* ---------- Footer ---------- */

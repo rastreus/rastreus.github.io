@@ -11,6 +11,9 @@
   var art = document.getElementById('lightbox-art');
   var nameEl = document.getElementById('lightbox-name');
   var zoomEl = document.getElementById('lightbox-zoom');
+  var noteEl = document.getElementById('lightbox-note');
+  var metaEl = document.getElementById('lightbox-meta');
+  var descEl = document.getElementById('lightbox-desc');
   var ctx = art.getContext('2d');
   var SIDE = 128;
   var ZOOMS = [1, 2, 3, 4, 6]; // multiples of the size that fits the stage
@@ -54,7 +57,19 @@
     stage.classList.toggle('is-zoomed', level > 0);
     stage.classList.toggle('is-set', level < 0);
     set.setAttribute('data-view', level === KIN ? 'kin' : 'board');
-    zoomEl.textContent = level === KIN ? '1/64×' : level < 0 ? '1/8×' : ZOOMS[level] + '×';
+    set.setAttribute('aria-label', level === KIN
+      ? 'Mola Strata, drawn with all sixty-four pieces — one piece to each pixel'
+      : 'All sixty-four pieces, eight by eight');
+    var scaleText = level === KIN ? '1/64×' : level < 0 ? '1/8×' : ZOOMS[level] + '×';
+    var nextLabel = level > 0
+      ? 'Scale ' + scaleText + ', fit piece to screen'
+      : level === 0
+        ? 'Scale 1×, step back to all sixty-four'
+        : level === BOARD
+          ? 'Scale 1/8×, step back to Mola Strata'
+          : 'Scale 1/64×, open highlighted piece';
+    zoomEl.textContent = scaleText;
+    zoomEl.setAttribute('aria-label', nextLabel);
     label();
     button('out').setAttribute('aria-disabled', String(level === KIN));
     button('prev').setAttribute('aria-disabled', String(level === KIN));
@@ -90,12 +105,36 @@
   function name(index) {
     return links[index].parentNode.querySelector('.piece-name').textContent;
   }
+  function noteText(index) {
+    var alt = links[index].querySelector('img').alt || '';
+    var colon = alt.indexOf(': ');
+    var body = colon >= 0 ? alt.slice(colon + 2) : alt;
+    return body ? body.charAt(0).toUpperCase() + body.slice(1) : '';
+  }
+  function inkPercent(ink) {
+    var sum = 0;
+    for (var i = 0; i < ink.length; i++) sum += ink[i];
+    return Math.round((sum / ink.length) * 100) + '% ink';
+  }
+  function updateNote() {
+    var num = String(current + 1).padStart(2, '0');
+    if (level === BOARD) {
+      metaEl.textContent = links.length + ' pieces · 8 × 8';
+    } else if (level === KIN) {
+      metaEl.textContent = num + ' / ' + links.length + ' · x ⊕ y';
+    } else {
+      var ink = loaded[links[current].href];
+      metaEl.textContent = num + ' / ' + links.length + (ink ? ' · ' + inkPercent(ink) : '');
+    }
+    descEl.textContent = noteText(current);
+  }
   function label() { // the name, and in the set, the mark on the piece it names
     if (nameEl.textContent !== name(current)) nameEl.textContent = name(current);
     mark.hidden = level !== BOARD;
     mark.style.width = mark.style.height = 100 / ACROSS + '%';
     mark.style.left = (current % ACROSS) * (100 / ACROSS) + '%';
     mark.style.top = Math.floor(current / ACROSS) * (100 / ACROSS) + '%';
+    updateNote();
   }
 
   // A piece on fewer pixels: each takes the ink of the area it stands for
@@ -179,6 +218,8 @@
       drawn = key;
       set.width = set.height = n * KIN_SIDE;
       var pen = set.getContext('2d');
+      pen.fillStyle = '#fff';
+      pen.fillRect(0, 0, set.width, set.height);
       load(0, function (mola) {
         links.forEach(function (link, i) {
           load(i, function (ink) {
@@ -361,6 +402,7 @@
     layout();
     load(current, function (ink, img) {
       if (links[current] !== link) return;
+      if (ink) updateNote();
       if (ink && whole) mix(ink, ink, 1, 0); // coming forward from the set
       else if (ink) dissolve(shown, ink, side || 0, 0, 1);
       else ctx.drawImage(img, 0, 0, SIDE, SIDE);
@@ -454,6 +496,18 @@
     else show(current + d, d);
   }
   var actions = {
+    note: function () {
+      noteEl.hidden = !noteEl.hidden;
+      button('note').setAttribute('aria-expanded', String(!noteEl.hidden));
+      updateNote();
+      layout();
+    },
+    scale: function () {
+      if (level > 0) zoomTo(0);
+      else if (level === 0) zoomTo(BOARD);
+      else if (level === BOARD) zoomTo(KIN);
+      else zoomTo(0);
+    },
     prev: function () { step(-1); },
     next: function () { step(1); },
     out: function () { zoomTo(level - 1); },
@@ -481,6 +535,16 @@
       actions.out();
     } else if (e.key === '0') {
       zoomTo(0);
+    } else if (e.key === 'i' || e.key === 'I') {
+      actions.note();
+    } else if (e.key === 'b' || e.key === 'B') {
+      zoomTo(level === BOARD ? 0 : BOARD);
+    } else if (e.key === 'Home') {
+      if (level >= 0) show(0, -1);
+      else choose(0);
+    } else if (e.key === 'End') {
+      if (level >= 0) show(links.length - 1, 1);
+      else choose(links.length - 1);
     } else {
       return;
     }

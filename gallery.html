@@ -578,9 +578,16 @@
       <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0" autofocus>
         <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All sixty-four pieces, eight by eight" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
       </div>
+      <div class="lightbox-note" id="lightbox-note" hidden>
+        <span class="lightbox-meta" id="lightbox-meta"></span>
+        <p class="lightbox-desc" id="lightbox-desc"></p>
+      </div>
       <div class="lightbox-bar">
         <p class="lightbox-name" id="lightbox-name" aria-live="polite"></p>
         <div class="lightbox-controls">
+          <button type="button" data-act="note" aria-label="Specimen note" aria-expanded="false" aria-controls="lightbox-note">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 1h1v1h-1zM3 3h1v3h-1z" /></svg>
+          </button>
           <button type="button" data-act="prev" aria-label="Previous piece">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1zM4 5h1v1h-1z" /></svg>
           </button>
@@ -590,7 +597,7 @@
           <button type="button" data-act="out" aria-label="Zoom out">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5z" /></svg>
           </button>
-          <output class="lightbox-zoom" id="lightbox-zoom" aria-label="Zoom">1×</output>
+          <button type="button" class="lightbox-zoom" id="lightbox-zoom" data-act="scale" aria-label="Scale 1×, step back to all sixty-four">1×</button>
           <button type="button" data-act="in" aria-label="Zoom in">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5zM3 1h1v5h-1z" /></svg>
           </button>
@@ -599,7 +606,7 @@
           </button>
         </div>
       </div>
-      <p id="lightbox-keys" hidden>Plus and minus zoom, zero fits the piece to the screen. Arrow keys move around a zoomed piece, or go to the previous and next piece. Zoom out past the whole piece to see all sixty-four at once; there the arrow keys choose one and Enter opens it. Zoom out once more and the sixty-four become Mola Strata. Escape closes.</p>
+      <p id="lightbox-keys" hidden>Plus and minus zoom, zero fits the piece to the screen, i toggles the specimen note, b opens all sixty-four. Arrow keys move around a zoomed piece, or step between pieces; Home and End jump to the first and last. Zoom out past the whole piece to see all sixty-four at once; there the arrow keys choose one and Enter opens it. Zoom out once more and the sixty-four become Mola Strata. Escape closes.</p>
     </dialog>
 
     <script src="theme.js" defer></script>
