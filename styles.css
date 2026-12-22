@@ -920,10 +920,23 @@ footer {
    rows, label left and control right. */
 .roundel-feature {
   grid-column: 1;
+  margin: 0;
+}
+.roundel-link {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  margin: 0;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 2px;
+}
+.roundel-link:hover .roundel-frame,
+.roundel-link:focus-visible .roundel-frame {
+  border-color: var(--ink-faint);
+}
+.roundel-link:hover .roundel-name,
+.roundel-link:focus-visible .roundel-name {
+  color: var(--ink);
 }
 .roundel-frame {
   display: block;
