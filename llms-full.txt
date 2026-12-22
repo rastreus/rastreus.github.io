@@ -72,6 +72,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Vortex Bismuth — https://rastreus.com/creature-vortex-bismuth.svg
 - Libra Zircon — https://rastreus.com/creature-libra-zircon.svg
 - Umbra Graphite — https://rastreus.com/creature-umbra-graphite.svg
+- Portitor Lignite — https://rastreus.com/creature-portitor-lignite.svg
+- Textrix Chrysotile — https://rastreus.com/creature-textrix-chrysotile.svg
+- Limen Travertine — https://rastreus.com/creature-limen-travertine.svg
+- Vigil Dolerite — https://rastreus.com/creature-vigil-dolerite.svg
+- Excubitor Porphyry — https://rastreus.com/creature-excubitor-porphyry.svg
+- Cervus Fulgurite — https://rastreus.com/creature-cervus-fulgurite.svg
+- Baiulus Dunite — https://rastreus.com/creature-baiulus-dunite.svg
+- Claviger Hematite — https://rastreus.com/creature-claviger-hematite.svg
 
 ## About (`https://rastreus.com/about.html`)
 

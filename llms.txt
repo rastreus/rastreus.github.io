@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and forty-six more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and fifty-four more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -86,6 +86,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Vortex Bismuth](https://rastreus.com/creature-vortex-bismuth.svg): 128×128; a square stair turning down inside itself, two small eyes at the bottom
 - [Libra Zircon](https://rastreus.com/creature-libra-zircon.svg): 128×128; a circle and a square balanced on one beam, each with an eye on the other
 - [Umbra Graphite](https://rastreus.com/creature-umbra-graphite.svg): 128×128; a small plain cube, and its shadow bending over to look at it
+- [Portitor Lignite](https://rastreus.com/creature-portitor-lignite.svg): 128×128; a one-eyed ferryman poling three small passengers across, an eye in the grain of the boat
+- [Textrix Chrysotile](https://rastreus.com/creature-textrix-chrysotile.svg): 128×128; a weaver who is her own loom, her eyes shut and the eyes in her cloth open
+- [Limen Travertine](https://rastreus.com/creature-limen-travertine.svg): 128×128; a seated colossus with a doorway for a chest, something awake in the dark inside
+- [Vigil Dolerite](https://rastreus.com/creature-vigil-dolerite.svg): 128×128; a watcher folded up on a stone post, long arms let down the sides, three eyes on three horizons
+- [Excubitor Porphyry](https://rastreus.com/creature-excubitor-porphyry.svg): 128×128; a horned guardian beast with a small door ajar in its side, a stair going up inside
+- [Cervus Fulgurite](https://rastreus.com/creature-cervus-fulgurite.svg): 128×128; a stag with antlers of forked lightning glass, a flame at every tip
+- [Baiulus Dunite](https://rastreus.com/creature-baiulus-dunite.svg): 128×128; a bent giant carrying a hill by a strap across its brow, a village on the hill
+- [Claviger Hematite](https://rastreus.com/creature-claviger-hematite.svg): 128×128; a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised
 
 ## Writings
 
