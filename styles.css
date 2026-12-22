@@ -628,6 +628,29 @@ h1:focus-visible {
   .about-lines p { font-size: 1.125rem; }
 }
 
+/* The title's own row: the whole set, one press away */
+.page-head:has(.all-pieces) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.all-pieces {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-end: -0.6875rem; /* the glyph, not its target, meets the edge */
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.all-pieces[hidden] { display: none; }
+.all-pieces:hover, .all-pieces:focus-visible { color: var(--accent); }
+
 /* ---------- Gallery ----------
    The pieces are 64 or 128 source pixels square. --art-step is the smallest
    CSS size at which 128 of them land on whole device pixels; the art takes the
@@ -720,18 +743,29 @@ html:has(.lightbox[open]) { overflow: hidden; }
   touch-action: none; /* gallery.js reads the swipes and the pinch */
 }
 .lightbox-stage.is-zoomed { touch-action: pan-x pan-y; }
+.lightbox-stage:not(.is-zoomed) { overflow: hidden; }
 .lightbox-stage::-webkit-scrollbar { display: none; }
 .lightbox-stage:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .lightbox-plate {
+  position: relative;
+  transform-origin: 0 0;
   flex: none;
   align-self: flex-start; /* gallery.js centres it on whole device pixels */
   border-radius: 2px;
   cursor: zoom-in;
 }
 .is-zoomed .lightbox-plate { cursor: grab; }
+/* Stepped back: the whole set as one plate, the piece you came from marked */
+.is-set .lightbox-plate { cursor: pointer; }
+.lightbox-art[hidden], .lightbox-mark[hidden] { display: none; }
+.lightbox-mark {
+  position: absolute;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
 .is-panning .lightbox-plate { cursor: grabbing; }
 .lightbox-bar {
   display: flex;
@@ -783,7 +817,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 }
 .pixel-glyph { display: block; }
 .lightbox-zoom {
-  min-width: 1.75rem;
+  min-width: 2.75rem;
   text-align: center;
   font-size: 0.8125rem;
   font-weight: 600;

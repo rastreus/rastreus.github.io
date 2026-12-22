@@ -220,7 +220,12 @@ a startup landing page, it does not belong here.
   back; pulling down dissolves the piece to paper and closes; two fingers zoom. On
   phones the bar is two rows: the name and close, then previous and next in the
   bottom corners with zoom between them. An open piece has an address
-  (`gallery.html#nautilus-cairn`), and Back closes it. Keys: `+` `-` `0` and
+  (`gallery.html#nautilus-cairn`), and Back closes it.
+- **The board** — sixty-four pieces are eight rows of eight. Zooming out past `1×`
+  steps back to the whole set as one plate, `1/8×`, with a terracotta frame on the
+  piece you came from; moving over it says each name, choosing one brings it forward.
+  The glyph beside the page title (sixteen dots on a 7×7 grid) opens it directly.
+  A cell is always the piece at 1, ½, or ¼ of its pixels, never in between. Keys: `+` `-` `0` and
   the arrows. It fades in over 180ms only when motion is allowed.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced

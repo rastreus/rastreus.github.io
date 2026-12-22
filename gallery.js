@@ -15,7 +15,13 @@
   var SIDE = 128;
   var ZOOMS = [1, 2, 3, 4, 6]; // multiples of the size that fits the stage
   var DETAIL = 2; // where a click lands: 3×
+  var BOARD = -1; // one step back from 1×: the whole set, eight by eight
+  var ACROSS = 8;
+  var set = document.getElementById('lightbox-set');
+  var mark = document.getElementById('lightbox-mark');
+  var plate = art.parentNode;
   var current = 0;
+  var last = links[0]; // where focus goes on closing
   var level = 0;
 
   function button(act) {
@@ -29,27 +35,34 @@
     var pad = 2 * parseFloat(getComputedStyle(stage).paddingLeft) + 2; // + hairlines
     var roomX = stage.clientWidth - pad;
     var roomY = stage.clientHeight - pad;
+    var room = Math.min(roomX, roomY) * dpr;
     // Device pixels per source pixel
-    var fit = Math.max(1, Math.floor((Math.min(roomX, roomY) * dpr) / SIDE));
-    var size = (fit * ZOOMS[level] * SIDE) / dpr;
+    var fit = Math.max(1, Math.floor(room / SIDE));
+    var size = level < 0 ? drawSet(room) / dpr : (fit * ZOOMS[level] * SIDE) / dpr;
+    var face = level < 0 ? set : art;
+    art.hidden = level < 0;
+    set.hidden = level >= 0;
     // Centred by hand: auto margins can land between device pixels and blur an edge
     var centre = function (room) {
       return Math.max(0, Math.floor(((room - size) / 2) * dpr) / dpr) + 'px';
     };
-    art.style.width = size + 'px';
-    art.style.height = size + 'px';
-    art.parentNode.style.marginLeft = centre(roomX);
-    art.parentNode.style.marginTop = centre(roomY);
+    face.style.width = size + 'px';
+    face.style.height = size + 'px';
+    plate.style.marginLeft = centre(roomX);
+    plate.style.marginTop = centre(roomY);
     stage.classList.toggle('is-zoomed', level > 0);
-    zoomEl.textContent = ZOOMS[level] + '×';
-    button('out').setAttribute('aria-disabled', String(level === 0));
+    stage.classList.toggle('is-set', level < 0);
+    zoomEl.textContent = level < 0 ? '1/8×' : ZOOMS[level] + '×';
+    label();
+    button('out').setAttribute('aria-disabled', String(level === BOARD));
     button('in').setAttribute('aria-disabled', String(level === ZOOMS.length - 1));
   }
 
   // Zoom while keeping the point under (x, y) where it is; default, the centre.
   function zoomTo(next, x, y) {
-    next = Math.max(0, Math.min(ZOOMS.length - 1, next));
+    next = Math.max(BOARD, Math.min(ZOOMS.length - 1, next));
     if (next === level) return;
+    if (next < 0 || level < 0) return cross(next, x, y);
     var s = stage.getBoundingClientRect();
     if (x === undefined) {
       x = s.left + s.width / 2;
@@ -63,6 +76,114 @@
     a = art.getBoundingClientRect();
     stage.scrollLeft += a.left + u * a.width - x;
     stage.scrollTop += a.top + v * a.height - y;
+  }
+
+  /* ---------- The set ----------
+     Sixty-four pieces make eight rows of eight. Step back from any one of them and
+     it takes its place in the board; choose another and it comes forward. */
+  var drawn = '';
+
+  function name(index) {
+    return links[index].parentNode.querySelector('.piece-name').textContent;
+  }
+  function label() { // the name, and in the set, the mark on the piece it names
+    if (nameEl.textContent !== name(current)) nameEl.textContent = name(current);
+    mark.hidden = level !== BOARD;
+    mark.style.width = mark.style.height = 100 / ACROSS + '%';
+    mark.style.left = (current % ACROSS) * (100 / ACROSS) + '%';
+    mark.style.top = Math.floor(current / ACROSS) * (100 / ACROSS) + '%';
+  }
+
+  // A piece on fewer pixels: each takes the ink of the area it stands for
+  function reduce(ink, n) {
+    var k = SIDE / n;
+    var out = new Uint8Array(n * n);
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        var sum = 0;
+        for (var j = 0; j < k; j++) for (var i = 0; i < k; i++) sum += ink[(y * k + j) * SIDE + x * k + i];
+        out[y * n + x] = sum > (k * k) / 2 || (k === 1 && sum) ? 1 : 0;
+      }
+    }
+    return out;
+  }
+  function stamp(ctx, ink, n) { // an n × n tile, ready to put down
+    var tile = ctx.createImageData(n, n);
+    for (var i = 0; i < ink.length; i++) {
+      tile.data[i * 4] = tile.data[i * 4 + 1] = tile.data[i * 4 + 2] = ink[i] ? 0 : 255;
+      tile.data[i * 4 + 3] = 255;
+    }
+    return tile;
+  }
+
+  // Draws the board to fit and returns its size, both in device pixels. A cell is
+  // the piece at a whole multiple, or on screens too small for that, its half or
+  // quarter, so the pixels stay even.
+  function drawSet(room) {
+    var cell = Math.floor(room / ACROSS / SIDE) * SIDE || (room >= ACROSS * 64 ? 64 : 32);
+    var n = Math.min(cell, SIDE);
+    var key = 'board' + n;
+    if (drawn !== key) {
+      drawn = key;
+      set.width = set.height = n * ACROSS;
+      var pen = set.getContext('2d');
+      pen.fillStyle = '#fff';
+      pen.fillRect(0, 0, set.width, set.height);
+      links.forEach(function (link, i) {
+        load(i, function (ink, img) {
+          if (drawn !== key) return;
+          var x = (i % ACROSS) * n;
+          var y = Math.floor(i / ACROSS) * n;
+          if (ink) pen.putImageData(stamp(pen, reduce(ink, n), n), x, y);
+          else pen.drawImage(img, x, y, n, n);
+        });
+      });
+    }
+    return cell * ACROSS;
+  }
+
+  function cellAt(x, y) { // which piece of the board is under a point; -1, none
+    var r = set.getBoundingClientRect();
+    var col = Math.floor(((x - r.left) / r.width) * ACROSS);
+    var row = Math.floor(((y - r.top) / r.height) * ACROSS);
+    return col < 0 || row < 0 || col >= ACROSS || row >= ACROSS ? -1 : row * ACROSS + col;
+  }
+  function cellRect(index) {
+    var r = set.getBoundingClientRect();
+    var w = r.width / ACROSS;
+    return { left: r.left + (index % ACROSS) * w, top: r.top + Math.floor(index / ACROSS) * w, width: w };
+  }
+  function choose(index) {
+    current = index;
+    label();
+  }
+
+  // Between the set and one piece: the piece keeps its place while the scale changes
+  function cross(next, x, y) {
+    var from;
+    if (level < 0) {
+      if (x !== undefined && cellAt(x, y) >= 0) choose(cellAt(x, y));
+      from = cellRect(current);
+      show(current, 0, true);
+      travel(from, art.getBoundingClientRect());
+    } else {
+      from = art.getBoundingClientRect();
+      level = next;
+      layout();
+      address();
+      travel(from, cellRect(current));
+    }
+  }
+  function travel(from, to) { // `to`, a part of the plate, starts out where `from` was
+    if (still.matches || !plate.animate) return;
+    var p = plate.getBoundingClientRect();
+    var k = from.width / to.width;
+    var dx = from.left - p.left - k * (to.left - p.left);
+    var dy = from.top - p.top - k * (to.top - p.top);
+    plate.animate([
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + k + ')' },
+      { transform: 'none' }
+    ], { duration: 360, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
   }
 
   /* ---------- Ink ----------
@@ -147,17 +268,18 @@
   }
 
   /* ---------- Pieces ---------- */
-  function show(index, side) {
+  function show(index, side, whole) {
     current = (index + links.length) % links.length;
     level = 0;
     var link = links[current];
+    last = link;
     address();
-    nameEl.textContent = link.parentNode.querySelector('.piece-name').textContent;
     art.setAttribute('aria-label', link.querySelector('img').alt);
     layout();
     load(current, function (ink, img) {
       if (links[current] !== link) return;
-      if (ink) dissolve(shown, ink, side || 0, 0, 1);
+      if (ink && whole) mix(ink, ink, 1, 0); // coming forward from the set
+      else if (ink) dissolve(shown, ink, side || 0, 0, 1);
       else ctx.drawImage(img, 0, 0, SIDE, SIDE);
       // The neighbours are fetched now, so the next step never waits
       [1, -1].forEach(function (d) { load(current + d, function () {}); });
@@ -167,27 +289,39 @@
   function open(index) {
     box.showModal();
     cancelAnimationFrame(frame);
-    mix(paper, paper, 1, 0); // each visit starts from blank paper
-    show(index);
+    if (index === ALL) {
+      level = BOARD;
+      layout();
+    } else {
+      mix(paper, paper, 1, 0); // each visit starts from blank paper
+      show(index);
+    }
     stage.focus();
+  }
+  function visit(index) { // opened from the page, so Back should return to it
+    history.scrollRestoration = 'manual'; // on closing, the last piece seen decides
+    history.pushState(null, '', '#' + idOf(index));
+    entered = true;
+    open(index);
   }
 
   /* ---------- Address ----------
      An open piece is a place: it has its own address to share, and the Back
      button or gesture closes it instead of leaving the gallery. */
   var entered = false; // whether opening added the history entry that Back removes
+  var ALL = links.length; // the board has an address too
 
   function idOf(index) {
-    return links[index].closest('li').id;
+    return index === ALL ? 'all' : links[index].closest('li').id;
   }
   function address() {
     try {
-      history.replaceState(null, '', '#' + idOf(current));
+      history.replaceState(null, '', '#' + idOf(level < 0 ? ALL : current));
     } catch (e) {} // Safari allows only so many a minute; a held arrow key can pass it
   }
   function fromAddress() {
     var id = decodeURIComponent(location.hash.slice(1));
-    for (var i = 0; i < links.length; i++) if (idOf(i) === id) return i;
+    for (var i = 0; i <= ALL; i++) if (idOf(i) === id) return i;
     return -1;
   }
   window.addEventListener('popstate', function () {
@@ -195,7 +329,9 @@
     if (index >= 0 && !box.open) {
       entered = true;
       open(index);
-    } else if (index >= 0 && index !== current) {
+    } else if (index === ALL) {
+      zoomTo(BOARD);
+    } else if (index >= 0 && (index !== current || level < 0)) {
       show(index);
     } else if (index < 0 && box.open) {
       entered = false;
@@ -208,16 +344,20 @@
     link.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab, download
       e.preventDefault();
-      history.scrollRestoration = 'manual'; // on closing, the last piece seen decides
-      history.pushState(null, '', '#' + idOf(i));
-      entered = true;
-      open(i);
+      visit(i);
     });
+  });
+
+  var all = document.getElementById('all-pieces');
+  all.hidden = false;
+  all.addEventListener('click', function () {
+    last = all;
+    visit(ALL);
   });
 
   // Return to the piece last seen, which may not be the one that was opened.
   box.addEventListener('close', function () {
-    links[current].focus();
+    last.focus();
     if (entered) history.back();
     else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     entered = false;
@@ -225,9 +365,13 @@
     setTimeout(function () { history.scrollRestoration = 'auto'; }, 300);
   });
 
+  function step(d) {
+    if (level < 0) choose((current + d + links.length) % links.length);
+    else show(current + d, d);
+  }
   var actions = {
-    prev: function () { show(current - 1, -1); },
-    next: function () { show(current + 1, 1); },
+    prev: function () { step(-1); },
+    next: function () { step(1); },
     out: function () { zoomTo(level - 1); },
     in: function () { zoomTo(level + 1); },
     close: function () { box.close(); }
@@ -239,12 +383,14 @@
   /* ---------- Keyboard (Esc is the dialog's own) ---------- */
   box.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var step = Math.round(stage.clientHeight / 6);
+    var pan = Math.round(stage.clientHeight / 6);
     var dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
     var dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
     if (dx || dy) {
-      if (level > 0) stage.scrollBy(dx * step, dy * step);
-      else if (dx) show(current + dx, dx);
+      if (level > 0) stage.scrollBy(dx * pan, dy * pan);
+      else if (dx || level < 0) step(dx + dy * ACROSS);
+    } else if (level < 0 && e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
+      zoomTo(0);
     } else if (e.key === '+' || e.key === '=') {
       actions.in();
     } else if (e.key === '-' || e.key === '_') {
@@ -263,11 +409,15 @@
   var dragged = false;
   stage.addEventListener('pointerdown', function (e) {
     dragged = false;
-    if (e.pointerType === 'touch' || e.button !== 0 || level === 0) return;
+    if (e.pointerType === 'touch' || e.button !== 0 || level <= 0) return;
     drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', function (e) {
+    if (level < 0) { // in the set, whatever the pointer or finger is over says its name
+      var over = cellAt(e.clientX, e.clientY);
+      if (over >= 0 && over !== current) choose(over);
+    }
     if (!drag) return;
     var dx = e.clientX - drag.x;
     var dy = e.clientY - drag.y;
@@ -287,10 +437,11 @@
   // On the piece: into the detail, or back out. Beside it: close.
   stage.addEventListener('click', function (e) {
     if (dragged) return;
-    var a = art.getBoundingClientRect();
+    var a = (level < 0 ? set : art).getBoundingClientRect();
     var inside = e.clientX >= a.left && e.clientX <= a.right &&
       e.clientY >= a.top && e.clientY <= a.bottom;
     if (!inside) box.close();
+    else if (level < 0) zoomTo(0, e.clientX, e.clientY);
     else zoomTo(level > 0 ? 0 : DETAIL, e.clientX, e.clientY);
   });
 

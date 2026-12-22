@@ -109,6 +109,10 @@
       <div class="wrap-wide page-body">
         <header class="page-head">
           <h1 id="content" tabindex="-1">Gallery</h1>
+          <!-- gallery.js reveals it: without scripts there is no board to open -->
+          <button type="button" class="all-pieces" id="all-pieces" aria-label="All sixty-four at once" aria-haspopup="dialog" hidden>
+            <svg class="pixel-glyph" width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1z" /></svg>
+          </button>
         </header>
 
         <!-- Each piece links to its own SVG, so the page works without scripts.
@@ -570,7 +574,7 @@
 
     <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-name" aria-describedby="lightbox-keys">
       <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0" autofocus>
-        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas></div>
+        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All sixty-four pieces, eight by eight" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
       </div>
       <div class="lightbox-bar">
         <p class="lightbox-name" id="lightbox-name" aria-live="polite"></p>
@@ -593,7 +597,7 @@
           </button>
         </div>
       </div>
-      <p id="lightbox-keys" hidden>Plus and minus zoom, zero fits the piece to the screen. Arrow keys move around a zoomed piece, or go to the previous and next piece. Escape closes.</p>
+      <p id="lightbox-keys" hidden>Plus and minus zoom, zero fits the piece to the screen. Arrow keys move around a zoomed piece, or go to the previous and next piece. Zoom out past the whole piece to see all sixty-four at once; there the arrow keys choose one and Enter opens it. Escape closes.</p>
     </dialog>
 
     <script src="theme.js" defer></script>

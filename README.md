@@ -135,7 +135,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 
 - [ ] All five pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
-- [ ] Gallery lightbox opens, zooms, pans, and closes by keyboard alone, and focus returns to the piece
+- [ ] Gallery lightbox opens, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the piece
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
 - [ ] JSON-LD in `<head>` still matches visible content
