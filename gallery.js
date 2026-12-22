@@ -435,6 +435,12 @@
     address();
     art.setAttribute('aria-label', link.querySelector('img').alt);
     art.setAttribute('data-piece', idOf(current)); // for blink.js
+    try {
+      sessionStorage.setItem('rastreus:visitor', JSON.stringify({
+        id: idOf(current),
+        src: link.getAttribute('href')
+      }));
+    } catch (e) {}
     document.dispatchEvent(new Event('rastreus:piece'));
     layout();
     load(current, function (ink, img) {
