@@ -338,17 +338,20 @@ a startup landing page, it does not belong here.
   swatches (7×7 SVG, crisp edges): sparse stipple for Light, half
   checkerboard for Auto, solid for Dark. Keyboard-complete (arrows, Home,
   End, roving tabindex).
-- **OG card** (`og-image.png`, 1200×630) — game first. "Strata" large in Cormorant on
-  calm paper, "rastreus.com" small in the wordmark's italic, and no other words. To the
-  right, a cross-section: the four chimes' layers, Sky to Deep, in 16px blocks at the
-  home core sample's densities (2, 5, 8, and 13 of 16), thinning to paper before the
-  title and bleeding off the top, right, and bottom edges. Mola Strata sleeps among them
-  in a round medallion, 7px to the pixel, her eye shut with the blink's own lid. One
-  terracotta bar lies in each layer at the right edge, longer with depth: the chimes.
-  Drawn by `og-image.mjs`, which writes the SVG master and the PNG; change the script,
-  never its output. Judge it at 120px wide as well as full size: the title must read and
-  she must be recognisable. Keep the art bleeding and the words clear of it, so it
-  survives rounded-rectangle and squircle crops. The art changes only on the owner's direction.
+- **OG card** (`og-image.png`, 1200×630) — game first, and centred. "Strata" large in
+  Cormorant on calm paper, "rastreus.com" beneath it in the wordmark's italic, set to the
+  same 528px width, and no other words. Behind them, a cross-section: the four chimes'
+  layers, Sky to Deep, in 15px blocks at the home core sample's densities (2, 5, 8, and 13
+  of 16), bleeding off every edge and thinning to paper toward the centre line, the deeper
+  reaching further in. Mola Strata sleeps below the words in a round medallion set into the
+  Deep, 5px to the pixel, her eye shut with the blink's own lid. One terracotta bar lies in
+  each layer at the right edge, longer with depth: the chimes. Both words and the whole
+  medallion stay inside the centre 630×630, which is what square-cropping platforms keep;
+  only the layers and chimes run past it. The block size divides the card and that square
+  alike, so neither cuts a block. Drawn by `og-image.mjs`, which writes the SVG master and
+  the PNG; change the script, never its output. Judge it at 240px and 120px wide, as the
+  centre square, and at 2:1, as well as full size: both words must read and she must be
+  recognisable. The art changes only on the owner's direction.
 - **404** — the same chrome, the entity (a 96px sprite, 64px on 3x screens,
   in a round 96–120px frame), a large serif "404", one line
   ("Nothing here."), one link home.
