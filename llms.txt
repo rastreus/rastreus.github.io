@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and fourteen more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and twenty-two more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -54,6 +54,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Persona Mica](https://rastreus.com/creature-persona-mica.svg): 128×128; a mask split into sheets and slid out of line, one eye shut
 - [Chorus Tufa](https://rastreus.com/creature-chorus-tufa.svg): 128×128; ten open-mouthed pipes on one crust, something looking out of the tallest
 - [Hydra Halite](https://rastreus.com/creature-hydra-halite.svg): 128×128; a salt crystal with five necks, a one-eyed cube on each
+- [Talpa Anthracite](https://rastreus.com/creature-talpa-anthracite.svg): 128×128; a coal mole with shut eyes, a star for a nose, and two great pale hands
+- [Cetus Marl](https://rastreus.com/creature-cetus-marl.svg): 128×128; a whale of bedded seafloor, fossils in its side and sea lilies on its back
+- [Stilla Calcite](https://rastreus.com/creature-stilla-calcite.svg): 128×128; two cave beings, one hanging and one rising, and the drop between them
+- [Oniscus Basalt](https://rastreus.com/creature-oniscus-basalt.svg): 128×128; a giant sea louse with a back of six-sided basalt columns
+- [Catena Opal](https://rastreus.com/creature-catena-opal.svg): 128×128; a one-eyed bell leading a long spiral of opal beads
+- [Sopor Granite](https://rastreus.com/creature-sopor-granite.svg): 128×128; a granite giant curled asleep under a hill, pines along its back
+- [Polypus Agate](https://rastreus.com/creature-polypus-agate.svg): 128×128; eight banded arms curling from one eye, ringed like a cut stone
+- [Fumus Barite](https://rastreus.com/creature-fumus-barite.svg): 128×128; a being of black smoke risen from a sea-floor vent among tube worms
 
 ## Writings
 

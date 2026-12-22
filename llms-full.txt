@@ -40,6 +40,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Persona Mica — https://rastreus.com/creature-persona-mica.svg
 - Chorus Tufa — https://rastreus.com/creature-chorus-tufa.svg
 - Hydra Halite — https://rastreus.com/creature-hydra-halite.svg
+- Talpa Anthracite — https://rastreus.com/creature-talpa-anthracite.svg
+- Cetus Marl — https://rastreus.com/creature-cetus-marl.svg
+- Stilla Calcite — https://rastreus.com/creature-stilla-calcite.svg
+- Oniscus Basalt — https://rastreus.com/creature-oniscus-basalt.svg
+- Catena Opal — https://rastreus.com/creature-catena-opal.svg
+- Sopor Granite — https://rastreus.com/creature-sopor-granite.svg
+- Polypus Agate — https://rastreus.com/creature-polypus-agate.svg
+- Fumus Barite — https://rastreus.com/creature-fumus-barite.svg
 
 ## About (`https://rastreus.com/about.html`)
 
