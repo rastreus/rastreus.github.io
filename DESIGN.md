@@ -123,8 +123,11 @@ a startup landing page, it does not belong here.
 - A wide stage: hero content to `84rem`, reading content narrower. Pages are
   a single column with generous vertical air; sections are separated by
   spacing and hairlines, not boxes.
-- The home page is a landing, not a document: header, the hero (dither plate
-  over the owner's line), footer. Nothing scrolls into a second act.
+- The home page is a landing, not a document: header, the hero (the
+  owner's name, the dither plate, the owner's line), footer. The name sits
+  above the plate, never on it, in the page-title style, so home opens the way
+  the subpages do. From 640px up the plate's height gives way so header + hero
+  fill one viewport. Nothing scrolls into a second act.
 - Subpages repeat one rhythm: page label/title, then quiet list groups.
   Responsive behaviour is fluid (`clamp()` type and plate sizes); verify at
   1440, 390, and 320 — nothing may overflow, ever.
