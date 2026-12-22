@@ -673,6 +673,21 @@ h1:focus-visible {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .piece-frame { padding: 0.75rem; }
 }
+/* Below that, a measure of eight: one large, two pairs, one large, one pair.
+   Eight measures make the set, in under half the scroll of one long column. */
+@media (max-width: 719.98px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.75rem, 7vw, 2.5rem) clamp(0.75rem, 3.6vw, 1.25rem);
+  }
+  .gallery li:nth-child(8n + 1),
+  .gallery li:nth-child(8n + 6) { grid-column: 1 / -1; }
+  .gallery li:not(:nth-child(8n + 1), :nth-child(8n + 6)) .piece-name {
+    margin-top: 0.375rem;
+    font-size: clamp(1rem, 4.6vw, 1.125rem);
+    line-height: 1.2;
+  }
+}
 
 /* ---------- Gallery lightbox ----------
    gallery.js sizes the canvas; the stage scrolls, so touch, wheel, and

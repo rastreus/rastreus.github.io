@@ -175,7 +175,9 @@ a startup landing page, it does not belong here.
   small framed plate in the footer with the caption "Strata Roundel". It is a
   featured artefact, not the logo; keep it small everywhere but the gallery.
 - **Gallery** — the pieces in framed square plates on the wide stage, two across
-  from 720px, one below; Mola Strata and the Roundel first. A name in the italic
+  from 720px; Mola Strata and the Roundel first. Below 720px they fall into measures
+  of eight (one large, two pairs, one large, one pair), so a phone gets a rhythm and
+  not one long column. A name in the italic
   serif is the only caption. Art is sized by `round()` to `--art-step`, so every
   source pixel covers the same whole number of device pixels at any width.
 - **Creatures** — `creature-*.svg`, sixty-two 128-grid 1-bit pieces. Six cross an
