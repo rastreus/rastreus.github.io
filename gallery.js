@@ -759,5 +759,131 @@
 
   window.addEventListener('resize', layout);
 
+  /* ---------- Eight-stratum thumb ruler ----------
+     One tiny 1-bit square per measure of eight pieces along the right edge.
+     Click to jump, hover to peek, or drag along the rail to scrub all sixty-four. */
+  var ruler = document.getElementById('strata-ruler');
+  var callout = document.getElementById('strata-callout');
+  if (ruler && callout && links.length >= ACROSS) {
+    var strataCount = Math.ceil(links.length / ACROSS);
+    var pips = [];
+    var activeStratum = 0;
+
+    var setCallout = function (pieceIndex, yPx) {
+      callout.textContent = '';
+      var num = document.createElement('span');
+      num.className = 'strata-num';
+      num.textContent = String(pieceIndex + 1).padStart(2, '0');
+      callout.appendChild(num);
+      callout.appendChild(document.createTextNode(name(pieceIndex)));
+      var r = ruler.getBoundingClientRect();
+      var pct = r.height > 0 ? Math.max(0, Math.min(100, ((yPx - r.top) / r.height) * 100)) : 50;
+      callout.style.setProperty('--callout-y', pct + '%');
+      callout.hidden = false;
+    };
+
+    var setActiveStratum = function (s) {
+      activeStratum = Math.max(0, Math.min(strataCount - 1, s));
+      for (var p = 0; p < pips.length; p++) {
+        if (p === activeStratum) pips[p].setAttribute('aria-current', 'location');
+        else pips[p].removeAttribute('aria-current');
+        pips[p].classList.toggle('is-past', p < activeStratum);
+      }
+    };
+
+    for (var s = 0; s < strataCount; s++) {
+      (function (stratum) {
+        var startIdx = stratum * ACROSS;
+        var endIdx = Math.min(links.length - 1, startIdx + ACROSS - 1);
+        var pip = document.createElement('button');
+        pip.type = 'button';
+        pip.className = 'strata-pip';
+        pip.setAttribute('aria-label', 'Stratum ' + (stratum + 1) + ': ' + name(startIdx) + ' to ' + name(endIdx));
+        pip.addEventListener('click', function () {
+          if (railScrubbed) return;
+          links[startIdx].closest('li').scrollIntoView({
+            behavior: still.matches ? 'auto' : 'smooth',
+            block: 'start'
+          });
+          setActiveStratum(stratum);
+        });
+        pip.addEventListener('pointerenter', function (e) {
+          if (e.pointerType === 'touch') return;
+          var pr = pip.getBoundingClientRect();
+          setCallout(startIdx, pr.top + pr.height / 2);
+        });
+        pip.addEventListener('pointerleave', function () {
+          if (!railPointer) callout.hidden = true;
+        });
+        ruler.appendChild(pip);
+        pips.push(pip);
+      })(s);
+    }
+
+    setActiveStratum(0);
+    ruler.hidden = false;
+
+    if ('IntersectionObserver' in window) {
+      var itemToIdx = new Map();
+      var visible = new Set();
+      var rulerObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var idx = itemToIdx.get(entry.target);
+          if (entry.isIntersecting) visible.add(idx);
+          else visible.delete(idx);
+        });
+        if (visible.size > 0 && !railPointer) {
+          var minIdx = Math.min.apply(null, Array.from(visible));
+          setActiveStratum(Math.floor(minIdx / ACROSS));
+        }
+      }, { rootMargin: '-25% 0px -55% 0px' });
+      links.forEach(function (link, idx) {
+        var li = link.closest('li');
+        itemToIdx.set(li, idx);
+        rulerObserver.observe(li);
+      });
+    }
+
+    var railPointer = null;
+    var railScrubbed = false;
+    var railLast = -1;
+    var scrubAt = function (clientY, smooth) {
+      var r = ruler.getBoundingClientRect();
+      if (r.height <= 0) return;
+      var frac = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+      var idx = Math.min(links.length - 1, Math.floor(frac * links.length));
+      setCallout(idx, clientY);
+      if (idx !== railLast) {
+        railLast = idx;
+        setActiveStratum(Math.floor(idx / ACROSS));
+        links[idx].closest('li').scrollIntoView({
+          behavior: smooth && !still.matches ? 'smooth' : 'auto',
+          block: 'start'
+        });
+      }
+    };
+    ruler.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      railPointer = { id: e.pointerId, y: e.clientY };
+      railScrubbed = false;
+      railLast = -1;
+      ruler.setPointerCapture(e.pointerId);
+    });
+    ruler.addEventListener('pointermove', function (e) {
+      if (!railPointer || e.pointerId !== railPointer.id) return;
+      if (!railScrubbed && Math.abs(e.clientY - railPointer.y) < 6) return;
+      railScrubbed = true;
+      scrubAt(e.clientY, false);
+    });
+    var endRail = function (e) {
+      if (!railPointer || (e && e.pointerId !== railPointer.id)) return;
+      railPointer = null;
+      callout.hidden = true;
+      if (railScrubbed) setTimeout(function () { railScrubbed = false; }, 0);
+    };
+    ruler.addEventListener('pointerup', endRail);
+    ruler.addEventListener('pointercancel', endRail);
+  }
+
   if (fromAddress() >= 0) open(fromAddress());
 })();
