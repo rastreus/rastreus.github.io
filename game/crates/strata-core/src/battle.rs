@@ -21,6 +21,12 @@ pub enum BattleAction {
     Speak,
 }
 
+impl BattleState {
+    pub fn trust_needed(&self) -> i32 {
+        if self.tidestone_used { 75 } else { 100 }
+    }
+}
+
 pub fn begin_battle(
     state: &mut GameState,
     species_id: u8,
@@ -231,7 +237,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
             }
         }
         BattleAction::Befriend => {
-            let threshold = if battle.tidestone_used { 75 } else { 100 };
+            let threshold = battle.trust_needed();
             if battle.trust >= threshold {
                 finish_battle_befriend(state, &mut battle);
                 sound = Some("tame");
@@ -402,7 +408,10 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
 
 fn enemy_turn(state: &mut GameState, battle: &mut BattleState) {
     let sp = species_by_id(battle.enemy_id);
-    if battle.trust >= 100 {
+    // Preserve the historical damage roll below 100, even when a
+    // Tidestone now prevents the hit. Later encounters share this stream.
+    let roll = (battle.trust < 100).then(|| state.rng.range(0, 2) as i32);
+    if battle.trust >= battle.trust_needed() {
         battle.log.push(format!(
             "{} pauses and watches you warmly—ready to Befriend!",
             sp.name
@@ -412,7 +421,7 @@ fn enemy_turn(state: &mut GameState, battle: &mut BattleState) {
 
     let soft = if battle.soften_turns > 0 { 3 } else { 0 };
     let ward = if battle.ward_turns > 0 { 3 } else { 0 };
-    let roll = state.rng.range(0, 2) as i32;
+    let roll = roll.unwrap_or_default();
     let raw = battle.enemy_atk + roll - state.player.def() - soft - ward;
     let dmg = raw.max(1);
     state.player.hp = (state.player.hp - dmg).max(0);

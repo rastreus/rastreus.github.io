@@ -557,7 +557,7 @@ impl Pilot {
         let b = s.battle.as_ref().expect("checked by the caller");
         let kind = |s: &crate::GameState| {
             let sp = species_by_id(b.enemy_id);
-            if b.trust >= if b.tidestone_used { 75 } else { 100 } {
+            if b.trust >= b.trust_needed() {
                 BattleAction::Befriend
             } else if b.is_boss && s.item_count(ItemKind::Tidestone) > 1 && !b.tidestone_used {
                 BattleAction::Item(ItemKind::Tidestone)

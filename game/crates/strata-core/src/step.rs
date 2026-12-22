@@ -37,6 +37,7 @@ pub struct StepResult {
 
 pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResult {
     let mut res = StepResult::default();
+    let in_combat = state.battle.as_ref().is_some_and(|b| b.outcome == BattleOutcome::Ongoing);
     state.turn += 1;
     state.toast = None;
 
@@ -154,6 +155,14 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
         },
     }
 
+    // Speak can finish a battle from dialogue, too.
+    if in_combat {
+        if let Some(b) = &state.battle {
+            if b.outcome != BattleOutcome::Ongoing {
+                res.events.push(format!("battle_end:{:?}", b.outcome));
+            }
+        }
+    }
     res
 }
 
@@ -550,29 +559,14 @@ fn handle_battle_cmd(state: &mut GameState, cmd: Command, res: &mut StepResult) 
         return;
     }
 
-    match cmd {
-        Command::BattleAction(action) => {
-            if let Some(s) = execute_battle_action(state, action) {
-                res.sounds.push(s.to_string());
-            }
-            if let Some(b) = &state.battle {
-                if b.outcome != BattleOutcome::Ongoing {
-                    res.events.push(format!("battle_end:{:?}", b.outcome));
-                }
-            }
-        }
-        Command::Confirm => {
-            // Default quick confirm performs Fight
-            if let Some(s) = execute_battle_action(state, BattleAction::Fight) {
-                res.sounds.push(s.to_string());
-            }
-        }
-        Command::Cancel => {
-            if let Some(s) = execute_battle_action(state, BattleAction::Flee) {
-                res.sounds.push(s.to_string());
-            }
-        }
-        _ => {}
+    let action = match cmd {
+        Command::BattleAction(action) => action,
+        Command::Confirm => BattleAction::Fight,
+        Command::Cancel => BattleAction::Flee,
+        _ => return,
+    };
+    if let Some(sound) = execute_battle_action(state, action) {
+        res.sounds.push(sound.to_string());
     }
 }
 

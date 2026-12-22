@@ -383,7 +383,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
 
     let battle = state.battle.as_ref().map(|b| {
         let sp = species_by_id(b.enemy_id);
-        let trust_needed = if b.tidestone_used { 75 } else { 100 };
+        let trust_needed = b.trust_needed();
         BattleView {
             enemy_id: b.enemy_id,
             enemy_slug: sp.slug.to_string(),
