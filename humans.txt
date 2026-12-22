@@ -22,8 +22,8 @@ Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        sixty-two more 1-bit creatures for the gallery (creature-*.svg),
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
-Standards: HTML5, semantic landmarks, JSON-LD (Person / WebSite /
-       ProfilePage / AboutPage / CollectionPage), Open Graph,
+Standards: HTML5, semantic landmarks, JSON-LD (VideoGame / WebSite /
+       WebPage / Person / AboutPage / CollectionPage), Open Graph,
        Twitter Cards, llms.txt, sitemap.xml, robots.txt
 License: Code MIT; content CC BY 4.0 (credit Russell Dillin)
 

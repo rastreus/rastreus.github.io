@@ -305,7 +305,9 @@ a startup landing page, it does not belong here.
   owner's name and line in Cormorant, and three sheared basalt columns with
   terracotta fault seams bleeding off the right edge. Designed to survive
   rounded-rectangle and squircle crops: keep art bleeding, keep the centre
-  calm.
+  calm. The artwork predates the flip and still has the owner's statement drawn in it; the
+  card's title, description, and alt text no longer carry it. The art changes only on
+  the owner's direction.
 - **404** — the same chrome, the entity (a 96px sprite, 64px on 3x screens,
   in a round 96–120px frame), a large serif "404", one line
   ("Nothing here."), one link home.
@@ -325,5 +327,7 @@ a startup landing page, it does not belong here.
 - Don't introduce new colours, typefaces, or rounded shapes; don't speed the
   dither up; don't make the Roundel prominent outside the gallery; don't let the footer
   grow back into a second page.
+- Don't put the owner's statement back in card text: a shared link presents the site as
+  the home of Strata.
 - Don't reword the owner's texts (the home line, the About stanza and bio
   lines) — they are content, not styling.

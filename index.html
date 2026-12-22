@@ -43,36 +43,33 @@
         if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
       })();
     </script>
-    <title>Russell Dillin — rastreus.com</title>
-    <meta name="description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+    <title>Strata — rastreus.com</title>
+    <meta name="description" content="The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat." />
     <meta name="author" content="Russell Dillin" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://rastreus.com/" />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="rastreus.com" />
     <meta property="og:url" content="https://rastreus.com/" />
-    <meta property="og:title" content="Russell Dillin — rastreus.com" />
-    <meta property="og:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+    <meta property="og:title" content="Strata — rastreus.com" />
+    <meta property="og:description" content="The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://rastreus.github.io/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
-    <meta property="profile:first_name" content="Russell" />
-    <meta property="profile:last_name" content="Dillin" />
-    <meta property="profile:username" content="rastreus" />
+    <meta property="og:image:alt" content="Link-preview card: a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge, above the owner’s name and line in serif type." />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@rastreus" />
     <meta name="twitter:creator" content="@rastreus" />
-    <meta name="twitter:title" content="Russell Dillin — rastreus.com" />
-    <meta name="twitter:description" content="Russell Dillin — software engineer. I make things, and this is where they live." />
+    <meta name="twitter:title" content="Strata — rastreus.com" />
+    <meta name="twitter:description" content="The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat." />
     <meta name="twitter:image" content="https://rastreus.github.io/og-image.png" />
-    <meta name="twitter:image:alt" content="Russell Dillin — software engineer. I make things, and this is where they live. Link-preview card with a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge." />
+    <meta name="twitter:image:alt" content="Link-preview card: a Bayer ordered dither wave, the round Mola Strata creature emblem, and three sheared hexagonal basalt columns with terracotta fault seams bleeding off the right edge, above the owner’s name and line in serif type." />
 
     <!-- Discovery -->
     <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
@@ -84,12 +81,20 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "ProfilePage",
+          "@type": "WebPage",
           "@id": "https://rastreus.com/#page",
           "url": "https://rastreus.com/",
-          "name": "Russell Dillin — rastreus.com",
+          "name": "Strata — rastreus.com",
+          "description": "The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat.",
           "dateModified": "2026-12-22",
-          "mainEntity": { "@id": "https://rastreus.com/#russell" }
+          "isPartOf": { "@id": "https://rastreus.com/#site" },
+          "author": { "@id": "https://rastreus.com/#russell" },
+          "mainEntity": {
+            "@type": "VideoGame",
+            "@id": "https://rastreus.com/game.html#page",
+            "url": "https://rastreus.com/game.html",
+            "name": "Strata"
+          }
         },
         {
           "@type": "Person",
@@ -99,7 +104,6 @@
           "url": "https://rastreus.com/",
           "image": "https://rastreus.github.io/avatar-1024.png",
           "jobTitle": "Software Engineer",
-          "description": "Russell Dillin — software engineer. I make things, and this is where they live.",
           "sameAs": [
             "https://x.com/rastreus",
             "https://github.com/rastreus",

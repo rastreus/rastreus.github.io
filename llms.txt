@@ -1,8 +1,8 @@
-# Russell Dillin — rastreus.com
+# rastreus.com — the home of Strata
 
-> Russell Dillin — software engineer. I make things, and this is where they live.
+> The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat.
 
-A minimal static personal site with no build step and no framework. This file follows the llms.txt convention (https://llmstxt.org/) so language models and agents can understand the site without scraping HTML.
+Russell Dillin's site, a minimal static one with no build step and no framework. This file follows the llms.txt convention (https://llmstxt.org/) so language models and agents can understand the site without scraping HTML.
 
 ## Pages
 
