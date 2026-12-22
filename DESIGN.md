@@ -217,7 +217,8 @@ a startup landing page, it does not belong here.
   dissolve itself: a sideways drag brings the neighbour in under it and can be taken
   back; pulling down dissolves the piece to paper and closes; two fingers zoom. On
   phones the bar is two rows: the name and close, then previous and next in the
-  bottom corners with zoom between them. Keys: `+` `-` `0` and
+  bottom corners with zoom between them. An open piece has an address
+  (`gallery.html#nautilus-cairn`), and Back closes it. Keys: `+` `-` `0` and
   the arrows. It fades in over 180ms only when motion is allowed.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced

@@ -151,6 +151,7 @@
     current = (index + links.length) % links.length;
     level = 0;
     var link = links[current];
+    address();
     nameEl.textContent = link.parentNode.querySelector('.piece-name').textContent;
     art.setAttribute('aria-label', link.querySelector('img').alt);
     layout();
@@ -163,22 +164,65 @@
     });
   }
 
+  function open(index) {
+    box.showModal();
+    cancelAnimationFrame(frame);
+    mix(paper, paper, 1, 0); // each visit starts from blank paper
+    show(index);
+    stage.focus();
+  }
+
+  /* ---------- Address ----------
+     An open piece is a place: it has its own address to share, and the Back
+     button or gesture closes it instead of leaving the gallery. */
+  var entered = false; // whether opening added the history entry that Back removes
+
+  function idOf(index) {
+    return links[index].closest('li').id;
+  }
+  function address() {
+    try {
+      history.replaceState(null, '', '#' + idOf(current));
+    } catch (e) {} // Safari allows only so many a minute; a held arrow key can pass it
+  }
+  function fromAddress() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    for (var i = 0; i < links.length; i++) if (idOf(i) === id) return i;
+    return -1;
+  }
+  window.addEventListener('popstate', function () {
+    var index = fromAddress();
+    if (index >= 0 && !box.open) {
+      entered = true;
+      open(index);
+    } else if (index >= 0 && index !== current) {
+      show(index);
+    } else if (index < 0 && box.open) {
+      entered = false;
+      box.close();
+    }
+  });
+
   links.forEach(function (link, i) {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab, download
       e.preventDefault();
-      box.showModal();
-      cancelAnimationFrame(frame);
-      mix(paper, paper, 1, 0); // each visit starts from blank paper
-      show(i);
-      stage.focus();
+      history.scrollRestoration = 'manual'; // on closing, the last piece seen decides
+      history.pushState(null, '', '#' + idOf(i));
+      entered = true;
+      open(i);
     });
   });
 
   // Return to the piece last seen, which may not be the one that was opened.
   box.addEventListener('close', function () {
     links[current].focus();
+    if (entered) history.back();
+    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    entered = false;
+    // A reload or a return from another page should land where it was left
+    setTimeout(function () { history.scrollRestoration = 'auto'; }, 300);
   });
 
   var actions = {
@@ -341,4 +385,6 @@
   }, { passive: false });
 
   window.addEventListener('resize', layout);
+
+  if (fromAddress() >= 0) open(fromAddress());
 })();
