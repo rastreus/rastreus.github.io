@@ -26,8 +26,8 @@ Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
 Standards: HTML5, semantic landmarks, JSON-LD (VideoGame / WebSite /
-       WebPage / Person / AboutPage / CollectionPage), Open Graph,
-       Twitter Cards, llms.txt, sitemap.xml, robots.txt
+       WebPage / Person / AboutPage / CollectionPage / ImageGallery),
+       Open Graph, Twitter Cards, llms.txt, sitemap.xml, robots.txt
 License: Code MIT; content CC BY 4.0 (credit Russell Dillin)
 
 /* THANKS */
