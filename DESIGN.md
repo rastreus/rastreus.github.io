@@ -235,6 +235,11 @@ a startup landing page, it does not belong here.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced
   motion it is simply there.
+- **The blink** — whatever has eyes here can blink: the gallery pieces, Mola Strata in
+  the header and on the 404, Moose and Norm on the Links page. One at a time, every few
+  seconds, for 230ms, and only on screen; linger on a piece and it notices you. The lid
+  is two flat frames drawn over the art on the art's own pixels, never in the file.
+  The two sleepers, Talpa and Sopor, stay asleep. Off under reduced motion.
 - **Link marks** — four 64×64 square marks (`mark-x`, `mark-github`,
   `mark-moose`, `mark-norm`; `.svg` master plus `-256.png` / `-512.png`
   exports) drawn in the entity's bold 1-bit Bayer-dithered pixel language,

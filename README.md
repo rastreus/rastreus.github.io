@@ -27,6 +27,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
+├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
 ├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, keyboard
 ├── creature-*.svg      # Sixty-two gallery creatures (128x128 1-bit SVG masters)
@@ -122,7 +123,8 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 
 1. Add the art as a square 1-bit SVG, 64 or 128 pixels to a side: pure black on white, `shape-rendering="crispEdges"`, no text.
 2. In `gallery.html`, copy an `<li>` in `<ul class="gallery">`; set `id` (the name, hyphenated: its address), `href`, `src`, `alt`, and the caption.
-3. Add the piece to `llms.txt` and `llms-full.txt`.
+3. If it has open eyes, add their boxes to `EYES` in `blink.js`, or it will never blink.
+4. Add the piece to `llms.txt` and `llms-full.txt`.
 
 ### Update shared design or chrome
 

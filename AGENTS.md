@@ -29,6 +29,7 @@ human-facing maintainer guide. Read both before changing anything visual.
   because Pages serves it at any depth.
 - `styles.css` — the one shared stylesheet; all design tokens live here.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
+- `blink.js` — the creatures blink, on every page. Holds the eye positions.
 - `dither.js` — the home hero's Bayer dither canvas. Home page only.
 - `gallery.js` — the gallery lightbox (zoom, pan, keyboard). Gallery only.
 - `creature-*.svg` — sixty-two 128×128 1-bit creatures, kin to Mola Strata. The SVG is

@@ -198,6 +198,10 @@ h1:focus-visible {
 .link-mark-norm {
   filter: var(--plate-filter-norm);
 }
+/* A blink (blink.js): a lid on the piece's own grid, laid exactly over it */
+.brand-avatar-frame > *, .not-found-plate > *, .link-mark-frame > *, .piece-frame > * { grid-area: 1 / 1; }
+.lid { pointer-events: none; }
+.lightbox-plate .lid { position: absolute; left: 0; top: 0; }
 .brand-avatar-frame,
 .roundel-frame,
 .not-found-plate,
@@ -1054,9 +1058,8 @@ footer details a { color: var(--ink-soft); }
   padding-block: clamp(3rem, 8dvh, 5.5rem);
 }
 .not-found-plate {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: clamp(6rem, 16vw, 7.5rem);
   height: clamp(6rem, 16vw, 7.5rem);
   margin: 0 0 clamp(1.5rem, 3.5dvh, 2.25rem);

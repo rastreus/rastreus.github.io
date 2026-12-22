@@ -53,6 +53,7 @@
     plate.style.marginTop = centre(roomY);
     stage.classList.toggle('is-zoomed', level > 0);
     stage.classList.toggle('is-set', level < 0);
+    set.setAttribute('data-view', level === KIN ? 'kin' : 'board');
     zoomEl.textContent = level === KIN ? '1/64×' : level < 0 ? '1/8×' : ZOOMS[level] + '×';
     label();
     button('out').setAttribute('aria-disabled', String(level === KIN));
@@ -220,6 +221,7 @@
   // Between the set and one piece: the piece keeps its place while the scale changes
   function cross(next, x, y) {
     var from;
+    document.dispatchEvent(new Event('rastreus:piece'));
     if (next < 0 && level < 0) { // between the board and Mola: no one piece to follow
       var nearer = next > level;
       level = next;
@@ -354,6 +356,8 @@
     last = link;
     address();
     art.setAttribute('aria-label', link.querySelector('img').alt);
+    art.setAttribute('data-piece', idOf(current)); // for blink.js
+    document.dispatchEvent(new Event('rastreus:piece'));
     layout();
     load(current, function (ink, img) {
       if (links[current] !== link) return;
