@@ -62,3 +62,6 @@ The code for this site is licensed under the MIT License — use it, fork it, le
 - LICENSE-CONTENT.md — CC BY 4.0, for the writing — https://rastreus.com/LICENSE-CONTENT.md
 
 © 2026 Russell Dillin · rastreus.com
+
+- LICENSE — MIT, for the code — https://rastreus.com/LICENSE
+- LICENSE-CONTENT.md — CC BY 4.0, for the writing — https://rastreus.com/LICENSE-CONTENT.md
