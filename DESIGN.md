@@ -225,7 +225,12 @@ a startup landing page, it does not belong here.
   steps back to the whole set as one plate, `1/8×`, with a terracotta frame on the
   piece you came from; moving over it says each name, choosing one brings it forward.
   The glyph beside the page title (sixteen dots on a 7×7 grid) opens it directly.
-  A cell is always the piece at 1, ½, or ¼ of its pixels, never in between. Keys: `+` `-` `0` and
+  A cell is always the piece at 1, ½, or ¼ of its pixels, never in between.
+- **The kin** — one step further back, `1/64×`, the set becomes Mola Strata. She is
+  64 pixels square and there are sixty-four pieces, so every pixel of her is one of
+  them: white on black where she is ink, black on white where she is paper. The piece
+  at column x, row y is number x XOR y, so each appears once in every row and once in
+  every column. It is a view, not a sixty-fifth piece; nothing on the page announces it. Keys: `+` `-` `0` and
   the arrows. It fades in over 180ms only when motion is allowed.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced

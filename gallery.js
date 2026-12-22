@@ -16,6 +16,7 @@
   var ZOOMS = [1, 2, 3, 4, 6]; // multiples of the size that fits the stage
   var DETAIL = 2; // where a click lands: 3×
   var BOARD = -1; // one step back from 1×: the whole set, eight by eight
+  var KIN = -2; // and one more: the set as Mola Strata
   var ACROSS = 8;
   var set = document.getElementById('lightbox-set');
   var mark = document.getElementById('lightbox-mark');
@@ -52,15 +53,17 @@
     plate.style.marginTop = centre(roomY);
     stage.classList.toggle('is-zoomed', level > 0);
     stage.classList.toggle('is-set', level < 0);
-    zoomEl.textContent = level < 0 ? '1/8×' : ZOOMS[level] + '×';
+    zoomEl.textContent = level === KIN ? '1/64×' : level < 0 ? '1/8×' : ZOOMS[level] + '×';
     label();
-    button('out').setAttribute('aria-disabled', String(level === BOARD));
+    button('out').setAttribute('aria-disabled', String(level === KIN));
+    button('prev').setAttribute('aria-disabled', String(level === KIN));
+    button('next').setAttribute('aria-disabled', String(level === KIN));
     button('in').setAttribute('aria-disabled', String(level === ZOOMS.length - 1));
   }
 
   // Zoom while keeping the point under (x, y) where it is; default, the centre.
   function zoomTo(next, x, y) {
-    next = Math.max(BOARD, Math.min(ZOOMS.length - 1, next));
+    next = Math.max(KIN, Math.min(ZOOMS.length - 1, next));
     if (next === level) return;
     if (next < 0 || level < 0) return cross(next, x, y);
     var s = stage.getBoundingClientRect();
@@ -120,6 +123,7 @@
   // the piece at a whole multiple, or on screens too small for that, its half or
   // quarter, so the pixels stay even.
   function drawSet(room) {
+    if (level === KIN) return drawKin(Math.max(4, Math.floor(room / KIN_SIDE)));
     var cell = Math.floor(room / ACROSS / SIDE) * SIDE || (room >= ACROSS * 64 ? 64 : 32);
     var n = Math.min(cell, SIDE);
     var key = 'board' + n;
@@ -142,8 +146,63 @@
     return cell * ACROSS;
   }
 
-  function cellAt(x, y) { // which piece of the board is under a point; -1, none
+  /* Mola Strata is sixty-four pixels square, and there are sixty-four pieces. So
+     each pixel of her can be one of them: white on black where she is ink, black
+     on white where she is paper. Column XOR row picks which, and that puts every
+     piece exactly once in every row and once in every column. No new art: only the
+     set, seen from far enough away. */
+  var KIN_SIDE = 64;
+
+  // As `reduce`, for any n, keeping only the heaviest ink, so that all sixty-four
+  // weigh about the same and the figure they make stays even.
+  function speck(ink, n) {
+    var area = [];
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        var x0 = Math.floor((x * SIDE) / n);
+        var x1 = Math.floor(((x + 1) * SIDE) / n);
+        var y0 = Math.floor((y * SIDE) / n);
+        var y1 = Math.floor(((y + 1) * SIDE) / n);
+        var sum = 0;
+        for (var j = y0; j < y1; j++) for (var i = x0; i < x1; i++) sum += ink[j * SIDE + i];
+        area.push(sum / ((x1 - x0) * (y1 - y0)));
+      }
+    }
+    var floor = area.slice().sort(function (a, b) { return b - a; })[Math.floor(area.length * 0.18)];
+    var least = Math.min(Math.max(floor, 0.3), 0.99); // solid ink always counts
+    return area.map(function (a) { return a > least ? 1 : 0; });
+  }
+  function drawKin(n) {
+    var key = 'kin' + n;
+    if (drawn !== key) {
+      drawn = key;
+      set.width = set.height = n * KIN_SIDE;
+      var pen = set.getContext('2d');
+      load(0, function (mola) {
+        links.forEach(function (link, i) {
+          load(i, function (ink) {
+            if (drawn !== key || !mola || !ink) return;
+            var dark = speck(ink, n);
+            var onPaper = stamp(pen, dark, n);
+            var onInk = stamp(pen, dark.map(function (v) { return 1 - v; }), n);
+            for (var x = 0; x < KIN_SIDE; x++) {
+              var y = x ^ i;
+              pen.putImageData(mola[y * 2 * SIDE + x * 2] ? onInk : onPaper, x * n, y * n);
+            }
+          });
+        });
+      });
+    }
+    return n * KIN_SIDE;
+  }
+
+  function cellAt(x, y) { // which piece of the set is under a point; -1, none
     var r = set.getBoundingClientRect();
+    if (level === KIN) {
+      var kx = Math.floor(((x - r.left) / r.width) * KIN_SIDE);
+      var ky = Math.floor(((y - r.top) / r.height) * KIN_SIDE);
+      return kx < 0 || ky < 0 || kx >= KIN_SIDE || ky >= KIN_SIDE ? -1 : kx ^ ky;
+    }
     var col = Math.floor(((x - r.left) / r.width) * ACROSS);
     var row = Math.floor(((y - r.top) / r.height) * ACROSS);
     return col < 0 || row < 0 || col >= ACROSS || row >= ACROSS ? -1 : row * ACROSS + col;
@@ -161,9 +220,29 @@
   // Between the set and one piece: the piece keeps its place while the scale changes
   function cross(next, x, y) {
     var from;
-    if (level < 0) {
+    if (next < 0 && level < 0) { // between the board and Mola: no one piece to follow
+      var nearer = next > level;
+      level = next;
+      if (!nearer) current = 0; // Mola is who the set makes
+      layout();
+      if (still.matches || !plate.animate) return;
+      plate.animate([
+        { transform: nearer ? 'translate(25%, 25%) scale(0.5)' : 'translate(-150%, -150%) scale(4)' },
+        { transform: 'none' }
+      ], { duration: 360, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
+    } else if (level < 0) {
       if (x !== undefined && cellAt(x, y) >= 0) choose(cellAt(x, y));
-      from = cellRect(current);
+      if (level === KIN) {
+        var r = set.getBoundingClientRect();
+        var w = r.width / KIN_SIDE;
+        if (x === undefined) { // by key: out of the middle
+          x = r.left + r.width / 2;
+          y = r.top + r.height / 2;
+        }
+        from = { left: x - w / 2, top: y - w / 2, width: w };
+      } else {
+        from = cellRect(current);
+      }
       show(current, 0, true);
       travel(from, art.getBoundingClientRect());
     } else {
@@ -366,6 +445,7 @@
   });
 
   function step(d) {
+    if (level === KIN) return;
     if (level < 0) choose((current + d + links.length) % links.length);
     else show(current + d, d);
   }
@@ -390,7 +470,7 @@
       if (level > 0) stage.scrollBy(dx * pan, dy * pan);
       else if (dx || level < 0) step(dx + dy * ACROSS);
     } else if (level < 0 && e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
-      zoomTo(0);
+      zoomTo(level + 1);
     } else if (e.key === '+' || e.key === '=') {
       actions.in();
     } else if (e.key === '-' || e.key === '_') {
