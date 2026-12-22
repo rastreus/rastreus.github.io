@@ -56,6 +56,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Grus Iolite — https://rastreus.com/creature-grus-iolite.svg
 - Satelles Kamacite — https://rastreus.com/creature-satelles-kamacite.svg
 - Custos Pallasite — https://rastreus.com/creature-custos-pallasite.svg
+- Agaricus Jasper — https://rastreus.com/creature-agaricus-jasper.svg
+- Filix Malachite — https://rastreus.com/creature-filix-malachite.svg
+- Radix Peat — https://rastreus.com/creature-radix-peat.svg
+- Drosera Amber — https://rastreus.com/creature-drosera-amber.svg
+- Physarum Ochre — https://rastreus.com/creature-physarum-ochre.svg
+- Lycoperdon Chalk — https://rastreus.com/creature-lycoperdon-chalk.svg
+- Clathrus Cinnabar — https://rastreus.com/creature-clathrus-cinnabar.svg
+- Arum Onyx — https://rastreus.com/creature-arum-onyx.svg
 
 ## About (`https://rastreus.com/about.html`)
 

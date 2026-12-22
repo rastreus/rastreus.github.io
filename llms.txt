@@ -8,7 +8,7 @@ A minimal static personal site with no build step and no framework. This file fo
 
 - [Home](https://rastreus.com/): Hero landing with Russell's statement above the generative Bayer ordered dither canvas
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and thirty more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and thirty-eight more creatures
 - [About](https://rastreus.com/about.html): The "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -70,6 +70,14 @@ A minimal static personal site with no build step and no framework. This file fo
 - [Grus Iolite](https://rastreus.com/creature-grus-iolite.svg): 128×128; a crane in flight with a constellation in its wing
 - [Satelles Kamacite](https://rastreus.com/creature-satelles-kamacite.svg): 128×128; an iron satellite with etched panels for wings and an eye in its dish
 - [Custos Pallasite](https://rastreus.com/creature-custos-pallasite.svg): 128×128; a crescent-headed keeper robed in iron and crystal, a small sun on a thread
+- [Agaricus Jasper](https://rastreus.com/creature-agaricus-jasper.svg): 128×128; an old mushroom in a ruff, half-lidded under a banded cap, its young around it
+- [Filix Malachite](https://rastreus.com/creature-filix-malachite.svg): 128×128; a fern frond still coiled, an eye at the centre of the spiral
+- [Radix Peat](https://rastreus.com/creature-radix-peat.svg): 128×128; a root-mind in black peat, folded like a brain around one open eye
+- [Drosera Amber](https://rastreus.com/creature-drosera-amber.svg): 128×128; a one-eyed sundew, a bead of amber on every lash, two arms curled and waiting
+- [Physarum Ochre](https://rastreus.com/creature-physarum-ochre.svg): 128×128; a slime mould spreading in six lobes, an eye in each, one of them shut
+- [Lycoperdon Chalk](https://rastreus.com/creature-lycoperdon-chalk.svg): 128×128; a puffball asleep and breathing out spores, some already looking around
+- [Clathrus Cinnabar](https://rastreus.com/creature-clathrus-cinnabar.svg): 128×128; a cage fungus risen from its torn egg, something small and dark holding the bars
+- [Arum Onyx](https://rastreus.com/creature-arum-onyx.svg): 128×128; a striped hood grown from a corm, two level eyes and a long pale nose in its dark
 
 ## Writings
 
