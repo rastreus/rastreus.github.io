@@ -863,7 +863,7 @@
         railLast = idx;
         setActiveStratum(Math.floor(idx / ACROSS));
         links[idx].closest('li').scrollIntoView({
-          behavior: smooth && !still.matches ? 'smooth' : 'auto',
+          behavior: smooth && !still.matches ? 'smooth' : 'instant',
           block: 'start'
         });
       }
