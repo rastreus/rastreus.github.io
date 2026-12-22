@@ -178,7 +178,7 @@ a startup landing page, it does not belong here.
   from 720px, one below; Mola Strata and the Roundel first. A name in the italic
   serif is the only caption. Art is sized by `round()` to `--art-step`, so every
   source pixel covers the same whole number of device pixels at any width.
-- **Creatures** — `creature-*.svg`, thirty 128-grid 1-bit pieces. Six cross an
+- **Creatures** — `creature-*.svg`, thirty-eight 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight
   are stranger, crossing an idea with a stone: Nodus Gneiss (a knot), Lacuna Chert
@@ -190,10 +190,13 @@ a startup landing page, it does not belong here.
   octopus), Fumus Barite (a smoke). Eight come from the sky and the void, circling and
   watching: Ala Selenite (a wing), Cometes Rime (a comet), Ovum Regolith (an egg),
   Eclipsis Tektite (an eclipse), Anulus Chondrite (a ring), Grus Iolite (a crane),
-  Satelles Kamacite (a satellite), Custos Pallasite (a keeper). All are named the same
-  way: the being, then the material. Pure black on white, 2px outlines, Bayer and
-  checker shading, solid black masses, a telling eye, no text. They invert via
-  `--plate-filter` like the rest.
+  Satelles Kamacite (a satellite), Custos Pallasite (a keeper). Eight are grown, not
+  born, fruiting and spreading: Agaricus Jasper (a mushroom), Filix Malachite (a fern),
+  Radix Peat (a root), Drosera Amber (a sundew), Physarum Ochre (a slime mould),
+  Lycoperdon Chalk (a puffball), Clathrus Cinnabar (a cage fungus), Arum Onyx (an arum).
+  All are named the same way: the being, then the material. Pure black on white, 2px
+  outlines, Bayer and checker shading, solid black masses, a telling eye, no text. They
+  invert via `--plate-filter` like the rest.
   Measure a new piece against every other before it goes in: never within 2 points of
   ink coverage, 0.1 of aspect, and 0.1 of mirror symmetry all at once.
 - **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
