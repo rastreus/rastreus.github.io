@@ -121,7 +121,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 ### Add a gallery piece
 
 1. Add the art as a square 1-bit SVG, 64 or 128 pixels to a side: pure black on white, `shape-rendering="crispEdges"`, no text.
-2. In `gallery.html`, copy an `<li>` in `<ul class="gallery">`; set `href`, `src`, `alt`, `data-grid` (the side in source pixels), and the caption.
+2. In `gallery.html`, copy an `<li>` in `<ul class="gallery">`; set `href`, `src`, `alt`, and the caption.
 3. Add the piece to `llms.txt` and `llms-full.txt`.
 
 ### Update shared design or chrome

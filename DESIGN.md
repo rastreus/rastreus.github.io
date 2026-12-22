@@ -215,6 +215,9 @@ a startup landing page, it does not belong here.
   the largest whole-pixel size that fits; it zooms to 6×. Click for detail, drag or
   scroll to pan, click beside the piece or press Esc to close. Keys: `+` `-` `0` and
   the arrows. It fades in over 180ms only when motion is allowed.
+  One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
+  from the side it is coming from; every frame of it is still 1-bit. Under reduced
+  motion it is simply there.
 - **Link marks** — four 64×64 square marks (`mark-x`, `mark-github`,
   `mark-moose`, `mark-norm`; `.svg` master plus `-256.png` / `-512.png`
   exports) drawn in the entity's bold 1-bit Bayer-dithered pixel language,
