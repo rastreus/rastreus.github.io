@@ -180,7 +180,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 
 ### Change a creature that turns
 
-- Each is one solid in `MODELS` in `views.mjs`: distances to its parts, and the paint on each. `node views.mjs mola-strata` cuts that one again; with no name it cuts all five, in about a minute. It says how much of the drawing's outline the first view keeps.
+- Each is one solid in `MODELS` in `views.mjs`: distances to its parts, and the paint on each. `node views.mjs mola-strata` cuts that one again; with no name it cuts all five, in about a minute. To cut several at once, run it once for each. It says how much of the drawing's outline the first view keeps.
 - To add one, model it, cut it, and give its drawing in `DRAWINGS` in `game/web/strata-views.js`. Its first view has to match the pose of its SVG, because the one dissolves into the other: take positions off the drawing, not by eye.
 - `game/tests/depth.test.js` fails if a strip is over its allowance, jumps, leaves its drawing in another outline, or is not what its model gives. Then watch it turn: "Faux depth" in `DESIGN.md` says what to look for.
 

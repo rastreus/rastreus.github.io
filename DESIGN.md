@@ -200,29 +200,42 @@ with beings from a slightly adjacent dimension.
   changes weight, the eye changes shape, and it is another animal. So each
   creature that turns is modelled once, in `views.mjs`, and every view is cut
   from that model under one lamp. A drawing slid over its own grey shadow is
-  not a turn. If a creature cannot be modelled, it does not turn.
+  not a turn.
+- **Three kinds of solid.** Most creatures are bodies. Some are pictures of a
+  surface (Tessera, Vortex, Lacuna, Stilla): those are thick tablets, cut in relief
+  on both faces. Two are impossible (Trigon, Furca): build the broken object that
+  closes only from where the drawing stands, and let the turn give it away. One
+  that is none of these does not turn. So far only bodies have been made: prove a
+  tablet and an impossible one before the rest of their kind.
+- **Its anatomy is the drawing's.** As many eyes, on the same faces, and no more.
+  A creature may turn its face away. But give the back something of its own: its
+  outline should change as it turns, or there is nothing to see.
 - **The lamp stays, the creature moves through it.** High on the left, always.
   The shade sliding over the body is most of what makes it heavy.
 - **Forty-eight views, all the way round.** Between two views a mark should not
   move more than half the way to the next one like it, or it seems to run
   backwards. Space the cuts to suit the solid. Nodus has four bands around
   the tube and spends more cuts edge-on, where its rim sweeps fastest. Keep
-  the knot's quarters true. Mola starts obliquely, meets the eye squarely
-  after two steps by hand, and lingers there for one breath when turning
-  on her own.
+  the knot's quarters true. Mola starts obliquely and meets the eye squarely
+  after two steps by hand. Turning on her own she slows as she comes to it, as she
+  does for her rest, and looks for two breaths: a stop at full pace is a stumble.
 - **Hard cuts.** Between two views of a solid there is nothing to hide, and a
   dissolve there reads as fog. The one dissolve is between the drawing and the
   solid, in the game's 4×4 Bayer order.
 - **The drawing is home.** A creature rests as its SVG, blinks as its SVG, and
   comes back to it after every turn. It leaves slowly and settles slowly. The
   model's first view must share the drawing's pose closely enough to dissolve
-  into: the same way round, the same eye, the same hand.
+  into: the same way round, the same eye, the same hand. This is measured. The
+  first view keeps at least 90% of the drawing's outline, 85% on the 64 grid;
+  `node views.mjs` says how much. So take the model's positions off the drawing,
+  in its own pixels. Then look, because an outline says nothing of what is in it.
 - **Five tones.** Paper, a quarter, a half, three quarters, ink, each a clean
   weave of the one screen. Marks (an eye, a seam) are ink or paper outright. An
-  outline is a break in depth, never a slope: one pixel on the 64 grid, two on
-  the 128.
+  outline is a break in depth, never a slope, and as wide as the drawing's own:
+  the `pen` is `BROAD` unless the drawing is `FINE` or `RULED`.
 - **Met from behind.** A wild creature with views has its back to you and turns
-  to face you, once, and then rests as drawn. It never holds up a choice.
+  to face you, once, and then rests as drawn. It never holds up a choice. If its
+  views are late it has been seen already, and stays as it is drawn.
 - **One lens for the country.** The ground is flat and moves as one. What stands
   on it has a height: its top is drawn that much higher and leans from the
   middle of the picture. Parallax comes from height and from nothing else.
@@ -230,8 +243,9 @@ with beings from a slightly adjacent dimension.
   landmark's floor level. Lift the shrine arch and pier posts above it.
   Centre narrow rooms within the picture.
 - **Far rows first.** A wall may cover the legs of whoever stands behind it, not
-  the face or scarf, and growth parts round a face. Nothing changes size by how
-  far off it is, because in this view nothing is far off.
+  the face or scarf, and growth parts round a face. A fern is about as
+  tall as the way to the next row and no taller, or the bed becomes rope. Nothing
+  changes size by how far off it is, because in this view nothing is far off.
 - **A country is known by what it is built of and what grows there.** One entry
   each in `LAND`: the roof, the face, the growth, and how far wind can move it.
 - **The picture walks after the step.** The game takes a step at once and the
@@ -242,7 +256,15 @@ with beings from a slightly adjacent dimension.
   that arrives with the step.
 - **The bill.** At most 12 KiB for a strip on the 64 grid and 40 KiB on the 128,
   fetched when the creature is first looked at. The title pays for Mola alone.
-  The strips are cut by `views.mjs` and never touched by hand.
+  The strips are cut by `views.mjs` and never touched by hand. A 128 strip comes to
+  about 33 KB, so the whole cast is about 2.6 MB on the server, and a visitor pays
+  only for the creatures they look at.
+- **Why it is kept.** Four passes argued it out. Drawings slid over their own shadow
+  did not turn; a horizon painted at the top of the picture put sky on ground that
+  is walked; people sized by distance looked like other people. What held was one
+  solid, one lamp, and one lens. The work to learn from is Nodus: its outline
+  is new at every angle, and it comes home to the same knot. The one not to repeat is
+  Persona: its outline hardly changes, and for half the turn it is a barrel.
 
 ## Shapes
 
