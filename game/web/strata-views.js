@@ -24,13 +24,17 @@ window.StrataViews = (function () {
   function viewer(id, draw, arriving) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    let drawing, solid, n, last, timer, running;
+    let drawing, solid, n, last, timer, returnTimer, running;
     let at = arriving ? -ROUND / 2 : 0, to = 0, quick = Boolean(arriving);
     let cover = arriving ? 0 : 16; // sixteenths of the drawing over the solid
+    let settled = !arriving;
+    let glanceHold = 0;
 
     const turned = () => (at % ROUND + ROUND) % ROUND; // which view, from 0
     const home = () => turned() === 0;
     const resting = () => !solid || cover === 16;
+    const ready = () => Boolean(solid);
+    const frameKey = () => solid ? (turned() + ':' + cover) : '';
 
     Promise.all([picture(DRAWINGS[id]), picture('game/web/views/' + id + '.png')]).then(([art, strip]) => {
       n = canvas.width = canvas.height = strip.width;
@@ -67,23 +71,60 @@ window.StrataViews = (function () {
     }
     function go() {
       clearTimeout(timer);
+      clearTimeout(returnTimer);
+      timer = returnTimer = 0;
       if (still.matches && at !== to) { // asked to be still halfway round
         at = to = 0;
         cover = 16;
+        glanceHold = 0;
         draw();
       }
-      if (!running || !solid || still.matches || (arriving && resting())) return;
+      if (arriving && home() && cover === 16) settled = true;
+      if (!running || !solid || still.matches || (arriving && settled && resting() && at === to && !glanceHold)) return;
+      if (glanceHold && at === to && !home()) {
+        const hold = glanceHold;
+        returnTimer = setTimeout(() => {
+          returnTimer = 0;
+          glanceHold = 0;
+          to = Math.round(at / ROUND) * ROUND;
+          quick = true;
+          advance();
+          go();
+        }, hold);
+        return;
+      }
       timer = setTimeout(() => { advance(); go(); }, wait());
     }
     function run(on) {
       if (running === on) return;
       running = on;
+      if (!on) {
+        clearTimeout(returnTimer);
+        returnTimer = 0;
+      }
+      go();
+    }
+
+    // Brief turn away and back home, for battle reactions
+    function glance(cuts, holdMs) {
+      if (!solid || still.matches || (arriving && !settled) || !cuts) return;
+      clearTimeout(returnTimer);
+      returnTimer = 0;
+      glanceHold = holdMs == null ? 220 : holdMs;
+      quick = true;
+      const base = Math.round(at / ROUND) * ROUND;
+      to = base + cuts;
+      advance();
+      draw();
       go();
     }
 
     // An eighth of the way round, by hand
     function step(direction) {
       if (!solid) return;
+      clearTimeout(returnTimer);
+      returnTimer = 0;
+      glanceHold = 0;
       to = (Math.round((quick ? to : at) / EIGHTH) + direction) * EIGHTH;
       quick = true;
       if (still.matches) {
@@ -112,7 +153,7 @@ window.StrataViews = (function () {
       ctx.putImageData(cut, 0, 0);
       return canvas;
     }
-    return { canvas, step, paint, run, resting };
+    return { canvas, step, glance, paint, run, resting, ready, frameKey };
   }
 
   // Over the drawing on a card. The drawing itself shows while the creature rests.
