@@ -216,6 +216,7 @@ with beings from a slightly adjacent dimension.
   glass. Stripes run across a blank are wallpaper, and cheap only because a
   strip packs level lines well. If there is nothing to say, leave it to the lamp.
   A black creature is black behind. One that turns white there is another animal.
+  Look again at whatever is put there: a moon over some hills was an eye and a mouth.
 - **Black on black is parted by white.** The drawings scratch a line out where one
   dark thing passes in front of another, and a solid may ask for the same
   (`scratch`): one pixel, and only between blacks. An outline against the paper is
@@ -278,7 +279,7 @@ with beings from a slightly adjacent dimension.
 - **The bill.** At most 12 KiB for a strip on the 64 grid and 40 KiB on the 128,
   fetched when the creature is first looked at. The title pays for Mola alone.
   The strips are cut by `views.mjs` and never touched by hand. A 128 strip comes to
-  about 35 KB, so the whole cast is about 2.8 MB on the server, and a visitor pays
+  about 34 KB, and the eighty to 2,670,336 bytes on the server. A visitor pays
   only for the creatures they look at. A strip over its allowance has too many
   small marks in it. Take marks away; do not grey them over.
 - **Why it is kept.** Four passes argued it out. Drawings slid over their own shadow
@@ -287,6 +288,36 @@ with beings from a slightly adjacent dimension.
   solid, one lamp, and one lens. The work to learn from is Nodus: its outline
   is new at every angle, and it comes home to the same knot. The first Persona turned into a barrel
   for half the turn. Its thinner sheets now slip in depth as well as across the face.
+
+### The creatures are closed
+
+All eighty turn, and were looked at together as one collection. What a new one, or a
+repair, is held to:
+
+- **The quarter turn is the test.** A section cut from the drawing keeps the whole
+  outline and may still be rubble edge-on. Cover the first view and ask what the
+  creature is from the side. Canis, Pagurus, Milvus, Felis, and Lepus could not
+  answer, and were built again as bodies. Lepus had also kept a mouth on the back of its head.
+- **One turn for all.** Eight steps out of the drawing, forty-eight cuts, eight steps
+  home, to the same beat. Mola alone stops to look. One met in the wild makes half
+  a turn. `depth.test.js` works all eighty through both.
+- **One screen for all.** Whatever is flat in any view is one of the five weaves. No two
+  creatures stay alike as they turn: no pair is close in ink, aspect, and mirror
+  symmetry in more than five of eight poses. Of the drawings, Nautilus and Corvus are
+  still the one pair accepted.
+- **Mola needs nothing.** She was held up against the finished cast at the size of the
+  title. Calming her tones only rubbed the battens out of her sail.
+- **Still the weakest, in this order:** Equus, whose head is a plank from in front;
+  Cygnus, whose bath is debris end-on; Arcus, whose pillars turn to crates;
+  Hippocampus, frayed along its rings, with a coil that could pass for an eye behind;
+  the Roundel, a post edge-on; Lophius, striped behind; Bufo and Erinaceus, patched
+  behind; Anguis, too regular in its coils. All are sections, cut with the fine pen. Build one as a
+  body when there is a reason to open it, and try the broad pen when you do.
+
+What the world is given: the strips, `StrataViews.viewer`, the lamp high on the left,
+the five weaves, and `least`, `ground`, `worn`, and `cutout` in `views/build.mjs`. The
+country keeps its own lens. A creature is lit and turned; ground is neither. Do not
+turn a building because a creature can, and spend no more strips at the title.
 
 ## Shapes
 
