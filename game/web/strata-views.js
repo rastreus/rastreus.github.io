@@ -4,7 +4,7 @@
 // there a dissolve: between two views of the same solid there is nothing to hide.
 window.StrataViews = (function () {
   const DRAWINGS = Object.fromEntries(window.RastreusPieces
-    .slice(0, 32)
+    .slice(0, 48)
     .map(p => [p.id, p.art]));
   const ROUND = 48, EIGHTH = ROUND / 8;
   const REST = 3200, HOLD = 1800, GAZE = 1200, SLOW = 190, QUICK = 70; // milliseconds

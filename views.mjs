@@ -18,7 +18,8 @@ import { reef } from './views/reef.mjs';
 import { chert } from './views/chert.mjs';
 import { deep } from './views/deep.mjs';
 import { vault } from './views/vault.mjs';
-export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky, ...vault };
+import { grown } from './views/grown.mjs';
+export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky, ...grown, ...vault };
 export const VIEWS = 48;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
