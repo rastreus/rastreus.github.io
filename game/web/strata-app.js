@@ -648,7 +648,7 @@
     'Shallows': { roof: 2, face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; },
       plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, sway: 1.6 },
     'Grown Country': { roof: 9, face: function (u, v) { return 14 - ((u * 7 + v * 11) % 13) * 0.8; },
-      plant: fern, tall: function (n) { return 16 + 10 * toss(n); }, sway: 2.4 },
+      plant: fern, tall: function (n) { return 10 + 8 * toss(n); }, sway: 2.4 },
     'Stone Country': { roof: 1, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
       tall: function (n) { return 4 + 17 * wave(n, 7); }, root: 9, sway: 0 },
     'The Deep': { roof: 13, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
@@ -755,7 +755,8 @@
   function clumps(sx, base, mx, my, land, low, behind, sway) {
     for (var i = 0; i < 2; i++) {
       var seed = mx * 2 + my * 43 + i + (behind ? 17 : 0);
-      var x = sx + 6 + 16 * i + even(6 * toss(seed + 3)) - 2;
+      // The near row stands in the gaps of the far one, so the bed has air in it
+      var x = sx + (behind ? 2 : 10) + 16 * i + even(6 * toss(seed + 3)) - 2;
       var y = base - even(4 * toss(seed + 7));
       var h = low ? 8 : even(land.tall(seed));
       var lean = topX(x, h) - x + sway + 6 * toss(seed + 1) - 3;
