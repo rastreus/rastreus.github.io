@@ -852,3 +852,96 @@ test('battle reactions glance and lean without changing save state, and encounte
   assert.ok(react.swapped, 'swap companion succeeds normally');
   assert.deepEqual(page.errors, []);
 });
+
+test('battle log sits on a cut edge, and endings stand Mola and Roundel on a projected plinth', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html', { still: true });
+  await page.until('window.StrataGame');
+  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('avatar.svg'))");
+  await page.run(() => StrataGame.begin(42));
+  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('roundel.svg'))");
+
+  const stillRes = await page.run(async () => {
+    const base = JSON.parse(StrataGame.save());
+    const c = document.querySelector('#strata-canvas'), s = c.width / 480, ctx = c.getContext('2d');
+    const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number);
+    const hasInk = (x, y, w, h) => {
+      const d = ctx.getImageData(x * s, y * s, w * s, h * s).data;
+      let count = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - bg[0]) > 20) count++;
+      return count;
+    };
+    const mostlyPaper = (x, y, w, h) => {
+      const d = ctx.getImageData(x * s, y * s, w * s, h * s).data;
+      let paper = 0, total = w * s * h * s;
+      for (let i = 0; i < d.length; i += 4) {
+        if (Math.abs(d[i] - bg[0]) < 8 && Math.abs(d[i + 1] - bg[1]) < 8 && Math.abs(d[i + 2] - bg[2]) < 8) paper++;
+      }
+      return paper / total >= 0.85;
+    };
+
+    // 1. Battle log ledge below y = 304
+    const foe = RastreusPieces[14];
+    const bt = structuredClone(base);
+    bt.mode = 'Battle';
+    bt.battle = {
+      enemy_id: 14, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
+      enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 1,
+      trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+      is_boss: false, boss_tag: null, can_flee: true, region_name: 'Shallows',
+      log: [foe.name + '.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+    };
+    StrataGame.load(JSON.stringify(bt));
+    const logLedgeInk = hasInk(24, 305, 432, 6);
+
+    // 2. Victory plinth + open cutouts + stillness
+    const vic = structuredClone(base);
+    vic.mode = 'Victory';
+    vic.ended_note = 'chord';
+    StrataGame.load(JSON.stringify(vic));
+    await new Promise(r => setTimeout(r, 120));
+    const openMolaTop = mostlyPaper(163, 21, 68, 1);
+    const openRoundelTop = mostlyPaper(249, 21, 68, 1);
+    const molaInk = hasInk(166, 18, 64, 64);
+    const roundelInk = hasInk(250, 18, 64, 64);
+    const plinthInk = hasInk(150, 72, 180, 18);
+    const tideInk = hasInk(0, 296, 480, 24);
+    const shotA = c.toDataURL();
+    await new Promise(r => setTimeout(r, 600));
+    const shotB = c.toDataURL();
+    return {
+      logLedgeInk, openMolaTop, openRoundelTop, molaInk, roundelInk, plinthInk, tideInk,
+      still: shotA === shotB
+    };
+  });
+  assert.ok(stillRes.logLedgeInk > 100, `battle log should sit on a cut ledge, got ${stillRes.logLedgeInk} ink px`);
+  assert.ok(stillRes.openMolaTop, 'Mola cutout should have no card box top border');
+  assert.ok(stillRes.openRoundelTop, 'Roundel cutout should have no card box top border');
+  assert.ok(stillRes.molaInk > 200 && stillRes.roundelInk > 200, 'both cutouts should render with ink');
+  assert.ok(stillRes.plinthInk > 200, 'projected plinth should render beneath both cutouts');
+  assert.ok(stillRes.tideInk > 500, 'calm Bayer tide should render along bottom edge');
+  assert.ok(stillRes.still, 'reduced motion victory screen must stay still');
+  assert.deepEqual(page.errors, []);
+
+  // 3. Normal motion breathes/turns on victory without altering save state
+  const live = await chrome.open('game.html', { still: false });
+  await live.until('window.StrataGame');
+  await live.run(() => StrataGame.begin(42));
+  const liveRes = await live.run(async () => {
+    const vic = JSON.parse(StrataGame.save());
+    vic.mode = 'Victory';
+    vic.ended_note = 'chord';
+    StrataGame.load(JSON.stringify(vic));
+    const saved = StrataGame.save();
+    const c = document.querySelector('#strata-canvas');
+    await new Promise(r => setTimeout(r, 120));
+    const a = c.toDataURL();
+    await new Promise(r => setTimeout(r, 950));
+    const b = c.toDataURL();
+    return { changed: a !== b, saveSame: StrataGame.save() === saved };
+  });
+  assert.ok(liveRes.changed, 'victory screen should breathe under normal motion');
+  assert.ok(liveRes.saveSame, 'victory motion must not alter save state');
+  assert.deepEqual(live.errors, []);
+});

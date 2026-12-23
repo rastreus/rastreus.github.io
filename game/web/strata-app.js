@@ -850,7 +850,7 @@
     var res = engine.step(cmd);
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
-    if ((beforeMode === 'title') !== (view.mode === 'title')) startLoop();
+    if ((beforeMode === 'title' || beforeMode === 'victory') !== (view.mode === 'title' || view.mode === 'victory')) startLoop();
     if (Boolean(was && was.battle) !== Boolean(view.battle)) {
       stopBattleMotion();
       meet();
@@ -2245,41 +2245,98 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Slow Bayer tide border
-    var vp = isReduced ? 0 : Math.floor(breathTime() * 0.9);
-    for (var x = 0; x < VIEW_W; x += 8) {
-      if ((((x / 8) | 0) + vp) % 2 === 0) {
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(x, 0, 8, 8);
-        ctx.fillRect(x, VIEW_H - 8, 8, 8);
+    var t = breathTime();
+    var savedGrain = grain;
+    grain = [0, 0];
+
+    // Projected sanctuary plinth under the country's lens (high-left lamp, five Bayer weaves)
+    var x0 = 152, w = 176, y0 = 76, d = 14, h = 6;
+    var x1 = x0 + w, y1 = y0 + d;
+    var X0 = topX(x0, h), X1 = topX(x1, h), Y0 = topY(y0, h), Y1 = topY(y1, h);
+    var i, x, y, l, r;
+    if (X1 < x1) {
+      ctx.fillStyle = colors.ink;
+      for (x = X1; x < x1; x += 2) {
+        i = (x - X1) / Math.max(1, x1 - X1);
+        y = even(Y0 + (y0 - Y0) * i);
+        ctx.fillRect(x, y, 2, Math.max(2, even(Y1 + (y1 - Y1) * i) - y));
       }
     }
+    if (x0 < X0) {
+      for (x = x0; x < X0; x += 2) {
+        i = (x - x0) / Math.max(1, X0 - x0);
+        y = even(y0 + (Y0 - y0) * i);
+        var foot = even(y1 + (Y1 - y1) * i);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(x, y, 2, Math.max(2, foot - y));
+        ctx.fillStyle = colors.ink;
+        toned(x, y, 2, Math.max(2, foot - y), x === x0 ? 16 : 4);
+      }
+    }
+    if (Y1 < y1) {
+      for (y = Y1; y < y1; y += 2) {
+        i = (y - Y1) / Math.max(1, y1 - Y1);
+        l = even(X0 + (x0 - X0) * i);
+        r = even(X1 + (x1 - X1) * i);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(l, y, Math.max(2, r - l), 2);
+        ctx.fillStyle = colors.ink;
+        toned(l, y, Math.max(2, r - l), 2, 8);
+        ctx.fillRect(l, y, 2, 2);
+        ctx.fillRect(Math.max(l, r - 2), y, 2, 2);
+      }
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(x0, y1 - 2, w, 2);
+    }
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0));
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), 2);
+    ctx.fillRect(X0, Y1 - 2, Math.max(2, X1 - X0), 2);
+    ctx.fillRect(X0, Y0, 2, Math.max(2, Y1 - Y0));
+    ctx.fillRect(X1 - 2, Y0, 2, Math.max(2, Y1 - Y0));
+    // Terracotta threshold inlay along the plinth's front edge for the four awakened chimes
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(X0 + 18, Y1 - 2, Math.max(0, (X1 - X0) - 36), 2);
 
-    var mola = getSprite('avatar.svg', true);
-    var roundel = getSprite('roundel.svg', true);
-    ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(163.5, 21.5, 67, 67);
-    ctx.strokeRect(249.5, 21.5, 67, 67);
+    // Cast ground shade and open-space cutouts (no card borders)
+    shade(174, 78, 44);
+    shade(258, 78, 44);
     ctx.imageSmoothingEnabled = false;
-    if (mola) ctx.drawImage(mola, 165, 23, 64, 64);
-    if (roundel) ctx.drawImage(roundel, 251, 23, 64, 64);
+    var molaSrc = titleTurn.paint(colors) || getSprite('avatar.svg', true);
+    if (molaSrc) {
+      var molaKey = titleTurn.ready && titleTurn.ready() ? ('avatar.svg|' + titleTurn.frameKey()) : 'avatar.svg|svg';
+      var molaCut = cutoutSprite(molaSrc, molaKey + '|cut|64', 64);
+      ctx.drawImage(molaCut, 166, 18, 64, 64);
+      if (!isReduced && titleTurn.resting() && t % 6.6 > 6.2) {
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(166 + 16, 18 + 28, 8, 5);
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(166 + 16, 18 + 30, 8, 1);
+      }
+    }
+    var roundelSrc = getSprite('roundel.svg', true);
+    if (roundelSrc) {
+      var roundelCut = downsampledCutout(roundelSrc, 'roundel.svg|lead64');
+      ctx.drawImage(roundelCut, 250, 18, 64, 64);
+    }
+    grain = savedGrain;
 
     var end = view.ending;
     ctx.textAlign = 'center';
     ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText(end ? end.title : 'The strata are awake.', VIEW_W / 2, 120);
+    ctx.fillText(end ? end.title : 'The strata are awake.', VIEW_W / 2, 118);
 
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    var y = 144;
+    var ly = 140;
     (end ? end.lines : [view.ended_note || '']).forEach(function (line) {
       wrapText(line, 400).forEach(function (l) {
-        ctx.fillText(l, VIEW_W / 2, y);
-        y += 16;
+        ctx.fillText(l, VIEW_W / 2, ly);
+        ly += 15;
       });
-      y += 4;
+      ly += 4;
     });
 
     ctx.font = '600 10px "Manrope", sans-serif';
@@ -2287,14 +2344,29 @@
     ctx.fillText(
       'SEED ' + view.seed + '  ·  ' + view.turn + ' TURNS' +
       (end ? '  ·  ENDINGS FOUND ' + Math.max(1, readEndings().seen.length) + ' OF ' + end.total : ''),
-      VIEW_W / 2, 282
+      VIEW_W / 2, 264
     );
     ctx.fillStyle = colors.inkFaint;
     ctx.fillText(
       'MET ' + view.seen_count + '/64  ·  BEFRIENDED ' + view.befriend_count +
       '  ·  FOUGHT ' + view.battles_won_fight + '  ·  DECIDED ' + view.decisions.length,
-      VIEW_W / 2, 299
+      VIEW_W / 2, 280
     );
+
+    // Calm slow Bayer tide band along the bottom (matching Title's wave)
+    var phase = isReduced ? 1.4 : t * 0.48;
+    for (y = 296; y < VIEW_H; y += 8) {
+      for (x = 0; x < VIEW_W; x += 8) {
+        var nx = (x / VIEW_W) * 2 - 1;
+        var ny = (y - 296) / (VIEW_H - 296);
+        var swell = 0.24 + ny * 0.64 + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
+        var th = bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16;
+        if (swell > th) {
+          ctx.fillStyle = swell > 0.94 ? colors.accent : colors.ink;
+          ctx.fillRect(x, y, 8, 8);
+        }
+      }
+    }
   }
 
   function renderScene() {
@@ -3260,7 +3332,7 @@
       }, 320);
     }
     var seen = !isReduced && inViewport && !document.hidden;
-    titleTurn.run(Boolean(seen && view && view.mode === 'title'));
+    titleTurn.run(Boolean(seen && view && (view.mode === 'title' || view.mode === 'victory')));
     if (arrival) arrival.run(seen);
     if (leadTurn) leadTurn.run(seen);
   }
