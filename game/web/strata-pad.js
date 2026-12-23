@@ -313,6 +313,7 @@
     buttonName: buttonName,
     resolveMap: resolveMap,
     rebind: rebind,
+    stickDir: stickDir,
     createReader: createReader,
     commandFor: commandFor,
     paceFor: paceFor,
