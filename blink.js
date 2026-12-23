@@ -129,7 +129,7 @@
 
   // Over `art`, or over `cell` of it: [left, top, width, height] as shares of its own
   function blink(art, piece, cell, twice) {
-    if (art.closest('#strata-dex .dex-plate')?.querySelector('canvas')) return;
+    if (art.closest('#strata-dex .dex-plate')?.querySelector('canvas:not([hidden], .lid)')) return;
     if (still.matches || busy || !EYES[piece]) return;
     var lid = document.createElement('canvas');
     var ctx = lid.getContext('2d');

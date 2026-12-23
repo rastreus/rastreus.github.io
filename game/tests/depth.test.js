@@ -2,29 +2,61 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { launch, missing } = require('./chrome.js');
 
 const dir = path.join(__dirname, '../web/views');
 const ids = fs.readdirSync(dir).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
 
-test('one-bit strips stay within the eight KiB allowance per portrait', () => {
-  assert.equal(ids.length, 8);
+// The views in a strip, each one ink (1) or paper (0) a pixel
+function views(id) {
+  const file = fs.readFileSync(path.join(dir, id + '.png'));
+  const n = file.readUInt32BE(16), at = file.indexOf('IDAT');
+  const raw = zlib.inflateSync(file.subarray(at + 4, at + 4 + file.readUInt32BE(at - 4)));
+  return Array.from({ length: file.readUInt32BE(20) / n }, (_, v) => Uint8Array.from({ length: n * n }, (_, i) =>
+    raw[(v * n + Math.floor(i / n)) * (n / 8 + 1) + 1 + ((i % n) >> 3)] >> (7 - (i & 7)) & 1 ^ 1));
+}
+
+test('a strip is a whole revolution in one bit, within its allowance', () => {
+  assert.equal(ids.length, 5);
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
-    assert.ok(png.length <= 8192, id);
-    assert.deepEqual([...png.subarray(24, 26)], [1, 0], id);
     const n = id === 'mola-strata' ? 64 : 128;
-    assert.equal(png.readUInt32BE(20), n);
-    assert.equal(png.readUInt32BE(16), n * (n === 64 ? 3 : 5));
+    assert.ok(png.length <= (n === 64 ? 12 : 40) * 1024, `${id}: ${png.length}`);
+    assert.deepEqual([...png.subarray(24, 26)], [1, 0], id);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [n, n * 48], id);
   }
 });
 
-test('five cuts, still and stepped portraits, and a slower bank', { skip: missing }, async t => {
+test('every strip is still what its model gives', async () => {
+  const { MODELS, cut } = await import('../../views.mjs');
+  assert.deepEqual(Object.keys(MODELS).sort(), ids);
+  for (const id of ids) {
+    const strip = views(id);
+    for (const v of [0, 17]) assert.ok(Buffer.from(cut(MODELS[id], v)).equals(Buffer.from(strip[v])), `${id} ${v}: run node views.mjs ${id}`);
+  }
+});
+
+// No view is a repeat, and none is a jump: the last leads into the first like any other
+test('a turn has no seam', () => {
+  for (const id of ids) {
+    const strip = views(id);
+    const inked = strip.reduce((sum, v) => sum + v.reduce((a, b) => a + b), 0) / strip.length;
+    const moved = strip.map((v, i) => v.reduce((sum, on, j) => sum + (on !== strip[(i + 1) % strip.length][j]), 0));
+    const usual = [...moved].sort((a, b) => a - b)[24];
+    moved.forEach((m, i) => {
+      assert.ok(m > inked * 0.05, `${id} stands still at ${i}`);
+      assert.ok(m < usual * 1.8, `${id} jumps at ${i}: ${m} of ${usual}`);
+    });
+  }
+});
+
+test('creatures rest as they were drawn, and turn by hand', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
-  const coverage = await page.run(async ids => {
+  const kinds = await page.run(async ids => {
     const kinds = new Set();
     for (const id of ids) {
       kinds.add(RastreusPieces.find(p => p.id === id).distinctive);
@@ -32,55 +64,83 @@ test('five cuts, still and stepped portraits, and a slower bank', { skip: missin
         const viewer = StrataViews.viewer(id, () => resolve(viewer));
       });
       const seen = new Set();
+      if (!v.resting()) throw Error(id + ' does not begin at rest');
       for (let i = 0; i < 8; i++) {
         seen.add(v.paint().toDataURL());
         v.step(1);
       }
-      if (seen.size !== 5) throw Error(id);
+      if (seen.size !== 8 || !v.resting()) throw Error(id + ' does not come round');
+      v.step(-1);
+      if (seen.size !== seen.add(v.paint().toDataURL()).size) throw Error(id + ' is another creature the other way round');
     }
     return kinds.size;
   }, ids);
-  assert.equal(coverage, 5);
+  assert.equal(kinds, 5);
 
+  // Asked to be still, nothing turns until it is turned
   const title = 'document.querySelector("#strata-canvas").toDataURL()';
+  const plate = '#strata-dex .dex-plate', turned = plate + ' canvas:not([hidden])';
+  const shown = page => page.run(s => document.querySelector(s)?.toDataURL() || 'at rest', turned);
   const initial = await page.run(title);
+  await page.pause(300);
+  assert.equal(await page.run(title), initial);
   await page.press('ArrowRight');
-  assert.notEqual(await page.run(title), initial);
+  const stepped = await page.run(title);
+  assert.notEqual(stepped, initial);
+  await page.press('ArrowLeft');
+  assert.equal(await page.run(title), initial);
   await page.press('b');
   await page.click('.dex-entry');
-  const portrait = '.dex-plate canvas.piece-art';
-  await page.until(s => !!document.querySelector(s), portrait);
-  const card = () => page.run(s => document.querySelector(s).toDataURL(), portrait);
-  const start = await card();
-  const stepped = await page.run(title);
-  await page.pause(1900);
-  assert.equal(await card(), start);
-  assert.equal(await page.run(title), stepped);
-  await page.click(portrait);
-  assert.notEqual(await card(), start);
-  await page.press('Escape');
-  await page.press('Escape');
-  await page.run(() => { StrataGame.begin(42); });
-  // An unobstructed patch of sky in Tide Village. After one eastward step
-  // it matches neither its old position nor the ground one tile to the east.
-  const patch = x => page.run(x => {
-    const c = document.querySelector('#strata-canvas');
-    const s = c.width / 480;
-    return [...c.getContext('2d').getImageData(x*s, 28*s, 128*s, 62*s).data].filter((_, i) => i%4 === 0);
-  }, x);
-  const old = await patch(208), ground = await patch(240);
-  await page.run(() => { StrataGame.step({ Move: 'Right' }); });
-  const moved = await patch(208);
-  assert.notDeepEqual(moved, old);
-  assert.notDeepEqual(moved, ground);
+  await page.until(s => document.querySelector(s + ' canvas')?.width === 64, plate);
+  await page.pause(300);
+  assert.equal(await shown(page), 'at rest');
+  await page.click(plate);
+  const card = await shown(page);
+  assert.notEqual(card, 'at rest');
+  await page.pause(500);
+  assert.equal(await shown(page), card);
   assert.deepEqual(page.errors, []);
+});
 
-  const live = await chrome.open('game.html');
-  await live.until('window.StrataGame');
-  await live.press('b');
-  await live.click('.dex-entry');
-  await live.until(s => !!document.querySelector(s), portrait);
-  const first = await live.run(s => document.querySelector(s).toDataURL(), portrait);
-  await live.until((s, before) => document.querySelector(s).toDataURL() !== before, portrait, first);
-  assert.deepEqual(live.errors, []);
+test('left alone it leaves its drawing and turns; a creature met turns to face you once', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const [card, field] = await Promise.all([chrome.open('game.html'), chrome.open('game.html')]);
+  await Promise.all([card.until('window.StrataGame'), field.until('window.StrataGame')]);
+  await card.press('b');
+  await card.click('.dex-entry');
+  const turned = '#strata-dex .dex-plate canvas:not([hidden])';
+  await card.until(s => !!document.querySelector(s), turned);
+  const first = await card.run(s => document.querySelector(s).toDataURL(), turned);
+  await card.until((s, before) => document.querySelector(s).toDataURL() !== before, turned, first);
+
+  // Into the grass of Stone Country until one of its turning creatures comes
+  const met = await field.run(() => {
+    StrataGame.begin(42);
+    const save = JSON.parse(StrataGame.save());
+    for (let k = 1; k < 60; k++) {
+      StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'stone', x: 7, y: 18 }, rng: { state: 1e15 + k * 7919e9 } }));
+      for (let i = 0; i < 40 && StrataGame.view().mode === 'overworld'; i++) StrataGame.step({ Move: i % 2 ? 'Left' : 'Right' });
+      const { battle } = StrataGame.view();
+      if (battle && StrataViews.has(battle.enemy_svg.slice(9, -4))) return battle.enemy_svg;
+    }
+  });
+  assert.ok(met);
+  const face = () => field.run(() => {
+    const c = document.querySelector('#strata-canvas'), s = c.width / 480;
+    const data = c.getContext('2d').getImageData(182 * s, 40 * s, 116 * s, 100 * s).data;
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) sum = (sum * 31 + data[i]) % 1000000007;
+    return sum;
+  });
+  const save = await field.run('StrataGame.save()');
+  const seen = new Set();
+  for (let i = 0; i < 24; i++) {
+    seen.add(await face());
+    await field.pause(50);
+  }
+  assert.ok(seen.size > 8, `turned through ${seen.size}`);
+  await field.pause(2500); // Nodus and Persona are held still, but for a breath
+  assert.equal(await field.run('StrataGame.save()'), save, 'a turn is not a turn of the game');
+  assert.deepEqual([...card.errors, ...field.errors], []);
 });

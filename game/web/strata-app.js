@@ -152,6 +152,18 @@
 
   var bayer4 = StrataViews.bayer;
   var titleTurn = StrataViews.viewer('mola-strata', render);
+  var arrival = null; // the creature that is turning round to meet you
+  var arrivedAt = 0;
+
+  // One with views is met from behind, and turns to face you.
+  function meet() {
+    if (arrival) arrival.run(false);
+    var id = !isReduced && view.battle && view.battle.enemy_svg.replace(/^creature-|\.svg$/g, '');
+    arrival = id && StrataViews.has(id) ? StrataViews.viewer(id, render, true) : null;
+    if (!arrival) return;
+    arrivedAt = Date.now();
+    arrival.run(true);
+  }
 
   // Theme token sampling (matches dither.js)
   var colors = {};
@@ -476,6 +488,8 @@
     var loaded = raw && engine.load(raw);
     if (!loaded) return null;
     view = loaded;
+    if (arrival) arrival.run(false);
+    arrival = null;
     startLoop();
     statusEl.textContent = '';
     battleSub = 'root';
@@ -505,6 +519,7 @@
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
     if ((beforeMode === 'title') !== (view.mode === 'title')) startLoop();
+    if (Boolean(was && was.battle) !== Boolean(view.battle)) meet();
     if (audio) audio.hear(was, view, res.events, cmd);
     if (view.mode !== 'battle') {
       battleSub = 'root';
@@ -821,10 +836,16 @@
     var mBob = isReduced ? 0 : Math.round(Math.sin(t * 0.9));
     ctx.strokeStyle = colors.line;
     ctx.lineWidth = 1;
-    ctx.strokeRect(173.5, 17.5 + mBob, 133, 133);
     if (mola) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(mola, 176, 20 + mBob, 128, 128);
+      // Its own blink, while it is its own drawing (the eye is at [16, 28, 23, 32] of 64)
+      if (!isReduced && titleTurn.resting() && t % 6.6 > 6.2) {
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(208, 76 + mBob, 16, 10);
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(208, 80 + mBob, 16, 2);
+      }
     }
 
     ctx.textAlign = 'center';
@@ -1186,6 +1207,8 @@
     ctx.strokeStyle = b.trust >= b.trust_needed ? colors.accent : colors.ink;
     ctx.lineWidth = b.trust >= b.trust_needed ? 2 : 1;
     ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+    // Until its views have come the plate is empty, but not for long.
+    if (arrival) sprite = arrival.paint(colors) || (Date.now() - arrivedAt < 800 ? null : sprite);
     if (sprite) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(sprite, px, py, pw, ph);
@@ -2289,8 +2312,11 @@
       animTimer = window.setInterval(function () {
         if (document.hidden || !inViewport) return;
         render();
-      }, view && view.mode === 'title' ? 100 : 320);
+      }, 320);
     }
+    var seen = !isReduced && inViewport && !document.hidden;
+    titleTurn.run(Boolean(seen && view && view.mode === 'title'));
+    if (arrival) arrival.run(seen);
   }
 
   // Boot WASM

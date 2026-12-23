@@ -1,95 +1,152 @@
-// The strip is the master for the turn. Decode only the creature being looked at.
+// The creatures that turn. A strip holds forty-eight views of one solid, cut by views.mjs.
+// The drawing is where a creature rests; from it the creature turns all the way round, one
+// hard cut after another, and comes back to it. Only between the drawing and the solid is
+// there a dissolve: between two views of the same solid there is nothing to hide.
 window.StrataViews = (function () {
-  const sets = new Set(['mola-strata', 'nautilus-cairn', 'lophius-geode', 'hippocampus-fern',
-    'saturnia-shale', 'corvus-flint', 'strix-burl', 'nodus-gneiss']);
+  const DRAWINGS = {
+    'mola-strata': 'avatar.svg',
+    'nodus-gneiss': 'creature-nodus-gneiss.svg',
+    'hydra-halite': 'creature-hydra-halite.svg',
+    'persona-mica': 'creature-persona-mica.svg',
+    'anulus-chondrite': 'creature-anulus-chondrite.svg'
+  };
+  const ROUND = 48, EIGHTH = ROUND / 8;
+  const REST = 3200, HOLD = 1800, SLOW = 190, QUICK = 70; // milliseconds
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function viewer(id, ready) {
+  function picture(src) {
     const image = new Image();
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    let frames, pixels, last, offset = id === 'mola-strata' ? 0 : 2;
-    let epoch = performance.now();
-    image.onload = () => {
-      const n = image.height;
-      canvas.width = canvas.height = n;
-      // Mola has two profiles and a common face. Reflect the two flank drawings.
-      frames = (id === 'mola-strata' ? [0, 1, 2, 1, 0] : [0, 1, 2, 3, 4]).map((i, pose) => {
-        ctx.save();
-        if (id === 'mola-strata' && pose > 2) {
-          ctx.translate(n, 0);
-          ctx.scale(-1, 1);
-        }
-        ctx.drawImage(image, -i * n, 0);
-        ctx.restore();
-        return ctx.getImageData(0, 0, n, n).data;
-      });
-      pixels = ctx.createImageData(n, n);
-      ready();
-    };
-    image.src = 'game/web/views/' + id + '.png';
-
-    // Eight beats out and back. Dwell on each cut before the short crossing.
-    function phase() {
-      return offset + (still.matches ? 0 : Math.max(0, performance.now() - epoch) / 1600);
-    }
-    function step(direction) {
-      offset = (Math.round(phase()) + direction + 8) % 8;
-      epoch = performance.now() + 1200;
-    }
-    function paint(colors) {
-      if (!frames) return;
-      const beat = phase() % 8;
-      const t = Math.floor(beat) + Math.max(0, (beat % 1 - 0.6) / 0.4);
-      const sample = Math.round((4 - Math.abs(4 - t)) * 16);
-      const key = sample + (colors ? colors.ink + colors.bg : '');
-      if (key === last) return canvas;
-      last = key;
-      const a = frames[sample >> 4], b = frames[(sample >> 4) + 1];
-      const ink = colors && colors.ink.match(/\d+/g);
-      const paper = colors && colors.bg.match(/\d+/g);
-      for (let i = 0; i < pixels.data.length; i += 4) {
-        const x = i / 4, y = Math.floor(x / canvas.width);
-        const value = (bayer[(y & 3) * 4 + (x & 3)] < (sample & 15) ? b : a)[i];
-        const rgb = value ? paper : ink;
-        for (let k = 0; k < 3; k++) pixels.data[i + k] = rgb ? rgb[k] : value;
-        pixels.data[i + 3] = 255;
-      }
-      ctx.putImageData(pixels, 0, 0);
-      return canvas;
-    }
-    return { canvas, step, paint };
+    image.src = src;
+    return new Promise((resolve, reject) => {
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+    });
   }
 
-  function mount(plate, id) {
-    if (!sets.has(id)) return;
-    let timer, disposed;
-    const turn = viewer(id, () => {
-      if (disposed) return;
-      turn.canvas.className = 'piece-art';
-      turn.canvas.setAttribute('aria-hidden', 'true');
-      plate.append(turn.canvas);
-      update();
-    });
-    function update() {
-      clearInterval(timer);
-      turn.paint();
-      if (!still.matches && !document.hidden) timer = setInterval(() => turn.paint(), 100);
+  // `draw` is called whenever there is something new to paint. One that is `arriving` has
+  // its back to you, turns round once, and stays.
+  function viewer(id, draw, arriving) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let drawing, solid, n, last, timer, running;
+    let at = arriving ? -ROUND / 2 : 0, to = 0, quick = Boolean(arriving);
+    let cover = arriving ? 0 : 16; // sixteenths of the drawing over the solid
+
+    const turned = () => (at % ROUND + ROUND) % ROUND; // which view, from 0
+    const home = () => turned() === 0;
+    const resting = () => !solid || cover === 16;
+
+    Promise.all([picture(DRAWINGS[id]), picture('game/web/views/' + id + '.png')]).then(([art, strip]) => {
+      n = canvas.width = canvas.height = strip.width;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(art, 0, 0, n, n);
+      drawing = ctx.getImageData(0, 0, n, n);
+      solid = strip;
+      draw();
+      go();
+    }, () => {});
+
+    // How long the picture there is now should stand, and then what follows it
+    function wait() {
+      if (cover % 16) return 45;
+      // It is heavy: slow to leave its rest and slow to come back to it
+      if (at !== to) return quick ? QUICK : SLOW + 40 * Math.max(0, 4 - Math.min(turned(), ROUND - turned()));
+      return home() ? cover ? REST : 45 : HOLD;
     }
-    turn.canvas.onclick = e => {
-      turn.step(e.offsetX < turn.canvas.clientWidth / 2 ? -1 : 1);
+    function advance() {
+      if (at !== to) {
+        if (cover) cover -= quick ? 4 : 2;
+        else at += Math.sign(to - at);
+      } else if (home() && cover < 16) {
+        cover += 2;
+      } else if (!arriving) {
+        quick = false;
+        to = (Math.floor(at / ROUND) + 1) * ROUND;
+        return advance();
+      }
+      draw();
+    }
+    function go() {
+      clearTimeout(timer);
+      if (still.matches && at !== to) { // asked to be still halfway round
+        at = to = 0;
+        cover = 16;
+        draw();
+      }
+      if (!running || !solid || still.matches || (arriving && resting())) return;
+      timer = setTimeout(() => { advance(); go(); }, wait());
+    }
+    function run(on) {
+      if (running === on) return;
+      running = on;
+      go();
+    }
+
+    // An eighth of the way round, by hand
+    function step(direction) {
+      if (!solid) return;
+      to = (Math.round((quick ? to : at) / EIGHTH) + direction) * EIGHTH;
+      quick = true;
+      if (still.matches) {
+        at = to;
+        cover = home() ? 16 : 0;
+      } else advance();
+      draw();
+      go();
+    }
+
+    function paint(colors) {
+      if (!solid) return;
+      const key = [at, cover, colors && colors.ink, colors && colors.bg].join();
+      if (key === last) return canvas;
+      last = key;
+      ctx.drawImage(solid, 0, -turned() * n);
+      const cut = ctx.getImageData(0, 0, n, n);
+      const ink = colors ? colors.ink.match(/\d+/g) : [0, 0, 0];
+      const paper = colors ? colors.bg.match(/\d+/g) : [255, 255, 255];
+      for (let i = 0; i < n * n; i++) {
+        const from = bayer[((i / n | 0) & 3) * 4 + (i % n & 3)] < cover ? drawing : cut;
+        const tint = from.data[i * 4] > 127 ? paper : ink;
+        cut.data.set(tint.slice(0, 3), i * 4);
+        cut.data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(cut, 0, 0);
+      return canvas;
+    }
+    return { canvas, step, paint, run, resting };
+  }
+
+  // Over the drawing on a card. The drawing itself shows while the creature rests.
+  function mount(plate, id) {
+    if (!DRAWINGS[id]) return;
+    const turn = viewer(id, () => {
       turn.paint();
+      turn.canvas.hidden = turn.resting();
+    });
+    turn.canvas.className = 'piece-art';
+    turn.canvas.setAttribute('aria-hidden', 'true');
+    turn.canvas.hidden = true;
+    plate.classList.add('turns');
+    plate.append(turn.canvas);
+    const update = () => turn.run(!still.matches && !document.hidden);
+    const push = e => {
+      const box = plate.getBoundingClientRect();
+      turn.step(e.clientX < box.left + box.width / 2 ? -1 : 1);
     };
+    plate.addEventListener('click', push);
     still.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
+    update();
     return () => {
-      disposed = true;
-      clearInterval(timer);
+      turn.run(false);
+      plate.classList.remove('turns');
+      plate.removeEventListener('click', push);
       still.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', update);
       turn.canvas.remove();
     };
   }
-  return { bayer, viewer, mount };
+
+  return { bayer, viewer, mount, has: id => id in DRAWINGS };
 })();
