@@ -143,3 +143,37 @@ async function checkFullScreen() {
     while (restore.length) restore.pop()();
   }
 }
+
+// Run checkHandheld() on a fresh touch page in both orientations, including
+// 320x480, 390x664 and 568x240. Pass the simulated bottom safe inset in px.
+function checkHandheld(bottomInset = 0) {
+  const get = selector => document.querySelector(selector);
+  const rect = selector => get(selector).getBoundingClientRect();
+  const check = (ok, message) => { if (!ok) throw new Error(message); };
+  const stage = () => rect('#strata-stage');
+  check(rect('.deck-a').width && window.StrataGame.view().mode === 'title', 'Start with buttons visible');
+  get('.game-cabinet').scrollIntoView({ behavior: 'instant' });
+  const docked = getComputedStyle(get('#strata-stage')).display === 'grid';
+  if (innerWidth >= 480 && innerWidth > innerHeight) check(docked, 'Missing landscape layout');
+  if (docked) {
+    check(rect('#strata-full').bottom <= rect('.deck-a').top, 'Exit overlaps A');
+    check(rect('.deck-keys').bottom <= innerHeight - bottomInset, 'Keys clipped');
+  }
+  get('.deck-a').click();
+  check(window.StrataGame.view().mode === 'overworld', 'A did not start');
+  if (docked) {
+    check(rect('.deck-dpad').right <= stage().left && stage().right <= rect('.deck-keys').left,
+      'Controls overlap picture');
+    check(Math.round(rect('#strata-actions').bottom) <= innerHeight - bottomInset, 'Actions clipped');
+  } else {
+    const last = get('#strata-actions').lastElementChild;
+    last.focus();
+    check(last.getBoundingClientRect().bottom <= rect('#strata-deck').top, 'Focus behind deck');
+  }
+  get('#strata-actions').lastElementChild.click();
+  check(window.StrataGame.view().menu_tab === 3, 'Journal did not open');
+  get('.game-journal').scrollIntoView({ behavior: 'instant' });
+  get('.deck-b').click();
+  check(stage().top >= 0 && stage().bottom <= innerHeight, 'Picture lost after closing Journal');
+  check(document.documentElement.scrollWidth <= innerWidth, 'Horizontal overflow');
+}

@@ -272,7 +272,6 @@
     if (field && !field.reportValidity()) return;
     var seed = nextSeed;
     nextSeed = randomSeed();
-    bringIntoView();
     dispatch({ NewRun: { seed: seed, echo: readEndings().last || null } });
   }
 
@@ -960,6 +959,7 @@
     if (!view) return;
     // A key, a tap on the action bar or a restored save can change the
     // screen under a held direction just as a controller button can.
+    var enteringWorld = view.mode === 'overworld' && view.mode !== lastMode;
     if (view.mode !== lastMode) settlePads();
     lastMode = view.mode;
     if (metaEl) {
@@ -1059,6 +1059,10 @@
         wireMenuPanel(menuPanelEl);
       }
     }
+
+    // A long Journal or battle can leave the picture entirely above the
+    // viewport. Reposition once on return, never on each step.
+    if (enteringWorld) bringIntoView();
 
     // Rebuilding the controls must not send keyboard users back to the page header.
     if (inActions || inMenu) {
@@ -1267,13 +1271,18 @@
   // that, so bring a control out from under them, and move no further than that.
   function focusControl(el) {
     if (!el) return;
-    var foot = deckEl.getBoundingClientRect();
-    (el.querySelector('input') || el).focus({ preventScroll: foot.height > 0 });
-    if (!foot.height || deckEl.contains(el)) return;
-    var box = el.getBoundingClientRect();
-    if (box.bottom + 8 > foot.top) pagePane().scrollBy({ top: box.bottom + 8 - foot.top, behavior: 'instant' });
-    else if (box.top < 8) pagePane().scrollBy({ top: box.top - 8, behavior: 'instant' });
+    (el.querySelector('input') || el).focus({ preventScroll: deckEl.offsetHeight > 0 });
   }
+
+  // Tab and assistive navigation need the same clearance as a controller.
+  cabinetEl.addEventListener('focusin', function (e) {
+    if (!deckEl.offsetHeight || deckEl.contains(e.target)) return;
+    var foot = deckEl.getBoundingClientRect();
+    var box = e.target.getBoundingClientRect();
+    var top = parseFloat(getComputedStyle(cabinetEl).scrollMarginTop) || 8;
+    if (box.bottom + 8 > foot.top) pagePane().scrollBy({ top: box.bottom + 8 - foot.top, behavior: 'instant' });
+    else if (box.top < top) pagePane().scrollBy({ top: box.top - top, behavior: 'instant' });
+  });
 
   // Where the screen puts a controller's focus: on the choice it already favours.
   function focusFavoured() {
@@ -1409,8 +1418,12 @@
 
   // Once for each way the phone is held, the first press brings all of it on screen.
   function bringIntoView() {
-    if (isPlaced || isTheatre || deckEl.hidden) return;
+    if (deckEl.hidden || padPanel.isOpen()) return;
     isPlaced = true;
+    if (isTheatre) {
+      cabinetEl.scrollTop = 0;
+      return;
+    }
     cabinetEl.scrollIntoView({ behavior: 'instant' });
   }
 
@@ -1469,7 +1482,7 @@
       if (onPad) steerDeck(e);
       else deck.press(e.pointerId, btn.dataset.deck);
       readDeck(performance.now());
-      bringIntoView();
+      if (!isPlaced) bringIntoView();
     });
     deckEl.addEventListener('pointermove', function (e) {
       if (!deck.tracks(e.pointerId)) return;
