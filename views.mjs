@@ -16,7 +16,8 @@ export { knot } from './views/stone.mjs';
 
 import { reef } from './views/reef.mjs';
 import { chert } from './views/chert.mjs';
-export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...sky };
+import { deep } from './views/deep.mjs';
+export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky };
 export const VIEWS = 48;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 

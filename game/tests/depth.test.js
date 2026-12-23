@@ -20,8 +20,7 @@ function views(id) {
 test('a strip is a whole revolution in one bit, within its allowance', () => {
   const window = {};
   require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
-  const first = window.RastreusPieces.slice(0, 16).map(p => p.id);
-  assert.deepEqual(ids, [...first, 'anulus-chondrite'].sort());
+  assert.deepEqual(ids, Array.from(window.RastreusPieces.slice(0, 32), p => p.id).sort());
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
     const n = id === 'mola-strata' ? 64 : 128;
@@ -52,6 +51,48 @@ test('Lacuna is cut through, with an eye in the hollow on both faces', () => {
     const at = (x, y) => strip[v][128*y + (v ? 127-x : x)];
     assert.equal(at(61, 27), 1);
     for (const [x,y] of [[52,27], [63,42], [61,76], [62,91]]) assert.equal(at(x,y), 0);
+  }
+});
+
+// Where the eyes are drawn in the Deep and the Sky: [left, top, right, bottom], and none behind.
+// The outline cannot tell whether a creature kept its face
+const EYES = {
+  'talpa-anthracite': [[39, 31, 53, 38], [76, 31, 91, 38]], 'cetus-marl': [[15, 51, 36, 65]],
+  'stilla-calcite': [[55, 30, 64, 36], [52, 89, 63, 98]], 'oniscus-basalt': [[47, 20, 60, 30], [69, 20, 82, 30]],
+  'catena-opal': [[10, 54, 21, 64]], 'sopor-granite': [[20, 66, 36, 71]], 'polypus-agate': [[54, 57, 75, 72]],
+  'fumus-barite': [[50, 28, 60, 35], [63, 28, 73, 35]], 'ala-selenite': [[58, 45, 70, 52]], 'cometes-rime': [[28, 76, 39, 83]],
+  'ovum-regolith': [[72, 34, 86, 45], [90, 41, 101, 49]], 'eclipsis-tektite': [[41, 61, 61, 69], [67, 61, 87, 69]],
+  'anulus-chondrite': [[46, 55, 58, 65], [69, 51, 80, 60]], 'grus-iolite': [[16, 42, 20, 46]],
+  'satelles-kamacite': [[45, 31, 57, 42]], 'custos-pallasite': [[66, 18, 70, 23]]
+};
+test('the sixteen of the Deep and the Sky keep the eyes they were drawn with, and have none behind', async () => {
+  const { drawing } = await import('../../views.mjs');
+  const window = {};
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
+  assert.deepEqual(Object.keys(EYES), Array.from(window.RastreusPieces.slice(16, 32), p => p.id));
+  for (const [id, boxes] of Object.entries(EYES)) {
+    const strip = views(id), art = drawing(id);
+    // How much of the drawn eye is there, seen from in front or through from behind
+    const alike = (view, l, t, r, b, flip) => {
+      let same = 0;
+      for (let y = t; y < b; y++) for (let x = l; x < r; x++) same += art[y * 128 + x] === view[y * 128 + (flip ? 127 - x : x)];
+      return same / (r - l) / (b - t);
+    };
+    for (const [l, t, r, b] of boxes) {
+      const front = alike(strip[0], l, t, r, b);
+      assert.ok(front > (id === 'anulus-chondrite' ? 0.75 : 0.85), `${id} has lost an eye: ${front.toFixed(2)}`);
+      const behind = alike(strip[24], l, t, r, b, true);
+      assert.ok(behind < front - 0.1, `${id} has an eye behind: ${behind.toFixed(2)}`);
+    }
+  }
+});
+
+test('no back in the Deep or the Sky is the front seen through', () => {
+  for (const id of Object.keys(EYES)) {
+    const strip = views(id);
+    let differ = 0, inked = 0;
+    strip[0].forEach((on, i) => { differ += on !== strip[24][i - 2 * (i % 128) + 127]; inked += on; });
+    assert.ok(differ > inked * 0.2, `${id}: ${(differ / inked).toFixed(2)}`);
   }
 });
 
