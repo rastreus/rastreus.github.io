@@ -18,7 +18,7 @@ function views(id) {
 }
 
 test('a strip is a whole revolution in one bit, within its allowance', () => {
-  assert.equal(ids.length, 5);
+  assert.equal(ids.length, 7);
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
     const n = id === 'mola-strata' ? 64 : 128;
@@ -41,6 +41,15 @@ test('every strip is still what its model gives', async () => {
     new Worker(path.join(__dirname, 'check-views.mjs'), { workerData })
       .on('error', reject).on('exit', code => code ? reject(Error('strip worker exited ' + code)) : resolve());
   })));
+});
+
+test('Lacuna is cut through, with an eye in the hollow on both faces', () => {
+  const strip = views('lacuna-chert');
+  for (const v of [0, 24]) {
+    const at = (x, y) => strip[v][128*y + (v ? 127-x : x)];
+    assert.equal(at(61, 27), 1);
+    for (const [x,y] of [[52,27], [63,42], [61,76], [62,91]]) assert.equal(at(x,y), 0);
+  }
 });
 
 // The dissolve is only as good as this: the solid has to begin where the drawing stands

@@ -3,16 +3,20 @@
 //   node views.mjs [id …]      by hand; no packages. Writes game/web/views/<id>.png:
 // one bit a pixel, the views stacked from the resting pose round, a whole revolution.
 import { deflateSync } from 'node:zlib';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { drawing } from './views/drawing.mjs';
+export { drawing };
 import { clamp, INK, PAPER, BROAD } from './views/shapes.mjs';
 import { shallows } from './views/shallows.mjs';
 import { stone } from './views/stone.mjs';
 import { sky } from './views/sky.mjs';
 export { knot } from './views/stone.mjs';
 
-export const MODELS = { ...shallows, ...stone, ...sky };
+import { reef } from './views/reef.mjs';
+import { chert } from './views/chert.mjs';
+export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...sky };
 export const VIEWS = 48;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -27,7 +31,7 @@ export function cut(model, view) {
   const angle = model.sample ? model.sample(phase, model.rest) : phase;
   const degrees = model.sample ? angle * 180 / PI : view / VIEWS * 360;
   const a = -(degrees + (model.rest || 0)) * PI / 180, ca = cos(a), sa = sin(a);
-  const parts = typeof model.parts === 'function' ? model.parts(angle) : model.parts;
+  const parts = model.sections ? [] : typeof model.parts === 'function' ? model.parts(angle) : model.parts;
   const ct = cos(model.tilt * PI / 180), st = sin(model.tilt * PI / 180);
   // From the picture into the creature
   const turn = (x, y, z) => { const y1 = y * ct - z * st, z1 = z * ct + y * st; return [x * ca + z1 * sa, y1, z1 * ca - x * sa]; };
@@ -52,7 +56,8 @@ export function cut(model, view) {
       t += max(d * 0.8, 0.02);
     }
   }
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+  if (model.sections) model.sections(-a, LAMP, part, depth, tone);
+  else for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const i = y * n + x, mid = look(x + 0.5, y + 0.5);
     if (!mid) continue;
     part[i] = mid[0]; depth[i] = mid[1];
@@ -86,15 +91,6 @@ export function cut(model, view) {
 // ---- The seam ----
 // How much of the outline a creature rests in is still its outline when it leaves its
 // drawing: 1 is all of it. Lines a pixel or two apart count as closed.
-export function drawing(id) {
-  const svg = readFileSync(new URL(id === 'mola-strata' ? 'avatar.svg' : `creature-${id}.svg`, import.meta.url), 'utf8');
-  const n = +svg.match(/viewBox="0 0 (\d+)/)[1], ink = new Uint8Array(n * n);
-  for (const box of [...svg.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-\3z/g), ...svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)]) {
-    const [x, y, w, h] = box.slice(1, 5).map(Number);
-    for (let j = y; j < y + h; j++) ink.fill(1, j * n + x, j * n + x + w);
-  }
-  return ink;
-}
 function filled(ink) {
   const n = sqrt(ink.length), m = n + 8, near = [];
   for (let v = -2; v <= 2; v++) for (let u = abs(v) - 2; u <= 2 - abs(v); u++) near.push(v * m + u);
