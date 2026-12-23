@@ -71,7 +71,7 @@ export const vault = {
       step++;
     }
     const face=step>=12;
-    return [0, 16-step, step%3===0 ? .12 : -.28, face ? true : edge ? INK : u+v>0 ? .3 : -.32];
+    return [0, 16-step, edge && step<8 ? INK : -.16, face ? true : edge ? INK : u+v>0 ? .3 : -.32];
   }, {seal:1, calm:2}),
 
   // A globe and a square weight. The pin runs through the beam.
