@@ -144,3 +144,41 @@ test('left alone it leaves its drawing and turns; a creature met turns to face y
   assert.equal(await field.run('StrataGame.save()'), save, 'a turn is not a turn of the game');
   assert.deepEqual([...card.errors, ...field.errors], []);
 });
+
+test('the ground moves as one, what stands on it leans, and the picture walks after the step', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const [page, live] = await Promise.all([chrome.open('game.html', { still: true }), chrome.open('game.html')]);
+  const begin = p => p.until('window.StrataGame').then(() => p.run(() => {
+    StrataGame.begin(42);
+    const save = JSON.parse(StrataGame.save());
+    StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'shallows', x: 9, y: 9 } }));
+  }));
+  await Promise.all([begin(page), begin(live)]);
+
+  // Bare ground, and the roof of the house to the north-west, by where they are on the map
+  const patch = (left, top, wide, high) => page.run((left, top, wide, high) => {
+    const c = document.querySelector('#strata-canvas'), s = c.width / 480, cam = StrataGame.camera();
+    const { data } = c.getContext('2d').getImageData((left - cam.x) * 32 * s, (top - cam.y) * 32 * s, wide * 32 * s, high * 32 * s);
+    return data.reduce((sum, n) => (sum * 31 + n) % 1000000007, 7);
+  }, left, top, wide, high);
+  const ground = await patch(3, 9, 3, 2), roof = await patch(4, 6.5, 2, 1);
+  await page.run(() => StrataGame.step({ Move: 'Right' }));
+  assert.equal(await patch(3, 9, 3, 2), ground);
+  assert.notEqual(await patch(4, 6.5, 2, 1), roof);
+  await page.run(() => StrataGame.step({ Move: 'Left' }));
+  assert.equal(await patch(4, 6.5, 2, 1), roof, 'the same place is the same picture');
+
+  const walk = await live.run(async () => {
+    const c = document.querySelector('#strata-canvas'), seen = new Set();
+    const x = StrataGame.step({ Move: 'Right' }).player_x;
+    for (const from = performance.now(); performance.now() - from < 300;) {
+      await new Promise(requestAnimationFrame);
+      seen.add(c.getContext('2d').getImageData(0, 60, 400, 2).data.reduce((sum, n) => (sum * 31 + n) % 1000000007, 7));
+    }
+    return { x, frames: seen.size };
+  });
+  assert.equal(walk.x, 10, 'the step itself is not kept waiting');
+  assert.ok(walk.frames > 2, `${walk.frames} pictures on the way`);
+  assert.deepEqual([...page.errors, ...live.errors], []);
+});
