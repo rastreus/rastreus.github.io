@@ -70,11 +70,7 @@ pub fn begin_battle(
         boss_tag,
         can_flee: !is_boss,
         region_name,
-        log: vec![format!(
-            "{} appears! ({})",
-            sp.name,
-            sp.temperament.name()
-        )],
+        log: vec![format!("{}.", sp.name)],
         turn_in_battle: 1,
         outcome: BattleOutcome::Ongoing,
         acted_history: Vec::new(),
@@ -156,7 +152,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
             let (dmg, felt) = land(state, &mut battle, raw);
             battle
                 .log
-                .push(format!("{with} strike {}: {dmg} damage.{felt}", sp.name));
+                .push(format!("{with} strike — {dmg}.{felt}"));
             sound = Some("hit");
             if battle.enemy_hp == 0 {
                 finish_battle_fight(state, &mut battle);
@@ -175,17 +171,11 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         12
                     };
                     let gain = battle.trusts(gain);
+                    battle.log.push(sp.inspect_hint.to_string());
                     battle.log.push(format!(
-                        "{} — {}. {}",
-                        sp.name,
-                        sp.temperament.name(),
-                        sp.inspect_hint
-                    ));
-                    battle.log.push(format!(
-                        "Try {} or {}. (+{} Trust)",
+                        "{} · {} (+{gain})",
                         sp.preferred_acts[0].name(),
                         sp.preferred_acts[1].name(),
-                        gain
                     ));
                     let kind = sp.distinctive;
                     let hard: Vec<&str> = kind.struck_hard_by().map(|d| d.name()).collect();
@@ -214,36 +204,20 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                     if preferred {
                         let gain = 45 + charm_bonus + feather_bonus + eager_bonus;
                         let gain = battle.trusts(gain);
-                        battle.log.push(format!(
-                            "You {} {}. {}",
-                            other.name().to_lowercase(),
-                            sp.name,
-                            sp.happy_line
-                        ));
-                        battle.log.push(format!("Trust +{}! ({}/100)", gain, battle.trust));
+                        battle.log.push(format!("{} (+{gain})", sp.happy_line));
                         sound = Some("trust");
                     } else if graph::seed::appetite(state.seed, sp.slug).act() == other {
                         // Not its usual taste, but the run's seed says today it is.
                         let gain = 35 + feather_bonus;
                         let gain = battle.trusts(gain);
-                        battle.log.push(format!(
-                            "You {} {}. Today, of all days, that helps. (+{} Trust)",
-                            other.name().to_lowercase(),
-                            sp.name,
-                            gain
-                        ));
+                        battle
+                            .log
+                            .push(format!("Today, of all days, that helps. (+{gain})"));
                         sound = Some("trust");
                     } else {
                         let gain = 20 + feather_bonus;
                         let gain = battle.trusts(gain);
-                        battle.log.push(format!(
-                            "You {} {}. It listens politely, though it prefers {} or {}. (+{} Trust)",
-                            other.name().to_lowercase(),
-                            sp.name,
-                            sp.preferred_acts[0].name(),
-                            sp.preferred_acts[1].name(),
-                            gain
-                        ));
+                        battle.log.push(format!("It listens, quietly. (+{gain})"));
                         sound = Some("blip");
                     }
                 }
@@ -256,16 +230,13 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                 sound = Some("tame");
                 end_turn = false;
             } else {
-                battle.log.push(format!(
-                    "{} isn't quite ready yet ({}/{} Trust). Use Act or a Tidestone!",
-                    sp.name, battle.trust, threshold
-                ));
+                battle.log.push("Not yet.".to_string());
                 sound = Some("cancel");
             }
         }
         BattleAction::Skill => {
             if state.player.sp < 4 {
-                battle.log.push("Not enough SP (need 4).".to_string());
+                battle.log.push("Not enough SP.".to_string());
                 sound = Some("cancel");
                 end_turn = false;
             } else {
@@ -283,14 +254,14 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         state.player.hp = (state.player.hp + heal).min(state.player.max_hp);
                         let gain = battle.trusts(25);
                         battle.log.push(format!(
-                            "{skill_name} heals {heal} HP and lifts Trust by {gain}!"
+                            "{skill_name}. +{heal} HP, +{gain} Trust."
                         ));
                         sound = Some("heal");
                     }
                     SkillKind::Strike => {
                         let raw = strike_power(state) + 8 + state.rng.range(0, 4) as i32;
                         let (dmg, felt) = land(state, &mut battle, raw);
-                        battle.log.push(format!("{skill_name} hits for {dmg} damage!{felt}"));
+                        battle.log.push(format!("{skill_name} — {dmg}.{felt}"));
                         sound = Some("hit");
                         if battle.enemy_hp == 0 {
                             finish_battle_fight(state, &mut battle);
@@ -302,7 +273,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         battle.ward_turns = 3;
                         let gain = battle.trusts(18);
                         battle.log.push(format!(
-                            "{skill_name} raises a calm stone ward (3 turns, +{gain} Trust)."
+                            "{skill_name}. Stone ward, +{gain}."
                         ));
                         sound = Some("trust");
                     }
@@ -310,10 +281,9 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         battle.inspected = true;
                         let gain = battle.trusts(35);
                         battle.log.push(format!(
-                            "{} resonates! Prefers {} / {}. (+{gain} Trust)",
-                            skill_name,
+                            "{skill_name}. {} · {} (+{gain}).",
                             sp.preferred_acts[0].name(),
-                            sp.preferred_acts[1].name()
+                            sp.preferred_acts[1].name(),
                         ));
                         sound = Some("trust");
                     }
@@ -321,8 +291,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         battle.soften_turns = 3;
                         let gain = battle.trusts(28);
                         battle.log.push(format!(
-                            "{skill_name} softens {}'s attack (3 turns, +{gain} Trust).",
-                            sp.name
+                            "{skill_name}. Softened, +{gain}."
                         ));
                         sound = Some("trust");
                     }
@@ -333,7 +302,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
             if !state.take_item(item) {
                 battle
                     .log
-                    .push(format!("You don't have any {} left.", item.name()));
+                    .push(format!("No {} left.", item.name()));
                 sound = Some("cancel");
                 end_turn = false;
             } else {
@@ -342,7 +311,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         state.player.hp = (state.player.hp + 22).min(state.player.max_hp);
                         battle
                             .log
-                            .push("You crunch a Salt Biscuit (+22 HP).".to_string());
+                            .push("Salt Biscuit. +22 HP.".to_string());
                         sound = Some("heal");
                     }
                     ItemKind::PrismBiscuit => {
@@ -353,14 +322,14 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         }
                         battle
                             .log
-                            .push("Prism Biscuit! (+48 HP, party feels Eager.)".to_string());
+                            .push("Prism Biscuit. +48 HP.".to_string());
                         sound = Some("heal");
                     }
                     ItemKind::Tidestone => {
                         battle.tidestone_used = true;
                         battle.trust = (battle.trust + 50).min(100);
                         battle.log.push(format!(
-                            "You offer a warm Tidestone. {} brightens! (+50 Trust)",
+                            "Tidestone. {} brightens. (+50)",
                             sp.name
                         ));
                         sound = Some("trust");
@@ -369,7 +338,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         state.player.sp = (state.player.sp + 16).min(state.player.max_sp);
                         battle
                             .log
-                            .push("Strata Tonic restores 16 SP.".to_string());
+                            .push("Strata Tonic. +16 SP.".to_string());
                         sound = Some("heal");
                     }
                 }
@@ -378,7 +347,7 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
         BattleAction::SwapCompanion(idx) => {
             if idx > 0 && state.party.get(idx).is_some_and(|c| c.hp == 0) {
                 let name = species_by_id(state.party[idx].species_id).name;
-                battle.log.push(format!("{name} is worn out, and needs a rest first."));
+                battle.log.push(format!("{name} is worn out."));
                 sound = Some("cancel");
                 end_turn = false;
             } else if idx > 0 && idx < state.party.len() {
@@ -395,16 +364,16 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
         }
         BattleAction::Flee => {
             if !battle.can_flee {
-                battle.log.push("You can't step away from this threshold!".to_string());
+                battle.log.push("No way back from here.".to_string());
                 sound = Some("cancel");
                 end_turn = false;
             } else if state.rng.chance(85) {
                 battle.outcome = BattleOutcome::Fled;
-                battle.log.push("You slip quietly back into the reeds.".to_string());
+                battle.log.push("You slip into the quiet.".to_string());
                 sound = Some("cancel");
                 end_turn = false;
             } else {
-                battle.log.push(format!("{} blocks your footing politely!", sp.name));
+                battle.log.push(format!("{} holds the path.", sp.name));
                 sound = Some("cancel");
             }
         }
@@ -459,10 +428,7 @@ fn enemy_turn(state: &mut GameState, battle: &mut BattleState) {
     // Tidestone now prevents the hit. Later encounters share this stream.
     let roll = (battle.trust < 100).then(|| state.rng.range(0, 2) as i32);
     if battle.trust >= battle.trust_needed() {
-        battle.log.push(format!(
-            "{} pauses and watches you warmly—ready to Befriend!",
-            sp.name
-        ));
+        battle.log.push(format!("{} holds still, watching.", sp.name));
         return;
     }
 
@@ -483,19 +449,19 @@ fn enemy_turn(state: &mut GameState, battle: &mut BattleState) {
         c.hp -= borne;
         let name = species_by_id(c.species_id).name;
         battle.log.push(format!(
-            "{} ({} to you, {borne} to {name}){felt}",
+            "{} ({} / {borne} to {name}){felt}",
             sp.attack_line,
             dmg - borne
         ));
         if c.hp == 0 {
             c.mood = Mood::Tired;
             battle.log.push(match raising::step_forward(state) {
-                Some(next) => format!("{name} is worn out and falls back. {next} steps forward to lead."),
-                None => format!("{name} is worn out and falls back. You stand alone."),
+                Some(next) => format!("{name} falls back. {next} steps forward to lead."),
+                None => format!("{name} falls back."),
             });
         }
     } else {
-        battle.log.push(format!("{} ({dmg} dmg)", sp.attack_line));
+        battle.log.push(format!("{} ({dmg})", sp.attack_line));
     }
 
     if battle.ward_turns > 0 {
@@ -509,7 +475,7 @@ fn enemy_turn(state: &mut GameState, battle: &mut BattleState) {
         battle.outcome = BattleOutcome::Defeated;
         battle
             .log
-            .push("You tumble softly back toward Tide Village to catch your breath.".to_string());
+            .push("Back to Tide Village.".to_string());
     }
 }
 
@@ -526,7 +492,7 @@ fn finish_battle_fight(state: &mut GameState, battle: &mut BattleState) {
     grant_xp_and_loot(state, battle, xp_gain, pebble_gain);
     battle
         .log
-        .push(format!("{} yields peacefully. (+{} XP, +{} pebbles)", sp.name, xp_gain, pebble_gain));
+        .push(format!("{} yields. (+{xp_gain} XP)", sp.name));
     if let Some(tag) = battle.boss_tag.clone() {
         for note in grant_boss_victory_rewards(state, &tag) {
             battle.log.push(note);
@@ -549,12 +515,12 @@ fn finish_battle_befriend(state: &mut GameState, battle: &mut BattleState) {
         let companion = Companion::new(sp.id, battle.enemy_level, 10, &battle.region_name);
         if state.party.len() < 3 {
             state.party.push(companion);
-            battle.log.push(format!("{} joined your party!", sp.name));
+            battle.log.push(format!("{} walks with you.", sp.name));
         } else {
             state.sanctuary.push(companion);
             battle
                 .log
-                .push(format!("{} went to wait happily in your Sanctuary!", sp.name));
+                .push(format!("{} waits in the Sanctuary.", sp.name));
         }
     }
 
@@ -585,7 +551,7 @@ pub fn settle_part(state: &mut GameState) {
     };
     let name = species_by_id(b.enemy_id).name;
     b.outcome = BattleOutcome::Parted;
-    b.log.push(format!("{name} goes its own way, on good terms."));
+    b.log.push(format!("{name} goes its own way."));
     let xp = 18 + b.enemy_level * 9 + if b.is_boss { 22 } else { 0 };
     let pebbles = 6 + b.enemy_level * 3;
     grant_xp_and_loot(state, &mut b, xp, pebbles);
@@ -607,7 +573,7 @@ pub fn gain_xp(state: &mut GameState, xp: u32) -> Vec<String> {
         // The new measure comes full. The old hurts are still there.
         state.player.hp += 6;
         state.player.sp += 3;
-        lines.push(format!("Level up! You reached Lv. {}!", state.player.level));
+        lines.push(format!("Lv. {}.", state.player.level));
     }
     lines
 }
@@ -635,6 +601,6 @@ pub fn close_finished_battle(state: &mut GameState) {
         state.player.map_id = "shallows".to_string();
         state.player.x = 12;
         state.player.y = 12;
-        state.toast = Some("Back by the Roundel Shrine, rested and ready to try again.".to_string());
+        state.toast = Some("By the Roundel. Rested.".to_string());
     }
 }

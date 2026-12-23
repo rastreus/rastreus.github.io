@@ -115,11 +115,11 @@ impl TileKind {
 
     pub fn blocked_message(self) -> Option<&'static str> {
         match self {
-            TileKind::Bramble => Some("Tangled brambles block the way. You need Vine Step."),
-            TileKind::CrackedRock => Some("Cracked stone seals this pass. You need Resonant Tap."),
-            TileKind::DarkMist => Some("Dark mist hangs thick here. You need Lantern Lure."),
-            TileKind::SkyGap => Some("The sky breaks off here. You need Aether Step."),
-            TileKind::LockedDoor => Some("Locked tight. A Hematite Key would turn it."),
+            TileKind::Bramble => Some("Tangled brambles."),
+            TileKind::CrackedRock => Some("Cracked stone."),
+            TileKind::DarkMist => Some("Dark mist."),
+            TileKind::SkyGap => Some("Open sky."),
+            TileKind::LockedDoor => Some("Locked."),
             _ => None,
         }
     }

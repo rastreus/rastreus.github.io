@@ -104,7 +104,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("strata-roundel"),
                     vec![
                         "The Roundel hums softly in the sunlit village.",
-                        "You're free to wander, tend companions, or greet any creature still waiting in the layers.",
+                        "The layers stay open.",
                     ],
                     vec![],
                     Some("heal_all"),
@@ -132,7 +132,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                         "You tap the framed stone emblem in the center of Tide Village.",
                         "Usually it answers with a calm, tide-shaped hum. Today it gives a tiny, polite cough.",
                         "\"Mola Strata has slept too deeply,\" it says. \"The four chimes—Growth, Stone, Deep, and Sky—have gone flat.\"",
-                        "\"Nautilus Cairn in the northeast study knows the old ledgers. Go see them—unless you'd rather check your quilt first.\"",
+                        "\"Nautilus Cairn keeps the ledgers—unless the quilt holds you first.\"",
                     ],
                     vec![],
                     Some("heal_all"),
@@ -162,7 +162,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     None,
                     vec![
                         "You take a brisk, restorative nap.",
-                        "HP, SP, and every companion's mood bounce right back.",
+                        "Rested.",
                     ],
                     vec![],
                     Some("heal_all"),
@@ -172,7 +172,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
         "cottage_desk" => {
             let mut lines = vec![
                 "Your notebook reads: 'Day 1: drew a sunfish. Day 2: sunfish blinked at me. Day 3: tide went quiet.'",
-                "Remember: in battle, Inspect tells you what a creature appreciates. Befriending is always a real choice.",
+                "Marginal note: 'Watch first. Not every meeting is a fight.'",
             ];
             // A page from a run this one has no way of knowing about.
             if let Some(e) = state.run.echo.as_deref().and_then(|id| graph::graph().ending(id)) {
@@ -190,9 +190,9 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     vec![
                         "\"Ah. You brought the tide-quiet look on your face,\" says Nautilus Cairn, adjusting three river stones.",
                         "\"Mola Strata dreams beneath all sixty-four shapes. When she sleeps too hard, the layers drift out of tune.\"",
-                        "\"Take this Field Glass, a handful of Tidestones, and a friend who already likes you: Hippocampus Fern.\"",
-                        "\"Four guardians hold the Chimes: Radix Peat (Grown), Chorus Tufa (Stone), Cetus Marl (Deep), and Custos Pallasite (Sky).\"",
-                        "\"You can fight them if you must—or listen until they hum with you. Now go speak to Limen Travertine at the east gate.\"",
+                        "\"Take the Field Glass, some Tidestones, and Hippocampus Fern.\"",
+                        "\"Four keepers hold the chimes: Radix Peat, Chorus Tufa, Cetus Marl, Custos Pallasite.\"",
+                        "\"Strike if you must—or listen until they answer. Limen Travertine holds the gate.\"",
                     ],
                     vec![],
                     Some("grant_mentor_gift"),
@@ -216,7 +216,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("nautilus-cairn"),
                     vec![
                         "\"All four chimes! The middle river stone just vibrated off its mark.\"",
-                        "\"Head up to The Sky. Excubitor Porphyry is waiting for you.\"",
+                        "\"Excubitor Porphyry is listening.\"",
                     ],
                     vec![],
                     Some("heal_all"),
@@ -231,7 +231,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("limen-travertine"),
                     vec![
                         "A stone colossus sits across the east lane with a doorway right through its chest.",
-                        "\"No rush,\" it rumbles. \"Visit the Roundel Shrine and Nautilus Cairn first. Doors appreciate introductions.\"",
+                        "\"Not yet,\" it rumbles. \"The Roundel and Nautilus first. Doors like introductions.\"",
                     ],
                     vec![],
                     None,
@@ -374,7 +374,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     vec![
                         "Six tiny lobes nudge a glowing puff across the conservatory floor.",
                         "\"Take a Glimmer Spore! We solved three mazes just to grow this batch.\"",
-                        "(Corvus Flint back in Tide Village might trade for this!)",
+                        "Dry dust clings to your palm, faintly warm.",
                     ],
                     vec![],
                     Some("grant_spore"),
@@ -446,7 +446,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             Some("drosera-amber"),
             vec![
                 "\"Don't mind the sticky lashes—they're purely decorative today.\"",
-                "\"South of here sits Radix Peat. Be patient with the roots; shouting just tickles them.\"",
+                "\"Be patient with the roots. Shouting only tickles them.\"",
             ],
             vec![],
             None,
@@ -482,7 +482,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             "Vigil Dolerite",
             Some("vigil-dolerite"),
             vec![
-                "\"Three eyes, three horizons. East holds Chorus Tufa; north holds the Folded Loom Vault.\"",
+                "\"Three eyes, three horizons.\"",
                 "\"Keep an eye out for Tessera Slate inside—it's terribly awake.\"",
             ],
             vec![],
@@ -636,7 +636,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Portitor Lignite",
                     Some("portitor-lignite"),
                     vec![
-                        "\"Boat's dry, passengers are cheerful, fare is paid for life. Step onto the pier dock anytime to cross.\"",
+                        "\"Boat's dry, fare is paid. The pier is open.\"",
                     ],
                     vec![],
                     None,
@@ -647,7 +647,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Portitor Lignite",
                     Some("portitor-lignite"),
                     vec![
-                        "\"Step onto the pier edge to ride between Tide Village and The Deep.\"",
+                        "\"The water runs between here and the Deep.\"",
                         "\"Oh—and if you ever spot Woven Oar-Cloth in the Stone Vault, I'll pay you in opal coin.\"",
                     ],
                     vec![],
@@ -663,7 +663,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                 Some("sopor-granite"),
                 vec![
                     "A hill of granite rises and falls softly. Pine trees sway along its dreaming back.",
-                    "Even in sleep, it radiates calm. (Strix Burl back in Tide Village will love hearing this.)",
+                    "Even in sleep, it breathes calm.",
                 ],
                 vec![],
                 Some("heal_all"),
@@ -749,7 +749,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             Some("grus-iolite"),
             vec![
                 "The crane dips a constellation-dark wing toward the center spire.",
-                "\"Custos Pallasite holds the Chime of Sky just west. Listen past the iron wind.\"",
+                "\"Listen past the iron wind.\"",
             ],
             vec![],
             None,
@@ -761,7 +761,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Custos Pallasite",
                     Some("custos-pallasite"),
                     vec![
-                        "\"Four chimes ring as one. Step north to Excubitor Porphyry—the Quiet Rim awaits.\"",
+                        "\"Four chimes ring as one.\"",
                     ],
                     vec![],
                     None,
@@ -791,7 +791,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     vec![
                         "Growth. Stone. Deep. Sky. All four chimes harmonize in a single clear chord.",
                         "The little door in Excubitor Porphyry's flank swings ajar, revealing a warm stone stair upward.",
-                        "\"Beyond lies the Quiet Rim, where alien shapes hold the sleeping knot. Step through when ready.\"",
+                        "\"Beyond lies the Quiet Rim.\"",
                     ],
                     vec![],
                     Some("open_rim_toast"),
@@ -820,7 +820,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             Some("nidus-lonsdaleite"),
             vec![
                 "Inside the seven-cell comb, every age of the brood watches you at once.",
-                "\"Reticulum Perovskite guards the Waking Chord just north. It isn't cruel—only taut.\"",
+                "\"Reticulum Perovskite isn't cruel—only taut.\"",
             ],
             vec![],
             None,
@@ -832,7 +832,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Reticulum Perovskite",
                     Some("reticulum-perovskite"),
                     vec![
-                        "The twelve bones sit open like a quiet lantern frame. \"Carry the Waking Chord north to Mola Strata.\"",
+                        "The twelve bones sit open like a quiet lantern frame.",
                     ],
                     vec![],
                     None,
@@ -887,7 +887,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("mola-strata"),
                     vec![
                         "The great sunfish spirit sleeps beneath a slow paper-light swell.",
-                        "You need the Waking Chord from Reticulum Perovskite first.",
+                        "The Waking Chord is still held.",
                     ],
                     vec![],
                     None,
@@ -911,7 +911,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("mola-strata"),
                     vec![
                         "\"Thank you for listening to the whole pile of stone,\" Mola Strata hums warmly.",
-                        "\"Take the bright tide west to the portal—return to Tide Village's Roundel Shrine.\"",
+                        "\"The bright tide leads home to the Roundel.\"",
                     ],
                     vec![],
                     None,
@@ -963,7 +963,7 @@ pub fn resolve_choice(state: &mut GameState, next_id: &str) -> DialogueEffect {
                 None,
                 vec![
                     "You stand up, hesitate for one honest heartbeat, and tie your boots anyway.",
-                    "Nautilus Cairn waits in the northeast study.",
+                    "The shore waits.",
                 ],
                 vec![],
                 None,
@@ -1030,7 +1030,7 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
     match action {
         "heal_all" => {
             raising::rest(state);
-            state.toast = Some("Restored HP, SP, and party spirits.".to_string());
+            state.toast = Some("Rested.".to_string());
             eff.sound = Some("heal");
         }
         "grant_mentor_gift" => {
@@ -1049,7 +1049,7 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
                     state.mark_befriended(fern.id);
                 }
                 state.heal_all();
-                state.toast = Some("Received Field Glass, Tidestones & Hippocampus Fern!".to_string());
+                state.toast = Some("Field Glass · Tidestones · Hippocampus Fern.".to_string());
                 eff.sound = Some("chime");
             }
         }
@@ -1058,42 +1058,42 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
                 state.set_flag("baiulus_gifted");
                 state.add_item(ItemKind::Tidestone, 2);
                 state.add_item(ItemKind::PrismBiscuit, 1);
-                state.toast = Some("Secret found! Baiulus gave you Tidestones & a Prism Biscuit.".to_string());
+                state.toast = Some("Tidestones · Prism Biscuit.".to_string());
                 eff.sound = Some("chime");
             }
         }
         "grant_spore" => {
             state.set_flag("spore_taken");
             state.add_key(KeyItem::GlimmerSpore);
-            state.toast = Some("Obtained Glimmer Spore (Trading 1/5).".to_string());
+            state.toast = Some("Glimmer Spore.".to_string());
             eff.sound = Some("chime");
         }
         "trade_1_flint" => {
             state.remove_key(KeyItem::GlimmerSpore);
             state.add_key(KeyItem::FlintSpark);
             state.set_flag("trade_1_done");
-            state.toast = Some("Traded for Flint Spark (Trading 2/5).".to_string());
+            state.toast = Some("Flint Spark.".to_string());
             eff.sound = Some("chime");
         }
         "trade_2_amber" => {
             state.remove_key(KeyItem::FlintSpark);
             state.add_key(KeyItem::AmberBead);
             state.set_flag("trade_2_done");
-            state.toast = Some("Traded for Amber Bead (Trading 3/5).".to_string());
+            state.toast = Some("Amber Bead.".to_string());
             eff.sound = Some("chime");
         }
         "trade_3_cloth" => {
             state.remove_key(KeyItem::AmberBead);
             state.add_key(KeyItem::WovenOarCloth);
             state.set_flag("trade_3_done");
-            state.toast = Some("Traded for Woven Oar-Cloth (Trading 4/5).".to_string());
+            state.toast = Some("Woven Oar-Cloth.".to_string());
             eff.sound = Some("chime");
         }
         "trade_4_penny" => {
             state.remove_key(KeyItem::WovenOarCloth);
             state.add_key(KeyItem::OpalPenny);
             state.set_flag("trade_4_done");
-            state.toast = Some("Traded for Opal Penny (Trading 5/5).".to_string());
+            state.toast = Some("Opal Penny.".to_string());
             eff.sound = Some("chime");
         }
         "trade_5_key" => {
@@ -1102,17 +1102,17 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
             state.add_key(KeyItem::StrataCharm);
             state.set_flag("trade_5_done");
             state.set_flag("trading_complete");
-            state.toast = Some("Obtained Hematite Key & Strata Charm! Trading chain complete.".to_string());
+            state.toast = Some("Hematite Key · Strata Charm.".to_string());
             eff.sound = Some("chime");
         }
         "start_strix_quest" => {
             state.set_flag("strix_quest_started");
-            state.toast = Some("Side quest: Visit Sopor Granite in The Deep.".to_string());
+            state.toast = Some("Sopor Granite sleeps below.".to_string());
         }
         "complete_strix_quest" => {
             state.set_flag("strix_quest_done");
             state.add_key(KeyItem::OwlFeather);
-            state.toast = Some("Side quest complete! Received Owl Feather.".to_string());
+            state.toast = Some("Owl Feather.".to_string());
             eff.sound = Some("chime");
         }
         "start_threshold_battle" => {
@@ -1161,7 +1161,7 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
             }
         }
         "open_rim_toast" => {
-            state.toast = Some("The Quiet Rim stair is now open north of Excubitor!".to_string());
+            state.toast = Some("The stair stands open.".to_string());
             eff.sound = Some("chime");
         }
         "complete_return" => {
@@ -1185,14 +1185,14 @@ pub fn grant_boss_victory_rewards(state: &mut GameState, boss_tag: &str) -> Vec<
             state.set_flag("threshold_crossed");
             state.advance_beat(StoryBeat::CrossingThreshold);
             state.advance_beat(StoryBeat::TestsAlliesEnemies);
-            notes.push("Limen Travertine swings its stone door wide! The strata are open.".to_string());
+            notes.push("The stone door swings wide.".to_string());
         }
         "chime_growth" => {
             if !state.has_flag("chime_growth") {
                 state.set_flag("chime_growth");
                 state.player.chimes.insert(Chime::Growth);
                 state.player.abilities.insert(Ability::VineStep);
-                notes.push("Chime of Growth awakened! Learned Vine Step.".to_string());
+                notes.push("Chime of Growth · Vine Step.".to_string());
             }
         }
         "chime_stone" => {
@@ -1200,20 +1200,20 @@ pub fn grant_boss_victory_rewards(state: &mut GameState, boss_tag: &str) -> Vec<
                 state.set_flag("chime_stone");
                 state.player.chimes.insert(Chime::Stone);
                 state.player.abilities.insert(Ability::ResonantTap);
-                notes.push("Chime of Stone awakened! Learned Resonant Tap.".to_string());
+                notes.push("Chime of Stone · Resonant Tap.".to_string());
             }
         }
         "libra_vault" => {
             state.set_flag("libra_settled");
             state.add_item(ItemKind::PrismBiscuit, 1);
-            notes.push("Libra Zircon settles level and hands you a Prism Biscuit.".to_string());
+            notes.push("Libra Zircon settles level. Prism Biscuit.".to_string());
         }
         "chime_deep" => {
             if !state.has_flag("chime_deep") {
                 state.set_flag("chime_deep");
                 state.player.chimes.insert(Chime::Deep);
                 state.player.abilities.insert(Ability::LanternLure);
-                notes.push("Chime of Deep awakened! Learned Lantern Lure.".to_string());
+                notes.push("Chime of Deep · Lantern Lure.".to_string());
             }
         }
         "chime_sky" => {
@@ -1221,7 +1221,7 @@ pub fn grant_boss_victory_rewards(state: &mut GameState, boss_tag: &str) -> Vec<
                 state.set_flag("chime_sky");
                 state.player.chimes.insert(Chime::Sky);
                 state.player.abilities.insert(Ability::AetherStep);
-                notes.push("Chime of Sky awakened! Learned Aether Step.".to_string());
+                notes.push("Chime of Sky · Aether Step.".to_string());
             }
         }
         "ordeal" => {
@@ -1229,17 +1229,17 @@ pub fn grant_boss_victory_rewards(state: &mut GameState, boss_tag: &str) -> Vec<
             state.advance_beat(StoryBeat::Ordeal);
             state.advance_beat(StoryBeat::Reward);
             state.add_key(KeyItem::WakingChord);
-            notes.push("Ordeal cleared! Claimed the Waking Chord.".to_string());
+            notes.push("Waking Chord.".to_string());
         }
         "road_back" => {
             state.set_flag("road_back_cleared");
-            notes.push("The fault light calms. Mola Strata waits north at the Crown Basin.".to_string());
+            notes.push("The fault light calms.".to_string());
         }
         "resurrection" => {
             state.set_flag("mola_awake");
             state.advance_beat(StoryBeat::Resurrection);
             state.heal_all();
-            notes.push("Mola Strata wakes! Return via the west basin portal to Tide Village's Roundel Shrine.".to_string());
+            notes.push("Mola Strata wakes.".to_string());
         }
         _ => {}
     }

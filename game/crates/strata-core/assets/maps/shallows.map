@@ -43,9 +43,9 @@ N 13,19 portitor_shallows portitor-lignite
 N 5,3 baiulus_npc baiulus-dunite
 C 26,3 secret_shallows_chest tidestone:2
 C 2,15 pier_chest salt_biscuit:2
-S 9,10 "Tide Village — Where the shallows remember Mola Strata."
-S 12,4 "Your cottage. A quilt waits inside."
-S 21,4 "Cairn Study — Nautilus Cairn keeps the strata ledgers."
-S 27,12 "East: The Grown Country (south arch) & Stone Country (north arch)."
-S 13,18 "South Pier: Portitor Lignite poles to The Deep."
-S 2,8 "North-West Spire: Path to The Sky (opens when the strata stir)."
+S 9,10 "Tide Village."
+S 12,4 "Your cottage."
+S 21,4 "Cairn Study."
+S 27,12 "Grown Country · Stone Country"
+S 13,18 "The Deep"
+S 2,8 "The Sky"

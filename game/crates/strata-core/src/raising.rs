@@ -185,12 +185,12 @@ fn ask_who(state: &mut GameState) {
         })
         .collect();
     let mut choices: Vec<(&str, &str)> = ready.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
-    choices.push(("Let them all sleep", "lesson:none"));
+    choices.push(("Let them sleep", "lesson:none"));
     let d = make_dialogue(
         "lesson_who",
         "A Spare Hour",
         None,
-        vec!["Everyone is rested, and nothing needs you for an hour. One of them could learn something. Who?"],
+        vec!["A quiet hour. Who stays awake to learn?"],
         choices,
         None,
     );
@@ -224,7 +224,7 @@ pub fn answer(state: &mut GameState, said: &str) -> Option<&'static str> {
             .collect();
         let mut choices: Vec<(&str, &str)> = offers.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
         choices.push(("Somebody else", "lesson:who"));
-        let line = format!("{} gets up and waits to be shown. What will it be?", sp.name);
+        let line = format!("{} rises and waits.", sp.name);
         let d = make_dialogue("lesson_what", sp.name, Some(sp.slug), vec![&line], choices, None);
         open_dialogue(state, d);
         return Some("blip");
@@ -233,7 +233,7 @@ pub fn answer(state: &mut GameState, said: &str) -> Option<&'static str> {
     c.lessons[focus as usize] += 1;
     c.refit();
     state.toast = Some(format!(
-        "{}: {} {before} to {}. Lesson {} of {LESSONS}.",
+        "{}: {} {before}→{} ({}/{LESSONS}).",
         sp.name,
         focus.name(),
         c.stat(focus),

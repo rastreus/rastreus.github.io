@@ -37,6 +37,6 @@ N 16,7 cervus_npc cervus-fulgurite
 N 13,3 mola_crown mola-strata
 C 18,14 rim_chest prism_biscuit:2
 C 8,14 rim_chest_2 strata_tonic:2
-S 12,18 "Excubitor's Stair descends back to The Sky."
-S 12,11 "Beyond this arch, the lattice holds the quiet."
-S 12,5 "Crown Basin — Mola Strata sleeps beneath the tide."
+S 12,18 "The Sky"
+S 12,11 "Beyond the arch, the lattice holds the quiet."
+S 12,5 "Crown Basin — Mola Strata."

@@ -36,6 +36,6 @@ N 15,15 chorus_boss chorus-tufa
 N 25,11 arcus_npc arcus-karst
 C 29,5 stone_chest strata_tonic:2
 C 15,19 stone_secret_chest prism_biscuit:1
-S 4,10 "West: Tide Village."
-S 14,3 "North: Folded Loom Vault."
-S 13,14 "South ridge: Chorus Tufa waits for a listener."
+S 4,10 "Tide Village"
+S 14,3 "Folded Loom Vault"
+S 13,14 "Chorus Tufa"

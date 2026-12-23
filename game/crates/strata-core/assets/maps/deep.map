@@ -36,6 +36,6 @@ N 23,5 talpa_npc talpa-anthracite
 N 15,14 cetus_boss cetus-marl
 C 15,2 deep_chest prism_biscuit:2
 C 26,3 deep_secret_chest tidestone:2
-S 14,17 "North pier: Cetus Marl rests in the silt."
-S 6,6 "Sopor Granite — curled asleep beneath the hill."
-S 16,12 "Dark mist gathers north of Cetus's basin."
+S 14,17 "Cetus Marl"
+S 6,6 "Sopor Granite — asleep beneath the hill."
+S 16,12 "Dark mist gathers in the silt."

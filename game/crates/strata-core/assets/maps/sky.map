@@ -37,6 +37,6 @@ N 14,3 excubitor_npc excubitor-porphyry
 N 24,6 grus_npc grus-iolite
 C 26,11 sky_chest prism_biscuit:2
 C 25,14 sky_secret_chest tidestone:2
-S 4,17 "South-West: Back to Tide Village."
-S 14,12 "High Spire: Custos Pallasite holds the Chime of Sky."
-S 14,4 "North Gate: Excubitor Porphyry opens to the Quiet Rim."
+S 4,17 "Tide Village"
+S 14,12 "Custos Pallasite"
+S 14,4 "The Quiet Rim"

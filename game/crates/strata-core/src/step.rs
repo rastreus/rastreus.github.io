@@ -54,7 +54,7 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
             state.run.echo = echo;
             graph::seed::plant(state, world);
             state.mode = Mode::Overworld;
-            state.toast = Some("Welcome to Tide Village. Visit the Roundel Shrine east of here.".to_string());
+            state.toast = Some("Tide Village.".to_string());
             res.sounds.push("chime".to_string());
             res.events.push("new_game".to_string());
             return res;
@@ -73,7 +73,7 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
         Mode::Title => {
             if matches!(cmd, Command::Confirm | Command::Select(_)) {
                 state.mode = Mode::Overworld;
-                state.toast = Some("Visit the Roundel Shrine in Tide Village to begin.".to_string());
+                state.toast = Some("Tide Village.".to_string());
                 res.sounds.push("confirm".to_string());
             }
         }
@@ -225,9 +225,9 @@ fn handle_move(
         if let Some(req) = &portal.req_flag {
             if !state.has_flag(req) {
                 let msg = match req.as_str() {
-                    "excubitor_open" => "Excubitor Porphyry's stair waits for all four chimes.",
-                    "mola_awake" => "A quiet tide holds this basin until Mola Strata wakes.",
-                    _ => "This passage isn't open yet.",
+                    "excubitor_open" => "Four chimes silent.",
+                    "mola_awake" => "Still asleep.",
+                    _ => "Closed.",
                 };
                 state.toast = Some(msg.to_string());
                 res.sounds.push("cancel".to_string());
@@ -241,7 +241,7 @@ fn handle_move(
         state.player.x = tx;
         state.player.y = ty;
         let dest = world.map(&target_map);
-        state.toast = Some(format!("Entered {}", dest.name));
+        state.toast = Some(dest.name.clone());
         res.sounds.push("door".to_string());
         res.events.push(format!("warp:{target_map}"));
         return;
@@ -254,13 +254,13 @@ fn handle_move(
 
     if tile == TileKind::Shrine {
         state.heal_all();
-        state.toast = Some("The basin hums softly. HP, SP, and party restored.".to_string());
+        state.toast = Some("The basin hums. Rested.".to_string());
         res.sounds.push("heal".to_string());
         return;
     }
 
     if let Some(hub) = graph::mark_at(state, nx, ny) {
-        state.toast = Some(format!("{}. Interact to look closer.", hub.title));
+        state.toast = Some(hub.title.clone());
     }
 
     // Wild encounters in wild tiles
@@ -353,7 +353,7 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     let st = map.tile(state.player.x, state.player.y);
     if ft == TileKind::Shrine || st == TileKind::Shrine {
         raising::rest(state);
-        state.toast = Some("The shrine restores HP, SP, and party spirits.".to_string());
+        state.toast = Some("Rested.".to_string());
         res.sounds.push("heal".to_string());
         return;
     }
@@ -448,7 +448,7 @@ fn open_chest(state: &mut GameState, chest_id: &str, item_spec: &str, qty: u32, 
             chest_id,
             "Cache",
             None,
-            vec![&format!("Found {} x{}!", item.name(), qty)],
+            vec![&format!("{} ×{qty}.", item.name())],
             vec![],
             None,
         ),
@@ -578,7 +578,7 @@ fn apply_field_item(state: &mut GameState, item: ItemKind, res: &mut StepResult)
     match item {
         ItemKind::SaltBiscuit => {
             state.player.hp = (state.player.hp + 22).min(state.player.max_hp);
-            state.toast = Some("Ate a Salt Biscuit (+22 HP).".to_string());
+            state.toast = Some("Salt Biscuit · +22 HP.".to_string());
             res.sounds.push("heal".to_string());
         }
         ItemKind::PrismBiscuit => {
@@ -587,18 +587,18 @@ fn apply_field_item(state: &mut GameState, item: ItemKind, res: &mut StepResult)
                 c.hp = c.max_hp;
                 c.mood = Mood::Eager;
             }
-            state.toast = Some("Shared a Prism Biscuit (+48 HP, party Eager).".to_string());
+            state.toast = Some("Prism Biscuit · +48 HP.".to_string());
             res.sounds.push("heal".to_string());
         }
         ItemKind::StrataTonic => {
             state.player.sp = (state.player.sp + 16).min(state.player.max_sp);
-            state.toast = Some("Drank a Strata Tonic (+16 SP).".to_string());
+            state.toast = Some("Strata Tonic · +16 SP.".to_string());
             res.sounds.push("heal".to_string());
         }
         ItemKind::Tidestone => {
             // Refund since Tidestones are meant for battle gifts
             state.add_item(ItemKind::Tidestone, 1);
-            state.toast = Some("Offer Tidestones in battle to build Trust.".to_string());
+            state.toast = Some("For an encounter.".to_string());
             res.sounds.push("blip".to_string());
         }
     }
@@ -622,7 +622,7 @@ fn apply_tend(state: &mut GameState, index: usize, kind: TendKind, res: &mut Ste
             c.mood = Mood::Eager;
             c.hp = c.max_hp;
             let grew = c.gain_bond(15);
-            let fed = format!("Fed {name}. Mood: Eager (+15 Bond).");
+            let fed = format!("{name} · Eager, +15 Bond.");
             state.toast = Some(grew.map_or(fed.clone(), |g| format!("{fed} {g}")));
             res.sounds.push("trust".to_string());
         }
@@ -638,7 +638,7 @@ fn apply_swap_party(
     if party_idx < state.party.len() && sanctuary_idx < state.sanctuary.len() {
         std::mem::swap(&mut state.party[party_idx], &mut state.sanctuary[sanctuary_idx]);
         let name = species_by_id(state.party[party_idx].species_id).name;
-        state.toast = Some(format!("{name} joined your active party."));
+        state.toast = Some(format!("{name} steps in."));
         res.sounds.push("confirm".to_string());
     }
 }
@@ -649,12 +649,12 @@ fn apply_lead(state: &mut GameState, index: usize, res: &mut StepResult) {
     }
     let name = species_by_id(state.party[index].species_id).name;
     if state.party[index].hp == 0 {
-        state.toast = Some(format!("{name} is worn out, and needs a rest first."));
+        state.toast = Some(format!("{name} is worn out."));
         res.sounds.push("cancel".to_string());
         return;
     }
     state.party.swap(0, index);
-    state.toast = Some(format!("{name} walks in front."));
+    state.toast = Some(format!("{name} leads."));
     res.sounds.push("confirm".to_string());
 }
 
