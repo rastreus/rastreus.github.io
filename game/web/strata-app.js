@@ -982,6 +982,9 @@
       ctx.fillStyle = colors.ink;
       toned(x, y, 2, foot - y, x === x0 ? 16 : 6);
     }
+    var barred = ch === 'd' && view.map.entities.some(function (e) {
+      return e.kind === 'portal' && e.x === mx && e.y === my && !e.active;
+    });
     if (south) for (y = Y1; y < y1; y += 2) {
       i = (y - Y1) / (y1 - Y1);
       var l = even(X0 + (x0 - X0) * i);
@@ -998,7 +1001,9 @@
           if (u % 4 === 0 && v % 10 >= 2 + (u / 2 + mx + my) % 5) ctx.fillRect(x, y, 2, 2);
           ctx.fillStyle = colors.ink;
         } else if (ch === 'd' && v >= 4 && u >= 6 && u < 26) {
-          if (v < 8 || u < 10 || u >= 22) {
+          if (barred && v >= 8 && u >= 10 && u < 22) {
+            stipple(x, y, v === 16 ? 16 : 8);
+          } else if (v < 8 || u < 10 || u >= 22) {
             ctx.fillStyle = colors.accent;
             ctx.fillRect(x, y, 2, 2);
             ctx.fillStyle = colors.ink;
@@ -1275,24 +1280,14 @@
       ctx.fillRect(sx, sy, TILE, TILE);
       shade(sx + 14, sy + 26, 20);
     } else if (ch === '~') {
-      // Bayer-dithered tide wave
+      // The crest moves over a fixed screen. Only the density changes.
       var t = breathTime();
-      var phase = isReduced ? 0 : Math.floor(t * 1.15);
-      ctx.fillStyle = colors.bgSoft;
+      ctx.fillStyle = colors.bg;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.ink;
-      for (var wy = 0; wy < 8; wy++) {
-        for (var wx = 0; wx < 8; wx++) {
-          var threshold = bayer4[((wy + phase) % 4) * 4 + ((wx + mapX) % 4)] / 16;
-          var wave = (region === 'The Sky' ? 0.24 : 0.40) + (isReduced ? 0 : 0.06 * Math.sin(t * 0.7 + mapX * 0.6));
-          if (wave > threshold) {
-            ctx.fillRect(sx + wx * 4, sy + wy * 4, 2, 2);
-          }
-        }
-      }
-      ctx.fillStyle = colors.bg;
-      if ((mapX + mapY + phase) % 3 === 0) {
-        ctx.fillRect(sx + 6, sy + 12, 12, 2);
+      for (var wy = 0; wy < TILE; wy += 2) {
+        var swell = Math.sin(t * 0.7 + mapX * 0.6 + (mapY * TILE + wy) * 0.21);
+        toned(sx, sy + wy, TILE, 2, (region === 'The Sky' ? 2 : 4) + 2.5 * swell);
       }
       // It lies lower than the land, so the bank it is cut from shows
       ctx.fillStyle = colors.ink;
@@ -1481,13 +1476,13 @@
       drawMark(ex, ey);
     } else if (e.kind === 'portal') {
       if (!view.map.interior && tileAt(e.x, e.y) === 'd') return; // the doorway says it
-      // Subtle 1-bit threshold ticks marking a live route edge
-      var pTick = isReduced ? 0 : (Math.sin(t * 1.8 + i) > 0.2 ? 1 : 0);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(ex + 4, ey + 4 + pTick, 4, 2);
-      ctx.fillRect(ex + 24, ey + 4 + pTick, 4, 2);
-      ctx.fillRect(ex + 4, ey + 26 - pTick, 4, 2);
-      ctx.fillRect(ex + 24, ey + 26 - pTick, 4, 2);
+      // The gap between the posts stays level, even at the room exit.
+      for (var side = 4; side <= 28; side += 24) {
+        var foot = ex + side;
+        piling(foot, ey + 24);
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(topX(foot, 16) - 2, topY(ey + 24, 16), 4, 4);
+      }
     } else if (e.kind === 'npc' && e.svg_file) {
       var sp = getStanding(e.svg_file);
       var eBob = isReduced ? 0 : (Math.sin(t * 1.2 + i * 1.3) > 0.15 ? 1 : 0);
@@ -1540,6 +1535,25 @@
     }
     eye.then = now;
     return eye.at.map(even);
+  }
+
+  // The near edge of an opaque reading surface. Project its foot back
+  // from the fixed lip, so the type never moves. Grain belongs to the frame.
+  function ledge(x, y, width, height) {
+    var left = topX(x, -height), right = topX(x + width, -height);
+    var bottom = topY(y, -height);
+    var country = grain;
+    grain = [0, 0];
+    for (var row = y; row < bottom; row += 2) {
+      var f = (row - y) / (bottom - y);
+      var l = even(x + (left - x) * f), r = even(x + width + (right - x - width) * f);
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(l, row, r - l, 2);
+      ctx.fillStyle = colors.ink;
+      if (row === bottom - 2) ctx.fillRect(l, row, r - l, 2);
+      else toned(l, row, r - l, 2, 4 + f * 8);
+    }
+    grain = country;
   }
 
   function renderOverworld() {
@@ -1619,8 +1633,7 @@
     // Compact top HUD bar: place, route edge, micro-bars, 4 chime stones, lead sigil
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, 24);
-    ctx.fillStyle = colors.line;
-    ctx.fillRect(0, 23, VIEW_W, 1);
+    ledge(0, 20, VIEW_W, 4);
     ctx.textAlign = 'left';
     ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
@@ -1638,6 +1651,11 @@
     var rightX = VIEW_W - 10;
     if (leadKind) {
       rightX -= 14;
+      // A deeper seat under the lead. Only the underside breathes.
+      var lift = !isReduced && Math.sin(t * 1.2) > 0.35 ? 2 : 0;
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(rightX - 6, 0, 26, 22);
+      ledge(rightX - 6, 22, 26, 4 + lift);
       drawSigil(leadKind, rightX, 5, 2, colors.ink);
       rightX -= 8;
     }
@@ -1664,6 +1682,7 @@
       ctx.font = '500 11px "Manrope", sans-serif';
       var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
       var th = 12 + tl.length * 14;
+      ledge(10, VIEW_H - 8, VIEW_W - 20, 8);
       ctx.fillStyle = colors.bg;
       ctx.fillRect(10, VIEW_H - 8 - th, VIEW_W - 20, th);
       ctx.strokeStyle = colors.ink;
@@ -1687,6 +1706,7 @@
     var by = VIEW_H - 130;
     var bw = VIEW_W - 24;
     var bh = 118;
+    ledge(bx, by + bh, bw, 12);
     ctx.fillStyle = colors.bg;
     ctx.fillRect(bx, by, bw, bh);
     ctx.strokeStyle = colors.ink;
