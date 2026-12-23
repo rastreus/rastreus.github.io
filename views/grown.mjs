@@ -201,5 +201,5 @@ export const grown = {
     const stalk=dome(x,y,63,74,22,42,18);
     const radius=max(3,h,stalk);
     return [0,radius,abs(x-70+.13*(y-45)) < 2 ? .12 : .81,true,-min(radius,fold)+2*nose];
-  }, {seal:1,calm:3}),
+  }, {seal:1,calm:3, sample: a => a - .19*Math.sin(2*a)}),
 };
