@@ -1,6 +1,7 @@
 import { carved, dome } from './sections.mjs';
-import { BROAD, smooth } from './shapes.mjs';
-const { abs, hypot, sin, cos, max, min } = Math;
+import { blend, ball, limb, INK, PAPER, BROAD, FINE, smooth } from './shapes.mjs';
+import { drawn, worn, within, blade } from './build.mjs';
+const { abs, atan2, hypot, sin, cos, max, min } = Math;
 
 const bands = dark => dark>.55 ? 9 : -.32;
 
@@ -58,9 +59,13 @@ export const reef = {
     if (u<9) return [5,max(2,dome(x,y,64,63,10,40,10)),sin(y*.49)>.42 ? .4 : -.2,true];
     const lower = smooth(66,81,y);
     const spot = min(hypot(u-29,y-45),hypot(u-26,y-90));
-    return [-(u-9)*(.46-.3*lower)+4*sin(.09*y), 2+max(0,5-spot*.5),
-      sin(.24*y-.01*u+(x>64 ? 1 : 0))>.4 ? 9 : -.55, spot<11 || bands(dark)];
-  }, { pen: BROAD }),
+    // From behind: a pale underside, a few long veins, and the seam where one wing lies on the other
+    const vein = lower>.5 ? hypot(u-14,y-70) : hypot(u-6,y-40);
+    const ray = lower>.5 ? Math.atan2(y-70,u-14)*.8 : Math.atan2(y-40,u-6)*.8;
+    const hem = vein>(lower>.5 ? 40 : 54) || abs(y-74-.1*u)<.8;
+    return [-(u-9)*(.46-.3*lower)+2*sin(.05*y), 2+max(0,5-spot*.5),
+      hem || abs(ray-Math.round(ray))*vein<1.2 ? 9 : -.7, spot<11 || bands(dark)];
+  }, { pen: BROAD, calm: 5 }),
 
   'corvus-flint': carved('corvus-flint', (x,y,r) => {
     if (y>112) return [0,min(r,19),.28];
@@ -72,16 +77,53 @@ export const reef = {
     return [0,max(2,min(r,6),crown,breast)+wing*.55,
       flake>0 ? .52 : .02,hypot(x-50,y-27)<12, max(0,flake)*1.7];
   }),
-
-  'strix-burl': carved('strix-burl', (x,y,r,dark) => {
-    const u = abs(x-64);
-    if (y>=106) return [0,max(2,dome(64,y,64,116,70,11,12)),sin(y*.75)>.65 ? .4 : 0];
-    if (y<27 && u>25) return [0,min(9,r),.07];
-    const head = dome(x,y,64,39,38,26,21);
-    const trunk = dome(x,y,64,77,34,33,24);
-    const wing = dome(u,y,35,79,14,30,17);
-    const grain = sin(.3*y+.62*cos(.15*x));
-    return [0,max(3,head,trunk,wing)+grain,grain>.51 ? 9 : -.42,
-      y<55 || bands(dark), dome(u,y,17,38,15,15,5)];
-  }, { seal: 1, pen: BROAD }),
 };
+
+// An owl grown out of a stump: shelves of fungus for ears, scales of bark before, and on the
+// back of its head the burl it is named for
+{
+  const model = { at: [63, 66], tilt: 2, pen: FINE, calm: 4 };
+  const eyes = worn('strix-burl', [[36, 26, 61, 53], [69, 26, 94, 53]], model);
+  const shelves = [[36, 14, 2, 7.4, 8.4], [30.5, 23, 5, 10.6, 10], [24, 33.5, 2, 10.6, 9.5], [95, 11, -1, 6.8, 7.6], [96.5, 19.5, 3, 9.5, 9.5], [102, 28.5, 0, 10.6, 9.5], [106, 38.5, 4, 8.4, 9]];
+  const cap = (p, [x, y, z, w, h]) => max(ball(p, [x, y, z], [w, h, w]), p[1] - y);
+  const side = p => [abs(p[0] - 64), p[1], p[2]];
+  const wing = q => ball(q, [33, 80, -7], [14.6, 30, 22]);
+  reef['strix-burl'] = drawn(model, [
+    [p => max(blend(ball(p, [64, 41, 0], [38, 22, 25]), ball(p, [64, 26, 0], [32, 12, 19]), 6), 15.5 + .006 * (p[0] - 64) ** 2 - p[1]), p => {
+      const u = p[0] - 64, v = p[1] - 39;
+      if (p[2] > 0) {
+        const a = hypot(abs(u) - 16.5, v);
+        if (a < 10.4) return eyes(p) || PAPER;
+        return a < 14.4 ? PAPER : a < 15.8 ? INK : v < -12 || v > 12 ? INK : -.4;
+      }
+      // The burl: rings about a knot a little off the middle
+      const ring = hypot(u + 7, (v + 1) * 1.35) + 1.2 * sin(3 * atan2(v + 1, u + 7));
+      return ring < 2.4 || ring < 30 && ring > 6 && ring % 9 < 1.5 ? INK : -.4;
+    }],
+    [within([64, 48, 23], 14, p => limb(p, [64, 39, 23], [64, 57.5, 21.5], 5, 2)), () => -.3],
+    [p => ball(p, [64, 79, 0], [36, 31, 25]), p => {
+      if (p[2] < 0) return -.36;
+      const a = (p[0] - 64 + p[1]) / 19, b = (p[0] - 64 - p[1]) / 19; // scales of bark
+      return abs(p[0] - 64) < 27 && min(abs(a - Math.round(a)), abs(b - Math.round(b))) < .08 ? INK : -.34;
+    }],
+    // The wings, folded round from the shoulders until they nearly meet over the back
+    [p => wing(side(p)), p => {
+      const fold = p[1] - 80 + .5 * p[2]; // the short feathers, and under them the long dark ones
+      return abs(fold) < .7 || fold > 14 ? INK : fold > 0 ? .3 : -.4;
+    }],
+    [blade([64, 88, -21], [64, 111, -28], [0, .3, 1], t => 7 + 2 * t, 1.6), p => p[1] > 107 ? INK : -.2],
+    [p => { let d = Infinity; for (const s of shelves) d = min(d, cap(p, s)); return d; }, p => {
+      const s = shelves.reduce((a, b) => cap(p, a) < cap(p, b) ? a : b);
+      return p[1] > s[1] - 1.6 ? INK : -.36;
+    }],
+    [p => { const q = side(p); let d = Infinity; for (const x of [9.5, 13.5, 17.5]) d = min(d, limb(q, [x, 102, 13], [x + .4, 112, 13], 2.2, 1.6)); return d; }, () => -.3],
+    // The log, with one limb of it sawn off short
+    [p => min(max(hypot(p[1] - 116, p[2]) - 9, 4 + 1.6 * sin(p[1]) - p[0], p[0] - 100), max(hypot(p[0] - 105, p[1] - 115) - 9.4, abs(p[2]) - 11)), p => {
+      const r = hypot(p[0] - 105, p[1] - 115);
+      if (r < 9.6 && abs(p[2]) > 10.4) return r > 3 && r < 4.6 ? INK : PAPER;
+      if (p[0] < 10) return INK;
+      return -.3;
+    }],
+    [p => min(max(ball(p, [9, 100, 0], [5.4, 6, 5.4]), p[1] - 100), limb(p, [9.5, 100, 0], [10, 110, 0], 1, 1), max(ball(p, [16.5, 103, 5], [4, 5, 4]), p[1] - 103), limb(p, [16.5, 103, 5], [16, 110, 4], .9, .9)), () => INK]
+  ]);
+}

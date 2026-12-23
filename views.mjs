@@ -57,7 +57,7 @@ export function cut(model, view) {
       t += max(d * 0.8, 0.02);
     }
   }
-  if (model.sections) model.sections(-a, LAMP, part, depth, tone);
+  if (model.sections) model.sections(-a, LAMP, part, depth, tone, mark);
   else for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const i = y * n + x, mid = look(x + 0.5, y + 0.5);
     if (!mid) continue;

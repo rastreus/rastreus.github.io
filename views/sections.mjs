@@ -7,7 +7,7 @@ import { clamp, FINE } from './shapes.mjs';
 const { abs, cos, sin, sqrt, max, min, hypot } = Math;
 export const dome = (x, y, a, b, w, h, r) => r * sqrt(max(0, 1 - ((x-a)/w)**2 - ((y-b)/h)**2));
 
-export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
+export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, sample } = {}) {
   let rows;
   function measure() {
     const ink = drawing(id), body = new Uint8Array(128*128).fill(1);
@@ -59,7 +59,7 @@ export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
       return ribs;
     });
   }
-  function sections(angle, lamp, part, depth, tone) {
+  function sections(angle, lamp, part, depth, tone, mark) {
     rows ??= measure();
     const c = cos(angle), s = sin(angle);
     // Orthographic z buffer. Depth decreases towards the lamp's side of the page.
@@ -86,7 +86,7 @@ export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
     });
     // Estimate the visible normal across a small patch, excluding depth breaks.
     for (let i=0; i<part.length; i++) {
-      if (part[i]<0 || abs(tone[i])===9) { tone[i]=Number(tone[i]>0); continue; }
+      if (part[i]<0 || abs(tone[i])===9) { tone[i]=Number(tone[i]>0); mark[i]=1; continue; }
       const slope = step => {
         let sum=0, weight=0;
         for (const k of [-2,-1,1,2]) {
@@ -100,5 +100,5 @@ export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
       tone[i]=clamp(.55-.9*lit+tone[i],0,1);
     }
   }
-  return { size:128, tilt:0, sections, pen, sample };
+  return { size:128, tilt:0, sections, pen, calm, sample };
 }
