@@ -249,6 +249,39 @@ decoration.
   the matrix, and winning trust each carry restrained sonic cues unified with
   their visual feedback. Every sound obeys the Sound/Muted control cleanly.
 
+How it is kept, in `game/web/strata-score.js`:
+
+- **Five tones, one root.** Everything is in just intonation over D. The four chimes
+  are four of the tones: Deep the root, Stone the fifth, Growth the third, Sky the
+  ninth. The fifth tone, the sixth above, is Mola Strata's, and nothing plays it before
+  she wakes.
+- **The world is out of tune, and the player tunes it.** Each chime begins 34 to 58
+  cents flat, no two alike, dull and beating against itself. The journey brings it
+  partway back; only its keeper brings it true, and then it is struck flat once more and
+  drawn up in one breath. A new journey opens with all four, flat, in order. The chord
+  at the end is the same four.
+- **Phrases follow the state.** One or two uneven notes and twenty to thirty-two seconds of
+  rest at first; by four chimes, up to five even ones and nine to sixteen. A layer is
+  heard by its own chime first.
+- **Silentium has a part.** One phrase in four is held and not played, tide and all; one
+  in two on the Quiet Rim, or when a creature of Silentium leads. The tide keeps the home
+  page's clock and is fully out for about a quarter of its 53 seconds, and nothing begins
+  then, nor while a choice is open.
+- **The signatures.** *Sonus*, chime, a fifth rising. *Somnus*, a hum, a third falling.
+  *Gravitas*, stone, a fourth falling. *Silentium*, breath and one stopped note, then the
+  longest rest. *Vigilia*, glass, a second, very high. In battle the creature's is the
+  only music, and its blows and Trust are in its voice.
+- **Effects.** Wood, stone, breath, and chime, never a beep. An option is pointed at and
+  chosen on the same tone; a road taken rings on. A hard blow has weight and rings; a
+  soft one is wood through cloth. A footstep is under everything.
+- **Five closes.** The chord with her humming in it; the bell, struck and struck again;
+  the quiet, one note stopped by the hand; the loan, up and then out again; the quilt, a
+  hum with its eyes shut.
+- **Courtesy.** Silent until the player touches the game; faded, never cut; stopped when
+  the page is out of sight. Reduced motion has fewer notes and longer rests, not none.
+  The button wears the sigil of whichever has the room: Sonus for Sound, Silentium for
+  Muted.
+
 ## Components
 
 - **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
