@@ -2515,16 +2515,17 @@
 
   // Stratified 10-node world graph matching the real map portals
   var GRAPH_NODES = [
-    { id: 'quiet_rim', label: 'Quiet Rim', x: 210, y: 20, anchor: 'middle', dy: -10 },
-    { id: 'sky', label: 'Sky', x: 130, y: 58, anchor: 'end', dx: -9, dy: 4, chime: 'Chime of Sky' },
-    { id: 'cottage', label: 'Cottage', x: 100, y: 108, anchor: 'end', dx: -9, dy: 4 },
-    { id: 'shallows', label: 'Tide Village', x: 210, y: 108, anchor: 'middle', dy: 18 },
-    { id: 'cairn_study', label: 'Study', x: 320, y: 108, anchor: 'start', dx: 9, dy: 4 },
-    { id: 'stone', label: 'Stone', x: 310, y: 74, anchor: 'start', dx: 9, dy: 4, chime: 'Chime of Stone' },
-    { id: 'loom_vault', label: 'Loom Vault', x: 382, y: 42, anchor: 'start', dx: 9, dy: 4 },
-    { id: 'grown', label: 'Grown', x: 310, y: 148, anchor: 'start', dx: 9, dy: 4, chime: 'Chime of Growth' },
-    { id: 'conservatory', label: 'Conservatory', x: 382, y: 174, anchor: 'start', dx: 9, dy: 4 },
-    { id: 'deep', label: 'Deep', x: 210, y: 176, anchor: 'middle', dy: 18, chime: 'Chime of Deep' }
+    // Feet on the chart. Lift the caps and the roads together.
+    { id: 'quiet_rim', label: 'Quiet Rim', x: 178, y: 80, h: 22, anchor: 'middle' },
+    { id: 'loom_vault', label: 'Loom Vault', x: 300, y: 82, h: 12, anchor: 'start' },
+    { id: 'sky', label: 'Sky', x: 96, y: 108, h: 26, anchor: 'end', chime: 'Chime of Sky' },
+    { id: 'stone', label: 'Stone', x: 252, y: 118, h: 18, anchor: 'start', chime: 'Chime of Stone' },
+    { id: 'cottage', label: 'Cottage', x: 86, y: 154, h: 8, anchor: 'end' },
+    { id: 'shallows', label: 'Tide Village', x: 178, y: 154, h: 12, anchor: 'end', dy: 32 },
+    { id: 'cairn_study', label: 'Study', x: 278, y: 154, h: 8, anchor: 'start' },
+    { id: 'grown', label: 'Grown', x: 252, y: 198, h: 12, anchor: 'start', chime: 'Chime of Growth' },
+    { id: 'conservatory', label: 'Conservatory', x: 288, y: 234, h: 8, anchor: 'start' },
+    { id: 'deep', label: 'Deep', x: 178, y: 254, h: 6, anchor: 'end', chime: 'Chime of Deep' }
   ];
   var GRAPH_EDGES = [
     ['quiet_rim', 'sky', 'excubitor_open'],
@@ -2541,32 +2542,49 @@
 
   function worldGraphHtml(v) {
     var byId = {};
-    GRAPH_NODES.forEach(function (n) { byId[n.id] = n; });
     var flags = v.flags || [];
     var chimes = v.chimes || [];
+    var supports = GRAPH_NODES.map(function (n) {
+      var h = n.id === 'quiet_rim' && !flags.includes('excubitor_open') ? 34 : n.h;
+      var x = topX(n.x, h), y = topY(n.y, h);
+      byId[n.id] = { x: x, y: y };
+      var side = x < n.x ? 12 : -12;
+      return '<g class="strata-pier"><path d="M' + (x - 12) + ' ' + y +
+        'h24l' + (n.x - x) + ' ' + (n.y - y) + 'h-24Z"/>' +
+        '<path fill="currentColor" d="M' + (x + side) + ' ' + y + 'V' + n.y +
+        'H' + (n.x + side) + 'Z"/></g>';
+    }).join('');
     var edges = GRAPH_EDGES.map(function (ed) {
       var a = byId[ed[0]], b = byId[ed[1]];
       var req = ed[2];
       var onlyWhen = ed[3];
       var open = !req || flags.indexOf(req) >= 0;
       if (onlyWhen && !open) return '';
-      return '<line class="strata-edge' + (open ? '' : ' is-locked') + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" />';
+      var span = 'M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y;
+      return '<g class="strata-edge' + (open ? '' : ' is-locked') + '">' +
+        (open ? '<path transform="translate(0 2)" d="' + span + '"/>' : '') +
+        '<path d="' + span + '"/></g>';
     }).join('');
     var nodes = GRAPH_NODES.map(function (n) {
       var here = v.map.id === n.id;
       var lit = n.chime && chimes.indexOf(n.chime) >= 0;
       var cls = 'strata-node' + (here ? ' is-here' : '') + (lit ? ' is-lit' : '');
-      var tx = n.x + (n.dx || 0);
-      var ty = n.y + (n.dy || 0);
+      var x = byId[n.id].x, y = byId[n.id].y;
+      var tx = x + (n.anchor === 'middle' ? 0 : n.anchor === 'start' ? 18 : -18);
+      var ty = y + (n.dy || (n.anchor === 'middle' ? -14 : 5));
+      var cap = '<rect class="strata-cap" x="' + (x - 12) + '" y="' + (y - 6) + '" width="24" height="12"/>';
       return '<g class="' + cls + '" data-node="' + n.id + '">' +
-        (here ? '<rect class="strata-graph-pulse" x="' + (n.x - 8) + '" y="' + (n.y - 8) + '" width="16" height="16" />' : '') +
-        '<rect class="strata-node-box" x="' + (n.x - 5) + '" y="' + (n.y - 5) + '" width="10" height="10" />' +
-        (n.chime ? '<rect class="strata-node-pip' + (lit ? ' is-lit' : '') + '" x="' + (n.x - 2) + '" y="' + (n.y - 2) + '" width="4" height="4" />' : '') +
+        cap +
+        (here ? '<rect class="strata-graph-pulse" x="' + (x - 8) + '" y="' + (y - 8) + '" width="16" height="16" />' : '') +
+        '<rect class="strata-node-box" x="' + (x - 5) + '" y="' + (y - 5) + '" width="10" height="10" />' +
+        (n.chime ? '<rect class="strata-node-pip' + (lit ? ' is-lit' : '') + '" x="' + (x - 2) + '" y="' + (y - 2) + '" width="4" height="4" />' : '') +
         '<text x="' + tx + '" y="' + ty + '" text-anchor="' + n.anchor + '">' + n.label + '</text>' +
         '</g>';
     }).join('');
-    return '<svg class="strata-graph" viewBox="0 -4 470 212" role="img" aria-label="World routes — currently at ' + v.map.name + '">' +
-      edges + nodes + '</svg>';
+    return '<svg class="strata-graph" viewBox="0 0 400 270" role="img" aria-label="World routes — currently at ' + v.map.name + '">' +
+      '<defs><pattern id="route-weave" width="4" height="4" patternUnits="userSpaceOnUse">' +
+      '<path fill="currentColor" d="M0 0h2v2H0zM2 2h2v2H2z"/></pattern></defs>' +
+      supports + edges + nodes + '</svg>';
   }
 
   function renderMenuHtml(v) {

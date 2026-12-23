@@ -110,6 +110,34 @@ test('normal motion breathes while idle on title and battle', async () => {
   assert.deepEqual(page.errors, []);
 });
 
+test('Rim descends to a continuous span before the separate return opens', async () => {
+  const page = await openGame({ still: true, width: 390, touch: true });
+  const chart = flags => page.run(flags => {
+    const save = JSON.parse(StrataGame.save());
+    save.flags = flags;
+    save.mode = 'Overworld';
+    StrataGame.load(JSON.stringify(save));
+    StrataGame.choose('journal');
+    const graph = document.querySelector('.strata-graph');
+    return {
+      y: +graph.querySelector('[data-node="quiet_rim"] .strata-cap').getAttribute('y'),
+      locked: graph.querySelectorAll('.is-locked').length,
+      spans: graph.querySelectorAll('.strata-edge path:first-child:not(:only-child)').length,
+      fits: [...graph.querySelectorAll('text')].every(label => {
+        const box = label.getBBox();
+        return box.x >= 0 && box.x + box.width <= graph.viewBox.baseVal.width && box.y >= 0;
+      })
+    };
+  }, flags);
+  const high = await chart([]);
+  const low = await chart(['excubitor_open']);
+  const back = await chart(['excubitor_open', 'mola_awake']);
+  assert.ok(high.y < low.y && low.y === back.y);
+  assert.deepEqual([high, low, back].map(c => [c.locked, c.spans, c.fits]),
+    [[1, 8, true], [0, 9, true], [0, 10, true]]);
+  assert.deepEqual(page.errors, []);
+});
+
 test('HUD reflects active distinctive, chime stones, and world graph', async () => {
   const page = await openGame({ still: true });
   const initial = await page.run(() => {
