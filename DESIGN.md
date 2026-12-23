@@ -174,8 +174,8 @@ a startup landing page, it does not belong here.
   links leave the header for a hairline-topped bar along the bottom edge, in reach of
   a thumb and always there; the hero still fills exactly what is left above it.
 - **The way in** — "Strata" at title size; the premise in the game's own words (the
-  Strata Roundel's, `roundel_call` in `dialogue.rs`: if the game's line changes, so
-  does this one); one solid ink link, "Play Strata", to `game.html`, terracotta on
+  Strata Roundel's, `roundel_call` in `dialogue.rs`, less the names of the chimes: if the
+  game's line changes, so does this one); one solid ink link, "Play", to `game.html`, terracotta on
   hover and focus; and beside it, in faint sans, what the thing is. No other link on
   the site is a solid block.
 - **The four chimes** — below the hero, one row for each layer whose keeper holds a
@@ -185,7 +185,7 @@ a startup landing page, it does not belong here.
   decoration, still, and drawn in `--ink` through a CSS mask. Its widths (32, 96,
   160px) and the row heights (160, 192px) are multiples of the 32px tile, so it never
   breaks. Each keeper stands at 128px, a whole number of device pixels at 1x, 2x, and
-  3x, blinks like the rest, and links to its gallery plate; a keeper opened there is
+  3x, blinks like the rest, and links to its gallery plate, where its name is; a keeper opened there is
   the next to swim through the tide above.
 - **Hero dither plate** — the creatures' habitat, under the way in: a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where

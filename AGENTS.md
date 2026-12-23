@@ -84,7 +84,8 @@ human-facing maintainer guide. Read both before changing anything visual.
   "Russell Dillin — software engineer. I make things, and this is where they live."
   It left the home page and the card text at the owner's direction; don't put it back.
 - The home page's premise is the game's own line (the Strata Roundel's, in
-  `dialogue.rs`). Keep the two the same.
+  `dialogue.rs`), less the names of the chimes, which the rows below it give. Keep
+  the rest the same.
 - The About statement, stanza, and three bio lines are verbatim owner text. Do not
   reword, re-punctuate, or "improve" them. If a task seems to require it,
   stop and surface it instead.

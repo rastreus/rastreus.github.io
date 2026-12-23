@@ -586,15 +586,6 @@ h1:focus-visible {
   line-height: 1.15;
   letter-spacing: -0.012em;
 }
-.layer-keeper {
-  display: block;
-  margin-top: 0.25rem;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.1875rem;
-  line-height: 1.3;
-  color: var(--ink-soft);
-}
 @media (max-width: 360px) {
   .layer-name { font-size: 1.3125rem; }
 }
@@ -2448,7 +2439,6 @@ html:has(.is-theatre) {
   .hero-kind,
   .play-link,
   .layer-name,
-  .layer-keeper,
   .about-statement,
   .page-head h1,
   .list-label,

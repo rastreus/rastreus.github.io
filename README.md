@@ -148,8 +148,8 @@ The set is seventy-two: the game's cast of sixty-four (`ALL_SPECIES`), then eigh
 
 ### Change the home page
 
-- The premise is the Strata Roundel's own line from `game/crates/strata-core/src/dialogue.rs` (`roundel_call`). If the game's line changes, change it in `index.html` and `llms-full.txt` too.
-- Each row of the four chimes is one `<li>` in `<ul class="layer-list">`: the layer's name, its keeper, and a link to the keeper's gallery address. Mirror changes in `llms.txt` and `llms-full.txt`.
+- The premise is the Strata Roundel's own line from `game/crates/strata-core/src/dialogue.rs` (`roundel_call`), less the names of the four chimes, which the rows below give. If the game's line changes, change it in `index.html` and `llms-full.txt` too.
+- Each row of the four chimes is one `<li>` in `<ul class="layer-list">`: the layer's name and its keeper's picture, linked to the keeper's gallery address. The keeper's name is the picture's `alt`. Mirror changes in `llms.txt` and `llms-full.txt`.
 
 ### Change what happens in Strata
 

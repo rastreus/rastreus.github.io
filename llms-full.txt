@@ -7,18 +7,18 @@ Retrieved as plain text for language models. This is the complete visible conten
 
 ### Strata
 
-Mola Strata has slept too deeply. The four chimes—Growth, Stone, Deep, and Sky—have gone flat.
+Mola Strata has slept too deeply. The four chimes have gone flat.
 
-Play Strata — https://rastreus.com/game.html
+Play — https://rastreus.com/game.html
 
 A 1-bit RPG
 
 ### The four chimes
 
-- The Sky — Custos Pallasite — https://rastreus.com/gallery.html#custos-pallasite
-- Grown Country — Radix Peat — https://rastreus.com/gallery.html#radix-peat
-- Stone Country — Chorus Tufa — https://rastreus.com/gallery.html#chorus-tufa
-- The Deep — Cetus Marl — https://rastreus.com/gallery.html#cetus-marl
+- The Sky — https://rastreus.com/gallery.html#custos-pallasite (pictured: Custos Pallasite)
+- Grown Country — https://rastreus.com/gallery.html#radix-peat (pictured: Radix Peat)
+- Stone Country — https://rastreus.com/gallery.html#chorus-tufa (pictured: Chorus Tufa)
+- The Deep — https://rastreus.com/gallery.html#cetus-marl (pictured: Cetus Marl)
 
 Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.com/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
 
