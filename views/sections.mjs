@@ -7,7 +7,7 @@ import { clamp, FINE } from './shapes.mjs';
 const { abs, cos, sin, sqrt, max, min, hypot } = Math;
 export const dome = (x, y, a, b, w, h, r) => r * sqrt(max(0, 1 - ((x-a)/w)**2 - ((y-b)/h)**2));
 
-export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, scratch = false, sample } = {}) {
+export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, scratch = false, frame = false, sample } = {}) {
   let rows;
   function measure() {
     const ink = drawing(id), body = new Uint8Array(128*128).fill(1);
@@ -52,7 +52,12 @@ export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, scratch = 
             let face = dark >= 3 && dark <= 6 ? (dark-4)*.19 : ink[i] ? .48 : -.24;
             if (typeof mark === 'number') face = mark;
             else if (mark) face = ink[i] ? 9 : -9;
-            layers[layer].push({ x, front:z+radius+relief, rear:z-radius, face, back });
+            // Taper parts at the rim of the cylinder swept out by the frame.
+            const limit = frame ? sqrt(max(0, 63**2 - (abs(x)+.5)**2)) : Infinity;
+            if (!limit && abs(x)>62) return;
+            const rear = clamp(z-radius,-limit,limit);
+            const front = clamp(z+radius+relief,-limit,limit);
+            layers[layer].push({ x, front, rear, face, back });
           });
         }
       }
