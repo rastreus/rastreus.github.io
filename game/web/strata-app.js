@@ -633,6 +633,7 @@
 
   // Two-pixel cuts of the one screen, from 0 (paper) to 16 (ink)
   function stipple(x, y, density) {
+    density = 4 * Math.round(density / 4);
     if (bayer4[(((y + grain[1]) >> 1) & 3) * 4 + (((x + grain[0]) >> 1) & 3)] < density) ctx.fillRect(x, y, 2, 2);
   }
   function toned(x, y, w, h, density) {
@@ -645,24 +646,26 @@
   function toss(n) { return ((n * 7 + (n * n) % 11) % 13) / 12; }
   function wave(n, period) { return Math.abs((n % period) / period * 2 - 1); }
   var LAND = {
-    'Shallows': { roof: 2, face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; },
+    'Shallows': { roof: 4, face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; },
       plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, sway: 1.6 },
-    'Grown Country': { roof: 9, face: function (u, v) { return 14 - ((u * 7 + v * 11) % 13) * 0.8; },
+    'Grown Country': { roof: 8, face: function (u, v) { return 14 - ((u * 7 + v * 11) % 13) * 0.8; },
       plant: fern, tall: function (n) { return 10 + 8 * toss(n); }, sway: 2.4 },
-    'Stone Country': { roof: 1, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
+    'Stone Country': { roof: 0, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
       tall: function (n) { return 4 + 17 * wave(n, 7); }, root: 9, sway: 0 },
-    'The Deep': { roof: 13, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
+    'The Deep': { roof: 12, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
       tall: function (n) { return n % 5 === 1 ? 26 : 8 + 6 * wave(n, 5); }, root: 16, sway: 4 },
     'The Sky': { roof: 0, face: function (u, v) { return v < 4 ? 2 : 6; },
       tall: function (n) { return 10 + 9 * Math.sqrt(1 - Math.pow(wave(n, 11), 2)); }, root: 3, sway: 0.8 },
-    'Quiet Rim': { roof: 1, face: function (u, v) { return v === 4 ? 0 : 12; },
+    'Quiet Rim': { roof: 0, face: function (u, v) { return v === 4 ? 0 : 12; },
       tall: function (n) { return n % 7 === 2 ? 18 : 4 * toss(n); }, root: 4, sway: 1 }
   };
   var DOOR = 28;
   var SHELF = 20;
   function heightOf(ch) {
     if (ch === '#') return 18;
+    if (ch === 'Z') return 8;
     if (view.map.interior) return ch === 'T' ? SHELF : 0;
+    if (ch === 'R') return 14;
     return ch === 'd' ? DOOR : 0;
   }
   function tileAt(mx, my) {
@@ -702,7 +705,19 @@
       ctx.fillStyle = colors.ink;
       for (x = l; x < r; x += 2) {
         var u = Math.min(TILE - 2, 2 * Math.floor((x - l) / (r - l) * TILE / 2));
-        stipple(x, y, land.face(u + mx * TILE, y - Y1));
+        // Sample the fittings on the exposed face, including its lean.
+        var v = even(i * h);
+        if (ch === 'T' && u >= 4 && u < 28 && v % 10 >= 2 && v % 10 <= 6) {
+          if (u === 8 && v < 10) ctx.fillStyle = colors.accent;
+          if (u % 4 === 0 && v % 10 >= 2 + (u / 2 + mx + my) % 5) ctx.fillRect(x, y, 2, 2);
+          ctx.fillStyle = colors.ink;
+        } else if (ch === 'd' && v >= 4 && u >= 6 && u < 26) {
+          if (v < 8 || u < 10 || u >= 22) {
+            ctx.fillStyle = colors.accent;
+            ctx.fillRect(x, y, 2, 2);
+            ctx.fillStyle = colors.ink;
+          }
+        } else stipple(x, y, land.face(u + mx * TILE, y - Y1));
       }
     }
     ctx.fillStyle = colors.bg;
@@ -714,28 +729,17 @@
     if (east) ctx.fillRect(X1 - 2, Y0, 2, Y1 - Y0);
     if (west) ctx.fillRect(X0, Y0, 2, Y1 - Y0);
 
-    if (ch === 'd') {
-      // The way in, warm round the edge, leaning as its wall does
-      for (y = Y1 + 4; y < y1; y += 2) {
-        i = (y - Y1) / (y1 - Y1);
-        x = even(X0 + (x0 - X0) * i);
-        ctx.fillStyle = colors.accent;
-        ctx.fillRect(x + 6, y, 20, 2);
-        ctx.fillStyle = colors.bg;
-        if (y > Y1 + 6) ctx.fillRect(x + 10, y, 12, 2);
-      }
-    } else if (ch === 'T') {
-      // Spines on two shelves
+    if (ch === 'Z') {
       ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx + 4, Y1 + 2, 24, 6);
-      ctx.fillRect(sx + 4, Y1 + 10, 24, 6);
-      ctx.fillStyle = colors.ink;
-      for (i = 0; i < 24; i += 4) {
-        ctx.fillRect(sx + 4 + i, Y1 + 2 + (i * 5 + mx) % 4, 2, 6 - (i * 5 + mx) % 4);
-        ctx.fillRect(sx + 6 + i, Y1 + 10 + (i * 3 + my) % 4, 2, 6 - (i * 3 + my) % 4);
+      ctx.fillRect(X0 + 2, Y0 + 2, X1 - X0 - 4, 10);
+      ctx.fillStyle = colors.accent;
+      ctx.fillRect(X0 + 2, Y0 + 14, X1 - X0 - 4, Y1 - Y0 - 16);
+    } else if (ch === 'R') {
+      for (y = Y0; y < Y1; y += 2) {
+        ctx.fillRect(X0 + (y < Y0 + 14 ? 12 : 18), y, 4, 2);
       }
       ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 8 + (mx % 4) * 4, Y1 + 4, 2, 4);
+      ctx.fillRect(X0 + 12, Y0 + 14, 10, 4);
     }
   }
 
@@ -832,10 +836,10 @@
   }
 
   // An open shrine. The cross on the floor stays visible through the arch.
-  function shrine(x, y) {
+  function shrine(x, y, half) {
     var lintel = topY(y, 26);
     for (var side = -1; side <= 1; side += 2) {
-      var foot = x + side * 14, tip = topX(foot, 26);
+      var foot = x + side * half, tip = topX(foot, 26);
       for (var v = lintel; v <= y; v += 2) {
         var u = even(tip + (foot - tip) * (v - lintel) / (y - lintel));
         ctx.fillStyle = colors.ink;
@@ -845,11 +849,13 @@
       }
     }
     var mid = topX(x, 26);
+    var span = topX(x + half, 26) - topX(x - half, 26);
+    var left = topX(x - half, 26);
     ctx.fillStyle = colors.ink;
-    ctx.fillRect(mid - 22, lintel - 6, 44, 8);
-    ctx.fillRect(mid - 16, lintel - 10, 32, 4);
+    ctx.fillRect(left - 6, lintel - 6, span + 12, 8);
+    ctx.fillRect(left, lintel - 10, span, 4);
     ctx.fillStyle = colors.bg;
-    ctx.fillRect(mid - 20, lintel - 4, 40, 2);
+    ctx.fillRect(left - 4, lintel - 4, span + 8, 2);
     ctx.fillStyle = colors.accent;
     ctx.fillRect(mid - 2, lintel, 4, 6);
   }
@@ -893,14 +899,21 @@
       // It lies lower than the land, so the bank it is cut from shows
       ctx.fillStyle = colors.ink;
       if (tileAt(mapX, mapY - 1) !== '~') {
-        ctx.fillRect(sx, sy, TILE, topY(sy, -8) - sy);
+        var depth = topY(sy, -10) - sy;
+        var bank = LAND[region];
         ctx.fillStyle = colors.bg;
-        for (var lx = 0; lx < TILE; lx += 8) ctx.fillRect(sx + lx + (mapX % 2) * 4, sy + 2, 2, 4);
+        ctx.fillRect(sx, sy, TILE, depth);
+        ctx.fillStyle = colors.ink;
+        for (var ly = 0; ly < depth; ly += 2) {
+          for (var lx = 0; lx < TILE; lx += 2) {
+            stipple(sx + lx, sy + ly, ly === 0 ? 16 : bank.face(mapX * TILE + lx, ly));
+          }
+        }
         ctx.fillStyle = colors.ink;
       }
-      if (tileAt(mapX - 1, mapY) !== '~') ctx.fillRect(sx, sy, Math.max(2, topX(sx, -8) - sx), TILE);
+      if (tileAt(mapX - 1, mapY) !== '~') ctx.fillRect(sx, sy, Math.max(2, topX(sx, -10) - sx), TILE);
       if (tileAt(mapX + 1, mapY) !== '~') {
-        var rim = Math.min(sx + TILE - 2, topX(sx + TILE, -8));
+        var rim = Math.min(sx + TILE - 2, topX(sx + TILE, -10));
         ctx.fillRect(rim, sy, sx + TILE - rim, TILE);
       }
     } else if (ch === '"') {
@@ -951,24 +964,13 @@
       ctx.fillStyle = colors.accent;
       ctx.fillRect(sx + 14, sy + 9, 4, 14);
       ctx.fillRect(sx + 9, sy + 14, 14, 4);
-    } else if (ch === 'Z') {
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(sx + 2, sy + 2, 28, 28);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx + 4, sy + 4, 24, 9);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 4, sy + 15, 24, 13);
-    } else if (ch === 'B' || ch === 'R' || ch === 'D' || ch === 'V') {
+    } else if (ch === 'B' || ch === 'D' || ch === 'V') {
       ctx.fillStyle = colors.ink;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.bg;
       if (ch === 'B') {
         ctx.fillRect(sx + 2, sy + 10, 28, 4);
         ctx.fillRect(sx + 10, sy + 2, 4, 28);
-      } else if (ch === 'R') {
-        ctx.fillRect(sx + 14, sy + 2, 3, 12);
-        ctx.fillRect(sx + 10, sy + 14, 12, 3);
-        ctx.fillRect(sx + 16, sy + 17, 3, 13);
       } else {
         for (var dy = 0; dy < 32; dy += 8) {
           ctx.fillRect(sx + (dy % 16), sy + dy, 8, 2);
@@ -1145,7 +1147,7 @@
     ctx.imageSmoothingEnabled = false;
     // One row and column more than fit, and two more below, for what reaches up into view
     function each(my, draw) {
-      for (var mx = left; mx <= left + COLS; mx++) draw(tileAt(mx, my), mx * TILE - at[0], my * TILE - at[1], mx, my);
+      for (var mx = left - 2; mx <= left + COLS + 1; mx++) draw(tileAt(mx, my), mx * TILE - at[0], my * TILE - at[1], mx, my);
     }
     var my;
     for (my = top; my <= top + ROWS; my++) {
@@ -1167,15 +1169,17 @@
     });
     for (my = top; my <= top + ROWS + 1; my++) {
       each(my, function (ch, sx, sy, mx, my) {
-        if (ch === 'H') shrine(sx + 16, sy + 10);
-        else if (ch === '=') {
+        if (ch === 'H' && tileAt(mx - 1, my) !== 'H') {
+          var width = tileAt(mx + 1, my) === 'H' ? TILE * 2 : TILE;
+          shrine(sx + width / 2, sy + 10, width / 2 - 2);
+        } else if (ch === '=') {
           if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
           if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
         } else if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
         else if (ch === '"') growth(sx, sy + 16, mx, my, land, false, true);
       });
       map.entities.forEach(function (e, i) {
-        if (e.active && e.y === my && e.x >= left && e.x <= left + COLS) drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t);
+        if (e.active && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t);
       });
       if (my === heroRow) {
         shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);
