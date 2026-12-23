@@ -1,0 +1,262 @@
+// The Bestiary in a real browser: the gallery's index and cards, over the running game.
+// Run: node --test game/tests/bestiary.test.js
+const { describe, test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { launch, missing } = require('./chrome.js');
+
+const PHONE = { width: 390, height: 844, scale: 3, touch: true };
+const OPEN = 'document.querySelector("#strata-dex").open';
+let chrome;
+before(async () => { if (!missing) chrome = await launch(); });
+after(async () => { if (chrome) await chrome.close(); });
+
+async function start(size, seed = 42) {
+  const page = await chrome.open('game.html', size);
+  await page.until('window.StrataGame');
+  if (seed) await page.run(s => { StrataGame.begin(s); }, seed);
+  // Every command the page sends the game from here on is counted.
+  await page.run(() => {
+    window.sent = 0;
+    const of = JSON.stringify;
+    JSON.stringify = function (value) {
+      if (new Error().stack.includes('strata-wasm.js')) window.sent++;
+      return of.apply(this, arguments);
+    };
+  });
+  return page;
+}
+
+// All there is to the game: its save, what it shows, and how often it was told anything.
+const whole = page => page.run(() => ({
+  save: StrataGame.save(), view: JSON.stringify(StrataGame.view()), sent,
+  stored: localStorage.getItem('strata-save-v1'), at: location.href, entries: history.length,
+  buttons: [...document.querySelectorAll('#strata-actions button')].map(b => b.textContent)
+}));
+
+const look = page => page.run(() => {
+  const drawer = document.querySelector('#strata-dex');
+  const card = drawer.querySelector('.dex-card');
+  return {
+    open: drawer.open,
+    listed: [...drawer.querySelectorAll('.dex-entry')].filter(el => el.offsetParent).length,
+    card: card && card.offsetParent ? card.querySelector('.dex-name').textContent : null,
+    state: card && card.querySelector('.dex-state').textContent,
+    focus: document.activeElement.closest('.dex-entry')?.querySelector('.piece-name').textContent ||
+      document.activeElement.id || document.activeElement.textContent.trim()
+  };
+});
+
+// Bring the game to a scene, by its own commands.
+const SCENES = {
+  title: () => {},
+  overworld: () => { StrataGame.step({ Move: 'Right' }); },
+  menu: () => { StrataGame.step({ MenuTab: 1 }); },
+  dialogue: () => {
+    for (let i = 0; i < 40 && StrataGame.view().mode !== 'dialogue'; i++) StrataGame.step({ Move: 'Right' });
+  },
+  battle: () => {
+    const dirs = ['Down', 'Right', 'Up', 'Left'];
+    for (let i = 0; i < 3000 && StrataGame.view().mode !== 'battle'; i++) {
+      if (StrataGame.view().mode === 'overworld') StrataGame.step({ Move: dirs[(i * 7 + (i >> 3)) % 4] });
+      else StrataGame.step('Confirm');
+    }
+  }
+};
+
+describe('Bestiary', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
+
+for (const [scene, reach] of Object.entries(SCENES)) {
+  test(`opened over the ${scene}, looked through, and closed, it changes nothing`, async () => {
+    const page = await start({}, scene === 'title' ? 0 : 42);
+    await page.run(reach);
+    assert.equal(await page.run('StrataGame.view().mode'), scene);
+    const before = await whole(page);
+    await page.click('#strata-dex-open');
+    let seen = await look(page);
+    assert.equal(seen.open, true);
+    const facing = await page.run(() => {
+      const v = StrataGame.view();
+      return v.battle ? v.battle.enemy_name : v.dialogue && v.dialogue.speaker_slug ? v.dialogue.speaker : null;
+    });
+    assert.equal(seen.card, facing, 'the creature in front of the player comes first');
+    assert.equal(seen.listed, facing ? 0 : 64);
+    if (facing) await page.click('#strata-dex .dex-bar .game-btn-sm');
+    // Every key the game listens for
+    for (const key of ['ArrowRight', 'ArrowDown', 'Enter', 'ArrowRight', 'Escape', 'm', 'x', 'z', 'w', '1', ' ']) await page.press(key);
+    assert.deepEqual(await whole(page), before);
+    await page.click('#strata-dex .dex-close');
+    assert.equal(await page.run(OPEN), false);
+    assert.deepEqual(await whole(page), before);
+    assert.equal((await look(page)).focus, 'strata-dex-open', 'focus returns to the button');
+    // And the game goes on from there.
+    if (scene === 'overworld') {
+      await page.press('ArrowLeft');
+      assert.equal(await page.run('sent'), before.sent + 1);
+      assert.equal(await page.run('StrataGame.view().turn'), JSON.parse(before.view).turn + 1);
+    }
+    assert.deepEqual(page.errors, []);
+  });
+}
+
+test('B opens it, Esc goes from a card to the list to the game', async () => {
+  const page = await start();
+  await page.press('b');
+  assert.deepEqual(await look(page), { open: true, listed: 64, card: null, state: '', focus: 'Mola Strata' });
+  await page.press('ArrowDown');
+  await page.press('Enter');
+  let seen = await look(page);
+  assert.deepEqual([seen.card, seen.state, seen.focus], ['Hippocampus Fern', 'Not yet seen', 'All 64']);
+  await page.press('ArrowRight');
+  assert.equal((await look(page)).card, 'Saturnia Shale');
+  await page.press('Escape');
+  seen = await look(page);
+  assert.deepEqual([seen.open, seen.card, seen.focus], [true, null, 'Saturnia Shale']);
+  await page.press('Escape');
+  assert.equal((await look(page)).open, false);
+  assert.equal(await page.run('sent'), 0);
+});
+
+test('typing over the list filters it', async () => {
+  const page = await start();
+  await page.press('b');
+  await page.type('marl');
+  assert.deepEqual(await page.run(() => [
+    document.querySelector('#strata-dex .dex-filter').value,
+    document.querySelector('#strata-dex .dex-count').textContent
+  ]), ['marl', '1 of 64']);
+  await page.press('Enter');
+  assert.equal((await look(page)).card, 'Cetus Marl');
+});
+
+test('it marks who has been seen and befriended, as the game has it', async () => {
+  const page = await start();
+  await page.run(SCENES.battle);
+  await page.press('b');
+  assert.equal((await look(page)).state, 'Seen');
+  const [marked, met, tally] = await page.run(() => [
+    [...document.querySelectorAll('#strata-dex .dex-entry')].filter(el => el.querySelector('.sr-only').textContent).map(el => el.querySelector('.piece-name').textContent),
+    StrataGame.view().bestiary.filter(b => b.seen).map(b => b.name),
+    document.querySelector('.dex-tally').textContent
+  ]);
+  assert.ok(met.length >= 2);
+  assert.deepEqual(marked, met);
+  assert.match(tally, new RegExp(`^Seen ${met.length}/64 · Befriended \\d+/64$`));
+});
+
+test('its cards are the gallery’s cards', async () => {
+  const cards = async (url, ready, list) => {
+    const page = await chrome.open(url);
+    await page.until(ready);
+    return page.run(sel => {
+      const root = document.querySelector(sel);
+      if (sel === '#strata-dex') document.querySelector('#strata-dex-open').click();
+      const entries = [...document.querySelectorAll(sel === '#strata-dex' ? sel + ' .dex-entry' : '#dex-index .dex-entry')];
+      return entries.map(entry => {
+        entry.click();
+        return [entry.innerText, ...['.dex-name', '.dex-text', '.dex-facts'].map(s => root.querySelector(s).textContent), root.querySelector('.dex-plate img').getAttribute('src')]
+          .slice(1);
+      });
+    }, list);
+  };
+  const [gallery, game] = await Promise.all([
+    cards('gallery.html', 'window.RastreusDex', '#dex-panel'), cards('game.html', 'window.StrataGame', '#strata-dex')
+  ]);
+  assert.equal(game.length, 64);
+  assert.deepEqual(game, gallery);
+});
+
+test('the menu’s own Bestiary page leads to it', async () => {
+  const page = await start();
+  await page.press('m');
+  await page.press('ArrowRight');
+  await page.press('ArrowRight');
+  assert.equal(await page.run('StrataGame.view().menu_tab'), 2);
+  await page.click('[data-choice="bestiary"]');
+  assert.equal((await look(page)).listed, 64);
+  await page.press('Escape');
+  assert.equal(await page.run('StrataGame.view().mode'), 'menu');
+});
+
+test('an agent opens and closes it by the same choices', async () => {
+  const page = await start();
+  assert.deepEqual(await page.run(() => {
+    const turn = StrataGame.view().turn;
+    const did = [StrataGame.choose('bestiary'), StrataGame.screen(), StrataGame.choices().map(c => c.id), StrataGame.choose('move-right')];
+    return [...did, StrataGame.choose('close-bestiary'), StrataGame.screen(), StrataGame.view().turn - turn];
+  }), [true, 'bestiary', ['close-bestiary'], false, true, 'overworld', 0]);
+});
+
+test('a controller walks it, and a held direction does not walk on in the game', async () => {
+  const page = await start();
+  await page.run(() => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    window.pad = { index: 0, id: 'Xbox (Vendor: 045e)', connected: true, mapping: 'standard', axes: [0, 0], buttons };
+    navigator.getGamepads = () => [pad];
+    window.dispatchEvent(new Event('gamepadconnected'));
+  });
+  // What is already down when a controller is first read is not a press.
+  await page.until('document.querySelector("#strata-status").textContent === "Controller connected."');
+  const hold = (n, on) => page.run((i, v) => new Promise(done => {
+    pad.buttons[i] = { pressed: v, value: +v };
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)));
+  }), n, on);
+  const tap = async n => { await hold(n, true); await hold(n, false); };
+  await tap(6); // LT: the Bestiary
+  assert.equal((await look(page)).open, true);
+  await tap(13);
+  await tap(15);
+  assert.equal((await look(page)).focus, 'Saturnia Shale');
+  await tap(0);
+  assert.equal((await look(page)).card, 'Saturnia Shale');
+  await tap(1);
+  assert.equal((await look(page)).listed, 64);
+  await hold(13, true);
+  await tap(1);
+  assert.equal((await look(page)).open, false);
+  await page.pause(600);
+  assert.equal(await page.run('sent'), 0);
+});
+
+test('it works in full screen, where the rest of the page is out of reach', async () => {
+  const page = await start(PHONE);
+  await page.click('#strata-full');
+  await page.click('#strata-dex-open');
+  await page.click('#strata-dex li:nth-child(3) .dex-entry');
+  assert.equal((await look(page)).card, 'Nautilus Cairn');
+  await page.press('Escape');
+  await page.press('Escape');
+  assert.deepEqual(await page.run(`[${OPEN}, document.querySelector('.game-cabinet').classList.contains('is-theatre')]`), [false, true]);
+});
+
+test('at every size it fits, opens by touch, and the tools stay in a row', async () => {
+  const sizes = [[1440, 900], [1024, 768], [844, 390], [667, 375], [568, 320], [430, 932], [390, 664], [360, 740], [320, 568], [320, 480]];
+  await Promise.all(sizes.map(async ([width, height]) => {
+    const page = await start({ width, height, scale: 2, touch: width < 1000, still: true });
+    const size = width + 'x' + height;
+    const tools = await page.run(() => {
+      StrataGame.persist();
+      const box = sel => document.querySelector(sel).getBoundingClientRect();
+      const tops = [...document.querySelectorAll('.game-tool-btns button')].map(b => Math.round(b.getBoundingClientRect().top));
+      const a = box('.deck-a');
+      return { rows: new Set(tops).size, clear: !a.width || innerWidth < innerHeight || box('#strata-full').bottom <= a.top };
+    });
+    if (width < height) assert.equal(tools.rows, 1, size + ' tools');
+    assert.ok(tools.clear, size + ' tools over A');
+    await page.click('#strata-dex-open');
+    const list = await page.run(() => {
+      const drawer = document.querySelector('#strata-dex');
+      const box = drawer.getBoundingClientRect();
+      return { in: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && Math.round(box.bottom) <= innerHeight,
+        over: document.documentElement.scrollWidth - innerWidth, wide: drawer.querySelector('.dex-body').scrollWidth - drawer.querySelector('.dex-body').clientWidth,
+        moving: document.getAnimations().length };
+    });
+    assert.deepEqual(list, { in: true, over: 0, wide: 0, moving: 0 }, size);
+    await page.click('#strata-dex li:nth-child(63) .dex-entry');
+    const seen = await look(page);
+    assert.equal(seen.card, 'Reticulum Perovskite', size);
+    assert.ok(await page.run('document.querySelector("#strata-dex .dex-plate img").offsetWidth') >= 128, size);
+    assert.deepEqual(page.errors, []);
+  }));
+});
+
+});

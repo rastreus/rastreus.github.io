@@ -118,6 +118,8 @@
 
     parts.list.addEventListener('keydown', function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // A letter or number typed over the list belongs in the filter
+      if (/^[a-z0-9]$/i.test(e.key)) return parts.filter.focus();
       var row = across();
       var here = shown.indexOf(at);
       var to = { ArrowLeft: here - 1, ArrowRight: here + 1, ArrowUp: here - row, ArrowDown: here + row, Home: 0, End: shown.length - 1 }[e.key];
@@ -201,6 +203,7 @@
         if (closer) plate.setAttribute('aria-label', 'Look closer at ' + piece.name);
         number.textContent = numberOf(i);
         state.textContent = known || '';
+        state.classList.toggle('is-befriended', known === 'Befriended');
         name.textContent = piece.name;
         text.textContent = piece.description.charAt(0).toUpperCase() + piece.description.slice(1) + '.';
         values[0].textContent = piece.layer;

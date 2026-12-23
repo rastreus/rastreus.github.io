@@ -28,7 +28,8 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
 │   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-audio.js, strata-app.js,
 │                       # strata-pad.js (controller mapping), strata-pad-panel.js (its settings), pad-*.svg,
-│                       # strata-touch.js (the on-screen buttons, read as a controller)
+│                       # strata-touch.js (the on-screen buttons, read as a controller),
+│                       # strata-dex.js (the Bestiary drawer)
 ├── about.html          # About — statement, stanza, and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
@@ -143,7 +144,7 @@ The set is complete at sixty-four, and the board, the kin, and the tests count o
 
 `species.rs` is the only place a piece is described. Edit its row, then run `node pieces.mjs`, which writes `pieces.js`, the index in `gallery.html`, and the lists in `llms.txt` and `llms-full.txt`, and `sh game/build-wasm.sh`. `game/tests/pieces.test.js` fails if any of them, or the compiled game, is behind.
 
-`game/tests/gallery.test.js` works the page in headless Chrome, with no packages. It is skipped where Chrome is missing; set `CHROME` to its path if it is somewhere unusual.
+`game/tests/gallery.test.js` and `bestiary.test.js` work the pages in headless Chrome, with no packages. They are skipped where Chrome is missing; set `CHROME` to its path if it is somewhere unusual.
 
 ### Change the home page
 
@@ -175,6 +176,12 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - They show where the main pointer is a finger. Touch controls, under Controller, turns them on or off anywhere, and is kept in `localStorage["strata-pad-v1"]`.
 - `styles.css` has two layouts: upright, with the buttons held to the foot of the screen, and sideways, with the game docked between them. Check both, on a real phone if you can.
 
+### Change the Bestiary
+
+- `game/web/strata-dex.js` puts the gallery's index and cards (`dex.js`, `pieces.js`) in a drawer over the game. Change either of those and both places follow.
+- It only reads the game's view. Opening, looking, and closing must never send a game command: `game/tests/bestiary.test.js` compares the whole save before and after, over every scene.
+- The engine still has a Bestiary page of its own in the menu, since old traces step through it. The page shows it as the count and a button to the drawer.
+
 ### Full screen
 
 - Full Screen in the game's toolbar puts `.is-theatre` on the cabinet, which fills the viewport, and then asks for the screen with the Fullscreen API. If that is missing (iPhone Safari) or refused, theatre mode simply stays.
@@ -203,6 +210,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
 - [ ] Gallery: the filter finds by name and number, a piece opens in the panel (a sheet on a phone), and Back closes the sheet
 - [ ] Gallery lightbox opens from the panel's picture, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the panel
+- [ ] Strata: the Bestiary opens from the toolbar, B, and a controller, and closes to the same turn, upright and sideways
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
 - [ ] JSON-LD in `<head>` still matches visible content

@@ -46,7 +46,7 @@
   ];
 
   var DIRS = { up: 'Up', down: 'Down', left: 'Left', right: 'Right' };
-  var TABS = { party: 0, bag: 1, bestiary: 2, journal: 3 };
+  var TABS = { party: 0, bag: 1, journal: 3 }; // the menu's own pages
   var MAX_BUTTON = 31;
 
   // The stick must pass ENGAGE to count and fall under RELEASE to let go, so a
@@ -233,17 +233,23 @@
 
   // What an action means on the screen that is up. The answer is one of the
   // game's own commands under `game`, or something for the page to do under `ui`:
-  // Focus (step to the next control), Press (use it), Back, Save, Sound, Controls.
+  // Focus (step to the next control), Press (use it), Back, Save, Sound, Controls,
+  // Bestiary (open or close it). The Bestiary lies over everything else.
   function commandFor(action, screen) {
-    if (action === 'controls') return { ui: 'Controls' };
+    if (action === 'controls') return screen === 'bestiary' ? null : { ui: 'Controls' };
     if (action === 'sound') return { ui: 'Sound' };
     var dir = DIRS[action];
 
+    if (screen === 'bestiary') {
+      if (dir) return { ui: 'Focus', dir: dir };
+      return { confirm: { ui: 'Press' }, back: { ui: 'Back' }, bestiary: { ui: 'Bestiary' } }[action] || null;
+    }
     if (screen === 'settings') {
       if (dir) return { ui: 'Focus', dir: dir };
       if (action === 'confirm') return { ui: 'Press' };
       return action === 'back' ? { ui: 'Controls' } : null;
     }
+    if (action === 'bestiary') return { ui: 'Bestiary' };
     if (action === 'save') return screen === 'title' ? null : { ui: 'Save' };
 
     if (screen === 'overworld' || screen === 'dialogue') {

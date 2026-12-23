@@ -365,6 +365,27 @@ test('the Controller settings hold the game until they are closed', async () => 
   assert.deepEqual(game.log, ['close-controller']);
 });
 
+test('the Bestiary holds the game until it is closed, and says who has been met', async () => {
+  const game = scriptGame();
+  const view = game.view;
+  let open = true;
+  game.view = () => ({ ...view(), bestiary: [
+    { name: 'Mola Strata', seen: true }, { name: 'Corvus Flint', seen: true, befriended: true }, { name: 'Talpa Anthracite' }
+  ] });
+  const { screen, choices, choose } = game;
+  game.screen = () => open ? 'bestiary' : screen();
+  game.choices = () => open ? [{ id: 'close-bestiary', label: 'Close the Bestiary' }] : choices();
+  game.choose = id => id === 'close-bestiary' ? !(open = false) : choose(id);
+  const call = await play(game);
+  const state = await call('strata_state');
+  assert.deepEqual([state.scene, state.menu], ['bestiary', { page: 'bestiary', befriended: 'Corvus Flint', onlySeen: 'Mola Strata' }]);
+  assert.doesNotMatch(JSON.stringify(state), /Talpa/);
+  isError(await call('strata_choose', { id: 'move-right' }), /Open: close-bestiary\./);
+  isError(await call('strata_new_game'), /close-bestiary/);
+  assert.equal((await call('strata_choose', { id: 'close-bestiary' })).scene, 'overworld');
+  assert.deepEqual(game.log, []);
+});
+
 test('strata_save says whether the browser kept it', async () => {
   assert.equal(await (await play(scriptGame()))('strata_save'), 'Saved in this browser.');
   isError(await (await play(scriptGame({ stored: false })))('strata_save'), /would not store/);

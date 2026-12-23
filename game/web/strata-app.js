@@ -23,6 +23,8 @@
   var stageEl = document.getElementById('strata-stage');
   var cabinetEl = canvas.closest('.game-cabinet');
   var padPanel = window.StrataPadPanel;
+  var dex = window.StrataDex;
+  var dexBtn = document.getElementById('strata-dex-open');
 
   var reducedQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -980,7 +982,8 @@
   // Everything the player can do on this screen, in one list. The action bar and
   // the menu panel draw it as buttons, and an agent takes a choice by its id
   // (webmcp.js), so all of them do the same thing. `aside` marks what the action
-  // bar leaves out: steps, which have their keys, and the menu panel's own buttons.
+  // bar leaves out: steps, which have their keys, the Bestiary, which has its button
+  // above the picture, and the menu panel's own buttons.
   function choices() {
     var list = [];
     function add(id, label, run, opts) {
@@ -1000,7 +1003,7 @@
       add('interact', 'Interact', send('Confirm'), { accent: true });
       add('party', 'Party', send({ MenuTab: 0 }));
       add('bag', 'Bag', send({ MenuTab: 1 }));
-      add('bestiary', 'Bestiary (' + view.seen_count + '/64)', send({ MenuTab: 2 }));
+      add('bestiary', 'Bestiary (' + view.seen_count + '/64)', openDex, { aside: true });
       add('journal', 'Journal (' + view.beats_visited + '/12)', send({ MenuTab: 3 }));
       ['Up', 'Down', 'Left', 'Right'].forEach(function (dir) {
         add('move-' + dir.toLowerCase(), 'Move ' + dir.toLowerCase(), send({ Move: dir }), { aside: true });
@@ -1045,7 +1048,7 @@
       }
     } else if (view.mode === 'menu') {
       ['Party', 'Bag', 'Bestiary', 'Journal'].forEach(function (t, idx) {
-        add(t.toLowerCase(), t, send({ MenuTab: idx }), { active: view.menu_tab === idx });
+        add(t.toLowerCase(), t, t === 'Bestiary' ? openDex : send({ MenuTab: idx }), { active: view.menu_tab === idx });
       });
       add('close', 'Close', send('Cancel'), { accent: true });
       if (view.menu_tab === 0) {
@@ -1068,9 +1071,17 @@
     return list;
   }
 
-  // The choices open to an agent now. The Controller settings lie over the game
-  // and hold its keys, so while they are open they come first.
+  // The Bestiary is a drawer over the game (strata-dex.js). The game is told nothing.
+  function openDex() {
+    if (dex) dex.open(view);
+  }
+
+  // The choices open to an agent now. The Bestiary and the Controller settings lie
+  // over the game and hold its keys, so while either is open it comes first.
   function offered() {
+    if (dex && dex.isOpen()) {
+      return [{ id: 'close-bestiary', label: 'Close the Bestiary', run: dex.close }];
+    }
     if (padPanel && padPanel.isOpen()) {
       return [{ id: 'close-controller', label: 'Close the Controller settings', run: padPanel.toggle }];
     }
@@ -1197,18 +1208,9 @@
       return out + '</div>';
     }
     if (v.menu_tab === 2) {
-      var bh = '<p class="game-muted">Seen ' + v.seen_count + '/64 · Befriended ' + v.befriend_count + '/64. Discovered creatures link to the gallery.</p><div class="game-bestiary">';
-      v.bestiary.forEach(function (b) {
-        var mark = b.befriended ? ' *' : '';
-        if (b.seen) {
-          bh += '<a class="game-best-cell is-seen" href="gallery.html#' + b.slug + '" title="' + b.name + '">' +
-            '<img src="' + b.svg_file + '" alt="' + b.name + '" width="32" height="32" loading="lazy" />' +
-            '<span>' + b.name + mark + '</span></a>';
-        } else {
-          bh += '<span class="game-best-cell">?</span>';
-        }
-      });
-      return bh + '</div>';
+      // The arrow keys can stop at this page of the menu. The drawer holds the rest.
+      return '<p class="game-muted">Seen ' + v.seen_count + '/64 · Befriended ' + v.befriend_count + '/64</p>' +
+        '<div class="game-chip-row"><button type="button" class="game-btn-sm" data-choice="bestiary">Open the Bestiary</button></div>';
     }
     var jh = '<ol class="game-journal">';
     v.beats.forEach(function (b) {
@@ -1247,6 +1249,8 @@
   window.addEventListener('keydown', function (e) {
     if (cabinetEl) cabinetEl.classList.remove('is-pad');
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // The Bestiary's keys are its own, down to the Esc that has just closed it.
+    if (dex && (dex.isOpen() || (e.target.closest && e.target.closest('#strata-dex')))) return;
     if (isTheatre && e.key === 'Escape' && !(padPanel && padPanel.isOpen())) {
       e.preventDefault();
       leaveFull();
@@ -1272,6 +1276,11 @@
       cmd = 'Confirm';
     } else if (key === 'Escape' || key === 'x' || key === 'X') cmd = 'Cancel';
     else if (key === 'm' || key === 'M') cmd = 'OpenMenu';
+    else if (key === 'b' || key === 'B') {
+      e.preventDefault(); // or the letter lands in the filter
+      openDex();
+      return;
+    }
     else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
 
     if (cmd) {
@@ -1298,12 +1307,13 @@
   }
 
   function screenName() {
+    if (dex && dex.isOpen()) return 'bestiary';
     if (padPanel.isOpen()) return 'settings';
     return view ? view.mode : null;
   }
 
   function padScope() {
-    var parts = padPanel.isOpen() ? [padPanel.el] : [saveBtn.parentNode, actionsEl, menuPanelEl];
+    var parts = dex && dex.isOpen() ? [dex.el] : padPanel.isOpen() ? [padPanel.el] : [saveBtn.parentNode, actionsEl, menuPanelEl];
     var found = [];
     parts.forEach(function (part) {
       part.querySelectorAll('button:enabled, .pad-family').forEach(function (el) {
@@ -1326,12 +1336,13 @@
   // that, so bring a control out from under them, and move no further than that.
   function focusControl(el) {
     if (!el) return;
-    (el.querySelector('input') || el).focus({ preventScroll: deckEl.offsetHeight > 0 });
+    var isOver = deckEl.offsetHeight > 0 && !(dex && dex.isOpen()); // the drawer lies over the buttons
+    (el.querySelector('input') || el).focus({ preventScroll: isOver });
   }
 
   // Tab and assistive navigation need the same clearance as a controller.
   cabinetEl.addEventListener('focusin', function (e) {
-    if (!deckEl.offsetHeight || deckEl.contains(e.target)) return;
+    if (!deckEl.offsetHeight || deckEl.contains(e.target) || (dex && dex.el.contains(e.target))) return;
     var foot = deckEl.getBoundingClientRect();
     var box = e.target.getBoundingClientRect();
     var top = parseFloat(getComputedStyle(cabinetEl).scrollMarginTop) || 8;
@@ -1341,7 +1352,8 @@
 
   // Where the screen puts a controller's focus: on the choice it already favours.
   function focusFavoured() {
-    if (padPanel.isOpen()) focusControl(padPanel.el.querySelector('.pad-family:has(:checked)'));
+    if (dex && dex.isOpen()) focusControl(dex.favourite());
+    else if (padPanel.isOpen()) focusControl(padPanel.el.querySelector('.pad-family:has(:checked)'));
     else focusControl(actionsEl.querySelector('.is-active, .is-accent') || actionsEl.querySelector('button:enabled'));
   }
 
@@ -1352,8 +1364,8 @@
     var next = window.StrataPad.nextBox(scope.map(function (el) { return el.getBoundingClientRect(); }), at, dir);
     if (next >= 0) focusControl(scope[next]);
     else if (dir === 'Up' || dir === 'Down') {
-      // Whichever of these is scrolling: an open menu, or the page.
-      var pane = getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : pagePane();
+      // Whichever of these is scrolling: the Bestiary, an open menu, or the page.
+      var pane = dex && dex.isOpen() ? dex.body : getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : pagePane();
       pane.scrollBy(0, dir === 'Up' ? -120 : 120);
     }
   }
@@ -1368,8 +1380,12 @@
     else if (cmd.ui === 'Press') {
       if (padFocused(padScope()) >= 0) document.activeElement.click();
       else focusFavoured();
+    } else if (cmd.ui === 'Bestiary') {
+      if (dex && dex.isOpen()) dex.close();
+      else openDex();
     } else if (cmd.ui === 'Back') {
-      if (view.battle.outcome !== 'ongoing') dispatch('Cancel');
+      if (dex && dex.isOpen()) dex.back();
+      else if (view.battle.outcome !== 'ongoing') dispatch('Cancel');
       else if (battleSub !== 'root') {
         battleSub = 'root';
         syncUI();
@@ -1679,6 +1695,15 @@
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (type) {
     document.addEventListener(type, fullChanged);
   });
+
+  if (dex && dexBtn) {
+    dexBtn.addEventListener('click', openDex);
+    // A direction held as it opens or closes must not go on into what is there next.
+    document.addEventListener('strata:dexchange', function () {
+      settlePads();
+      if (deck) dropDeck();
+    });
+  }
 
   if (saveBtn) {
     saveBtn.addEventListener('click', function () {

@@ -35,7 +35,7 @@ test('each family’s default buttons give the right commands', () => {
   };
   const commands = [
     { game: 'Confirm' }, { game: 'Cancel' }, { game: 'OpenMenu' },
-    { game: { MenuTab: 0 } }, { game: { MenuTab: 1 } }, { game: { MenuTab: 2 } }, { game: { MenuTab: 3 } },
+    { game: { MenuTab: 0 } }, { game: { MenuTab: 1 } }, { ui: 'Bestiary' }, { game: { MenuTab: 3 } },
     { ui: 'Save' }, { ui: 'Sound' }, { ui: 'Controls' }
   ];
   for (const family of FAMILIES) {
@@ -190,12 +190,27 @@ test('buttons stay quiet on screens where they mean nothing', () => {
   assert.equal(Pad.commandFor('save', 'title'), null);
   assert.equal(Pad.commandFor('back', 'title'), null);
   for (const screen of ['title', 'dialogue', 'battle', 'victory', 'settings']) {
-    for (const action of ['menu', 'party', 'bag', 'bestiary', 'journal', 'prev', 'next']) {
+    for (const action of ['menu', 'party', 'bag', 'journal', 'prev', 'next']) {
       assert.equal(Pad.commandFor(action, screen), null, `${action} on ${screen}`);
     }
   }
+  assert.equal(Pad.commandFor('bestiary', 'settings'), null);
   assert.deepEqual(Pad.commandFor('back', 'settings'), { ui: 'Controls' });
   assert.deepEqual(Pad.commandFor('back', 'battle'), { ui: 'Back' }, 'back never flees by itself');
+});
+
+test('the Bestiary opens over any scene, and nothing reaches the game through it', () => {
+  for (const screen of ['title', 'overworld', 'dialogue', 'battle', 'menu', 'victory', 'bestiary']) {
+    assert.deepEqual(Pad.commandFor('bestiary', screen), { ui: 'Bestiary' }, screen);
+  }
+  for (const { id } of Pad.ACTIONS) {
+    const cmd = Pad.commandFor(id, 'bestiary');
+    assert.ok(!cmd || !cmd.game, id);
+  }
+  assert.deepEqual(Pad.commandFor('back', 'bestiary'), { ui: 'Back' });
+  assert.deepEqual(Pad.commandFor('confirm', 'bestiary'), { ui: 'Press' });
+  assert.deepEqual(Pad.commandFor('down', 'bestiary'), { ui: 'Focus', dir: 'Down' });
+  assert.equal(Pad.commandFor('controls', 'bestiary'), null);
 });
 
 test('focus steps along rows and between them', () => {

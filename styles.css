@@ -883,7 +883,8 @@ h1:focus-visible {
   padding-block: 0.5rem;
   background: var(--bg);
 }
-.dex-find[hidden], .dex-none[hidden], .dex-index [hidden] { display: none; }
+.dex-find[hidden], .dex-none[hidden], .dex-index [hidden],
+.dex-list[hidden], .dex-card[hidden], .dex-title[hidden], .dex-bar [hidden] { display: none; }
 .dex-filter {
   appearance: none;
   flex: 1 1 auto;
@@ -920,7 +921,8 @@ h1:focus-visible {
 .dex-index li { scroll-margin-block: 5rem 1rem; }
 .dex-entry {
   appearance: none;
-  display: block;
+  display: flex; /* a button would centre what is in it */
+  flex-direction: column;
   width: 100%;
   height: 100%;
   padding: 0;
@@ -1002,6 +1004,8 @@ h1:focus-visible {
   padding-inline: 0.375rem max(0.375rem, env(safe-area-inset-right, 0px));
   padding-top: env(safe-area-inset-top, 0px);
 }
+/* A touch-sized button stands clear of its edges */
+#strata-dex .dex-bar { padding-block: max(0.25rem, env(safe-area-inset-top, 0px)) 0.25rem; }
 .dex-drawer:modal .dex-bar { border-bottom: 1px solid var(--line); }
 .dex-tool {
   appearance: none;
@@ -1019,17 +1023,34 @@ h1:focus-visible {
 }
 .dex-tool:hover, .dex-tool:focus-visible, .dex-tool:active { color: var(--ink); background: var(--bg-soft); }
 .dex-tool:focus-visible { outline-offset: -2px; }
-.dex-tool[hidden] { display: none; }
 .dex-close { margin-inline-start: auto; }
 .dex-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1rem;
-  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  padding: 0.75rem;
+  padding-inline-end: max(0.75rem, env(safe-area-inset-right, 0px));
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
 }
+/* In the game: how the player stands with each. A square, as every pixel is. */
+.dex-title {
+  margin: 0;
+  padding-inline-start: 0.375rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.dex-bar .game-btn-sm { margin-inline: 0.375rem 0.25rem; }
+.dex-tally { margin: 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.dex-tally[hidden] { display: none; }
+.dex-mark.is-seen, .dex-mark.is-befriended {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--ink-faint);
+}
+.dex-mark.is-befriended { border-color: var(--accent); background: var(--accent); }
 
 .dex-plate {
   appearance: none;
@@ -1051,7 +1072,8 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
   gap: 0.75rem;
   margin: 0.75rem 0 0;
 }
-.dex-state { font-size: 0.8125rem; color: var(--accent); }
+.dex-state { font-size: 0.8125rem; color: var(--ink-faint); }
+.dex-state.is-befriended { color: var(--accent); }
 .dex-name {
   margin: 0;
   font-family: var(--serif);
@@ -1110,6 +1132,8 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
     border-inline-start-width: 0;
     border-block-start-width: 1px;
   }
+  /* The list and the card take turns in it, so its edge stays where it is */
+  #strata-dex:modal { height: calc(100dvh - 3rem); }
   .dex-bar { padding-top: 0; }
 }
 /* The gallery with room for both */
@@ -1889,34 +1913,6 @@ footer details a { color: var(--ink-soft); }
   margin: 0;
   padding-left: 1.125rem;
 }
-.game-bestiary {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.625rem;
-}
-.game-best-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.45rem 0.25rem;
-  min-height: 4.25rem;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--bg);
-  color: var(--ink-faint);
-  font-size: 0.6875rem;
-  text-align: center;
-  text-decoration: none;
-}
-.game-best-cell.is-seen { color: var(--ink); }
-.game-best-cell.is-seen:hover { border-color: var(--accent); color: var(--accent); }
-.game-best-cell img {
-  image-rendering: pixelated;
-  filter: var(--plate-filter);
-}
 .game-journal {
   margin: 0;
   padding-left: 1.25rem;
@@ -2029,17 +2025,30 @@ footer details a { color: var(--ink-soft); }
     background: var(--bg);
     border-top: 1px solid var(--line);
   }
-  /* All four tools in one row, so "Saved." never moves the game. */
+  /* All five tools in one row, and what they say under its line, so that "Saved."
+     never moves the game. */
+  .has-deck:not(.is-mapping) .game-toolbar { position: relative; }
   .has-deck:not(.is-mapping) .game-tool-btns {
-    gap: 0.375rem;
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    & .game-status {
+      position: absolute;
+      inset: 100% 0 auto auto;
+      font-size: 0.6875rem;
+      line-height: 0.75rem;
+    }
     & .game-btn-sm {
-      padding-inline: 0.4375rem;
-      letter-spacing: 0.02em;
+      flex: 1 1 auto;
+      padding-inline: 0.25rem;
+      font-size: 0.6875rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
     }
     @media (max-width: 360px) {
-      gap: 0.25rem;
-      & .game-status { flex-basis: 100%; }
-      & .game-btn-sm { padding-inline: 0.3125rem; }
+      margin-inline: -0.375rem;
+      gap: 2px;
+      & .game-btn-sm { padding-inline: 1px; letter-spacing: 0; }
     }
   }
   /* Before a journey begins, the ways to begin one come first. */
@@ -2075,7 +2084,7 @@ footer details a { color: var(--ink-soft); }
       grid-template-columns: 1fr 1fr;
       gap: 0.375rem;
     }
-    & .game-status { grid-column: 1 / -1; }
+    & .game-status, & #strata-dex-open { grid-column: 1 / -1; }
     & .game-status:empty { display: none; }
     & .game-tool-btns .game-btn-sm {
       padding-inline: 0;
@@ -2201,6 +2210,7 @@ html:has(.is-theatre) {
     --half: calc((var(--side) - 0.25rem) / 2);
     grid-template:
       "save mute stage controller full" auto
+      "dex dex stage keys keys" auto
       "status status stage keys keys" auto
       "dpad dpad stage keys keys" minmax(0, 1fr)
       "dpad dpad actions keys keys" auto /
@@ -2210,6 +2220,7 @@ html:has(.is-theatre) {
     & .game-status { grid-area: status; }
     & #strata-save { grid-area: save; }
     & #strata-mute { grid-area: mute; }
+    & #strata-dex-open { grid-area: dex; }
     & #strata-pad-toggle { grid-area: controller; }
     & #strata-full { grid-area: full; }
     & .game-actions { max-height: min(9rem, 38svh); }
@@ -2483,7 +2494,6 @@ html:has(.is-theatre) {
   .game-stage,
   .game-menu-panel,
   .game-card,
-  .game-best-cell,
   .pad-row {
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
   }

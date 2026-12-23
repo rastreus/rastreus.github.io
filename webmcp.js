@@ -174,6 +174,15 @@
     };
   }
 
+  function bestiary(view) {
+    var met = view.bestiary.filter(function (b) { return b.seen; });
+    return {
+      page: 'bestiary',
+      befriended: names(met.filter(function (b) { return b.befriended; }), 'name'),
+      onlySeen: names(met.filter(function (b) { return !b.befriended; }), 'name')
+    };
+  }
+
   // Who waits in the Sanctuary is in the choices already, as whom to swap in.
   function menuPage(view) {
     if (view.menu_tab === 0) return { page: 'party', inSanctuary: view.sanctuary.length };
@@ -185,14 +194,7 @@
         abilities: view.abilities
       };
     }
-    if (view.menu_tab === 2) {
-      var met = view.bestiary.filter(function (b) { return b.seen; });
-      return {
-        page: 'bestiary',
-        befriended: names(met.filter(function (b) { return b.befriended; }), 'name'),
-        onlySeen: names(met.filter(function (b) { return !b.befriended; }), 'name')
-      };
-    }
+    if (view.menu_tab === 2) return bestiary(view);
     return {
       page: 'journal',
       roundel: view.hum,
@@ -229,7 +231,8 @@
     }
     if (view.mode === 'overworld') state.map = surroundings(view, game.camera());
     if (view.mode === 'dialogue' && view.dialogue) state.text = view.dialogue.speaker + ': ' + view.dialogue.text;
-    if (view.mode === 'menu') state.menu = menuPage(view);
+    if (state.scene === 'bestiary') state.menu = bestiary(view); // the drawer, over any scene
+    else if (view.mode === 'menu') state.menu = menuPage(view);
     if (view.mode === 'victory') state.text = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
     // As { id: label }: the shortest form, and it is sent with every answer.
     state.choices = {};
@@ -305,6 +308,7 @@
         if (input.seed !== undefined && !isWhole(input.seed, 0, 999999999)) {
           return fail('seed must be a whole number from 0 to 999999999.');
         }
+        if (game.screen() === 'bestiary') return fail('the Bestiary is open over the game. Take close-bestiary with strata_choose first.');
         if (game.screen() === 'settings') return fail('the Controller settings are open over the game. Take close-controller with strata_choose first.');
         game.begin(input.seed);
         return describe(game);

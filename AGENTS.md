@@ -28,7 +28,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
-  more controller for it to read; `pad-*.svg` are the three controller drawings.
+  more controller for it to read; `strata-dex.js` is the Bestiary drawer, which only reads; `pad-*.svg` are the three controller drawings.
 - `about.html` — the owner's statement, the "rastreus" stanza, then three bio
   lines. All are the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout

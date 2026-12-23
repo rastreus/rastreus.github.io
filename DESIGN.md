@@ -230,6 +230,12 @@ a startup landing page, it does not belong here.
   over 220ms only when motion is allowed. What a creature likes is not on it: in Strata,
   Inspect is how that is learned. Compact in the index is not diminished: the card gives
   the piece its size, and pressing the picture gives it the whole screen (the lightbox).
+- **The Bestiary** — in Strata, the same index and cards in the same drawer, over the game
+  at any time, always modal: the game waits behind it, unchanged, and in sight. Four across
+  at every width. A small square after a number says how the player stands with a creature:
+  hollow in ink for seen, solid terracotta for befriended. The card says it in words, in
+  terracotta only when befriended. Over a battle or a conversation it opens at the card of
+  the creature there. All sixty-four can be read from the start, as they can in the gallery.
 - **Creatures** — `creature-*.svg`, sixty-two 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight

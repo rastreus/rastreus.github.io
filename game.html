@@ -131,6 +131,7 @@
               <span class="game-status" id="strata-status" aria-live="polite"></span>
               <button type="button" class="game-btn-sm" id="strata-save">Save</button>
               <button type="button" class="game-btn-sm" id="strata-mute" aria-pressed="false">Sound On</button>
+              <button type="button" class="game-btn-sm" id="strata-dex-open" aria-haspopup="dialog">Bestiary</button>
               <button type="button" class="game-btn-sm" id="strata-pad-toggle" aria-expanded="false" aria-controls="strata-pad-panel">Controller</button>
               <button type="button" class="game-btn-sm" id="strata-full">Full Screen</button>
             </div>
@@ -182,6 +183,9 @@
           <div class="game-actions" id="strata-actions" role="group" aria-label="Game actions"></div>
           <div class="game-menu-panel" id="strata-menu-panel" hidden></div>
 
+          <!-- The Bestiary (strata-dex.js): the gallery's pieces and cards, over the game -->
+          <dialog class="dex-drawer" id="strata-dex" aria-label="Bestiary"></dialog>
+
           <div class="game-deck" id="strata-deck" role="group" aria-label="Touch controls" hidden>
             <div class="deck-dpad" id="strata-dpad" role="group" aria-label="Directional pad">
               <button type="button" class="deck-btn deck-up" data-deck="up" aria-label="Move up"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path class="deck-face" d="M1 0h14v1h-14zM0 1h16v1h-16zM0 2h16v1h-16zM0 3h16v1h-16zM0 4h16v1h-16zM0 5h16v1h-16zM0 6h16v1h-16zM0 7h16v1h-16zM0 8h16v1h-16zM0 9h16v1h-16zM0 10h16v1h-16zM0 11h16v1h-16zM0 12h16v1h-16zM0 13h16v1h-16zM0 14h16v1h-16zM0 15h16v1h-16z" /><path class="deck-line" d="M1 0h14v1h-14zM0 1h2v1h-2zM13 1h3v1h-3zM0 2h1v1h-1zM14 2h2v1h-2zM0 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM14 4h2v1h-2zM0 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM14 6h2v1h-2zM0 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM14 8h2v1h-2zM0 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM14 10h2v1h-2zM0 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM0 12h1v1h-1zM14 12h2v1h-2zM0 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM0 14h1v1h-1zM14 14h2v1h-2zM0 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1z" /><path class="deck-mark" d="M7 5h2v1h-2zM6 6h4v1h-4zM5 7h6v1h-6zM4 8h8v1h-8z" /></svg></button>
@@ -199,7 +203,7 @@
           </div>
         </section>
 
-        <p class="game-help">Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser.</p>
+        <p class="game-help">Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M, and the Bestiary with B. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser.</p>
       </div>
     </main>
 
@@ -272,6 +276,9 @@
     </div>
 
     <script src="theme.js" defer></script>
+    <script src="pieces.js" defer></script>
+    <script src="dex.js" defer></script>
+    <script src="game/web/strata-dex.js" defer></script>
     <script src="blink.js" defer></script>
     <script src="game/web/strata-wasm.js" defer></script>
     <script src="game/web/strata-audio.js" defer></script>

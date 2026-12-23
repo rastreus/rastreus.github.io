@@ -114,9 +114,13 @@ Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola S
 
 64 creatures · 12 Hero’s Journey beats · 5 endings
 
-Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
+Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M, and the Bestiary with B. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
 
-Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Controller, Full Screen (Exit, once there), Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and on-screen buttons: a D-pad, A, B, Select, and Start.
+Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Bestiary, Controller, Full Screen (Exit, once there), Interact, Party, Bag, Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and on-screen buttons: a D-pad, A, B, Select, and Start.
+
+#### Bestiary
+
+The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “No piece by that name or number.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number, and “All 64” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
 
 #### Controller
 
@@ -192,7 +196,7 @@ Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, be
 
 #### The state of Strata
 
-- `scene`: title, overworld, dialogue, battle, menu, victory, or settings (the Controller settings are open; take `close-controller`)
+- `scene`: title, overworld, dialogue, battle, menu, victory, settings (the Controller settings are open; take `close-controller`), or bestiary (the Bestiary is open over the game; take `close-bestiary`)
 - `place`, `beat`, `seed`, `turn`, `you` (HP, SP, level), and `party`
 - `text`: what is being said, or what just happened
 - `map`, in the overworld: the part in the picture, a letter to a tile with a legend, `@` for you, and what is `near`, as steps from you. `beckons` marks a creature with more to say
