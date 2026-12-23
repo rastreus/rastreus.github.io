@@ -78,6 +78,14 @@
     'pagurus-kaolin': [[47, 26, 58, 37], [70, 26, 81, 37]],
     'milvus-aerinite': [[38, 15, 46, 23]],
     'felis-bitumen': [[92, 97, 102, 105, 1], [108, 97, 117, 105, 1]],
+    'helix-coquina': [[4, 30, 17, 43], [25, 24, 40, 39]],
+    'spheniscus-cryolite': [[34, 16, 45, 28], [50, 16, 61, 28]],
+    'equus-wollastonite': [[46, 19, 58, 31]],
+    'crocodilus-phonolite': [[81, 18, 94, 30]],
+    'lepus-mirabilite': [[28, 39, 38, 51], [47, 39, 57, 51]],
+    'cygnus-steatite': [[38, 27, 47, 36]],
+    'anguis-electrum': [[34, 17, 51, 34]],
+    'bradypus-pumice': [[49, 50, 58, 58], [70, 50, 79, 58]],
     'mark-moose': [[24, 20, 27, 23], [36, 20, 39, 23]],
     'mark-norm': [[21, 37, 27, 44], [36, 37, 42, 44]]
   };
