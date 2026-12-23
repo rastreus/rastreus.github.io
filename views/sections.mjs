@@ -33,18 +33,27 @@ export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
         if (!body[y*128+x]) { x++; continue; }
         const left = x;
         while (x < 128 && body[y*128+x]) x++;
-        const rib = [];
+        const layers = [];
         for (let u = left; u < x; u++) {
           const i = y*128+u;
           let dark = 0;
           for (let j=-1; j<=1; j++) for (let k=-1; k<=1; k++) dark += ink[i+j*128+k] || 0;
-          const [z, radius, back = 0, mark = false, relief = 0] =
-            profile(u+.5, y+.5, sqrt((u+.5-left)*(x-u-.5)), dark/9);
-          // Keep the engraved lines, but let the lamp light the ground between them.
-          rib.push({ x:u-63.5, front:z+radius+relief, rear:z-radius,
-            face:typeof mark === 'number' ? mark : mark ? (ink[i] ? 9 : -9) : dark >= 3 && dark <= 6 ? (dark-4)*.19 : ink[i] ? .48 : -.24, back });
+          const sample = profile(u+.5, y+.5, sqrt((u+.5-left)*(x-u-.5)), dark/9, (left+x)/2);
+          const sections = typeof sample[0] === 'number' ? [sample] : sample;
+          sections.forEach((section, layer) => {
+            if (!section) return;
+            const [z, radius, back = 0, mark = false, relief = 0] = section;
+            const x = u-63.5;
+            if (layers[layer]?.at(-1)?.x !== x-1) {
+              layers[layer] = [];
+              ribs.push(layers[layer]);
+            }
+            let face = dark >= 3 && dark <= 6 ? (dark-4)*.19 : ink[i] ? .48 : -.24;
+            if (typeof mark === 'number') face = mark;
+            else if (mark) face = ink[i] ? 9 : -9;
+            layers[layer].push({ x, front:z+radius+relief, rear:z-radius, face, back });
+          });
         }
-        ribs.push(rib);
       }
       return ribs;
     });

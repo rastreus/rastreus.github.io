@@ -18,7 +18,10 @@ function views(id) {
 }
 
 test('a strip is a whole revolution in one bit, within its allowance', () => {
-  assert.equal(ids.length, 13);
+  const window = {};
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
+  const first = window.RastreusPieces.slice(0, 16).map(p => p.id);
+  assert.deepEqual(ids, [...first, 'anulus-chondrite'].sort());
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
     const n = id === 'mola-strata' ? 64 : 128;
@@ -110,8 +113,9 @@ test('creatures rest as they were drawn, and turn by hand', { skip: missing }, a
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
+  assert.deepEqual(await page.run(() => RastreusPieces.filter(p => StrataViews.has(p.id)).map(p => p.id).sort()), ids);
   const kinds = await page.run(async ids => {
-    const kinds = new Set();
+    const kinds = new Set(), resting = [];
     for (const id of ids) {
       kinds.add(RastreusPieces.find(p => p.id === id).distinctive);
       const v = await new Promise(resolve => {
@@ -126,7 +130,23 @@ test('creatures rest as they were drawn, and turn by hand', { skip: missing }, a
       if (seen.size !== 8 || !v.resting()) throw Error(id + ' does not come round');
       v.step(-1);
       if (seen.size !== seen.add(v.paint().toDataURL()).size) throw Error(id + ' is another creature the other way round');
+      v.step(1);
+      v.run(true);
+      resting.push([id, v]);
     }
+    // Longer than the initial rest. A second check after stepping catches
+    // timers that stay alive while a visitor holds a side view.
+    await new Promise(resolve => setTimeout(resolve, 3800));
+    for (const [id, v] of resting) {
+      if (!v.resting()) throw Error(id + ' turned under reduced motion');
+      v.step(1);
+    }
+    const held = resting.map(([, v]) => v.paint().toDataURL());
+    await new Promise(resolve => setTimeout(resolve, 600));
+    resting.forEach(([id, v], i) => {
+      if (v.resting() || v.paint().toDataURL() !== held[i]) throw Error(id + ' moved after a step');
+      v.run(false);
+    });
     return kinds.size;
   }, ids);
   assert.equal(kinds, 5);
