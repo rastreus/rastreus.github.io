@@ -66,6 +66,12 @@ test('a creature leaves its drawing in the same outline', async () => {
   }
 });
 
+test('the staggered mica sheets show a narrow profile on either side', async () => {
+  const { agreement } = await import('../../views.mjs');
+  const id = 'persona-mica', strip = views(id);
+  for (const v of [12, 36]) assert.ok(agreement(id, strip[v]) < 0.55);
+});
+
 test('the knot sweeps less than half a band pitch per cut', async () => {
   const { MODELS, VIEWS, knot } = await import('../../views.mjs');
   const { sample } = MODELS['nodus-gneiss'];

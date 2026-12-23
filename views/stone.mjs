@@ -93,16 +93,19 @@ export const stone = {
   // Leaves of mica that were one face, and are again when it comes round
   'persona-mica': {
     size: 128, at: [65, 63], tilt: 3, pen: RULED,
-    parts: a => [[9, 4, 27, 1], [18.5, 4.5, 35, -3], [28, 4, 37.5, 3], [38.5, 5.4, 39, -2], [54, 8.8, 39, 6],
+    parts: [[9, 4, 27, 1], [18.5, 4.5, 35, -3], [28, 4, 37.5, 3], [38.5, 5.4, 39, -2], [54, 8.8, 39, 6],
       [67, 2.9, 38, -7], [75.5, 4.4, 38, 0], [84.5, 3.4, 36, -12], [96, 6.8, 34, 3], [108, 3.9, 28, -4], [117.5, 4.4, 22, 1]
     ].map(([cy, h, r, off], i) => {
-      const slip = 0.6 * (sin(a + i * 1.1) - sin(i * 1.1)), cs = cos(slip), sn = sin(slip), y0 = cy - 63;
+      // Stagger the leaves in depth too. Keep the mask shallow enough
+      // that the gaps can be seen from the side.
+      const shift = [3, -6, 5, -2, 8, -6, 2, -10, 5, -3, 1][i];
+      const stretch = 2 + (i % 3) * 0.25, y0 = cy - 63;
       const wide = y => r - (y0 < -30 ? 0.8 * max(0, h - (y - y0)) : y0 > 30 ? 0.45 * max(0, h + (y - y0)) : 0);
-      const own = p => { const x = p[0] - off; return [x * cs + p[2] * sn, p[1], p[2] * cs - x * sn]; };
+      const own = p => [p[0] - off, p[1], (p[2] - shift) * stretch];
       return [p => {
-        const q = own(p), w = wide(clamp(q[1], y0 - h, y0 + h)), flat = hypot(q[0], q[2] * 1.12) - w;
+        const q = own(p), w = wide(clamp(q[1], y0 - h, y0 + h)), flat = hypot(q[0], q[2]) - w;
         const v = abs(q[1] - y0) - h;
-        return (hypot(max(flat, 0), max(v, 0)) + min(max(flat, v), 0)) * 0.85;
+        return (hypot(max(flat, 0), max(v, 0)) + min(max(flat, v), 0)) / stretch;
       }, p => {
         const q = own(p), y = q[1], u = Math.atan2(q[0], q[2]) * 36;
         if (abs(y - y0) > h - 0.35) return y < y0 ? -0.2 : 1;  // the cut faces
@@ -110,7 +113,10 @@ export const stone = {
         const back = abs(u) > 62;
         if (i < 3) return sin(u * (0.85 - 0.1 * i)) > 0.45 ? INK : -0.1;
         if (i === 10) return sin(u * 1.1) > 0.3 ? INK : -0.2;
-        if (back) return sin(u * 0.85) > 0.6 ? INK : i > 7 ? -0.15 : 0.05;
+        if (back) {
+          const vein = abs(u) + (y - y0) * (i % 2 ? 1 : -1);
+          return sin(vein * .32 + i) > .58 ? INK : -.12;
+        }
         if (i === 3) return abs(hypot(abs(u) - 19, (y + 17) * 1.5) - 11) < 3.6 && y < -17 ? INK : -0.05;
         if (i === 4) {
           const e = u + 20.5, w = u - 21, v = y + 9.5;

@@ -263,8 +263,8 @@ with beings from a slightly adjacent dimension.
   did not turn; a horizon painted at the top of the picture put sky on ground that
   is walked; people sized by distance looked like other people. What held was one
   solid, one lamp, and one lens. The work to learn from is Nodus: its outline
-  is new at every angle, and it comes home to the same knot. The one not to repeat is
-  Persona: its outline hardly changes, and for half the turn it is a barrel.
+  is new at every angle, and it comes home to the same knot. The first Persona turned into a barrel
+  for half the turn. Its thinner sheets now slip in depth as well as across the face.
 
 ## Shapes
 
