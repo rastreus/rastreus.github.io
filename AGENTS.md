@@ -26,7 +26,8 @@ human-facing maintainer guide. Read both before changing anything visual.
   then the creatures. Each links to its SVG; `gallery.js` opens it in a lightbox.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
-  `node --test game/tests/gamepad.test.js`; `pad-*.svg` are the three controller drawings.
+  `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
+  more controller for it to read; `pad-*.svg` are the three controller drawings.
 - `about.html` — the owner's statement, the "rastreus" stanza, then three bio
   lines. All are the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout

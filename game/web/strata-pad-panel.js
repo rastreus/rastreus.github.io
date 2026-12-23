@@ -19,6 +19,7 @@
   var marksEl = document.getElementById('strata-pad-marks');
   var listEl = document.getElementById('strata-pad-list');
   var radios = Array.from(panel.querySelectorAll('input[name="pad-family"]'));
+  var touchRadios = Array.from(panel.querySelectorAll('input[name="pad-touch"]'));
 
   /* Where each button is on its drawing, in the drawing's own 160x120 pixels.
      r: a round button of that radius; w, h: a square one. tag: where its number
@@ -97,11 +98,12 @@
       if (p && typeof p === 'object') {
         return {
           layout: Pad.FAMILIES.hasOwnProperty(p.layout) ? p.layout : 'auto',
+          touch: p.touch === 'on' || p.touch === 'off' ? p.touch : 'auto',
           maps: p.maps && typeof p.maps === 'object' ? p.maps : {}
         };
       }
     } catch (e) {}
-    return { layout: 'auto', maps: {} };
+    return { layout: 'auto', touch: 'auto', maps: {} };
   }
 
   function writePrefs() {
@@ -206,6 +208,7 @@
     var family = familyFor(pad);
     var map = mapFor(pad);
     radios.forEach(function (r) { r.checked = r.value === prefs.layout; });
+    touchRadios.forEach(function (r) { r.checked = r.value === prefs.touch; });
     setText(statusEl, statusText());
     setText(nameEl, Pad.FAMILIES[family].name);
     if (artEl.getAttribute('src') !== Pad.FAMILIES[family].art) {
@@ -300,6 +303,13 @@
       sync();
     });
   });
+  touchRadios.forEach(function (r) {
+    r.addEventListener('change', function () {
+      prefs.touch = r.value;
+      noteEl.textContent = writePrefs() ? '' : 'This browser cannot save it.';
+      document.dispatchEvent(new Event('strata:touchchange'));
+    });
+  });
   resetBtn.addEventListener('click', function () {
     var family = familyFor(pad);
     delete prefs.maps[family];
@@ -326,6 +336,8 @@
     },
     bind: bind,
     mapFor: mapFor,
+    // Whether to show the on-screen buttons: 'auto', 'on', or 'off'.
+    touch: function () { return prefs.touch; },
     // The controller to show, and which of its buttons are down.
     show: function (p, down) {
       var changed = (p && p.id) !== (pad && pad.id) || (p && p.mapping) !== (pad && pad.mapping);

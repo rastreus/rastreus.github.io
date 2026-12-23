@@ -110,15 +110,17 @@ Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola S
 
 64 creatures · 12 Hero’s Journey beats · 5 endings
 
-Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
+Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
 
-Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Controller, Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and touch D-pad with A / B / Menu buttons.
+Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Controller, Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and on-screen buttons: a D-pad, A, B, Select, and Start.
 
 #### Controller
 
 Connection: “No controller connected. Connect one, then press any button on it.”, “Connected: ” and the controller’s name, or “This browser cannot use controllers.” An unfamiliar one adds “Auto does not know this one, so it uses the Xbox layout.” or “This browser does not know its button order. Set each button below.” While playing: “Controller connected.” and “Controller disconnected.”
 
 Layout: Auto, PlayStation 5 DualSense, Xbox controller, Nintendo Switch Pro Controller. Each has its own 1-bit drawing, its buttons numbered as in the list.
+
+Touch controls: Auto, On, Off. Auto shows the on-screen buttons on touch devices only.
 
 Choose an action, then press the button you want for it. The left stick always moves.
 

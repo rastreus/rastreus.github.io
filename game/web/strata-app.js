@@ -3,11 +3,6 @@
   var canvas = document.getElementById('strata-canvas');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
-  var SCALE = 2;
-  canvas.width = 480 * SCALE;
-  canvas.height = 320 * SCALE;
-  ctx.scale(SCALE, SCALE);
-
   var SAVE_KEY = 'strata-save-v1';
   var VIEW_W = 480;
   var VIEW_H = 320;
@@ -23,6 +18,7 @@
   var muteBtn = document.getElementById('strata-mute');
   var liveEl = document.getElementById('strata-live');
   var deckEl = document.getElementById('strata-deck');
+  var dpadEl = document.getElementById('strata-dpad');
   var stageEl = document.getElementById('strata-stage');
   var cabinetEl = canvas.closest('.game-cabinet');
   var padPanel = window.StrataPadPanel;
@@ -31,6 +27,35 @@
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
   var isReduced = reducedQuery ? reducedQuery.matches : false;
+
+  // The canvas holds this many of its own pixels for each of the game's.
+  function setScale(scale) {
+    if (canvas.width === VIEW_W * scale) return;
+    canvas.width = VIEW_W * scale;
+    canvas.height = VIEW_H * scale;
+    ctx.scale(scale, scale);
+    render();
+  }
+  setScale(2);
+
+  // Docked, the stage is whatever room is left, and the picture fits inside it.
+  // Where a whole number of screen pixels to each of the game's comes close to
+  // filling it, as on a TV, that is the size, so every pixel is the same size.
+  function fitStage() {
+    if (getComputedStyle(stageEl).display !== 'grid') {
+      canvas.style.width = canvas.style.height = '';
+      return setScale(2);
+    }
+    var dpr = window.devicePixelRatio || 1;
+    var fit = Math.min((stageEl.clientWidth - 2) / VIEW_W, (stageEl.clientHeight - 2) / VIEW_H) * dpr;
+    if (fit <= 0) return; // hidden behind the settings
+    var whole = Math.floor(fit);
+    if (whole / fit >= 0.88) fit = whole;
+    canvas.style.width = VIEW_W * fit / dpr + 'px';
+    canvas.style.height = VIEW_H * fit / dpr + 'px';
+    setScale(Math.max(2, Math.round(fit)));
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageEl);
   if (reducedQuery && reducedQuery.addEventListener) {
     reducedQuery.addEventListener('change', function (e) {
       isReduced = e.matches;
@@ -246,6 +271,7 @@
     if (field && !field.reportValidity()) return;
     var seed = nextSeed;
     nextSeed = randomSeed();
+    bringIntoView();
     dispatch({ NewRun: { seed: seed, echo: readEndings().last || null } });
   }
 
@@ -938,6 +964,7 @@
     }
 
     saveBtn.disabled = view.mode === 'title';
+    cabinetEl.classList.toggle('is-title', view.mode === 'title');
     var focused = document.activeElement;
     var inActions = actionsEl.contains(focused);
     var inMenu = menuPanelEl.contains(focused);
@@ -1035,10 +1062,7 @@
         return button.textContent === focused.textContent;
       });
       next = next || actionsEl.querySelector('.is-active, .is-accent') || actionsEl.querySelector('button:enabled');
-      if (next) next.focus();
-    }
-    if (deckEl) {
-      deckEl.hidden = view.mode === 'title' || view.mode === 'victory';
+      focusControl(next);
     }
   }
 
@@ -1187,40 +1211,6 @@
     }
   });
 
-  // Touch D-pad & A/B/Menu buttons
-  function bindPadButton(btn, cmd) {
-    var repeatId = 0;
-    function stop() {
-      if (repeatId) {
-        window.clearInterval(repeatId);
-        repeatId = 0;
-      }
-    }
-    btn.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      dispatch(cmd);
-      if (typeof cmd === 'object' && cmd.Move) {
-        stop();
-        repeatId = window.setInterval(function () { dispatch(cmd); }, 190);
-      }
-    });
-    // Keyboard and assistive clicks have no preceding pointerdown.
-    btn.addEventListener('click', function (e) {
-      if (e.detail === 0) dispatch(cmd);
-    });
-    window.addEventListener('blur', stop);
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointerleave', stop);
-    btn.addEventListener('pointercancel', stop);
-  }
-
-  document.querySelectorAll('[data-pad-dir]').forEach(function (btn) {
-    bindPadButton(btn, { Move: btn.getAttribute('data-pad-dir') });
-  });
-  document.querySelectorAll('[data-pad-cmd]').forEach(function (btn) {
-    bindPadButton(btn, btn.getAttribute('data-pad-cmd'));
-  });
-
   // Controllers. The Gamepad API has no button events, so while one is connected
   // it is read every frame; with none, nothing runs. What a button means is
   // decided in strata-pad.js. This part only carries it out.
@@ -1257,8 +1247,16 @@
     return scope.indexOf((at && at.closest('.pad-family')) || at);
   }
 
+  // Upright, the buttons lie over the foot of the page. The browser does not know
+  // that, so bring a control out from under them, and move no further than that.
   function focusControl(el) {
-    if (el) (el.querySelector('input') || el).focus();
+    if (!el) return;
+    var foot = deckEl.getBoundingClientRect();
+    (el.querySelector('input') || el).focus({ preventScroll: foot.height > 0 });
+    if (!foot.height || deckEl.contains(el)) return;
+    var box = el.getBoundingClientRect();
+    if (box.bottom + 8 > foot.top) window.scrollBy({ top: box.bottom + 8 - foot.top, behavior: 'instant' });
+    else if (box.top < 8) window.scrollBy({ top: box.top - 8, behavior: 'instant' });
   }
 
   // Where the screen puts a controller's focus: on the choice it already favours.
@@ -1273,7 +1271,11 @@
     if (at < 0) return focusFavoured();
     var next = window.StrataPad.nextBox(scope.map(function (el) { return el.getBoundingClientRect(); }), at, dir);
     if (next >= 0) focusControl(scope[next]);
-    else if (dir === 'Up' || dir === 'Down') window.scrollBy(0, dir === 'Up' ? -120 : 120);
+    else if (dir === 'Up' || dir === 'Down') {
+      // Whichever of these is scrolling: an open menu, or the page.
+      var pane = getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : window;
+      pane.scrollBy(0, dir === 'Up' ? -120 : 120);
+    }
   }
 
   function runPadCommand(cmd) {
@@ -1302,6 +1304,7 @@
 
   function settlePads() {
     Object.keys(padReaders).forEach(function (k) { padReaders[k].settle(); });
+    if (deckReader) deckReader.settle();
   }
 
   // Everywhere but the open country, a controller works by the focused control.
@@ -1324,8 +1327,12 @@
       }
       return;
     }
-    for (var i = 0; i < news.actions.length; i++) {
-      var cmd = window.StrataPad.commandFor(news.actions[i], screen);
+    runPadActions(news.actions, screen);
+  }
+
+  function runPadActions(actions, screen) {
+    for (var i = 0; i < actions.length; i++) {
+      var cmd = window.StrataPad.commandFor(actions[i], screen);
       if (cmd) runPadCommand(cmd);
       if (screenName() !== screen) {
         // A direction held into a new scene must not choose anything there.
@@ -1366,8 +1373,123 @@
     };
     window.addEventListener('gamepadconnected', startPads);
     window.addEventListener('gamepaddisconnected', startPads);
-    window.addEventListener('pointerdown', function () { cabinetEl.classList.remove('is-pad'); });
+    window.addEventListener('pointerdown', function (e) {
+      if (deckEl.contains(e.target)) return;
+      cabinetEl.classList.remove('is-pad');
+      isAstray = true;
+    });
     startPads();
+  }
+
+  // The on-screen buttons are one more controller (strata-touch.js). They are read
+  // at each touch, so a quick tap is never missed, and every frame while held.
+  var deck = null;
+  var deckReader = null;
+  var deckFrame = 0;
+  var deckOnPad = {}; // the fingers that landed on the D-pad
+  var coarseQuery = window.matchMedia('(pointer: coarse)');
+  var isPlaced = false;
+  var isAstray = false; // something other than these buttons was touched last
+
+  // Once for each way the phone is held, the first press brings all of it on screen.
+  function bringIntoView() {
+    if (isPlaced || deckEl.hidden) return;
+    isPlaced = true;
+    cabinetEl.scrollIntoView({ behavior: 'instant' });
+  }
+
+  function readDeck(now) {
+    window.cancelAnimationFrame(deckFrame);
+    deckEl.querySelectorAll('[data-deck]').forEach(function (btn) {
+      btn.classList.toggle('is-down', deck.isDown(btn.dataset.deck));
+    });
+    var screen = screenName();
+    var actions = deckReader.read(deck.pad(), window.StrataTouch.MAP, now, window.StrataPad.paceFor(screen)).actions;
+    if (deck.isTouched()) deckFrame = window.requestAnimationFrame(readDeck);
+    if (!actions.length || !view) return;
+    cabinetEl.classList.add('is-pad');
+    // Save, tapped a moment ago, still has the focus. A must not press it again.
+    if (isAstray && saveBtn.parentNode.contains(document.activeElement)) document.activeElement.blur();
+    isAstray = false;
+    // A finger may have left no control focused. A then presses the favoured one.
+    if (actions.indexOf('confirm') >= 0) showPadFocus();
+    runPadActions(actions, screen);
+  }
+
+  function steerDeck(e) {
+    var box = dpadEl.getBoundingClientRect();
+    deck.steer(e.pointerId,
+      (e.clientX - box.left) / box.width * 2 - 1,
+      (e.clientY - box.top) / box.height * 2 - 1);
+  }
+
+  function liftDeck(e) {
+    delete deckOnPad[e.pointerId];
+    deck.release(e.pointerId);
+    readDeck(performance.now());
+  }
+
+  function dropDeck() {
+    deckOnPad = {};
+    deck.clear();
+    readDeck(performance.now());
+  }
+
+  function syncDeck() {
+    var shown = window.StrataTouch.isShown(padPanel.touch(), coarseQuery.matches);
+    deckEl.hidden = !shown;
+    cabinetEl.classList.toggle('has-deck', shown);
+    dropDeck();
+    fitStage();
+  }
+
+  if (padPanel && window.StrataTouch) {
+    deck = window.StrataTouch.createDeck();
+    deckReader = window.StrataPad.createReader();
+    deckEl.addEventListener('pointerdown', function (e) {
+      var btn = e.target.closest('[data-deck]');
+      var onPad = dpadEl.contains(e.target);
+      if ((!btn && !onPad) || e.button > 0) return;
+      (onPad ? dpadEl : btn).setPointerCapture(e.pointerId);
+      if (onPad) {
+        deckOnPad[e.pointerId] = true;
+        steerDeck(e);
+      } else deck.press(e.pointerId, btn.dataset.deck);
+      readDeck(performance.now());
+      bringIntoView();
+    });
+    deckEl.addEventListener('pointermove', function (e) {
+      if (!deckOnPad[e.pointerId]) return;
+      steerDeck(e);
+      readDeck(performance.now());
+    });
+    deckEl.addEventListener('pointerup', function (e) {
+      liftDeck(e);
+      // Phones allow sound from a finger lifting, not from one landing.
+      if (window.StrataAudio) window.StrataAudio.unlock();
+    });
+    deckEl.addEventListener('pointercancel', liftDeck);
+    deckEl.addEventListener('lostpointercapture', liftDeck);
+    // Keyboard and assistive clicks have no preceding pointerdown.
+    deckEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-deck]');
+      if (!btn || e.detail !== 0) return;
+      deck.press('click', btn.dataset.deck);
+      readDeck(performance.now());
+      deck.release('click');
+      readDeck(performance.now());
+    });
+    // A press must not take the focus from the choice it is about, nor wake the
+    // browser's own gestures: selection, the magnifier, the long-press menu.
+    ['mousedown', 'touchstart', 'contextmenu'].forEach(function (type) {
+      deckEl.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    window.addEventListener('blur', dropDeck);
+    document.addEventListener('visibilitychange', dropDeck);
+    document.addEventListener('strata:touchchange', syncDeck);
+    coarseQuery.addEventListener('change', syncDeck);
+    window.matchMedia('(orientation: landscape)').addEventListener('change', function () { isPlaced = false; });
+    syncDeck();
   }
 
   if (saveBtn) {

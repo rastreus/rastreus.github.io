@@ -15,7 +15,7 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   check(game.view().seed === Number(seed.value), 'Keyboard ignored seed');
   const initial = game.save();
-  button('[data-pad-dir="Right"]').click();
+  button('[data-deck="right"]').click();
   check(game.view().turn === 1, 'Pad activation must move exactly once');
   const party = button('#strata-actions button:nth-child(2)');
   party.focus();

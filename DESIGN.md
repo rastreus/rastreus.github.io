@@ -314,6 +314,14 @@ a startup landing page, it does not belong here.
   and sit at whole device pixels (`--pad-step`). Each mapped button carries its action's
   number from the list in terracotta pixel numerals; the chosen action's button, and any
   button held down, takes a ring. The numbers are drawn over the art, never in the file.
+- **On-screen buttons** — in Strata, a D-pad, A and B, Select and Start, laid out as on a
+  handheld and drawn as the pad drawings are: pixel outlines, a checkered shade at the
+  lower right, pixel letters, three CSS pixels to one drawn pixel, in `--ink` on `--bg`.
+  A and B are round in pixels only; nothing here uses a border radius to be a circle. A
+  pressed button turns to solid ink, at once and in place. They show on touch devices, and
+  elsewhere only when turned on under Controller. Upright they hold to the foot of the
+  screen; sideways the D-pad docks left, the buttons right, and the game sits centred
+  between them. They never lie over the picture.
 - **Lists** — hairline-divided rows; the name in serif, external links closed
   by a text ⇗ (U+21D7). No bullets, no cards, no stock thumbnails — only the
   site's own framed link marks on `links.html`.

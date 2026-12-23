@@ -15,7 +15,7 @@ Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        head bootstrap for FOUC-free theming), a pure-Rust/WASM 1-bit RPG
        (game/ compiled to static game/web/strata.wasm) with a seeded
        decision graph and five endings, playable by keyboard,
-       touch, or controller (Gamepad API, three original
+       on-screen buttons, or controller (Gamepad API, three original
        1-bit controller drawings, game/web/pad-*.svg), Google Fonts
        (Cormorant Garamond + Manrope), lightweight canvas Bayer
        dither animation (honors prefers-reduced-motion, pauses
