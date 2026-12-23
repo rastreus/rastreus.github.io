@@ -1,4 +1,4 @@
-import { clamp, smooth, blend, ball, block, limb, outline, INK, PAPER, FINE, BROAD } from './shapes.mjs';
+import { smooth, blend, ball, block, limb, outline, INK, PAPER, FINE, BROAD } from './shapes.mjs';
 import { drawn, worn, within, chain, blade, line, facets, toss, cutout } from './build.mjs';
 const { abs, atan2, floor, cos, hypot, max, min, sin, sqrt, PI } = Math;
 
@@ -125,7 +125,7 @@ export const sky = {
 
 // Ice, falling nose first. The mane burns off it in every direction but forward
 {
-  const model = { at: [66, 62], tilt: 0, pen: FINE, calm: 1 };
+  const model = { at: [64, 62], tilt: 0, pen: FINE, calm: 1 };
   const mark = worn('cometes-rime', [[27, 75, 42, 84]], model), lips = worn('cometes-rime', [[17, 96, 40, 110]], model);
   const head = p => blend(blend(ball(p, [50, 82, 0], [17.6, 17.4, 13.5]), ball(p, [36, 75.5, 0], [10, 11.5, 9.4]), 5), limb(p, [37, 91, 0], [17.6, 104, 0], 12.4, 7), 5);
   const seeds = [[20, 100, 6, -.3], [30, 92, 10, -.35], [34, 80, 9, -.35], [46, 90, 13, -.3], [44, 78, 13, -.35], [55, 74, 11, .42], [58, 88, 9, 9], [48, 97, 8, .24], [63, 78, 5, 9], [66, 84, 0, 9],
@@ -134,7 +134,7 @@ export const sky = {
   // Each lock bends once: [root, bend, tip, half width, tone, tone past the bend]
   const mane = [
     [[44, 62, -3], [54, 35, -8], [67, 7, -14], 4.2, 9], [[56, 58, 5], [68, 30, 10], [81.5, 4, 16], 4.5, .3], [[66, 56, -5], [82, 29, -15], [96, 7, -27], 5, .3], [[66, 68, 6], [92.5, 39, 16], [109, 15, 28], 5.6, -.4],
-    [[66, 78, -2], [95, 53, -3], [119, 28, -4], 6.4, .3], [[66, 84, 7], [98, 65.5, 19], [124, 43, 31], 7.2, 9, .3], [[64, 90, -7], [97, 80, -20], [124, 59, -33], 6.2, -.4], [[58, 94, 1], [95, 91, 4], [121, 76, 9], 5, .3]
+    [[66, 78, -2], [95, 53, -3], [119, 28, -4], 6.4, .3], [[66, 84, 7], [98, 65.5, 14], [123.5, 43, 16], 7.2, 9, .3], [[64, 90, -7], [97, 80, -14], [123.5, 59, -16], 6.2, -.4], [[58, 94, 1], [95, 91, 4], [121, 76, 9], 5, .3]
   ].map(([a, b, c, w, tone, past = tone]) => {
     const n = [.1, 0, 1], near = blade(a, b, n, t => w * (.52 + .38 * smooth(0, .6, t)), .9), far = blade(b, c, n, t => w * .9 * (1 - t ** 1.25) + .3, .9);
     return { b, tone, past, f: p => min(near(p), far(p)) };
@@ -164,7 +164,7 @@ export const sky = {
 
 // The shell of a moon, and what has been in it
 {
-  const model = { at: [60, 69], tilt: 0, pen: BROAD, calm: 1 }, R = 51.4;
+  const model = { at: [62, 69], tilt: 0, pen: BROAD, calm: 1 }, R = 51.4;
   const eyes = worn('ovum-regolith', [[71, 32, 88, 47], [90, 40, 103, 50]], model);
   const broken = [[59, 10], [61, 20], [63.5, 24], [62, 31], [56.5, 36], [62, 40], [62, 48], [66, 56], [70, 58], [76, 64], [84, 62], [92, 64], [98, 70], [103, 65], [114, 56], [120, 30], [96, 6]];
   const on = (x, y, out = 0) => [x, y, sqrt(max(0, (R + out) ** 2 - (x - 60) ** 2 - (y - 69) ** 2))];
@@ -182,7 +182,7 @@ export const sky = {
     const a = on(x, y, -4), b = on((x + u) / 2, (y + v) / 2, 4), c = on(u, v, 2), d = on(s, t, 1);
     return [a, b, c, d];
   });
-  const shards = [blade([96, 13, 12], [115, 27, 22], [.3, -.4, .8], t => 5.4 - 1.5 * t, 1.2), blade([78, 7.5, -14], [83, 7, -10], [.2, .3, 1], () => 2.6, 1.1), blade([122, 14.5, -8], [122.5, 20, -6], [.5, 0, 1], () => 2, 1), blade([121, 40, 20], [122, 46.5, 24], [.4, 0, 1], () => 2.3, 1)];
+  const shards = [blade([96, 13, 6], [115, 27, 11], [.3, -.4, .8], t => 5.4 - 1.5 * t, 1.2), blade([78, 7.5, -14], [83, 7, -10], [.2, .3, 1], () => 2.6, 1.1), blade([120.8, 14.5, -5], [121, 20, -3], [.5, 0, 1], () => 1.8, 1), blade([120.3, 40, 4], [120.6, 46.5, 5], [.4, 0, 1], () => 2, 1)];
   sky['ovum-regolith'] = drawn(model, [
     [p => {
       const r = hypot(p[0] - 60, p[1] - 69, p[2]);
@@ -202,7 +202,7 @@ export const sky = {
       return -.3;
     }],
     [p => { let d = Infinity; for (const f of shards) d = min(d, f(p)); return d; }, p => p[0] > 110 || p[0] > 106 && p[1] > 18 ? .3 : -.3],
-    [p => { let d = Infinity; for (const [x, y, z] of [[70, 8.5, 6], [104, 4.5, -10], [115, 7.5, 4], [126, 29.5, -4]]) d = min(d, hypot(p[0] - x, p[1] - y, p[2] - z) - 1); return d; }, () => INK, true]
+    [p => { let d = Infinity; for (const [x, y, z] of [[70, 8.5, 6], [104, 4.5, -10], [115, 7.5, 4], [122.5, 30, -4]]) d = min(d, hypot(p[0] - x, p[1] - y, p[2] - z) - 1); return d; }, () => INK, true]
   ]);
 }
 
@@ -216,7 +216,7 @@ export const sky = {
     const x = p[0] - 64, y = p[1] - 64, r = hypot(x, y);
     if (r > 66) return r - 63;
     // Each lick is blown its own way, further the longer it is
-    const z = p[2] + 9 - 11 * sin(12 * atan2(y, x) + 1) * (max(0, r - 36) / 24) ** 1.2;
+    const z = p[2] + 9 - 9.5 * sin(12 * atan2(y, x) + 1) * (max(0, r - 36) / 24) ** 1.2;
     return hypot(max(0, cut(p[0], p[1])), max(0, abs(z) * .55 - .3)) * .85 - .1;
   };
   sky['eclipsis-tektite'] = drawn(model, [
@@ -236,7 +236,7 @@ export const sky = {
 // A crane with its near wing thrown up and the far one swept under it. The stars are on the
 // dark of the near wing, and nowhere else
 {
-  const model = { at: [62, 66], tilt: 0, pen: FINE, calm: 1 };
+  const model = { at: [64, 66], tilt: 0, pen: FINE, calm: 1 };
   const eye = worn('grus-iolite', [[15, 41, 21, 47]], model), chart = worn('grus-iolite', [[45, 21, 94, 90]], model);
   const wing = [[67, 22], [73, 22], [76, 27], [79, 34], [81, 42], [84, 50], [87, 56], [90, 62], [92.5, 67], [93, 74], [90, 79], [83, 83], [76, 86], [68, 89], [57, 89], [51, 86], [47.5, 80], [46, 72], [46.3, 58], [48.5, 48], [52, 38], [58, 28]];
   const lift = y => 5 + (90 - y) * .3 + .0022 * (90 - y) ** 2; // the wing leans out as it rises
@@ -366,7 +366,9 @@ export const sky = {
     }, p => toss(floor(p[0] / 2) + 60 * floor(p[1] / 2), floor(p[2] / 2)) > .975 ? PAPER : INK],
     [p => ball(p, hand, [5, 4.6, 4.4]), () => -.3],
     [crescent, p => {
-      if (p[2] > 4 && look(p) === INK) return INK;
+      // Its face is on the round of it, not down the edge where it was cut
+      const edge = hypot(p[0] - 45, p[1] - put(45, 18.4, 0)[1]) - 20 - .1 * abs(p[2]);
+      if (p[2] > 4 && edge > .6 && look(p) === INK) return INK;
       if (p[2] < 0) { // the far side of any moon
         for (const [x, y, r] of [[72, 18, 3.4], [68, 31, 2.8], [75, 26, 2], [66, 11, 2.2]]) if (abs(hypot(p[0] - x, p[1] - y) - r) < .6) return INK;
       }

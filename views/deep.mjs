@@ -1,4 +1,4 @@
-import { clamp, smooth, blend, ball, block, limb, INK, PAPER, FINE, BROAD } from './shapes.mjs';
+import { clamp, blend, ball, limb, INK, PAPER, FINE, BROAD } from './shapes.mjs';
 import { drawn, worn, within, chain, along, blade, line, facets, toss } from './build.mjs';
 const { abs, atan2, cos, floor, hypot, max, min, sin, sqrt, PI } = Math;
 
@@ -6,7 +6,7 @@ export const deep = {};
 
 // Broken coal, with everything the mole has held out in front of it
 {
-  const model = { at: [64, 66], tilt: 9, pen: FINE, calm: 2 };
+  const model = { at: [64, 66], tilt: 4, pen: FINE, calm: 2 };
   const lids = worn('talpa-anthracite', [[39, 31, 53, 38], [76, 31, 91, 38]], model);
   const heap = p => blend(ball(p, [64, 54, 0], [37, 47, 32]), ball(p, [64, 102, 0], [46, 24, 38]), 14);
   // The pale faces are where they are drawn; the rest of the heap is broken by chance
@@ -22,8 +22,8 @@ export const deep = {};
     const a = (i + .5) / 18 * 2 * PI, long = 18 + 2.5 * sin(i * 2.7), near = i % 2 ? 2.2 : 0;
     return [[64.5 + 4 * cos(a), 59 + 4 * sin(a), 40], [64.5 + .62 * long * cos(a), 58.5 + .62 * long * sin(a), 42 + near], [64.5 + long * cos(a), 58.5 + long * sin(a), 38 + near]];
   });
-  const rocks = [[4, 119, 14, 4], [15, 114, 22, 7.5], [32, 117.5, 33, 8], [49.5, 118, 39, 6.4], [67.5, 118, 41, 7.2], [88, 117, 36, 8], [106, 114.5, 24, 8.4], [120, 119, 12, 5]]
-    .map(([x, y, z, r]) => [x, 66 + (y - 66 - z * sin(9 * PI / 180)) / cos(9 * PI / 180), z, r])
+  const rocks = [[5, 119, 4, 3.8], [15, 114, 18, 7.5], [32, 117.5, 33, 8], [49.5, 118, 39, 6.4], [67.5, 118, 41, 7.2], [88, 117, 36, 8], [106, 114.5, 24, 8.4], [119, 119, 4, 4.8]]
+    .map(([x, y, z, r]) => [x, 66 + (y - 66 - z * sin(4 * PI / 180)) / cos(4 * PI / 180), z, r])
     .concat(Array.from({ length: 6 }, (_, i) => { const a = -.1 - (i + .5) / 6 * (PI - .2); return [64 + 52 * cos(a), 113, 36 * sin(a), 6 + 3.5 * toss(i, 3)]; }));
   const side = p => [abs(p[0] - 64.3), p[1], p[2]];
   deep['talpa-anthracite'] = drawn(model, [
@@ -44,12 +44,12 @@ export const deep = {};
     }],
     [within([64, 78, 14], 76, p => {
       const q = side(p);
-      return min(blend(ball(q, [45, 80, 24], [13.5, 13, 8]), limb(q, [40, 88, 22], [30, 90, 8], 6, 9), 5),
-        limb(q, [42, 72, 25], [47.5, 49.5, 28], 4.2, 1.6), limb(q, [47, 73, 25], [57.5, 54, 27], 4.4, 1.8), limb(q, [50, 76, 25], [59.5, 65, 27], 4.2, 2.2),
-        limb(q, [50, 79, 25], [60.5, 75.5, 26], 4, 2.6), limb(q, [38, 74, 25], [36.5, 53, 28], 3.6, 1.6));
+      return min(blend(ball(q, [45, 80, 14], [13.5, 13, 8]), limb(q, [40, 88, 12], [30, 90, 2], 6, 9), 5),
+        limb(q, [42, 72, 15], [47.5, 49.5, 17], 4.2, 1.6), limb(q, [47, 73, 15], [57.5, 54, 16], 4.4, 1.8), limb(q, [50, 76, 15], [58.8, 65, 12], 4.2, 2.2),
+        limb(q, [50, 79, 15], [59, 75.5, 9], 4, 2.5), limb(q, [38, 74, 15], [36.5, 53, 18], 3.6, 1.6));
     }), p => {
       const q = side(p);
-      return q[0] < 34 || p[2] < 14 ? INK : -.3;
+      return q[0] < 34 || p[2] < 4 ? INK : -.3;
     }],
     [p => {
       let d = Infinity;
@@ -66,7 +66,7 @@ export const deep = {};
 // A whale bedded like the floor it lies on. Its one eye is on the side it is drawn from;
 // what the far side has is an older sea
 {
-  const model = { at: [62, 62], tilt: 6, pen: FINE, calm: 1 };
+  const model = { at: [64, 62], tilt: 6, pen: FINE, calm: 1 };
   const marks = worn('cetus-marl', [[15, 51, 36, 68], [47, 50, 60, 62], [62, 52, 79, 59]], model);
   const top = line([[4, 50], [6, 45], [10, 40], [15, 36.5], [20, 34], [30, 31.5], [40, 30.2], [55, 30.3], [65, 32], [75, 36], [85, 41], [95, 46], [104, 50], [112, 52]]);
   const low = line([[4, 74], [6, 80], [10, 84.5], [15, 88.5], [22, 91.5], [32, 93.3], [44, 93.4], [52, 91.5], [60, 88], [70, 83.3], [80, 77.5], [90, 71], [98, 65.5], [106, 60], [112, 57]]);
@@ -106,7 +106,7 @@ export const deep = {};
     }), () => .42],
     [within([110, 40, 0], 34, p => min(
       chain([[109, 55, 0, 3.6], [113, 48, 0, 4.4], [112, 37, -4, 4.6], [105, 28, -13, 4.8], [97, 25.5, -20, 2.4]])(p),
-      chain([[110, 55.5, 0, 4], [116.5, 49, 4, 4.6], [120.5, 41, 11, 4.4], [122.5, 34, 18, 2.6]])(p))), () => .26],
+      chain([[110, 55.5, 0, 4], [116.5, 49, 4, 4.6], [120, 41, 9, 4.4], [122.2, 34, 13, 2.6]])(p))), () => .26],
     [p => {
       let d = Infinity;
       for (const [x, y, z, u, v] of lilies) {
@@ -213,21 +213,21 @@ export const deep = {};
 
 // One long spiral, hung in depth as well: the bell leads and the smallest bead is furthest off
 {
-  const model = { at: [60, 62], tilt: 8, pen: FINE, calm: 1 }, st = sin(8 * PI / 180), ct = cos(8 * PI / 180);
+  const model = { at: [62.5, 62], tilt: 8, pen: FINE, calm: 1 }, st = sin(8 * PI / 180), ct = cos(8 * PI / 180);
   const eye = worn('catena-opal', [[9, 53, 24, 66]], model);
   const beads = [[31, 26, 5], [41.5, 20.5, 5], [52.5, 17, 5], [64.5, 16, 5.2], [76, 17, 5], [87, 20.5, 5], [96, 26, 5], [104, 35, 5], [110, 44, 5], [113, 55, 4.6],
     [113, 66, 4.6], [109.5, 76, 4.8], [103.5, 86, 4.6], [95, 93, 4.5], [85.5, 99, 4.5], [74.5, 101.5, 4.6], [63.5, 100.5, 4.5], [53, 98, 4.4], [44, 93.5, 4.2], [36, 87, 4.2],
     [31, 78, 4], [29, 68, 3.6], [30, 58, 3.6], [33, 49, 3.7], [38.5, 41, 3.7], [47, 36, 3.7], [55, 32.5, 3.7], [64.5, 31, 3.8], [73.5, 33, 3.4], [81.5, 37, 3.4],
     [88.5, 42, 3.4], [93.5, 50, 3.5], [95.5, 58, 3.3], [94.5, 66.5, 3.3], [91, 74.5, 3.3], [85, 79.5, 3.1], [77.5, 83.5, 3.1], [70, 84.5, 3], [62, 84, 2.9], [55, 80, 2.9],
     [50, 75, 2.8], [47.5, 68, 2.6], [47, 61, 2.5], [51, 54, 2.4], [56, 50.5, 2.3], [62.5, 48.5, 2.2], [69, 50, 2.1], [74.5, 54, 2], [76.5, 60, 1.8], [74, 65, 1.7], [69, 67, 1.6]]
-    .map(([x, y, r], i) => { const z = 27 - 1.12 * i; return [x, 62 + (y - 62 - z * st) / ct, z, r]; });
+    .map(([x, y, r], i) => { const z = 17 - i; return [x, 62 + (y - 62 - z * st) / ct, z, r]; });
   const line3 = beads.map(([x, y, z]) => [x, y, z, .7]);
   // Loose threads under every other bead, each with its own drift
   const threads = beads.flatMap(([x, y, z, r], i) => i > 34 || i % 2 && i > 9 || [21, 22].includes(i) ? [] : [(() => {
-    const long = i < 11 ? 11 : i < 21 ? 14 + 8 * toss(i, 2) : 9;
+    const long = i < 11 ? 11 : i < 21 ? 13 + 8 * toss(i, 2) : 9;
     return within([x, y + r + long / 2, z], long / 2 + 3, chain([0, 1, 2, 3, 4].map(k => [x + 1.5 * sin(k * 1.9 + i), y + r + 1 + long * k / 4, z + 1.5 * cos(k * 1.7 + i), .62])));
   })()]);
-  const trail = [[5.5, 91], [11, 100], [17, 95], [23, 104], [8, 86], [20, 92]].map(([x, y], i) => chain([0, 1, 2, 3, 4, 5].map(k => [x + 1.9 * sin(k * 1.6 + i), 65 + (y - 65) * k / 5, 25 + (i < 4 ? 8 : -5) - (i % 2) * 6 + 1.6 * cos(k * 1.4 + i), 1.1 - .08 * k])));
+  const trail = [[5.5, 91], [11, 100], [17, 95], [23, 104], [8, 86], [20, 92]].map(([x, y], i) => chain([0, 1, 2, 3, 4, 5].map(k => [x + 1.9 * sin(k * 1.6 + i), 65 + (y - 65) * k / 5, 10 + (i < 4 ? 3 : -5) - (i % 2) * 4 + 1.6 * cos(k * 1.4 + i), 1.1 - .08 * k])));
   const nearest = p => { let best = Infinity, which = 0; for (let i = 0; i < beads.length; i++) { const b = beads[i], d = hypot(p[0] - b[0], p[1] - b[1], p[2] - b[2]) - b[3]; if (d < best) { best = d; which = i; } } return [best, which]; };
   deep['catena-opal'] = drawn(model, [
     [p => nearest(p)[0], p => {
@@ -236,13 +236,13 @@ export const deep = {};
       const far = (p[0] - b[0]) * .6 + (p[1] - b[1]) * .7;
       return i > 40 ? INK : i % 4 === 3 ? (far > -.4 ? INK : PAPER) : -.4;
     }],
-    [within([15.5, 57, 25], 18, p => max(ball(p, [15.5, 64, 25], [13, 22, 13]), p[1] - 64.5)), p => {
-      if (p[2] > 25) { const mark = eye(p); if (mark) return mark; }
+    [within([15.5, 57, 15], 18, p => max(ball(p, [15.5, 64, 14], [13, 22, 11.5]), p[1] - 64.5)), p => {
+      if (p[2] > 15) { const mark = eye(p); if (mark) return mark; }
       return p[1] > 63.6 ? .4 : p[1] > 60.5 ? .3 : -.18;
     }],
     [p => { let d = Infinity; for (const t of threads) d = min(d, t(p)); return d; }, () => INK, true],
-    [within([15, 80, 26], 30, p => { let d = Infinity; for (const t of trail) d = min(d, t(p)); return d; }), () => INK, true],
-    [chain([[18, 41, 25, 1.4], [23, 33, 26, 1.4], [28, 27, 27, 1.2]]), () => INK]
+    [within([15, 80, 16], 30, p => { let d = Infinity; for (const t of trail) d = min(d, t(p)); return d; }), () => INK, true],
+    [chain([[18, 41, 15, 1.4], [23, 33, 16, 1.4], [28, 27, 17, 1.2]]), () => INK]
   ]);
 }
 
@@ -345,7 +345,7 @@ export const deep = {};
 
 // Smoke with a mind to lean, over the vent it comes from
 {
-  const model = { at: [66, 66], tilt: 5, pen: BROAD, calm: 1 };
+  const model = { at: [65, 66], tilt: 3, pen: BROAD, calm: 1 };
   const eyes = worn('fumus-barite', [[50, 27, 60, 36], [63, 27, 74, 39]], model);
   const puffs = [[62, 32, 2, 21, 12, 17], [50, 33, 0, 12, 9.5, 12], [77, 32, -2, 11, 9.5, 12], [54, 18, 0, 13, 10, 12], [66, 15, -2, 13, 8, 12], [79, 17, -5, 11, 6.5, 9],
     [63, 48, 3, 14, 11, 14], [45, 47.5, 4, 11, 7.6, 9], [80, 47, 1, 11, 8, 10], [58, 61, 6, 12.5, 11, 12], [71, 60, 0, 12, 11, 12], [63, 70, 2, 10, 7, 9]];

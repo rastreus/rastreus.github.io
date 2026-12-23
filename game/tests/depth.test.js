@@ -87,6 +87,15 @@ test('the sixteen of the Deep and the Sky keep the eyes they were drawn with, an
   }
 });
 
+// A thing far from the axis swings nearer the glass, and the frame would cut it off
+test('no creature of the Deep or the Sky turns out of its frame', () => {
+  for (const id of [...Object.keys(EYES), 'strix-burl']) views(id).forEach((view, v) => {
+    let cut = 0;
+    for (let i = 0; i < 128; i++) cut += view[i] + view[127 * 128 + i] + view[i * 128] + view[i * 128 + 127];
+    assert.ok(cut < 4, `${id} is cut off at ${v}`);
+  });
+});
+
 test('no back in the Deep or the Sky is the front seen through', () => {
   for (const id of Object.keys(EYES)) {
     const strip = views(id);
