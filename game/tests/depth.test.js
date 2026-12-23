@@ -59,6 +59,18 @@ test('Trigon closes at the left foot only from the drawing', () => {
   }
 });
 
+test('Furca’s middle shin ends in air ahead of the lintel', () => {
+  const strip = views('furca-rutile');
+  for (const v of [12, 36]) {
+    const ink = (x,y) => strip[v][128*y + (v === 12 ? x : 127-x)];
+    assert.ok(ink(93,52));
+    assert.ok(ink(78,51));
+    for (let x=80; x<85; x++) {
+      for (let y=48; y<60; y++) assert.equal(ink(x,y), 0);
+    }
+  }
+});
+
 test('Lacuna is cut through, with an eye in the hollow on both faces', () => {
   const strip = views('lacuna-chert');
   for (const v of [0, 24]) {

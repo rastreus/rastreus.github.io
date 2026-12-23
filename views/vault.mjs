@@ -43,7 +43,7 @@ export const vault = {
   // same joints are cut into the backing, without the sleeping faces.
   'tessera-slate': carved('tessera-slate', (x,y,r,dark) => {
     if (x>87 && y<36) return [10-(x-104)*.26, 6, -.24, true];
-    const u = (x+18)%25, v = (y+1)%26;
+    const u = (x+18+3*sin(y*.25))%25, v = (y+4+3*cos(x*.25))%26;
     const joint = u<2 || v<2;
     return [0, joint ? 6 : 8, joint ? INK : -.32, true, dark>.5 ? 0 : 2];
   }, {calm:3}),
@@ -70,6 +70,8 @@ export const vault = {
       if (d>0) break;
       step++;
     }
+    // The right rim has a bevel, visible edge-on.
+    if (x>120) return [0,16-(x-120)*1.5,-.28,true];
     const face=step>=12;
     return [0, 16-step, edge && step<8 ? INK : -.16, face ? true : edge ? INK : u+v>0 ? .3 : -.32];
   }, {seal:1, calm:2}),
@@ -90,10 +92,11 @@ export const vault = {
   // A narrow hand reaches past the cube. The other arm and its
   // spread fingers trail behind the stooping torso.
   'umbra-graphite': carved('umbra-graphite', (x,y,r) => {
+    if (y>69 && y<89 && x>26-.36*(y-70) && x<78) return [];
     if (x<57 && y>92 && x>=22) return [19, max(1,17-abs(x-39)), -.3, true];
     if (y<59 && x<88) return [1, max(3,24-abs(x-62)*.6), -.16, true];
     if (y>89 && y<92 && x>21 && x<77) return [0,3,INK,INK];
-    if (x<76 && y<96) return [min(13, y-54),min(5,r),.16,INK];
+    if (x<76 && y<96) return [min(13, y-54),min(5,r),.16,true];
     if (x>108 || y>116) return [-16,min(r,4),.16,INK];
     return [-3,min(17,r),-.08,INK];
   }, {seal:1, calm:2}),
