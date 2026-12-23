@@ -32,6 +32,9 @@ human-facing maintainer guide. Read both before changing anything visual.
   lines. All are the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout
   because Pages serves it at any depth.
+- `webmcp.js` — the tools an AI agent can call (WebMCP), page by page. `theme.js` fetches it
+  only where the browser has the API; no page links to it. Tested by
+  `game/tests/webmcp.test.js`.
 - `styles.css` — the one shared stylesheet; all design tokens live here.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
 - `blink.js` — the creatures blink, on every page. Holds the eye positions.

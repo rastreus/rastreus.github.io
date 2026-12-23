@@ -32,7 +32,8 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── about.html          # About — statement, stanza, and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
-├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller
+├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller; fetches webmcp.js if wanted
+├── webmcp.js           # Tools for AI agents (WebMCP): two on every page, more on the gallery and the game
 ├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
 ├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, swipe, notes, strata ruler, the board and kin
@@ -168,6 +169,15 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - Full Screen in the game's toolbar puts `.is-theatre` on the cabinet, which fills the viewport, and then asks for the screen with the Fullscreen API. If that is missing (iPhone Safari) or refused, theatre mode simply stays.
 - Once full screen, it asks to lock the phone to landscape. Android's browsers allow it; the others refuse, silently.
 - To play on a TV, mirror the phone (AirPlay Screen Mirroring, or Cast on Android) and turn it sideways. With a controller connected, set Touch controls to Off and the picture has the room.
+
+### Change the agent tools
+
+- `webmcp.js` registers tools with `document.modelContext` (WebMCP, a draft that Chrome has behind `chrome://flags/#enable-webmcp-testing`). `theme.js` makes the one check and fetches the file only where the API exists, so other browsers pay for nothing else.
+- Keep them few: eight at most in all, and only what belongs to the page. A tool never throws. It returns a line beginning `Error:` that tells the agent what to do.
+- The game tools take their choices from `choices()` in `game/web/strata-app.js`, the same list the buttons are drawn from. Add a new action there and both have it. Never dispatch a game command from a tool.
+- If a page is added, moved, or renamed, change `PAGES` in `webmcp.js`.
+- Run `node --test game/tests/*.test.js`. Then, in Chrome with the flag on, run `replayByTools` from `game/tests/browser.js`: it plays a whole journey by the tools alone.
+- Describe any change in `llms.txt` and `llms-full.txt` in the same commit.
 
 ### Update shared design or chrome
 

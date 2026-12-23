@@ -19,7 +19,8 @@ Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        1-bit controller drawings, game/web/pad-*.svg), Google Fonts
        (Cormorant Garamond + Manrope), lightweight canvas Bayer
        dither animation (honors prefers-reduced-motion, pauses
-       off-screen/hidden), local 1-bit Mola Strata creature avatar
+       off-screen/hidden), WebMCP tools for AI agents (webmcp.js,
+       fetched only where a browser has the API), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
        and preserved Strata Roundel (roundel.svg, roundel-*.png),
        sixty-two more 1-bit creatures for the gallery (creature-*.svg),
