@@ -34,8 +34,9 @@ pub enum SkillKind {
     Soften,
 }
 
-/// What each `stratum` is called, for the gallery and the Bestiary.
-pub const STRATA: [&str; 8] = [
+/// What each `stratum` is called, for the gallery and the Bestiary. The game is set in
+/// the first eight; the ninth is the gallery's alone.
+pub const STRATA: [&str; 9] = [
     "Shallows",
     "Stone Country",
     "The Deep",
@@ -44,10 +45,11 @@ pub const STRATA: [&str; 8] = [
     "Folded Loom Vault",
     "Thresholds",
     "The Quiet Rim",
+    "The Back Step",
 ];
 
-/// One creature, and one gallery piece. This table is the only place either is
-/// described: after changing it, run `node pieces.mjs` and `sh game/build-wasm.sh`.
+/// One creature, and one gallery piece. This file is the only place either is described:
+/// after changing it, run `node pieces.mjs` and `sh game/build-wasm.sh`.
 #[derive(Debug, Clone, Copy)]
 pub struct SpeciesDef {
     pub id: u8,
@@ -76,6 +78,7 @@ use ActKind::{Listen, Mirror, Offer, Soothe};
 use SkillKind::{HealTrust, RevealTrust, Soften, Strike, Ward};
 use Temperament::{Ancient, Curious, Dreamy, Proud, Restless, Shy};
 
+/// The cast of the game, and the gallery's first sixty-four pieces.
 pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 0 — Shallows & Entity (8)
     SpeciesDef {
@@ -788,6 +791,102 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
         attack_line: "The eldest climbs out one arm farther to inspect your shoes.",
         happy_line: "Every cell hums gently, egg to sleeper.",
         befriend_line: "The brood tucks safely back in, wishing you luck below.",
+    },
+];
+
+/// Pieces the gallery has and the game has not met, numbered on from the cast. Only
+/// `pieces.mjs` reads this: no rule, map, or save knows of them, and nothing here is
+/// compiled into the game. Each row is whole, so one could join the cast; that is a
+/// change to the game (worlds, tests, the seeded walkthrough), not only to this file.
+pub const GALLERY_ONLY: &[SpeciesDef] = &[
+    // Stratum 8 — The Back Step / Strays (8)
+    SpeciesDef {
+        id: 64, slug: "giraffa-septaria", name: "Giraffa Septaria", svg_file: "creature-giraffa-septaria.svg", stratum: 8,
+        temperament: Curious, preferred_acts: [Mirror, Soothe],
+        base_hp: 44, base_atk: 9, base_def: 6, skill_name: "Long Way Round", skill_kind: RevealTrust,
+        field_note: "A giraffe too tall for its picture, its neck bent along the top edge and down again to look itself in the knees.",
+        description: "a giraffe of cracked stone too tall for its own picture, the neck bent flat along the top edge and down the far side, until it is looking itself in the knees",
+        inspect_hint: "It has not seen its own feet in years. Mirror its long look, or soothe the crick in its neck.",
+        attack_line: "The far end of its neck arrives, some time after the near end set off.",
+        happy_line: "It finds a flower down there and forgets what it was cross about.",
+        befriend_line: "It bends once more, and there is just room for you in the picture.",
+    },
+    SpeciesDef {
+        id: 65, slug: "canis-vermiculite", name: "Canis Vermiculite", svg_file: "creature-canis-vermiculite.svg", stratum: 8,
+        temperament: Restless, preferred_acts: [Offer, Soothe],
+        base_hp: 42, base_atk: 9, base_def: 6, skill_name: "Slow Squeeze", skill_kind: Soften,
+        field_note: "A dachshund with a concertina for a middle, the front half setting off, the back half still lying down.",
+        description: "a dachshund with a concertina for a middle, the front half already setting off with one paw up, the back half still lying down",
+        inspect_hint: "Half of it wants a walk. Offer the front end a biscuit and soothe the back.",
+        attack_line: "The back half catches up all at once, on a loud wrong chord.",
+        happy_line: "The tail hears the news a moment later, and thumps.",
+        befriend_line: "Both ends agree to come along, one after the other.",
+    },
+    SpeciesDef {
+        id: 66, slug: "bufo-hiddenite", name: "Bufo Hiddenite", svg_file: "creature-bufo-hiddenite.svg", stratum: 8,
+        temperament: Ancient, preferred_acts: [Listen, Offer],
+        base_hp: 58, base_atk: 9, base_def: 8, skill_name: "Open House", skill_kind: HealTrust,
+        field_note: "A wide toad with its mouth open and somebody at home in it, reading by a lamp.",
+        description: "a wide toad with its mouth open and somebody at home in it, reading in an armchair by a lit lamp, the tongue let down to the floor for a stair carpet",
+        inspect_hint: "Somebody is in. Listen for the turn of a page, or offer something for the mantelpiece.",
+        attack_line: "It shuts its mouth. From inside comes a very small cough.",
+        happy_line: "The lamp in its mouth goes up a little.",
+        befriend_line: "A second chair is moved up to the lamp.",
+    },
+    SpeciesDef {
+        id: 67, slug: "erinaceus-ozokerite", name: "Erinaceus Ozokerite", svg_file: "creature-erinaceus-ozokerite.svg", stratum: 8,
+        temperament: Shy, preferred_acts: [Soothe, Offer],
+        base_hp: 36, base_atk: 8, base_def: 7, skill_name: "Small Birthday", skill_kind: Ward,
+        field_note: "A hedgehog with seven striped candles for spines, looking up at the one that has gone out.",
+        description: "a hedgehog with seven striped candles for spines and wax running down its back, looking up at the one that has gone out",
+        inspect_hint: "Mind the draught. Soothe it, or offer it a light.",
+        attack_line: "It curls up, remembers the candles, and uncurls rather quickly.",
+        happy_line: "The seventh candle catches again, all by itself.",
+        befriend_line: "It lets you make the wish.",
+    },
+    SpeciesDef {
+        id: 68, slug: "cuculus-quartz", name: "Cuculus Quartz", svg_file: "creature-cuculus-quartz.svg", stratum: 8,
+        temperament: Restless, preferred_acts: [Listen, Soothe],
+        base_hp: 40, base_atk: 12, base_def: 5, skill_name: "Quarter Past", skill_kind: Strike,
+        field_note: "A cuckoo clock running late on two bird legs, its cuckoo calling back for it to hurry.",
+        description: "a cuckoo clock running late on two bird legs, one eye in the middle of its dial, a weight flying out behind and the cuckoo sprung out ahead, calling back for it to hurry",
+        inspect_hint: "It is late and it knows. Listen to it tick, and soothe it before it strikes.",
+        attack_line: "It strikes. Nobody is sure which hour.",
+        happy_line: "The cuckoo folds itself in and pretends they are early.",
+        befriend_line: "It decides that the time is now, and stays.",
+    },
+    SpeciesDef {
+        id: 69, slug: "pagurus-kaolin", name: "Pagurus Kaolin", svg_file: "creature-pagurus-kaolin.svg", stratum: 8,
+        temperament: Shy, preferred_acts: [Offer, Mirror],
+        base_hp: 48, base_atk: 8, base_def: 9, skill_name: "Pour for One", skill_kind: HealTrust,
+        field_note: "A hermit crab that has moved into a teapot, its lid worn for a hat, pouring itself a cup.",
+        description: "a hermit crab that has moved into a teapot with a house painted on it, the lid worn for a hat, one claw holding a cup under its own spout",
+        inspect_hint: "House-proud, and the house is a teapot. Offer it something to go with the tea, or mirror the tilt of its lid.",
+        attack_line: "It lifts its lid, briefly, as a warning.",
+        happy_line: "It tops up the cup and pretends not to have seen you watching.",
+        befriend_line: "A second cup comes out from under the lid.",
+    },
+    SpeciesDef {
+        id: 70, slug: "milvus-aerinite", name: "Milvus Aerinite", svg_file: "creature-milvus-aerinite.svg", stratum: 8,
+        temperament: Proud, preferred_acts: [Mirror, Listen],
+        base_hp: 42, base_atk: 11, base_def: 5, skill_name: "Borrowed Wind", skill_kind: RevealTrust,
+        field_note: "A kite that is both kinds of kite, with a mouse on the string who had only meant to hold it.",
+        description: "a kite that is both kinds of kite, a hooked beak and fingered wings on four patched panels, a tail of bows, and on the end of the string a mouse who had only meant to hold it",
+        inspect_hint: "Proud of both its meanings. Mirror the tilt of its wings, or listen to the line hum.",
+        attack_line: "It stoops, remembers the string, and stops short.",
+        happy_line: "All three bows stand out straight.",
+        befriend_line: "The mouse hands you the end of the line with some relief.",
+    },
+    SpeciesDef {
+        id: 71, slug: "felis-bitumen", name: "Felis Bitumen", svg_file: "creature-felis-bitumen.svg", stratum: 8,
+        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        base_hp: 54, base_atk: 10, base_def: 8, skill_name: "Slow Pour", skill_kind: Soften,
+        field_note: "A black cat poured down a flight of stairs, wide awake at the bottom.",
+        description: "a black cat poured down a flight of stairs, filling every step on the way, its tail still at the top and its face wide awake at the bottom, two more eyes in the cupboard underneath",
+        inspect_hint: "It was always going to end up here. Listen to it purr, and soothe whichever part is nearest.",
+        attack_line: "It gets one claw out, three steps up from where you were looking.",
+        happy_line: "The purr starts at the top stair and works its way down.",
+        befriend_line: "It settles, very slowly, around your feet.",
     },
 ];
 

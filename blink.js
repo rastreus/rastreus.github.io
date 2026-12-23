@@ -119,7 +119,7 @@
     busy = null;
   }
 
-  // Over `art`, or over `cell` of it: [left, top, size] as shares of its width
+  // Over `art`, or over `cell` of it: [left, top, width, height] as shares of its own
   function blink(art, piece, cell, twice) {
     if (still.matches || busy || !EYES[piece]) return;
     var lid = document.createElement('canvas');
@@ -130,7 +130,8 @@
     if (cell) {
       lid.style.left = cell[0] * 100 + '%';
       lid.style.top = cell[1] * 100 + '%';
-      lid.style.width = lid.style.height = cell[2] * 100 + '%';
+      lid.style.width = cell[2] * 100 + '%';
+      lid.style.height = cell[3] * 100 + '%';
     }
     drawLids(ctx, EYES[piece], false);
     art.parentNode.appendChild(lid);
@@ -177,8 +178,10 @@
     if (box && box.open) {
       if (!one.hidden) blink(one, one.getAttribute('data-piece'), null, twice);
       else if (set.getAttribute('data-view') === 'board') {
-        var i = Math.floor(Math.random() * 64);
-        blink(set, pieceOf(document.querySelectorAll('.piece-art')[i]), [(i % 8) / 8, Math.floor(i / 8) / 8, 1 / 8]);
+        var all = document.querySelectorAll('.dex-entry .piece-art');
+        var i = Math.floor(Math.random() * all.length);
+        var down = Math.ceil(all.length / 8);
+        blink(set, pieceOf(all[i]), [(i % 8) / 8, Math.floor(i / 8) / down, 1 / 8, 1 / down]);
       }
       return;
     }

@@ -1,4 +1,4 @@
-/* rastreus.com — the gallery: an index of sixty-four pieces, a panel that says what is
+/* rastreus.com — the gallery: an index of seventy-two pieces, a panel that says what is
    known of the one you choose (both from dex.js), and, for a closer look, a lightbox:
    one piece at a time, at whole-pixel scale. In the lightbox every piece is drawn on the same 128-pixel square (Mola Strata, a 64-pixel
    sprite, doubled) and the canvas is stretched with image-rendering: pixelated,
@@ -21,9 +21,10 @@
   var SIDE = 128;
   var ZOOMS = [1, 2, 3, 4, 6]; // multiples of the size that fits the stage
   var DETAIL = 2; // where a click lands: 3×
-  var BOARD = -1; // one step back from 1×: the whole set, eight by eight
+  var BOARD = -1; // one step back from 1×: the whole set, eight across
   var KIN = -2; // and one more: the set as Mola Strata
   var ACROSS = 8;
+  var DOWN = Math.ceil(links.length / ACROSS);
   var set = document.getElementById('lightbox-set');
   var mark = document.getElementById('lightbox-mark');
   var constellationEl = document.getElementById('lightbox-constellation');
@@ -47,29 +48,30 @@
     var room = Math.min(roomX, roomY) * dpr;
     // Device pixels per source pixel
     var fit = Math.max(1, Math.floor(room / SIDE));
-    var size = level < 0 ? drawSet(room) / dpr : (fit * ZOOMS[level] * SIDE) / dpr;
+    var size = level < 0 ? drawSet(roomX * dpr, roomY * dpr) / dpr : (fit * ZOOMS[level] * SIDE) / dpr;
+    var tall = level === BOARD ? (size / ACROSS) * DOWN : size;
     var face = level < 0 ? set : art;
     art.hidden = level < 0;
     set.hidden = level >= 0;
     // Centred by hand: auto margins can land between device pixels and blur an edge
-    var centre = function (room) {
+    var centre = function (room, size) {
       return Math.max(0, Math.floor(((room - size) / 2) * dpr) / dpr) + 'px';
     };
     face.style.width = size + 'px';
-    face.style.height = size + 'px';
-    plate.style.marginLeft = centre(roomX);
-    plate.style.marginTop = centre(roomY);
+    face.style.height = tall + 'px';
+    plate.style.marginLeft = centre(roomX, size);
+    plate.style.marginTop = centre(roomY, tall);
     stage.classList.toggle('is-zoomed', level > 0);
     stage.classList.toggle('is-set', level < 0);
     set.setAttribute('data-view', level === KIN ? 'kin' : 'board');
     set.setAttribute('aria-label', level === KIN
-      ? 'Mola Strata, drawn with all sixty-four pieces — one piece to each pixel'
-      : 'All sixty-four pieces, eight by eight');
+      ? 'Mola Strata, drawn with the first sixty-four pieces — one piece to each pixel'
+      : 'All seventy-two pieces, eight across and nine down');
     var scaleText = level === KIN ? '1/64×' : level < 0 ? '1/8×' : ZOOMS[level] + '×';
     var nextLabel = level > 0
       ? 'Scale ' + scaleText + ', fit piece to screen'
       : level === 0
-        ? 'Scale 1×, step back to all sixty-four'
+        ? 'Scale 1×, step back to all seventy-two'
         : level === BOARD
           ? 'Scale 1/8×, step back to Mola Strata'
           : 'Scale 1/64×, open highlighted piece';
@@ -105,7 +107,7 @@
   }
 
   /* ---------- The set ----------
-     Sixty-four pieces make eight rows of eight. Step back from any one of them and
+     Seventy-two pieces make nine rows of eight. Step back from any one of them and
      it takes its place in the board; choose another and it comes forward. */
   var drawn = '';
 
@@ -124,9 +126,9 @@
   function updateNote() {
     var num = Dex.numberOf(current);
     if (level === BOARD) {
-      metaEl.textContent = links.length + ' pieces · 8 × 8';
+      metaEl.textContent = links.length + ' pieces · ' + ACROSS + ' × ' + DOWN;
     } else if (level === KIN) {
-      metaEl.textContent = num + ' / ' + links.length + ' · x ⊕ y';
+      metaEl.textContent = num + ' / ' + KIN_SIDE + ' · x ⊕ y';
     } else {
       var ink = loaded[links[current].href];
       metaEl.textContent = num + ' / ' + links.length + (ink ? ' · ' + inkPercent(ink) : '');
@@ -162,9 +164,10 @@
   function label() { // the name, and in the set, the mark on the piece it names
     if (nameEl.textContent !== name(current)) nameEl.textContent = name(current);
     mark.hidden = level !== BOARD;
-    mark.style.width = mark.style.height = 100 / ACROSS + '%';
+    mark.style.width = 100 / ACROSS + '%';
+    mark.style.height = 100 / DOWN + '%';
     mark.style.left = (current % ACROSS) * (100 / ACROSS) + '%';
-    mark.style.top = Math.floor(current / ACROSS) * (100 / ACROSS) + '%';
+    mark.style.top = Math.floor(current / ACROSS) * (100 / DOWN) + '%';
     updateNote();
     if (level === KIN) {
       drawConstellation();
@@ -194,17 +197,19 @@
     return tile;
   }
 
-  // Draws the board to fit and returns its size, both in device pixels. A cell is
+  // Draws the set to fit and returns its width, both in device pixels. A cell is
   // the piece at a whole multiple, or on screens too small for that, its half or
   // quarter, so the pixels stay even.
-  function drawSet(room) {
-    if (level === KIN) return drawKin(Math.max(4, Math.floor(room / KIN_SIDE)));
-    var cell = Math.floor(room / ACROSS / SIDE) * SIDE || (room >= ACROSS * 64 ? 64 : 32);
+  function drawSet(roomX, roomY) {
+    if (level === KIN) return drawKin(Math.max(4, Math.floor(Math.min(roomX, roomY) / KIN_SIDE)));
+    var room = Math.min(roomX / ACROSS, roomY / DOWN); // for one cell
+    var cell = Math.floor(room / SIDE) * SIDE || (room >= 64 ? 64 : 32);
     var n = Math.min(cell, SIDE);
     var key = 'board' + n;
     if (drawn !== key) {
       drawn = key;
-      set.width = set.height = n * ACROSS;
+      set.width = n * ACROSS;
+      set.height = n * DOWN;
       var pen = set.getContext('2d');
       pen.fillStyle = '#fff';
       pen.fillRect(0, 0, set.width, set.height);
@@ -221,11 +226,12 @@
     return cell * ACROSS;
   }
 
-  /* Mola Strata is sixty-four pixels square, and there are sixty-four pieces. So
-     each pixel of her can be one of them: white on black where she is ink, black
-     on white where she is paper. Column XOR row picks which, and that puts every
-     piece exactly once in every row and once in every column. No new art: only the
-     set, seen from far enough away. */
+  /* Mola Strata is sixty-four pixels square, and she is made of the first sixty-four
+     pieces, the cast of the game. So each pixel of her can be one of them: white on
+     black where she is ink, black on white where she is paper. Column XOR row picks
+     which, and that puts every one exactly once in every row and once in every column.
+     It works for sixty-four and no other number near it, so the pieces after those stay
+     on the board. No new art: only the set, seen from far enough away. */
   var KIN_SIDE = 64;
 
   // As `reduce`, for any n, keeping only the heaviest ink, so that all sixty-four
@@ -256,7 +262,7 @@
       pen.fillStyle = '#fff';
       pen.fillRect(0, 0, set.width, set.height);
       load(0, function (mola) {
-        links.forEach(function (link, i) {
+        links.slice(0, KIN_SIDE).forEach(function (link, i) {
           load(i, function (ink) {
             if (drawn !== key || !mola || !ink) return;
             var dark = speck(ink, n);
@@ -281,8 +287,9 @@
       return kx < 0 || ky < 0 || kx >= KIN_SIDE || ky >= KIN_SIDE ? -1 : kx ^ ky;
     }
     var col = Math.floor(((x - r.left) / r.width) * ACROSS);
-    var row = Math.floor(((y - r.top) / r.height) * ACROSS);
-    return col < 0 || row < 0 || col >= ACROSS || row >= ACROSS ? -1 : row * ACROSS + col;
+    var row = Math.floor(((y - r.top) / r.height) * DOWN);
+    var at = row * ACROSS + col;
+    return col < 0 || row < 0 || col >= ACROSS || at >= links.length ? -1 : at;
   }
   function cellRect(index) {
     var r = set.getBoundingClientRect();
@@ -638,7 +645,8 @@
   });
 
   function step(d) {
-    if (level < 0) choose((current + d + links.length) % links.length);
+    var n = level === KIN ? KIN_SIDE : links.length;
+    if (level < 0) choose((current + d + n) % n);
     else show(current + d, d);
   }
   var actions = {
@@ -690,7 +698,7 @@
       else choose(0);
     } else if (e.key === 'End') {
       if (level >= 0) show(links.length - 1, 1);
-      else choose(links.length - 1);
+      else choose((level === KIN ? KIN_SIDE : links.length) - 1);
     } else {
       return;
     }

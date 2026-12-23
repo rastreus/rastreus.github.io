@@ -8,8 +8,8 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 - [Home](https://rastreus.com/): The way into Strata — its title, premise, and Play link above the generative Bayer ordered dither canvas, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its gallery plate
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's sixty-four 1-bit pixel pieces — Mola Strata, the Strata Roundel, and sixty-two more creatures — as a numbered index with a filter, and what is known of each: its description and its part in Strata
-- [Game](https://rastreus.com/game.html): Strata — a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring all 64 gallery creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's seventy-two 1-bit pixel pieces — Mola Strata, the Strata Roundel, and seventy more creatures — as a numbered index with a filter, and what is known of each: its description and its part in Strata (the last eight, on the Back Step, are only in the gallery)
+- [Game](https://rastreus.com/game.html): Strata — a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 72 creatures
 - [About](https://rastreus.com/about.html): Russell's statement, the "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -105,11 +105,19 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 - [Lingua Suevite](https://rastreus.com/creature-lingua-suevite.svg): 128×128; a round dark thing of five open mouths, an eye at the tip of its tongue
 - [Reticulum Perovskite](https://rastreus.com/creature-reticulum-perovskite.svg): 128×128; six eyes joined by twelve bones around nothing but a small dark heart
 - [Nidus Lonsdaleite](https://rastreus.com/creature-nidus-lonsdaleite.svg): 128×128; a black comb of seven cells holding every age of its brood at once
+- [Giraffa Septaria](https://rastreus.com/creature-giraffa-septaria.svg): 128×128; a giraffe too tall for its picture, its neck bent along the top edge and down again to look itself in the knees
+- [Canis Vermiculite](https://rastreus.com/creature-canis-vermiculite.svg): 128×128; a dachshund with a concertina for a middle, the front half setting off, the back half still lying down
+- [Bufo Hiddenite](https://rastreus.com/creature-bufo-hiddenite.svg): 128×128; a wide toad with its mouth open and somebody at home in it, reading by a lamp
+- [Erinaceus Ozokerite](https://rastreus.com/creature-erinaceus-ozokerite.svg): 128×128; a hedgehog with seven striped candles for spines, looking up at the one that has gone out
+- [Cuculus Quartz](https://rastreus.com/creature-cuculus-quartz.svg): 128×128; a cuckoo clock running late on two bird legs, its cuckoo calling back for it to hurry
+- [Pagurus Kaolin](https://rastreus.com/creature-pagurus-kaolin.svg): 128×128; a hermit crab that has moved into a teapot, its lid worn for a hat, pouring itself a cup
+- [Milvus Aerinite](https://rastreus.com/creature-milvus-aerinite.svg): 128×128; a kite that is both kinds of kite, with a mouse on the string who had only meant to hold it
+- [Felis Bitumen](https://rastreus.com/creature-felis-bitumen.svg): 128×128; a black cat poured down a flight of stairs, wide awake at the bottom
 <!-- /pieces -->
 
 ## Game
 
-- [Strata](https://rastreus.com/game.html): A complete 1-bit tile-based RPG written in pure Rust (`game/crates/strata-core`) and compiled to static WebAssembly (`game/web/strata.wasm`). Plays across 10 data-driven maps (Tide Village, Your Cottage, Cairn Study, Grown Country, The Conservatory, Stone Country, Folded Loom Vault, The Deep, The Sky, The Quiet Rim) through all 12 Hero's Journey beats. Underneath runs a data-driven decision graph (`game/crates/strata-core/assets/graph/`): 127 conversations, 505 nodes and 1,221 answers with delayed and mutually exclusive consequences, leading to five endings. Every run has a seed, shown and enterable on the title screen; the same seed is always the same world. Features all 64 gallery pieces as creatures (using their existing SVG art), battle or befriending (temperament + Trust acts + Monster Rancher companion care), a 5-step trading chain, two side quests, keyboard, touch (an on-screen 1-bit D-pad, A, B, Select, and Start, upright or sideways), full screen (for a TV, from a mirrored phone), and controller play (PlayStation 5 DualSense, Xbox, and Nintendo Switch Pro layouts, every action remappable), optional WebAudio bleeps with mute toggle, localStorage saves, a Bestiary drawer (the gallery's index and cards, over the game at any time, changing nothing), and full headless CLI / walkthrough testability. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
+- [Strata](https://rastreus.com/game.html): A complete 1-bit tile-based RPG written in pure Rust (`game/crates/strata-core`) and compiled to static WebAssembly (`game/web/strata.wasm`). Plays across 10 data-driven maps (Tide Village, Your Cottage, Cairn Study, Grown Country, The Conservatory, Stone Country, Folded Loom Vault, The Deep, The Sky, The Quiet Rim) through all 12 Hero's Journey beats. Underneath runs a data-driven decision graph (`game/crates/strata-core/assets/graph/`): 127 conversations, 505 nodes and 1,221 answers with delayed and mutually exclusive consequences, leading to five endings. Every run has a seed, shown and enterable on the title screen; the same seed is always the same world. Features the gallery's first 64 pieces as creatures (using their existing SVG art), battle or befriending (temperament + Trust acts + Monster Rancher companion care), a 5-step trading chain, two side quests, keyboard, touch (an on-screen 1-bit D-pad, A, B, Select, and Start, upright or sideways), full screen (for a TV, from a mirrored phone), and controller play (PlayStation 5 DualSense, Xbox, and Nintendo Switch Pro layouts, every action remappable), optional WebAudio bleeps with mute toggle, localStorage saves, a Bestiary drawer (the gallery's index and cards, over the game at any time, changing nothing), and full headless CLI / walkthrough testability. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
 
 ## Writings
 
@@ -120,7 +128,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 In a browser with WebMCP (a draft standard: Chrome, behind `chrome://flags/#enable-webmcp-testing`), each page registers tools on `document.modelContext`. Call them instead of reading the page or a screenshot. Answers are text or JSON. One that begins `Error:` changed nothing unless it says otherwise, and tells you what to do next.
 
 - Every page: `get_current_page` (which page this is, its purpose, and the pages there are) and `go_to_page` (`page`: home, writings, links, gallery, game, or about)
-- Gallery: `get_gallery_piece` (`number`, 1 to 64: its name, description, layer, temperament, skill, base numbers, address, and artwork; without a number, all the names)
+- Gallery: `get_gallery_piece` (`number`, 1 to 72: its name, description, layer, temperament, skill, base numbers, address, and artwork; without a number, all the names)
 - Game: `strata_state` (scene, place, health, party, words, the map in view, and the choices open now), `strata_choose` (`id` of an open choice; `steps`, 1 to 20, to walk), `strata_new_game` (optional `seed`; replaces the journey in progress, so ask the player first), and `strata_save`
 
 ## Repository docs

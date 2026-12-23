@@ -79,7 +79,7 @@ for (const [scene, reach] of Object.entries(SCENES)) {
       return v.battle ? v.battle.enemy_name : v.dialogue && v.dialogue.speaker_slug ? v.dialogue.speaker : null;
     });
     assert.equal(seen.card, facing, 'the creature in front of the player comes first');
-    assert.equal(seen.listed, facing ? 0 : 64);
+    assert.equal(seen.listed, facing ? 0 : 72);
     if (facing) await page.click('#strata-dex .dex-bar .game-btn-sm');
     // Every key the game listens for
     for (const key of ['ArrowRight', 'ArrowDown', 'Enter', 'ArrowRight', 'Escape', 'm', 'x', 'z', 'w', '1', ' ']) await page.press(key);
@@ -101,11 +101,11 @@ for (const [scene, reach] of Object.entries(SCENES)) {
 test('B opens it, Esc goes from a card to the list to the game', async () => {
   const page = await start();
   await page.press('b');
-  assert.deepEqual(await look(page), { open: true, listed: 64, card: null, state: '', focus: 'Mola Strata' });
+  assert.deepEqual(await look(page), { open: true, listed: 72, card: null, state: '', focus: 'Mola Strata' });
   await page.press('ArrowDown');
   await page.press('Enter');
   let seen = await look(page);
-  assert.deepEqual([seen.card, seen.state, seen.focus], ['Hippocampus Fern', 'Not yet seen', 'All 64']);
+  assert.deepEqual([seen.card, seen.state, seen.focus], ['Hippocampus Fern', 'Not yet seen', 'All 72']);
   await page.press('ArrowRight');
   assert.equal((await look(page)).card, 'Saturnia Shale');
   await page.press('Escape');
@@ -123,7 +123,7 @@ test('typing over the list filters it', async () => {
   assert.deepEqual(await page.run(() => [
     document.querySelector('#strata-dex .dex-filter').value,
     document.querySelector('#strata-dex .dex-count').textContent
-  ]), ['marl', '1 of 64']);
+  ]), ['marl', '1 of 72']);
   await page.press('Enter');
   assert.equal((await look(page)).card, 'Cetus Marl');
 });
@@ -141,6 +141,20 @@ test('it marks who has been seen and befriended, as the game has it', async () =
   assert.ok(met.length >= 2);
   assert.deepEqual(marked, met);
   assert.match(tally, new RegExp(`^Seen ${met.length}/64 · Befriended \\d+/64$`));
+});
+
+test('the pieces the game has not met can be looked up, and are never counted', async () => {
+  const page = await start();
+  await page.press('b');
+  const strays = await page.run(() => [...document.querySelectorAll('#strata-dex .dex-entry')].slice(64).map(entry => {
+    entry.click();
+    const said = s => document.querySelector('#strata-dex ' + s).textContent;
+    return [said('.dex-name'), said('.dex-state'), said('.dex-facts dd'), entry.querySelector('.sr-only').textContent];
+  }));
+  assert.deepEqual(strays, ['Giraffa Septaria', 'Canis Vermiculite', 'Bufo Hiddenite', 'Erinaceus Ozokerite', 'Cuculus Quartz', 'Pagurus Kaolin', 'Milvus Aerinite', 'Felis Bitumen']
+    .map(name => [name, 'Only in the gallery', 'The Back Step', '']));
+  assert.match(await page.run('document.querySelector(".dex-tally").textContent'), /^Seen \d+\/64 · Befriended \d+\/64$/);
+  assert.deepEqual(page.errors, []);
 });
 
 test('its cards are the gallery’s cards', async () => {
@@ -161,7 +175,7 @@ test('its cards are the gallery’s cards', async () => {
   const [gallery, game] = await Promise.all([
     cards('gallery.html', 'window.RastreusDex', '#dex-panel'), cards('game.html', 'window.StrataGame', '#strata-dex')
   ]);
-  assert.equal(game.length, 64);
+  assert.equal(game.length, 72);
   assert.deepEqual(game, gallery);
 });
 
@@ -172,7 +186,7 @@ test('the menu’s own Bestiary page leads to it', async () => {
   await page.press('ArrowRight');
   assert.equal(await page.run('StrataGame.view().menu_tab'), 2);
   await page.click('[data-choice="bestiary"]');
-  assert.equal((await look(page)).listed, 64);
+  assert.equal((await look(page)).listed, 72);
   await page.press('Escape');
   assert.equal(await page.run('StrataGame.view().mode'), 'menu');
 });
@@ -209,7 +223,7 @@ test('a controller walks it, and a held direction does not walk on in the game',
   await tap(0);
   assert.equal((await look(page)).card, 'Saturnia Shale');
   await tap(1);
-  assert.equal((await look(page)).listed, 64);
+  assert.equal((await look(page)).listed, 72);
   await hold(13, true);
   await tap(1);
   assert.equal((await look(page)).open, false);

@@ -47,7 +47,7 @@
   body.append(list, card.el);
   drawer.append(bar, body);
 
-  // Sixty-four pictures are wanted only once it is opened.
+  // The pictures are wanted only once it is opened.
   var index = null;
   function fill() {
     if (index) return;
@@ -60,8 +60,11 @@
     });
   }
 
+  // The game's cast is the first sixty-four. The pieces after them can be looked up
+  // here, but not met.
   function standing(i) {
     if (!known) return '';
+    if (!known[i]) return 'Only in the gallery';
     return known[i].befriended ? 'Befriended' : known[i].seen ? 'Seen' : 'Not yet seen';
   }
 
@@ -103,12 +106,12 @@
     fill();
     known = view.mode === 'title' ? null : view.bestiary;
     index.entries.forEach(function (entry, i) {
-      var says = known && known[i].seen ? standing(i) : '';
+      var says = known && known[i] && known[i].seen ? standing(i) : '';
       entry.querySelector('.dex-mark').className = 'dex-mark' + (says ? ' is-' + says.toLowerCase() : '');
       entry.querySelector('.sr-only').textContent = says;
     });
     tally.hidden = !known;
-    tally.textContent = 'Seen ' + view.seen_count + '/64 · Befriended ' + view.befriend_count + '/64';
+    tally.textContent = 'Seen ' + view.seen_count + '/' + view.bestiary.length + ' · Befriended ' + view.befriend_count + '/' + view.bestiary.length;
     var i = facing(view);
     drawer.showModal();
     fromList = i < 0;
