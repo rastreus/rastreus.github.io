@@ -762,7 +762,7 @@
       // The near row stands in the gaps of the far one, so the bed has air in it
       var x = sx + (behind ? 2 : 10) + 16 * i + even(6 * toss(seed + 3)) - 2;
       var y = base - even(4 * toss(seed + 7));
-      var h = low ? 8 : even(land.tall(seed));
+      var h = low ? 8 : Math.min(20, y - topY(y, land.tall(seed)));
       var lean = topX(x, h) - x + sway + 6 * toss(seed + 1) - 3;
       ctx.fillStyle = colors.ink;
       toned(x - 6, y - 2, 14, 4, 6);
@@ -780,15 +780,37 @@
     if (land.plant) return clumps(sx, base, mx, my, land, low, behind, sway);
     for (var c = 0; c < TILE; c += 2) {
       var n = mx * 16 + c / 2 + my * 37 + (behind ? 5 : 0);
-      var tall = Math.max(2, Math.min(low ? 10 : 32, even(land.tall(n))));
-      var tip = topX(sx + c, tall) - sx - c + sway;
+      // Offset neighbouring fans at the root as well as at the tip.
+      var seed = Math.floor(n / 6) + my * 13;
+      var foot = base - even(6 * toss(seed));
+      var h = land.tall(n) * (0.8 + 0.4 * toss(seed + 5));
+      var tall = Math.max(2, Math.min(low ? 8 : 30, foot - topY(foot, h)));
+      var tip = topX(sx + c, h) - sx - c + sway;
+      ctx.fillStyle = colors.bg;
       for (var j = 0; j < tall; j += 2) {
         var x = sx + c + even(tip * (j / tall) * (j / tall));
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(x, base - j - 2, 2, 2);
-        ctx.fillStyle = colors.ink;
-        if (j === tall - 2) ctx.fillRect(x, base - j - 2, 2, 2);
-        else stipple(x, base - j - 2, land.root * (1 - j / tall));
+        ctx.fillRect(x, foot - j - 2, 2, 2);
+      }
+      ctx.fillStyle = colors.ink;
+      for (j = 0; j < tall; j += 2) {
+        x = sx + c + even(tip * (j / tall) * (j / tall));
+        stipple(x, foot - j - 2, j === tall - 2 ? 16 : land.root * (1 - j / tall));
+      }
+    }
+  }
+
+  // The crossed thorns and the mist stand above their own thresholds.
+  function barrier(ch, sx, sy, mx) {
+    for (var i = 0; i < TILE; i += 2) {
+      var x = sx + i, y = sy + 8;
+      var h = ch === 'B' ? 8 + 16 * wave(i + mx, 10) : 10 + 12 * wave(i + mx, 24);
+      var tip = topX(x, h), rise = y - topY(y, h);
+      ctx.fillStyle = colors.ink;
+      for (var j = 0; j < rise; j += 2) {
+        var u = x + even((tip - x) * j / rise);
+        if (ch === 'B') {
+          if (j < 4 || i % 8 === 0 || j === rise - 2) ctx.fillRect(u, y - j, 2, 2);
+        } else stipple(u, y - j, 16 - 12 * j / rise);
       }
     }
   }
@@ -836,10 +858,10 @@
   }
 
   // An open shrine. The cross on the floor stays visible through the arch.
-  function shrine(x, y, half) {
-    var lintel = topY(y, 26);
+  function shrine(x, y, half, h) {
+    var lintel = topY(y, h);
     for (var side = -1; side <= 1; side += 2) {
-      var foot = x + side * half, tip = topX(foot, 26);
+      var foot = x + side * half, tip = topX(foot, h);
       for (var v = lintel; v <= y; v += 2) {
         var u = even(tip + (foot - tip) * (v - lintel) / (y - lintel));
         ctx.fillStyle = colors.ink;
@@ -848,9 +870,9 @@
         ctx.fillRect(u - 2, v, 2, 2);
       }
     }
-    var mid = topX(x, 26);
-    var span = topX(x + half, 26) - topX(x - half, 26);
-    var left = topX(x - half, 26);
+    var mid = topX(x, h);
+    var span = topX(x + half, h) - topX(x - half, h);
+    var left = topX(x - half, h);
     ctx.fillStyle = colors.ink;
     ctx.fillRect(left - 6, lintel - 6, span + 12, 8);
     ctx.fillRect(left, lintel - 10, span, 4);
@@ -1064,15 +1086,19 @@
     };
   }
 
-  function drawEntity(e, i, ex, ey, t) {
+  function drawEntity(e, i, ex, ey, t, upper) {
     if (e.kind === 'chest') {
       shade(ex + 8, ey + 24, 22);
       ctx.fillStyle = colors.ink;
-      ctx.fillRect(ex + 5, ey + 9, 22, 16);
+      var lid = topX(ex + 16, 10), rim = topY(ey + 24, 10);
+      for (var y = rim; y <= ey + 24; y += 2) {
+        ctx.fillRect(even(lid + (ex + 16 - lid) * (y - rim) / (ey + 24 - rim)) - 11, y, 22, 2);
+      }
+      ctx.fillRect(lid - 11, rim - 8, 22, 10);
       ctx.fillStyle = colors.accent;
-      ctx.fillRect(ex + 7, ey + 11, 18, 5);
+      ctx.fillRect(lid - 9, rim - 6, 18, 4);
       ctx.fillStyle = colors.bg;
-      ctx.fillRect(ex + 14, ey + 15, 4, 4);
+      ctx.fillRect(lid - 2, rim - 2, 4, 4);
     } else if (e.kind === 'mark') {
       drawMark(ex, ey);
     } else if (e.kind === 'portal') {
@@ -1087,9 +1113,10 @@
     } else if (e.kind === 'npc' && e.svg_file) {
       var sp = getStanding(e.svg_file);
       var eBob = isReduced ? 0 : (Math.sin(t * 1.2 + i * 1.3) > 0.15 ? 1 : 0);
-      shade(ex + 6, ey + 24, 30);
+      if (!upper) shade(ex + 6, ey + 24, 30);
       if (sp) {
-        ctx.drawImage(sp, ex - 5, ey - 11 + eBob);
+        if (upper) ctx.drawImage(sp, 0, 0, 42, 27, ex - 5, ey - 11 + eBob, 42, 27);
+        else ctx.drawImage(sp, ex - 5, ey - 11 + eBob);
       } else {
         ctx.fillStyle = colors.ink;
         ctx.fillRect(ex + 10, ey + 10, 12, 12);
@@ -1169,14 +1196,24 @@
     });
     for (my = top; my <= top + ROWS + 1; my++) {
       each(my, function (ch, sx, sy, mx, my) {
-        if (ch === 'H' && tileAt(mx - 1, my) !== 'H') {
+        if (ch === 'B' || ch === 'D') barrier(ch, sx, sy, mx);
+        else if (ch === 'H' && tileAt(mx - 1, my) !== 'H') {
           var width = tileAt(mx + 1, my) === 'H' ? TILE * 2 : TILE;
-          shrine(sx + width / 2, sy + 10, width / 2 - 2);
+          // In a room the first row is against the wall under the HUD.
+          var lowArch = map.interior && my === 1;
+          shrine(sx + width / 2, sy + (lowArch ? 24 : 10), width / 2 - 2, lowArch ? 14 : 26);
         } else if (ch === '=') {
           if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
           if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
         } else if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
         else if (ch === '"') growth(sx, sy + 16, mx, my, land, false, true);
+      });
+      map.entities.forEach(function (e, i) {
+        // Restore the far row's faces over high stone and lintels, before
+        // the nearer actors. Their feet stay behind the foreground.
+        if (e.active && e.y === my - 1 && e.kind === 'npc' && e.svg_file && e.x >= left - 1 && e.x <= left + COLS + 1) {
+          drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t, true);
+        }
       });
       map.entities.forEach(function (e, i) {
         if (e.active && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t);
