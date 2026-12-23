@@ -1,7 +1,8 @@
 // The Back Step. Sections measured in the drawing's pixels. At a crossing,
 // keep the ribs separate so the cutter doesn't stretch a web between them.
 import { carved, dome } from './sections.mjs';
-import { INK, PAPER } from './shapes.mjs';
+import { drawn, worn, chain, cutout, within } from './build.mjs';
+import { ball, limb, FINE, INK } from './shapes.mjs';
 const { abs, min, max, sin, hypot } = Math;
 export function layer(i, ...rib) {
   const parts = [];
@@ -10,18 +11,6 @@ export function layer(i, ...rib) {
 }
 const opts = { frame: true, seal: 1, calm: 2 };
 export const backStep = {
-  'giraffa-septaria': carved('giraffa-septaria', (x,y,r,d,mid) => {
-    // The two bends are out of plane. The muzzle comes back towards the knees.
-    if (y > 103 && x > 64 || y > 121) return layer(5,0,1,INK,true);
-    if (x > 69 && y > 67) return layer(1,12, max(2,dome(x,y,96,81,19,12,10)),0,true);
-    if (y < 68 || x > 68) {
-      const z = x < 57 ? -8 : x > 94 ? 8 : (x-76)*.44;
-      return [z,min(8,r),d > .6 ? INK : -.15,true];
-    }
-    if (y > 91 || x < 12) return layer(2,mid < 20 || mid > 48 ? -8 : 8,min(r,4),d>.7 ? INK : 0,true);
-    return [0,max(2,dome(x,y,34,82,29,16,13)),d>.66 ? INK : -.15,true];
-  }, opts),
-
   'canis-vermiculite': carved('canis-vermiculite', (x,y,r) => {
     if (y > 101) return layer(4,0,1,INK,true);
     if (x > 46 && x < 96 && y < 90 && y > 49) {
@@ -97,3 +86,30 @@ export const backStep = {
     return [0,16,stile ? .5 : .12,true];
   }, {...opts,scratch:true}),
 };
+
+// Giraffa has to fold twice. Offset the two uprights by a neck's width
+// so even when seen end-on the head clears the shoulder.
+{
+  const id = 'giraffa-septaria', model = {at:[64,64],pen:FINE,calm:2,looks:1};
+  const face = worn(id,[[71,67,113,98]],model);
+  const stone = worn(id,[[10,5,112,96]],model);
+  const neck = chain([[52,79,-4,10],[45,40,-9,7],[45,25,-9,7],[49,15,-8,7],
+    [59,10,-5,6.5],[91,10,6,6.5],[102,15,9,6.5],[107,25,11,6],
+    [107,44,12,6],[102,72,13,6]]);
+  const spots = p => {
+    const [x,y,z]=p;
+    if (z > (x<55 ? -6 : x>94 ? 11 : (x-75)*.3)) return stone(p) ?? -.15;
+    return hypot((x+3*sin(y/8))%13-6,(y+3*sin(x/6))%12-6)<4.5 ? INK : -.1;
+  };
+  const fine = cutout(id,(x,y)=>y>103 && x>65 || y>=122 || y>=57 && y<75 && x>88 || x<11 && y>73);
+  backStep[id] = drawn(model,[
+    [neck,spots],
+    [p=>ball(p,[35,82,0],[26,15,12]),spots],
+    [within([95,82,13],26,chain([[98,79,13,10.8],[88,86,16,6],[76,92,18,5]])),
+      p=>p[2]>13 ? face(p) ?? -.2 : -.1],
+    ...[[16,14,-7],[27,25,7],[45,40,-7],[51,56,7]].map(([x,u,z])=>[
+      within([x,104,z],24,p=>limb(p,[x,89,z],[u,121,z],4,2.6)),
+      p=>p[1]>116 ? INK : p[1]>95 ? .1 : spots(p)]),
+    [([x,y,z])=>max(fine(x,y),abs(z-(y<76 && x>88 ? 13 : y>=122 && x<60 ? (x<20 || x>34 && x<49 ? -7 : 7) : 0))-.8),()=>INK,true]
+  ]);
+}

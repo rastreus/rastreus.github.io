@@ -2,7 +2,8 @@
 // drawing's marks on the near face and the far face under the lamp.
 import { carved, dome } from './sections.mjs';
 import { layer } from './back-step.mjs';
-import { INK } from './shapes.mjs';
+import { drawn, worn, cutout, chain } from './build.mjs';
+import { ball, FINE, INK } from './shapes.mjs';
 const { abs, min, max, sin, hypot } = Math;
 const opts = { frame:true, calm:2 };
 
@@ -90,16 +91,26 @@ export const spareRoom = {
     return [[z,tube,.24,true],[-z,tube,diamonds ? INK : -1,INK]];
   }, {...opts,calm:4}),
 
-  'bradypus-pumice': carved('bradypus-pumice', (x,y,r,d) => {
-    if (y<12) return layer(5,0,1,INK,true);
-    if (x<26 || x>102) {
-      const swing=(y-15)*.29*(x<26 ? 1 : -1);
-      return layer(1,swing,min(3,r),d>.64 ? INK : -.16,true);
-    }
-    if (y<32 || y<65 && abs(x-64)>25)
-      return layer(2,(y-14)*.16,min(6,r),.18,true);
-    if (y<73) return [6,max(3,dome(x,y,64,52,24,20,17)),.45,true];
-    if (y>102 || abs(x-64)>20) return layer(3,-8,min(6,r),.22,true);
-    return [-3,max(3,dome(x,y,64,86,23,22,15)),.28,true];
-  }, opts),
 };
+
+// The socks blow in opposite directions. The pegs, drops and claws stay
+// thin, even edge-on. The shoulders lean forward of the wet coat.
+{
+  const id = 'bradypus-pumice', model = {at:[64,64],pen:FINE,calm:3,looks:1};
+  const wash = cutout(id,(x,y)=>y<22 || x<26 || x>101 || y>102);
+  const mask = worn(id,[[40,34,88,72]],model);
+  const bib = worn(id,[[39,70,89,104]],model);
+  const arm = chain([[33,15,0,4.8],[32,39,0,5.8],[37,57,3,6],[49,70,4,6]]);
+  const leg = chain([[48,78,-2,6],[43,92,-7,5],[48,102,-8,5]]);
+  const side = ([x,y,z])=>[64-abs(x-64),y,z];
+  spareRoom[id] = drawn(model,[
+    [([x,y,z])=>{
+      const swing = y>102 ? -8 : (x<24 || x>104) ? (y-12)*.34*(x<64 ? 1 : -1) : 0;
+      return max(abs(x-64)-61, wash(x,y), abs(z-swing)-1.4);
+    },()=>INK,true],
+    [p=>arm(side(p)),p=>p[1]<22 ? -.12 : .22],
+    [p=>leg(side(p)),()=>.25],
+    [p=>ball(p,[64,52,9],[24,20,17]),p=>p[2]>9 ? mask(p) ?? .42 : .47],
+    [p=>ball(p,[64,83,-2],[22,22,16]),p=>p[2]>1 ? bib(p) ?? .28 : .28]
+  ]);
+}
