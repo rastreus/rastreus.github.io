@@ -1646,10 +1646,14 @@
   }
   syncMuteUI();
 
-  document.addEventListener('rastreus:themechange', function () {
+  function refreshColors() {
     readColors();
     render();
-  });
+  }
+  document.addEventListener('rastreus:themechange', refreshColors);
+  // WebKit can run deferred scripts before the stylesheets have applied.
+  // A first sample then gives the same default ink for paper and drawing.
+  window.addEventListener('load', refreshColors, { once: true });
 
   if (stageEl) {
     stageEl.addEventListener('click', function () {

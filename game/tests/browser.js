@@ -8,6 +8,7 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   const game = window.StrataGame;
   const button = selector => document.querySelector(selector);
   check(game.view().mode === 'title', 'Start at the title');
+  checkCanvas();
   check(button('#strata-save').disabled, 'Title must not overwrite a save');
   const seed = button('#strata-seed');
   seed.value = String(trace[0].NewRun.seed);
@@ -45,6 +46,14 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   check(end.mode === 'victory' && end.ending.title === expectedTitle, 'Wrong ending at ' + end.mode + ' turn ' + end.turn);
   check(end.turn === expectedTurns, 'Turn count diverged');
   return [end.ending.title, end.turn, ...seen];
+}
+
+// A live game with a uniform canvas can still pass every input check.
+function checkCanvas() {
+  const canvas = document.querySelector('#strata-canvas');
+  const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+  const colors = new Uint32Array(pixels.buffer);
+  if (!colors.some(color => color !== colors[0])) throw new Error('Blank game canvas');
 }
 
 // Run await checkHeldTouch() on a fresh title with Touch controls on.
@@ -152,6 +161,7 @@ function checkHandheld(bottomInset = 0) {
   const check = (ok, message) => { if (!ok) throw new Error(message); };
   const stage = () => rect('#strata-stage');
   check(rect('.deck-a').width && window.StrataGame.view().mode === 'title', 'Start with buttons visible');
+  checkCanvas();
   get('.game-cabinet').scrollIntoView({ behavior: 'instant' });
   const docked = getComputedStyle(get('#strata-stage')).display === 'grid';
   if (innerWidth >= 480 && innerWidth > innerHeight) check(docked, 'Missing landscape layout');
