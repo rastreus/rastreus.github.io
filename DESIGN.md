@@ -340,6 +340,27 @@ turn a building because a creature can, and spend no more strips at the title.
   water hold, and a step or a turn by hand reaches its final cut at once.
   Returning to the same spot must give the same picture.
 
+### Battle and encounter
+
+- **Entities in space, not cards.** In battle both foe and lead companion stand
+  as exterior-transparent, interior-opaque cutouts with no box borders, at fixed
+  canonical size (`128` for the foe, `64` for the lead). Never resize a sprite
+  for depth.
+- **Same lens, same lamp, five weaves.** Battle architecture projects through
+  the country's height lens under the same high-left lamp and five Bayer weaves.
+  Each distinctive's framing lives in depth: baffles and floor ripples (*Sonus*),
+  drifting mist banks (*Somnus*), monolith terrace and plinth (*Gravitas*),
+  sanctuary stelae and kept margin (*Silentium*), and front/rear watch-pylons
+  with inward ticks (*Vigilia*). Foreground pieces cross only the base, never a
+  face; Trust readiness inlays terracotta along the front plinth edge.
+- **Glance and lean.** Both creatures turn through their strips in response to
+  strikes, inspection, trust, speech, and swaps, settling back to their drawings
+  afterward without changing any rule or save state.
+- **Far to near.** Wild encounters part the field's Bayer layers from the centre
+  outward around an arriving creature rising behind a lowering strata ridge; the
+  numbers and log settle in after the creature stands clear. Reduced motion
+  skips straight to the settled spatial frame.
+
 ## Shapes
 
 - Corners are nearly square: 1–3px radii on plates and controls. Circles

@@ -652,3 +652,203 @@ test('each country lifts stone and growth, with still foreground cover for both 
   assert.ok(results.still);
   assert.deepEqual(page.errors, []);
 });
+
+test('Crown Basin arch leaves Mola intact above the lintel; brambles and mist lean under the lens', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html', { still: true });
+  await page.until('window.StrataGame');
+  await page.run(() => StrataGame.begin(42));
+  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('avatar.svg'))");
+  const out = await page.run(() => {
+    const base = JSON.parse(StrataGame.save());
+    base.toast = '';
+    const c = document.querySelector('#strata-canvas'), s = c.width / 480, ctx = c.getContext('2d');
+    const patch = (x, y, w, h) => Array.from(new Uint32Array(ctx.getImageData(x * s, y * s, w * s, h * s).data.buffer));
+    const differs = (a, b) => a.some((v, i) => v !== b[i]);
+
+    // Compare Mola on quiet_rim row 3 with arch H vs flat floor on row 4
+    StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id: 'quiet_rim', x: 13, y: 5 } }));
+    const cam = StrataGame.camera();
+    const mx = (13 - cam.x) * 32 - 5, my = (3 - cam.y) * 32 - 11;
+    const withArchTop = patch(mx, my, 42, 26);
+    const withArchKeel = patch(mx, my + 30, 42, 12);
+
+    const v = StrataGame.view();
+    v.map.tiles[4] = v.map.tiles[4].replace(/HH/g, '..');
+    document.dispatchEvent(new Event('rastreus:themechange'));
+    const noArchTop = patch(mx, my, 42, 26);
+    const noArchKeel = patch(mx, my + 30, 42, 12);
+
+    // Brambles (B) and dark mist (D) lean under horizontal player shift
+    const leanCheck = (map_id, ch) => {
+      StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id, x: 7, y: 8 } }));
+      const vm = StrataGame.view(), row = vm.map.tiles[9];
+      vm.map.tiles[9] = row.slice(0, 10) + ch + row.slice(11);
+      const sample = px => {
+        vm.player_x = px;
+        document.dispatchEvent(new Event('rastreus:themechange'));
+        const cm = StrataGame.camera();
+        return patch((10 - cm.x) * 32, (9 - cm.y) * 32 - 16, 32, 38);
+      };
+      return differs(sample(4), sample(12));
+    };
+
+    return {
+      molaFaceClear: !differs(withArchTop, noArchTop),
+      molaKeelBehind: differs(withArchKeel, noArchKeel),
+      brambleLeans: leanCheck('grown', 'B'),
+      mistLeans: leanCheck('deep', 'D')
+    };
+  });
+  assert.deepEqual(out, { molaFaceClear: true, molaKeelBehind: true, brambleLeans: true, mistLeans: true });
+  assert.deepEqual(page.errors, []);
+});
+
+test('all five distinctives render distinct depth frames without card borders and stay still', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html', { still: true });
+  await page.until('window.StrataGame');
+  await page.run(() => StrataGame.begin(42));
+  const res = await page.run(async () => {
+    const base = JSON.parse(StrataGame.save());
+    const c = document.querySelector('#strata-canvas'), s = c.width / 480, ctx = c.getContext('2d');
+    const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number);
+    const loadBattle = (eid, lid, reg) => {
+      const foe = RastreusPieces[eid], lead = RastreusPieces[lid];
+      const st = structuredClone(base);
+      st.party = [{ species_id: lid, level: 3, bond_xp: 10, hp: Math.max(1, lead.hp || 30), max_hp: Math.max(1, lead.hp || 30), mood: 'Calm', met_in: 'Shallows', lessons: [1, 0, 0] }];
+      st.mode = 'Battle';
+      st.battle = {
+        enemy_id: eid, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
+        enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 3,
+        trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+        is_boss: false, boss_tag: null, can_flee: true, region_name: reg,
+        log: [foe.name + '.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+      };
+      StrataGame.load(JSON.stringify(st));
+    };
+    const cases = [
+      ['Sonus', 14, 4, 'Stone Country'],
+      ['Somnus', 17, 4, 'The Deep'],
+      ['Gravitas', 2, 0, 'Shallows'],
+      ['Silentium', 8, 6, 'Stone Country'],
+      ['Vigilia', 31, 14, 'The Sky']
+    ];
+    const frames = new Set();
+    let allOpenTop = true, allLeadDrawn = true;
+    for (const [kind, eid, lid, reg] of cases) {
+      loadBattle(eid, lid, reg);
+      await new Promise(r => setTimeout(r, 120));
+      // Check left + right stage framing bands differ per distinctive
+      const left = ctx.getImageData(144 * s, 100 * s, 30 * s, 72 * s).data;
+      const right = ctx.getImageData(306 * s, 100 * s, 30 * s, 72 * s).data;
+      let h = 2166136261;
+      for (let i = 0; i < left.length; i += 8) h = Math.imul(h ^ left[i] ^ right[i], 16777619);
+      frames.add(h >>> 0);
+      // Old card top line at y = 26, x = 176..304 should now be mostly paper (no box border)
+      const topRow = ctx.getImageData(176 * s, 26 * s, 128 * s, 1).data;
+      let paperCount = 0;
+      for (let i = 0; i < topRow.length; i += 4) {
+        if (Math.abs(topRow[i] - bg[0]) < 8 && Math.abs(topRow[i + 1] - bg[1]) < 8 && Math.abs(topRow[i + 2] - bg[2]) < 8) paperCount++;
+      }
+      if (paperCount / (128 * s) < 0.8) allOpenTop = false;
+      // Lead companion cutout at x = 402..466, y = 100..164 should contain ink
+      const leadBox = ctx.getImageData(402 * s, 100 * s, 64 * s, 64 * s).data;
+      let leadInk = 0;
+      for (let i = 0; i < leadBox.length; i += 4) {
+        if (Math.abs(leadBox[i] - bg[0]) > 20) leadInk++;
+      }
+      if (leadInk < 80) allLeadDrawn = false;
+    }
+    const stillA = c.toDataURL();
+    await new Promise(r => setTimeout(r, 600));
+    const stillB = c.toDataURL();
+    return { uniqueFrames: frames.size, allOpenTop, allLeadDrawn, still: stillA === stillB };
+  });
+  assert.equal(res.uniqueFrames, 5, 'each distinctive must have its own depth frame');
+  assert.ok(res.allOpenTop, 'foe should stand in space with no card top border');
+  assert.ok(res.allLeadDrawn, 'lead companion cutout should render on the right plane');
+  assert.ok(res.still, 'reduced motion battle stage must stay completely still');
+  assert.deepEqual(page.errors, []);
+});
+
+test('battle reactions glance and lean without changing save state, and encounters cross far to near', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html', { still: false });
+  await page.until('window.StrataGame');
+
+  // 1. Real encounter far -> near crossing
+  const enc = await page.run(async () => {
+    StrataGame.begin(42);
+    const s = JSON.parse(StrataGame.save());
+    s.toast = '';
+    let found = null, moveDir = 'Right';
+    for (let k = 1; k < 60 && !found; k++) {
+      StrataGame.load(JSON.stringify({ ...s, player: { ...s.player, map_id: 'stone', x: 7, y: 18 }, rng: { state: 1e15 + k * 7919e9 } }));
+      for (let i = 0; i < 40 && StrataGame.view().mode === 'overworld'; i++) {
+        const before = StrataGame.save();
+        const dir = i % 2 ? 'Left' : 'Right';
+        StrataGame.step({ Move: dir });
+        if (StrataGame.view().mode === 'battle') { found = before; moveDir = dir; break; }
+      }
+    }
+    if (!found) return null;
+    StrataGame.load(found);
+    await new Promise(r => setTimeout(r, 80));
+    const c = document.querySelector('#strata-canvas');
+    const seen = new Set();
+    const afterView = StrataGame.step({ Move: moveDir });
+    const immediateMode = afterView.mode;
+    const savedAtStart = StrataGame.save();
+    for (const from = performance.now(); performance.now() - from < 680;) {
+      await new Promise(requestAnimationFrame);
+      seen.add(c.getContext('2d').getImageData(0, 0, 480, 320).data.reduce((h, n, i) => (i % 64 === 0 ? Math.imul(h ^ n, 16777619) : h), 2166136261) >>> 0);
+    }
+    return { immediateMode, frames: seen.size, saveSame: StrataGame.save() === savedAtStart };
+  });
+  assert.ok(enc, 'found a wild encounter');
+  assert.equal(enc.immediateMode, 'battle', 'encounter crossing never holds up choices');
+  assert.ok(enc.frames >= 3, `expected >= 3 crossing frames, got ${enc.frames}`);
+  assert.ok(enc.saveSame, 'crossing animations never mutate save state');
+
+  // 2. Battle Inspect + Swap reaction motion without save drift
+  const react = await page.run(async () => {
+    const st = JSON.parse(StrataGame.save());
+    const foe = RastreusPieces[14];
+    st.party = [
+      { species_id: 4, level: 3, bond_xp: 10, hp: 37, max_hp: 37, mood: 'Calm', met_in: 'Shallows', lessons: [1, 0, 0] },
+      { species_id: 6, level: 3, bond_xp: 10, hp: 41, max_hp: 41, mood: 'Calm', met_in: 'Shallows', lessons: [1, 0, 0] }
+    ];
+    st.mode = 'Battle';
+    st.battle = {
+      enemy_id: 14, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
+      enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 3,
+      trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+      is_boss: false, boss_tag: null, can_flee: true, region_name: 'Stone Country',
+      log: [foe.name + '.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+    };
+    StrataGame.load(JSON.stringify(st));
+    await new Promise(r => setTimeout(r, 350));
+    const c = document.querySelector('#strata-canvas');
+    const hash = () => c.getContext('2d').getImageData(160, 26, 300, 148).data.reduce((h, n, i) => (i % 32 === 0 ? Math.imul(h ^ n, 16777619) : h), 2166136261) >>> 0;
+    StrataGame.step({ BattleAction: { Act: 'Inspect' } });
+    const afterInspectSave = StrataGame.save();
+    const inspectFrames = new Set();
+    for (const from = performance.now(); performance.now() - from < 260;) {
+      await new Promise(requestAnimationFrame);
+      inspectFrames.add(hash());
+    }
+    const inspectSaveUnchanged = StrataGame.save() === afterInspectSave;
+    const beforeSwap = StrataGame.view().party[0].slug;
+    StrataGame.step({ BattleAction: { SwapCompanion: 1 } });
+    const afterSwap = StrataGame.view().party[0].slug;
+    return { inspectFrames: inspectFrames.size, inspectSaveUnchanged, swapped: beforeSwap !== afterSwap };
+  });
+  assert.ok(react.inspectFrames >= 2, `inspect should animate stage reaction, got ${react.inspectFrames}`);
+  assert.ok(react.inspectSaveUnchanged, 'battle reactions must not alter save state');
+  assert.ok(react.swapped, 'swap companion succeeds normally');
+  assert.deepEqual(page.errors, []);
+});
