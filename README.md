@@ -117,7 +117,6 @@ A project without a URL is a placeholder:
 ```html
 <div class="row is-soon">
   <span class="name">Jpad</span>
-  <span class="desc">Will link here when it exists</span>
   <span class="soon">Coming later</span>
 </div>
 ```

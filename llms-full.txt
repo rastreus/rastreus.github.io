@@ -26,14 +26,14 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 ### Profiles
 
-- X — @rastreus — formerly Twitter — https://x.com/rastreus
-- GitHub — @rastreus — code & repositories — https://github.com/rastreus
+- X — @rastreus — https://x.com/rastreus
+- GitHub — @rastreus — https://github.com/rastreus
 
 ### Projects
 
-- Moosewear — Moose, on the web — https://rastreus.github.io/moosewear/
+- Moosewear — https://rastreus.github.io/moosewear/
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
-- Jpad — Will link here when it exists — Coming later
+- Jpad — Coming later
 
 ## Gallery (`https://rastreus.com/gallery.html`)
 

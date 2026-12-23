@@ -36,7 +36,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 - [Moosewear](https://rastreus.github.io/moosewear/): Moose, on the web — live
 - [Norman World](https://77smith-norm.github.io/norman-world/index.html): Norman World — live
-- Jpad: Will link here when it exists — coming later
+- Jpad: Coming later
 
 ## Gallery
 
