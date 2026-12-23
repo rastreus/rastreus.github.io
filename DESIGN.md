@@ -361,6 +361,29 @@ turn a building because a creature can, and spend no more strips at the title.
   numbers and log settle in after the creature stands clear. Reduced motion
   skips straight to the settled spatial frame.
 
+### Routes, reading surfaces, and crossings
+
+- **Routes on piers.** The Journal's ten-node world graph projects each place on
+  a Bayer-woven pier through the country's lens, joined by bridged spans. The
+  Quiet Rim stands higher behind a dashed span until Excubitor opens the way,
+  lowering onto a continuous span, and waking Mola opens the separate return
+  span.
+- **Seated reading surfaces, legibility first.** Opaque reading surfaces — the
+  overworld top bar (with a slightly deeper, gently breathing seat beneath the
+  lead sigil), toasts, dialogue boxes, the battle log, and the menu panel and
+  party cards (with a deeper Bayer-woven lower edge on the lead companion) —
+  rest on a cut lower edge while their text remains flat and still. Where depth
+  and legibility compete on HUD elements, legibility wins.
+- **Layered crossings.** Moving across houses, regions, and shrines dissolves
+  the outgoing frame from the far wall toward the near edge while the incoming
+  ground arrives ahead of standing rows, never delaying a step or entering the
+  save. Encounters part the field from the centre around the arriving creature
+  behind a lowering stratum of the country just left.
+- **Title to ending.** Every ending stands Mola Strata (turning on the strip
+  already fetched at the title) and the Strata Roundel clear of card boxes on a
+  projected sanctuary plinth above a calm Bayer tide, holding one curated still
+  frame under reduced motion.
+
 ## Shapes
 
 - Corners are nearly square: 1–3px radii on plates and controls. Circles
