@@ -194,6 +194,33 @@ with beings from a slightly adjacent dimension.
 - Plates (the dither frame, the artwork in dark mode) read as objects because
   of their hairline frame and ground contrast, not elevation.
 
+## Faux depth
+
+- The game turns a creature by choosing among drawings. Its SVG remains the
+  authority for the resting pose. Keep the cuts side by side at native size
+  in a one-bit PNG under `game/web/views/`. Draw what comes round the edge.
+  Let a fin hide, a second eye appear, a horn cross the sail. A squeeze of
+  the whole plate cannot do that.
+- Five stops make a short arc. Mola goes from profile through three-quarter
+  to face-on, then takes the first two drawings in reflection. The other
+  strips put the familiar drawing in the middle. Turn back at the last
+  drawing. Never imply a back view that nobody drew.
+- Give a cut time to read. In the crossing, take each pixel from one neighbour
+  or the other in the game's 4×4 Bayer order (`StrataViews.bayer`). Keep the
+  screen visible in the seam. No alpha blend, smoothing or invented frames.
+  A deliberate step lands on a drawing. Reduced motion leaves only steps.
+- One screen shades the turned edge, the far bank and the tree crown. Count
+  from zero to sixteen ink marks in a four-square cell. Change that count
+  across a surface to turn it into the light. Use whole pixels and the
+  existing ink and paper, with the artwork plate inverted as usual.
+- Keep the walked grid authoritative. Distant courses move less than a tile
+  per step. Near growth can reach across a boot. Leave the face, route marks
+  and HUD legible. Change sprite size in steps with the feet planted.
+  A view or camera change must never send a command or enter the save.
+- Spend at most 8 KiB per strip. Fetch on first sight, keep the ordinary
+  plate as fallback and release a card's samples when it closes. The title
+  pays for Mola alone. No atlas of all eighty on the opening request.
+
 ## Shapes
 
 - Corners are nearly square: 1–3px radii on plates and controls. Circles
