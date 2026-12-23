@@ -37,7 +37,7 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 ## Gallery (`https://rastreus.com/gallery.html`)
 
-Seventy-two pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 72”), or says “No piece by that name or number.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Skill, and Base. Pressing the picture opens it at full size, to zoom. Strata’s creatures are 001 to 064; the last eight, on the Back Step, are only in the gallery.
+Seventy-two pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 72”), or says “Nothing found.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Skill, and Base. Pressing the picture opens it at full size, to zoom. Strata’s creatures are 001 to 064; the last eight, on the Back Step, are only in the gallery.
 
 <!-- pieces: written by pieces.mjs -->
 - 001 Mola Strata — https://rastreus.com/avatar.svg — a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel. Layer: Shallows. Temperament: Ancient. Skill: Tide Breath, heals you and lifts Trust. Base: HP 96, attack 13, defence 7.
@@ -128,7 +128,7 @@ Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, So
 
 #### Bestiary
 
-The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “No piece by that name or number.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 072, which the game does not have), and “All 72” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
+The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 072, which the game does not have), and “All 72” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
 
 #### Controller
 

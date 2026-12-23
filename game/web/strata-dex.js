@@ -37,7 +37,7 @@
   find.append(filter, count);
   var grid = Dex.make('ul', 'dex-index');
   grid.setAttribute('role', 'list');
-  var none = Dex.make('p', 'dex-none', 'No piece by that name or number.');
+  var none = Dex.make('p', 'dex-none', 'Nothing found.');
   var list = Dex.make('div', 'dex-list');
   list.append(tally, find, grid, none);
 
