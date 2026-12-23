@@ -322,6 +322,86 @@ test('creatures rest as they were drawn, and turn by hand', { skip: missing }, a
   assert.deepEqual(page.errors, []);
 });
 
+// The cast as one work: whoever it is, it is the same turn. The viewer's timers are worked by
+// hand here, so a whole revolution of all eighty takes no longer than painting them
+test('all eighty leave their drawing, go once round in forty-eight cuts, and come home alike', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html');
+  await page.until('window.StrataGame');
+  const turns = await page.run(async ids => {
+    const { setTimeout, clearTimeout } = window;
+    const turns = {};
+    for (const id of ids) for (const arriving of [false, true]) {
+      const v = await new Promise(resolve => { const made = StrataViews.viewer(id, () => resolve(made), arriving); });
+      const due = [], beats = [], pictures = [], began = v.resting();
+      window.setTimeout = (then, ms) => due.push([then, ms]);
+      window.clearTimeout = () => {};
+      v.run(true);
+      while (due.length && beats.length < 200) {
+        const [then, ms] = due.shift();
+        beats.push(ms);
+        then();
+        pictures.push(v.paint().toDataURL());
+        if (!arriving && v.resting()) break;
+      }
+      const home = v.resting();
+      v.run(false);
+      Object.assign(window, { setTimeout, clearTimeout });
+      turns[id + (arriving ? ' met' : '')] = { began, home, beats, cuts: new Set(pictures.slice(8, 56)).size };
+    }
+    return turns;
+  }, ids);
+  assert.equal(Object.keys(turns).length, 160);
+  const { 'corvus-flint': round, 'corvus-flint met': met, 'mola-strata': mola } = turns;
+  for (const id of ids) {
+    // Eight steps of the dissolve, forty-eight cuts, and eight steps back
+    const turn = turns[id], arrival = turns[id + ' met'];
+    assert.ok(turn.began && turn.home, id);
+    assert.equal(turn.beats.length, 64, id);
+    assert.equal(turn.cuts, 48, id + ' repeats a cut');
+    if (id !== 'mola-strata') assert.deepEqual(turn.beats, round.beats, id + ' keeps its own time');
+    assert.ok(!arrival.began && arrival.home, id + ' does not turn to face you');
+    assert.equal(arrival.beats.length, 32, id);
+    assert.deepEqual(arrival.beats, met.beats, id);
+  }
+  // Mola alone looks out of the picture on her way
+  assert.equal(mola.beats.filter(ms => ms === 1200).length, 1);
+  assert.deepEqual(page.errors, []);
+});
+
+// The measure of the gallery, taken of the solids: two may pass through a like pose, but not
+// keep it up. The pair accepted as drawings part as soon as they turn
+test('no two of the eighty stay alike as they turn', () => {
+  const poses = [0, 6, 12, 18, 24, 30, 36, 42];
+  const cast = ids.map(id => {
+    const strip = views(id), n = Math.sqrt(strip[0].length);
+    return poses.map(v => {
+      let ink = 0, left = n, right = 0, top = n, foot = 0, both = 0, either = 0;
+      strip[v].forEach((on, i) => {
+        if (!on) return;
+        const x = i % n, y = Math.floor(i / n);
+        ink++;
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); foot = Math.max(foot, y);
+      });
+      for (let y = top; y <= foot; y++) for (let x = left; x <= right; x++) {
+        const a = strip[v][y * n + x], b = strip[v][y * n + left + right - x];
+        both += a & b;
+        either += a | b;
+      }
+      return [100 * ink / n / n, (right - left + 1) / (foot - top + 1), both / either];
+    });
+  });
+  const alike = (a, b) => poses.filter((_, i) =>
+    Math.abs(a[i][0] - b[i][0]) < 2 && Math.abs(a[i][1] - b[i][1]) < 0.1 && Math.abs(a[i][2] - b[i][2]) < 0.1).length;
+  ids.forEach((a, i) => ids.slice(i + 1).forEach((b, j) => {
+    const poses = alike(cast[i], cast[i + 1 + j]);
+    assert.ok(poses < 6, `${a} and ${b} are alike in ${poses} poses of 8`);
+  }));
+  assert.ok(alike(cast[ids.indexOf('nautilus-cairn')], cast[ids.indexOf('corvus-flint')]) < 4);
+});
+
 // Into the grass of Stone Country until one of its turning creatures comes
 function meet() {
   StrataGame.begin(42);
