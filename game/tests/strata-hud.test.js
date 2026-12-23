@@ -1,0 +1,253 @@
+// Visual cohesion, breathing motion gating, distinctive sigils, world graph,
+// and shortened choice labels mapping to canonical IDs.
+// Run: node --test game/tests/strata-hud.test.js
+const { describe, test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { launch, missing } = require('./chrome.js');
+
+let chrome;
+before(async () => { if (!missing) chrome = await launch(); });
+after(async () => { if (chrome) await chrome.close(); });
+
+async function openGame(opts = {}, seed = 42) {
+  const page = await chrome.open('game.html', opts);
+  await page.until('window.StrataGame');
+  if (seed) await page.run(s => { StrataGame.begin(s); }, seed);
+  return page;
+}
+
+describe('Strata HUD & breath', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
+
+test('reduced motion holds still on title, overworld, and battle', async () => {
+  const page = await openGame({ still: true }, 0);
+  const hashCanvas = () => page.run(() => {
+    const c = document.querySelector('#strata-canvas');
+    const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i += 16) {
+      h ^= data[i] | (data[i + 1] << 8) | (data[i + 2] << 16);
+      h = Math.imul(h, 16777619);
+    }
+    return { hash: h >>> 0, anims: document.getAnimations().length };
+  });
+
+  // Title
+  const t1 = await hashCanvas();
+  await page.pause(850);
+  const t2 = await hashCanvas();
+  assert.deepEqual(t2, t1, 'title must stay still under reduced motion');
+  assert.equal(t1.anims, 0);
+
+  // Overworld
+  await page.run(() => StrataGame.begin(42));
+  await page.pause(150);
+  const o1 = await hashCanvas();
+  await page.pause(850);
+  const o2 = await hashCanvas();
+  assert.deepEqual(o2, o1, 'overworld must stay still under reduced motion');
+  assert.equal(o1.anims, 0);
+
+  // Battle
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    const foe = RastreusPieces[17]; // Cetus Marl (Somnus)
+    save.mode = 'Battle';
+    save.battle = {
+      enemy_id: 17, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
+      enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 1,
+      trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+      is_boss: false, boss_tag: null, can_flee: true, region_name: 'The Deep',
+      log: ['Cetus Marl.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+    };
+    StrataGame.load(JSON.stringify(save));
+  });
+  await page.pause(150);
+  const b1 = await hashCanvas();
+  await page.pause(850);
+  const b2 = await hashCanvas();
+  assert.deepEqual(b2, b1, 'battle must stay still under reduced motion');
+  assert.equal(b1.anims, 0);
+  assert.deepEqual(page.errors, []);
+});
+
+test('normal motion breathes while idle on title and battle', async () => {
+  const page = await openGame({ still: false }, 0);
+  const hashCanvas = () => page.run(() => {
+    const c = document.querySelector('#strata-canvas');
+    const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i += 16) {
+      h ^= data[i] | (data[i + 1] << 8) | (data[i + 2] << 16);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  });
+
+  const t1 = await hashCanvas();
+  await page.pause(950);
+  const t2 = await hashCanvas();
+  assert.notEqual(t2, t1, 'title canvas should breathe while idle');
+
+  await page.run(() => {
+    StrataGame.begin(42);
+    const save = JSON.parse(StrataGame.save());
+    const foe = RastreusPieces[17]; // Cetus Marl (Somnus)
+    save.mode = 'Battle';
+    save.battle = {
+      enemy_id: 17, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
+      enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 1,
+      trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+      is_boss: false, boss_tag: null, can_flee: true, region_name: 'The Deep',
+      log: ['Cetus Marl.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+    };
+    StrataGame.load(JSON.stringify(save));
+  });
+  await page.pause(150);
+  const b1 = await hashCanvas();
+  await page.pause(950);
+  const b2 = await hashCanvas();
+  assert.notEqual(b2, b1, 'battle canvas should breathe while idle');
+  assert.deepEqual(page.errors, []);
+});
+
+test('HUD reflects active distinctive, chime stones, and world graph', async () => {
+  const page = await openGame({ still: true });
+  const initial = await page.run(() => {
+    const cab = document.querySelector('.game-cabinet');
+    return {
+      mode: cab.dataset.mode,
+      region: cab.dataset.region,
+      place: document.querySelector('.meta-place')?.textContent,
+      chimes: document.querySelectorAll('.hud-chime').length,
+      lit: document.querySelectorAll('.hud-chime.is-lit').length
+    };
+  });
+  assert.deepEqual(initial, { mode: 'overworld', region: 'shallows', place: 'Tide Village', chimes: 4, lit: 0 });
+
+  // Load save with two chimes and a Silentium companion
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    save.player.chimes = ['Growth', 'Deep'];
+    save.player.map_id = 'deep';
+    const fern = RastreusPieces.findIndex(p => p.id === 'hippocampus-fern');
+    save.party = [{
+      species_id: fern, level: 2, bond_xp: 5, hp: 30, max_hp: 30,
+      mood: 'Calm', met_in: 'Cairn Study', lessons: [1, 0, 0]
+    }];
+    StrataGame.load(JSON.stringify(save));
+  });
+  const hud = await page.run(() => {
+    const cab = document.querySelector('.game-cabinet');
+    return {
+      region: cab.dataset.region,
+      distinctive: cab.dataset.distinctive,
+      place: document.querySelector('.meta-place')?.textContent,
+      lit: document.querySelectorAll('.hud-chime.is-lit').length,
+      sigil: Boolean(document.querySelector('#strata-meta .kind-sigil'))
+    };
+  });
+  assert.deepEqual(hud, { region: 'the-deep', distinctive: 'silentium', place: 'The Deep', lit: 2, sigil: true });
+
+  // Journal world graph shows 10 nodes with current map marked
+  await page.run(() => StrataGame.choose('journal'));
+  const graph = await page.run(() => ({
+    nodes: document.querySelectorAll('.strata-graph .strata-node').length,
+    here: [...document.querySelectorAll('.strata-graph .strata-node.is-here')].map(el => el.dataset.node),
+    lit: [...document.querySelectorAll('.strata-graph .strata-node.is-lit')].map(el => el.dataset.node).sort()
+  }));
+  assert.deepEqual(graph, { nodes: 10, here: ['deep'], lit: ['deep', 'grown'] });
+
+  // Party card shows distinctive sigil, HP/Bond meters, and 5 lesson pips
+  await page.run(() => StrataGame.choose('party'));
+  const card = await page.run(() => ({
+    kind: document.querySelector('.game-card')?.dataset.distinctive,
+    sigil: Boolean(document.querySelector('.game-card .kind-sigil')),
+    meters: document.querySelectorAll('.game-card .game-meter').length,
+    pips: document.querySelectorAll('.game-card .lesson-pip').length,
+    done: document.querySelectorAll('.game-card .lesson-pip.is-done').length
+  }));
+  assert.deepEqual(card, { kind: 'silentium', sigil: true, meters: 2, pips: 5, done: 1 });
+  assert.deepEqual(page.errors, []);
+});
+
+test('gallery and Bestiary render sigils for all five distinctives', async () => {
+  const page = await chrome.open('gallery.html', { still: true });
+  await page.until('window.RastreusDex');
+  const gal = await page.run(() => {
+    const kinds = new Set();
+    RastreusPieces.forEach((p, i) => {
+      document.querySelectorAll('.dex-entry')[i].click();
+      if (document.querySelector('.dex-card .kind-sigil')) {
+        kinds.add(document.querySelector('.dex-card').dataset.distinctive);
+      }
+    });
+    return [...kinds].sort();
+  });
+  assert.deepEqual(gal, ['gravitas', 'silentium', 'somnus', 'sonus', 'vigilia']);
+
+  const game = await openGame({ still: true });
+  await game.press('b');
+  await game.run(() => [...document.querySelectorAll('.dex-bar button')].find(b => b.textContent === 'Distinctives').click());
+  assert.equal(await game.run('document.querySelectorAll(".dex-words .kind-sigil").length'), 5);
+  assert.deepEqual(page.errors, []);
+  assert.deepEqual(game.errors, []);
+});
+
+test('shortened labels still map cleanly to canonical choice IDs', async () => {
+  const page = await openGame({ still: true });
+  const checkMatches = () => page.run(() => {
+    const offered = StrataGame.choices();
+    const ids = offered.map(c => c.id);
+    const labels = offered.map(c => c.label);
+    const buttons = [...document.querySelectorAll('#strata-actions .game-btn:enabled')].map(b => b.textContent);
+    return { ids, buttons, allTold: buttons.every(lbl => labels.includes(lbl)) };
+  });
+
+  const ow = await checkMatches();
+  assert.ok(ow.allTold);
+  assert.deepEqual(ow.buttons, ['Interact', 'Party', 'Bag', 'Journal']);
+  for (const id of ['interact', 'party', 'bag', 'bestiary', 'journal', 'move-up', 'move-down', 'move-left', 'move-right']) {
+    assert.ok(ow.ids.includes(id), `missing overworld id ${id}`);
+  }
+
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    const foe = RastreusPieces[4];
+    save.mode = 'Battle';
+    save.battle = {
+      enemy_id: 4, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
+      enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 1,
+      trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+      is_boss: false, boss_tag: null, can_flee: true, region_name: 'Shallows',
+      log: ['Hippocampus Fern.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+    };
+    StrataGame.load(JSON.stringify(save));
+  });
+  const bt = await checkMatches();
+  assert.ok(bt.allTold);
+  assert.deepEqual(bt.buttons, ['Speak', 'Fight', 'Act', 'Befriend', 'Skill', 'Item', 'Flee']);
+  for (const id of ['speak', 'fight', 'act', 'befriend', 'skill', 'item', 'flee']) {
+    assert.ok(bt.ids.includes(id), `missing battle id ${id}`);
+  }
+  assert.deepEqual(page.errors, []);
+});
+
+test('game page fits without overflow and persists theme across navigation', async () => {
+  for (const [width, height, dark] of [[1440, 900, false], [1440, 900, true], [390, 844, false], [390, 844, true]]) {
+    const page = await openGame({ width, height, dark, scale: 2, touch: width < 600, still: true });
+    const over = await page.run('document.documentElement.scrollWidth - innerWidth');
+    assert.ok(over <= 0, `${width}x${height} dark=${dark}: overflow ${over}px`);
+    assert.deepEqual(page.errors, []);
+  }
+
+  // Theme toggle persists from game.html to gallery.html
+  const page = await openGame({ width: 1440, height: 900, dark: false, still: true });
+  await page.click('.theme-option[data-theme-value="dark"]');
+  assert.equal(await page.run('localStorage.getItem("color-scheme")'), 'dark');
+  await page.click('.site-nav a[href="gallery.html"]');
+  await page.until('document.querySelector("#dex-filter")');
+  assert.equal(await page.run('document.querySelector("meta[name=color-scheme]").content'), 'dark');
+  assert.deepEqual(page.errors, []);
+});
+
+});

@@ -1170,7 +1170,8 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
   font-size: 1.1875rem;
   line-height: 1.2;
 }
-.dex-kind {
+.dex-kind,
+.dex-facts dd:has(> .kind-sigil) {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;

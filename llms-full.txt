@@ -128,11 +128,13 @@ Eighty pieces, numbered, each with its picture and name. A filter, “Name or nu
 
 Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 80 creatures. It has 12 Hero’s Journey beats and 5 endings.
 
-Arrow keys or WASD to move, Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world.
+Arrow keys or WASD to move, Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world. (On the game page, this key legend sits quietly as “WASD · Enter · Esc · M · B”.)
 
 In full, beyond what the page says: Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M, and the Bestiary with B. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
 
-Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Bestiary, Controller, Full Screen (Exit, once there), Interact, Party, Bag, Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and on-screen buttons: a D-pad, A, B, Select, and Start.
+Controls: Begin, Seed (a number to type), Roll, Continue, Save, Sound/Muted, Bestiary, Controller, Full Screen (Exit, once there), Interact, Party, Bag, Journal (10-node world route graph, 12 Hero’s Journey beat rail, The Roundel, Paths), Speak in battle, Wander after victory, Reset in Controller settings, and on-screen buttons: a D-pad, A, B, Select, and Start.
+
+The toolbar and canvas share one 1-bit HUD language: place name, quiet region, four chime stones (hollow when silent, solid terracotta when awakened), and 7×7 pixel sigils for the five distinctives across the map, battle, dialogue, party cards, Bestiary, and Gallery. Party cards include hairline HP and Bond bars and five lesson pips.
 
 #### Bestiary
 
@@ -185,7 +187,7 @@ Choose an action, then press a button. (The left stick always moves.)
 | 15 | Sound | R3 | Right stick press | Right stick press |
 | 16 | Controller | Create | View | − |
 
-A chosen action reads “Press a button…”, with “Press a button for Confirm. Esc cancels.” A button already in use trades places: “Confirm is now Square. Bag is now Cross.” Reset to Defaults answers “Defaults restored.” Close returns to the game. If the browser refuses to store a choice, it says “This browser cannot save it.” or “This browser cannot save the layout.”
+A chosen action reads “Press a button…”, with “Press a button for Confirm. Esc cancels.” A button already in use trades places: “Confirm is now Square. Bag is now Cross.” Reset answers “Defaults restored.” Close returns to the game. If the browser refuses to store a choice, it says “This browser cannot save it.” or “This browser cannot save the layout.”
 
 The victory screen names the ending reached, its closing lines, the seed, the turns taken, and how many of the five endings this browser has found. The endings are The Chord Held, The Struck Bell, The Open Quiet, The Tide on Loan, and The Traded Quilt. What decides between them is left for the player to find.
 

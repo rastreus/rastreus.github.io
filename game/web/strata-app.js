@@ -1574,7 +1574,7 @@
         '<text x="' + tx + '" y="' + ty + '" text-anchor="' + n.anchor + '">' + n.label + '</text>' +
         '</g>';
     }).join('');
-    return '<svg class="strata-graph" viewBox="0 0 470 206" role="img" aria-label="World routes — currently at ' + v.map.name + '">' +
+    return '<svg class="strata-graph" viewBox="0 -4 470 212" role="img" aria-label="World routes — currently at ' + v.map.name + '">' +
       edges + nodes + '</svg>';
   }
 
