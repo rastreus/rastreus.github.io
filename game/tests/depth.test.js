@@ -599,3 +599,56 @@ test('Umbra and Arum keep their ink when seen from behind', () => {
     assert.ok(ink(24) > ink(0) * .8, id);
   }
 });
+
+test('each country lifts stone and growth, with still foreground cover for both walkers and creatures', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html', { width: 390, touch: true, still: true });
+  await page.until('window.StrataGame');
+  await page.run(() => StrataGame.begin(42));
+  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('creature-corvus-flint.svg'))");
+  // Arrange a small clearing in the presentation copy only. Repaint through the
+  // theme listener so no step, random encounter or save can replace the fixture.
+  const results = await page.run(async () => {
+    const v = StrataGame.view(), map = v.map, c = document.querySelector('#strata-canvas');
+    const s = c.width / 480, ctx = c.getContext('2d');
+    const crow = map.entities.find(e => e.svg_file?.includes('corvus'));
+    Object.assign(crow, { x: 10, y: 5, active: true });
+    Object.assign(v, { player_x: 7, player_y: 5 });
+    map.tiles = map.tiles.map(row => '.'.repeat(row.length));
+    function paint(region, cover, actors = true) {
+      map.region = region;
+      map.tiles[6] = '.......' + cover + '..' + cover + '.'.repeat(map.width - 11);
+      map.tiles[5] = '....' + cover + '..' + (cover === '"' ? '".."' : '....') + '.'.repeat(map.width - 11);
+      map.entities = actors ? [crow] : [];
+      v.player_x = actors ? 7 : 2;
+      document.dispatchEvent(new Event('rastreus:themechange'));
+      const patch = (x, y, h) => {
+        const data = ctx.getImageData(x * 32 * s, y * s, 32 * s, h * s).data;
+        return Array.from(new Uint32Array(data.buffer));
+      };
+      return [patch(4, 144, 32), patch(7, 160, 16), patch(7, 176, 16), patch(10, 149, 27), patch(10, 176, 16)];
+    }
+    const changes = (a, b) => a.some((p, i) => p !== b[i]);
+    const results = [];
+    for (const region of ['Shallows', 'Grown Country', 'Stone Country', 'The Deep', 'The Sky', 'Quiet Rim']) {
+      const bare = paint(region, '.'), wall = paint(region, '#'), empty = paint(region, '#', false);
+      const grass = paint(region, '"');
+      const heads = [1, 3].every(i => changes(bare[i], empty[i]) &&
+        bare[i].every((p, j) => p === empty[i][j] || p === grass[i][j]));
+      const stems = [2, 4].every(i => changes(bare[i], grass[i]));
+      const covered = i => wall[i].some((p, j) => p === empty[i][j] && p !== bare[i][j]);
+      results.push([region, changes(bare[0], wall[0]), changes(bare[0], grass[0]),
+        !changes(bare[1], wall[1]), covered(2), !changes(bare[3], wall[3]), covered(4), heads, stems]);
+    }
+    const before = c.toDataURL();
+    await new Promise(resolve => setTimeout(resolve, 700));
+    paint('Quiet Rim', '"');
+    return { results, still: before === c.toDataURL() };
+  });
+  for (const [region, ...checks] of results.results) {
+    assert.deepEqual(checks, Array(8).fill(true), region + ' wall, growth, walker head/feet, creature head/feet, grass heads/feet');
+  }
+  assert.ok(results.still);
+  assert.deepEqual(page.errors, []);
+});
