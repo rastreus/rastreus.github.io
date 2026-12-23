@@ -322,6 +322,11 @@ a startup landing page, it does not belong here.
   elsewhere only when turned on under Controller. Upright they hold to the foot of the
   screen; sideways the D-pad docks left, the buttons right, and the game sits centred
   between them. They never lie over the picture.
+- **Full screen** — the sideways layout with the whole screen to itself: the picture as
+  large as it fits, letterboxed in `--bg`, its tools in the right margin. Where a whole
+  number of screen pixels per game pixel comes close to filling the space, as on a TV, it
+  takes that size. An iPhone cannot give a page the screen, so the game takes the viewport
+  instead (theatre mode), upright or sideways.
 - **Lists** — hairline-divided rows; the name in serif, external links closed
   by a text ⇗ (U+21D7). No bullets, no cards, no stock thumbnails — only the
   site's own framed link marks on `links.html`.

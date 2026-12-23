@@ -16,6 +16,7 @@
   var menuPanelEl = document.getElementById('strata-menu-panel');
   var saveBtn = document.getElementById('strata-save');
   var muteBtn = document.getElementById('strata-mute');
+  var fullBtn = document.getElementById('strata-full');
   var liveEl = document.getElementById('strata-live');
   var deckEl = document.getElementById('strata-deck');
   var dpadEl = document.getElementById('strata-dpad');
@@ -1247,6 +1248,10 @@
     return scope.indexOf((at && at.closest('.pad-family')) || at);
   }
 
+  function pagePane() {
+    return isTheatre ? cabinetEl : window;
+  }
+
   // Upright, the buttons lie over the foot of the page. The browser does not know
   // that, so bring a control out from under them, and move no further than that.
   function focusControl(el) {
@@ -1255,8 +1260,8 @@
     (el.querySelector('input') || el).focus({ preventScroll: foot.height > 0 });
     if (!foot.height || deckEl.contains(el)) return;
     var box = el.getBoundingClientRect();
-    if (box.bottom + 8 > foot.top) window.scrollBy({ top: box.bottom + 8 - foot.top, behavior: 'instant' });
-    else if (box.top < 8) window.scrollBy({ top: box.top - 8, behavior: 'instant' });
+    if (box.bottom + 8 > foot.top) pagePane().scrollBy({ top: box.bottom + 8 - foot.top, behavior: 'instant' });
+    else if (box.top < 8) pagePane().scrollBy({ top: box.top - 8, behavior: 'instant' });
   }
 
   // Where the screen puts a controller's focus: on the choice it already favours.
@@ -1273,7 +1278,7 @@
     if (next >= 0) focusControl(scope[next]);
     else if (dir === 'Up' || dir === 'Down') {
       // Whichever of these is scrolling: an open menu, or the page.
-      var pane = getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : window;
+      var pane = getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : pagePane();
       pane.scrollBy(0, dir === 'Up' ? -120 : 120);
     }
   }
@@ -1393,7 +1398,7 @@
 
   // Once for each way the phone is held, the first press brings all of it on screen.
   function bringIntoView() {
-    if (isPlaced || deckEl.hidden) return;
+    if (isPlaced || isTheatre || deckEl.hidden) return;
     isPlaced = true;
     cabinetEl.scrollIntoView({ behavior: 'instant' });
   }
@@ -1491,6 +1496,63 @@
     window.matchMedia('(orientation: landscape)').addEventListener('change', function () { isPlaced = false; });
     syncDeck();
   }
+
+  // Full screen. The game takes the whole viewport first (theatre mode), then asks
+  // for the screen itself. An iPhone's Safari has no way to ask, and any browser may
+  // refuse; the game then stays in theatre mode, which looks the same inside the page.
+  var isTheatre = false;
+
+  function fullElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function setTheatre(on) {
+    isTheatre = on;
+    cabinetEl.classList.toggle('is-theatre', on);
+    fullBtn.textContent = on ? 'Exit' : 'Full Screen';
+    // Nothing behind the game can be reached while it is covered.
+    for (var el = cabinetEl; el !== document.body; el = el.parentNode) {
+      Array.prototype.forEach.call(el.parentNode.children, function (other) {
+        if (other !== el) other.inert = on;
+      });
+    }
+    fitStage();
+    if (!on) cabinetEl.scrollIntoView({ behavior: 'instant' });
+  }
+
+  function enterFull() {
+    setTheatre(true);
+    var ask = cabinetEl.requestFullscreen || cabinetEl.webkitRequestFullscreen;
+    if (!ask) return;
+    try {
+      Promise.resolve(ask.call(cabinetEl, { navigationUI: 'hide' })).catch(function () {});
+    } catch (e) {}
+  }
+
+  function leaveFull() {
+    if (fullElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else setTheatre(false);
+  }
+
+  // Only Android's browsers turn the phone; the rest say no, and the layout follows
+  // however it is held.
+  function lockLandscape() {
+    try {
+      screen.orientation.lock('landscape').catch(function () {});
+    } catch (e) {}
+  }
+
+  fullBtn.addEventListener('click', function () {
+    if (isTheatre) leaveFull();
+    else enterFull();
+  });
+  // Esc, a back gesture, and Exit all end here.
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (type) {
+    document.addEventListener(type, function () {
+      if (fullElement() === cabinetEl) lockLandscape();
+      else if (isTheatre) setTheatre(false);
+    });
+  });
 
   if (saveBtn) {
     saveBtn.addEventListener('click', function () {

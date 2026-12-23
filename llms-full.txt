@@ -112,7 +112,7 @@ Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola S
 
 Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world. Saves stay in this browser. Save is disabled on the title screen. Continue reports “Could not open this save.” if the journey cannot be loaded.
 
-Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Controller, Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and on-screen buttons: a D-pad, A, B, Select, and Start.
+Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, Sound On/Off, Controller, Full Screen (Exit, once there), Interact, Party, Bag, Bestiary (64 creatures), Journal (12 Hero’s Journey beats, The Roundel, What you decided), Speak in battle, and on-screen buttons: a D-pad, A, B, Select, and Start.
 
 #### Controller
 

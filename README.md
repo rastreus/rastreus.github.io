@@ -163,6 +163,12 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - They show where the main pointer is a finger. Touch controls, under Controller, turns them on or off anywhere, and is kept in `localStorage["strata-pad-v1"]`.
 - `styles.css` has two layouts: upright, with the buttons held to the foot of the screen, and sideways, with the game docked between them. Check both, on a real phone if you can.
 
+### Full screen
+
+- Full Screen in the game's toolbar puts `.is-theatre` on the cabinet, which fills the viewport, and then asks for the screen with the Fullscreen API. If that is missing (iPhone Safari) or refused, theatre mode simply stays.
+- Once full screen, it asks to lock the phone to landscape. Android's browsers allow it; the others refuse, silently.
+- To play on a TV, mirror the phone (AirPlay Screen Mirroring, or Cast on Android) and turn it sideways. With a controller connected, set Touch controls to Off and the picture has the room.
+
 ### Update shared design or chrome
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
