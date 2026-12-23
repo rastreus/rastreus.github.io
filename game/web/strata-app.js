@@ -37,6 +37,7 @@
   var prevFrame = null;
   var dissolveStart = 0;
   var DISSOLVE_MS = 280;
+  var ENCOUNTER_MS = 520;
 
   function breathTime() {
     return isReduced ? 0 : (Date.now() - bootTime) / 1000;
@@ -101,15 +102,58 @@
     dissolveRaf = window.requestAnimationFrame(tick);
   }
 
+  function startEncounter(snapshot) {
+    stopDissolve();
+    if (isReduced || !snapshot || document.hidden || !inViewport) return;
+    prevFrame = snapshot;
+    dissolveStart = performance.now();
+    function tick(now) {
+      dissolveRaf = 0;
+      if (isReduced || !prevFrame || !view || view.mode !== 'battle') {
+        stopDissolve();
+        render();
+        return;
+      }
+      var p = (now - dissolveStart) / ENCOUNTER_MS;
+      if (p >= 1) {
+        stopDissolve();
+        render();
+        return;
+      }
+      renderBattle(p);
+      // Part the overworld from the center aperture outward so the entity arrives through the layers
+      var blk = 8;
+      var cols = VIEW_W / blk;
+      var rows = VIEW_H / blk;
+      for (var gy = 0; gy < rows; gy++) {
+        for (var gx = 0; gx < cols; gx++) {
+          var dist = Math.hypot((gx * blk + 4) - 240, (gy * blk + 4) - 96) / 280;
+          var th = (bayer4[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
+          var localP = Math.max(0, Math.min(1, (p - dist * 0.42) / 0.58));
+          if (th > localP) {
+            ctx.drawImage(prevFrame, gx * blk, gy * blk, blk, blk, gx * blk, gy * blk, blk, blk);
+          }
+        }
+      }
+      dissolveRaf = window.requestAnimationFrame(tick);
+    }
+    dissolveRaf = window.requestAnimationFrame(tick);
+  }
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (entries) {
       inViewport = entries[0].isIntersecting;
-      if (!inViewport) stopDissolve();
+      if (!inViewport) {
+        stopDissolve();
+        stopBattleMotion();
+      }
       startLoop();
     }, { threshold: 0.01 }).observe(canvas);
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stopDissolve();
+    if (document.hidden) {
+      stopDissolve();
+      stopBattleMotion();
+    }
     startLoop();
   });
 
@@ -144,7 +188,10 @@
   if (reducedQuery && reducedQuery.addEventListener) {
     reducedQuery.addEventListener('change', function (e) {
       isReduced = e.matches;
-      if (isReduced) stopDissolve();
+      if (isReduced) {
+        stopDissolve();
+        stopBattleMotion();
+      }
       startLoop();
       render();
     });
@@ -154,15 +201,135 @@
   var titleTurn = StrataViews.viewer('mola-strata', render);
   var arrival = null; // the creature that is turning round to meet you
   var arrivedAt = 0;
+  var leadTurn = null; // the lead companion in battle
+  var leadSlug = '';
+  var leadArrivedAt = 0;
+  var battleMotion = {
+    camX: 0, camY: 0, foeX: 0, foeY: 0, leadX: 0, leadY: 0,
+    raf: 0, last: 0, counterTimer: 0
+  };
+
+  function stopBattleMotion() {
+    if (battleMotion.raf) {
+      window.cancelAnimationFrame(battleMotion.raf);
+      battleMotion.raf = 0;
+    }
+    if (battleMotion.counterTimer) {
+      window.clearTimeout(battleMotion.counterTimer);
+      battleMotion.counterTimer = 0;
+    }
+    battleMotion.camX = battleMotion.camY = 0;
+    battleMotion.foeX = battleMotion.foeY = 0;
+    battleMotion.leadX = battleMotion.leadY = 0;
+  }
+
+  function kickBattleMotion() {
+    if (isReduced || document.hidden || !inViewport || battleMotion.raf) return;
+    battleMotion.last = performance.now();
+    function tick(now) {
+      battleMotion.raf = 0;
+      if (isReduced || document.hidden || !inViewport || !view || !view.battle) {
+        stopBattleMotion();
+        render();
+        return;
+      }
+      var dt = Math.min(50, Math.max(1, now - battleMotion.last));
+      battleMotion.last = now;
+      var k = Math.exp(-dt / 120);
+      battleMotion.camX *= k; battleMotion.camY *= k;
+      battleMotion.foeX *= k; battleMotion.foeY *= k;
+      battleMotion.leadX *= k; battleMotion.leadY *= k;
+      var active =
+        Math.abs(battleMotion.camX) >= 0.25 || Math.abs(battleMotion.camY) >= 0.25 ||
+        Math.abs(battleMotion.foeX) >= 0.25 || Math.abs(battleMotion.foeY) >= 0.25 ||
+        Math.abs(battleMotion.leadX) >= 0.25 || Math.abs(battleMotion.leadY) >= 0.25;
+      if (!active) {
+        battleMotion.camX = battleMotion.camY = 0;
+        battleMotion.foeX = battleMotion.foeY = 0;
+        battleMotion.leadX = battleMotion.leadY = 0;
+      }
+      render();
+      if (active) battleMotion.raf = window.requestAnimationFrame(tick);
+    }
+    battleMotion.raf = window.requestAnimationFrame(tick);
+  }
+
+  function syncLeadTurn(arriving) {
+    var want = !isReduced && view && view.battle && view.party && view.party.length > 0 ? view.party[0].slug : '';
+    if (!arriving && want === leadSlug) return;
+    if (leadTurn) leadTurn.run(false);
+    leadSlug = want;
+    leadTurn = null;
+    if (!want || !StrataViews.has(want)) return;
+    leadArrivedAt = Date.now();
+    leadTurn = StrataViews.viewer(want, render, Boolean(arriving));
+    if (!isReduced && inViewport && !document.hidden) leadTurn.run(true);
+  }
 
   // One with views is met from behind, and turns to face you.
   function meet() {
     if (arrival) arrival.run(false);
     var id = !isReduced && view.battle && view.battle.enemy_svg.replace(/^creature-|\.svg$/g, '');
     arrival = id && StrataViews.has(id) ? StrataViews.viewer(id, render, true) : null;
-    if (!arrival) return;
-    arrivedAt = Date.now();
-    arrival.run(true);
+    if (arrival) {
+      arrivedAt = Date.now();
+      arrival.run(true);
+    }
+    syncLeadTurn(false);
+  }
+
+  function reactBattle(was, now, cmd) {
+    if (isReduced || !was || !was.battle || !now.battle) return;
+    if (now.battle.outcome !== 'ongoing') {
+      stopBattleMotion();
+      return;
+    }
+    if (now.mode === 'dialogue' && now.battle) {
+      if (arrival && arrival.glance) arrival.glance(3, 300);
+      return;
+    }
+    if (cmd && cmd.BattleAction && cmd.BattleAction.SwapCompanion !== undefined) {
+      if (now.party && was.party && now.party[0] && was.party[0] && now.party[0].slug !== was.party[0].slug) {
+        syncLeadTurn(true);
+        battleMotion.leadX = 12;
+        kickBattleMotion();
+      }
+    }
+    if (now.battle.enemy_hp < was.battle.enemy_hp) {
+      var hard = was.battle.strikes === 'hard';
+      battleMotion.leadX = -8;
+      battleMotion.leadY = -4;
+      battleMotion.foeX = hard ? 10 : 6;
+      battleMotion.camX = hard ? 7 : 4;
+      if (leadTurn && leadTurn.glance) leadTurn.glance(-5, 180);
+      if (arrival && arrival.glance) arrival.glance(hard ? 5 : 3, 200);
+      kickBattleMotion();
+    } else if (now.battle.trust > was.battle.trust) {
+      var isInspect = (cmd && cmd.BattleAction && cmd.BattleAction.Act === 'Inspect') || (!was.battle.inspected && now.battle.inspected);
+      if (isInspect) {
+        if (arrival && arrival.glance) arrival.glance(7, 360);
+        battleMotion.camX = -4;
+      } else {
+        if (arrival && arrival.glance) arrival.glance(4, 240);
+        battleMotion.foeY = -2;
+      }
+      kickBattleMotion();
+    }
+    var logArr = now.battle.log || [];
+    var struckBack = logArr.some(function (line) { return /\(\d+(?: \/ \d+ to [^)]+)?\)/.test(line); });
+    if (struckBack) {
+      if (battleMotion.counterTimer) window.clearTimeout(battleMotion.counterTimer);
+      battleMotion.counterTimer = window.setTimeout(function () {
+        battleMotion.counterTimer = 0;
+        if (isReduced || !view || !view.battle || view.battle.outcome !== 'ongoing') return;
+        battleMotion.foeX = 7;
+        battleMotion.foeY = 4;
+        battleMotion.leadX = 5;
+        battleMotion.camX = -5;
+        if (arrival && arrival.glance) arrival.glance(-4, 180);
+        kickBattleMotion();
+      }, 180);
+    }
   }
 
   // Theme token sampling (matches dither.js)
@@ -186,12 +353,15 @@
     colors.accent = readToken('--accent');
     colors.accentSoft = readToken('--accent-soft');
     tintedCache = {};
+    cutoutCache = {};
   }
 
   // Lazy SVG sprite rasterizer & 1-bit token re-tint cache
   var rawImages = {};
   var rawLoading = {};
   var tintedCache = {};
+  var cutoutCache = {};
+  var cutoutCount = 0;
 
   function getSprite(svgFile, opaqueBg) {
     if (!svgFile) return null;
@@ -295,6 +465,109 @@
     octx.putImageData(out, 0, 0);
     tintedCache[key] = off;
     return off;
+  }
+
+  function clearExterior(data, size, bgR, bgG, bgB) {
+    var total = size * size;
+    var visited = new Uint8Array(total);
+    var queue = new Int32Array(total);
+    var head = 0, tail = 0;
+    function isPaper(idx) {
+      var o = idx * 4;
+      return data[o + 3] < 128 ||
+        (Math.abs(data[o] - bgR) <= 4 && Math.abs(data[o + 1] - bgG) <= 4 && Math.abs(data[o + 2] - bgB) <= 4);
+    }
+    function seed(idx) {
+      if (!visited[idx] && isPaper(idx)) {
+        visited[idx] = 1;
+        queue[tail++] = idx;
+      }
+    }
+    for (var i = 0; i < size; i++) {
+      seed(i);
+      seed((size - 1) * size + i);
+      seed(i * size);
+      seed(i * size + size - 1);
+    }
+    while (head < tail) {
+      var idx = queue[head++];
+      data[idx * 4 + 3] = 0;
+      var x = idx % size;
+      if (x > 0) seed(idx - 1);
+      if (x < size - 1) seed(idx + 1);
+      if (idx >= size) seed(idx - size);
+      if (idx < total - size) seed(idx + size);
+    }
+  }
+
+  function cacheCutout(key, canvasEl) {
+    if (cutoutCount > 96) {
+      cutoutCache = {};
+      cutoutCount = 0;
+    }
+    cutoutCache[key] = canvasEl;
+    cutoutCount++;
+    return canvasEl;
+  }
+
+  // Exterior-transparent, interior-opaque cutout for battle entities in space.
+  function cutoutSprite(src, key, size) {
+    if (!src) return null;
+    if (cutoutCache[key]) return cutoutCache[key];
+    var bgRgb = colors.bg.match(/\d+/g);
+    var off = document.createElement('canvas');
+    off.width = off.height = size;
+    var octx = off.getContext('2d', { willReadFrequently: true });
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(src, 0, 0, size, size);
+    var idata = octx.getImageData(0, 0, size, size);
+    clearExterior(idata.data, size, +bgRgb[0], +bgRgb[1], +bgRgb[2]);
+    octx.putImageData(idata, 0, 0);
+    return cacheCutout(key, off);
+  }
+
+  // Crisp 64x64 cutout for the lead companion via 2x2 ink-majority voting + exterior BFS.
+  function downsampledCutout(src, key) {
+    if (!src) return null;
+    if (cutoutCache[key]) return cutoutCache[key];
+    if (src.width <= 64) return cutoutSprite(src, key, 64);
+    var bgRgb = colors.bg.match(/\d+/g);
+    var inkRgb = colors.ink.match(/\d+/g);
+    var br = +bgRgb[0], bg = +bgRgb[1], bb = +bgRgb[2];
+    var ir = +inkRgb[0], ig = +inkRgb[1], ib = +inkRgb[2];
+    var tmp = document.createElement('canvas');
+    tmp.width = tmp.height = 128;
+    var tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.imageSmoothingEnabled = false;
+    tctx.drawImage(src, 0, 0, 128, 128);
+    var from = tctx.getImageData(0, 0, 128, 128).data;
+    var off = document.createElement('canvas');
+    off.width = off.height = 64;
+    var octx = off.getContext('2d');
+    var out = octx.createImageData(64, 64);
+    var d = out.data;
+    for (var y = 0; y < 64; y++) {
+      for (var x = 0; x < 64; x++) {
+        var ink = 0;
+        for (var dy = 0; dy < 2; dy++) {
+          for (var dx = 0; dx < 2; dx++) {
+            var o = ((y * 2 + dy) * 128 + x * 2 + dx) * 4;
+            var isPaper = from[o + 3] < 128 ||
+              (Math.abs(from[o] - br) <= 4 && Math.abs(from[o + 1] - bg) <= 4 && Math.abs(from[o + 2] - bb) <= 4);
+            if (!isPaper) ink++;
+          }
+        }
+        var p = (y * 64 + x) * 4;
+        if (ink >= 2) {
+          d[p] = ir; d[p + 1] = ig; d[p + 2] = ib; d[p + 3] = 255;
+        } else {
+          d[p] = br; d[p + 1] = bg; d[p + 2] = bb; d[p + 3] = 255;
+        }
+      }
+    }
+    clearExterior(d, 64, br, bg, bb);
+    octx.putImageData(out, 0, 0);
+    return cacheCutout(key, off);
   }
 
   function drawSigil(name, x, y, scale, color) {
@@ -537,8 +810,14 @@
     var loaded = raw && engine.load(raw);
     if (!loaded) return null;
     view = loaded;
+    stopDissolve();
+    stopBattleMotion();
     if (arrival) arrival.run(false);
     arrival = null;
+    if (leadTurn) leadTurn.run(false);
+    leadTurn = null;
+    leadSlug = '';
+    syncLeadTurn(false);
     startLoop();
     statusEl.textContent = '';
     battleSub = 'root';
@@ -568,11 +847,17 @@
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
     if ((beforeMode === 'title') !== (view.mode === 'title')) startLoop();
-    if (Boolean(was && was.battle) !== Boolean(view.battle)) meet();
+    if (Boolean(was && was.battle) !== Boolean(view.battle)) {
+      stopBattleMotion();
+      meet();
+    } else if (was && was.battle && view.battle) {
+      reactBattle(was, view, cmd);
+    }
     if (audio) audio.hear(was, view, res.events, cmd);
     if (view.mode !== 'battle') {
       battleSub = 'root';
     }
+    var enteringBattle = beforeMode !== 'battle' && view.mode === 'battle';
     var crossing =
       view.map.id !== beforeMap ||
       (beforeMode !== view.mode && (beforeMode === 'battle' || view.mode === 'battle' || beforeMode === 'title' || view.mode === 'victory'));
@@ -590,7 +875,8 @@
       persistSave(true);
     }
     announce();
-    if (crossing && snapshot) startDissolve(snapshot);
+    if (enteringBattle && snapshot) startEncounter(snapshot);
+    else if (crossing && snapshot) startDissolve(snapshot);
     else render();
     syncUI();
   }
@@ -1477,166 +1763,378 @@
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   }
 
-  function renderBattle() {
+  function renderBattle(encP) {
     var b = view.battle;
     if (!b) return;
+    var enc = typeof encP === 'number' ? Math.max(0, Math.min(1, encP)) : 1;
     var t = breathTime();
     var kind = b.distinctive;
+    var trustReady = b.trust >= b.trust_needed;
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Subtle ground line
+    // Stage lens shares the country's height projection: one lamp (high-left), five Bayer weaves.
+    var swayX = (!isReduced && b.outcome === 'ongoing') ? Math.sin(t * 0.7) * 3 : 0;
+    var swayY = (!isReduced && b.outcome === 'ongoing') ? Math.cos(t * 0.45) * 1.5 : 0;
+    var encCamY = enc < 1 ? -10 * (1 - enc) : 0;
+    var camX = isReduced ? 0 : (swayX + battleMotion.camX);
+    var camY = isReduced ? 0 : (swayY + battleMotion.camY + encCamY);
+    var stageMidX = 240 + camX;
+    var stageMidY = 116 + camY;
+    var STAGE_REACH = 260;
+    function sX(x, h) { return even(x + (x - stageMidX) * h / STAGE_REACH); }
+    function sY(y, h) { return even(y - h + (y - stageMidY) * h / STAGE_REACH); }
+
+    var savedGrain = grain;
+    grain = [even(camX), 0];
+
+    function stageSlab(x0, y0, w, d, h, roofTone, southTone) {
+      var x1 = x0 + w, y1 = y0 + d;
+      var X0 = sX(x0, h), X1 = sX(x1, h), Y0 = sY(y0, h), Y1 = sY(y1, h);
+      var i, x, y, l, r;
+      if (X1 < x1) {
+        ctx.fillStyle = colors.ink;
+        for (x = X1; x < x1; x += 2) {
+          i = (x - X1) / Math.max(1, x1 - X1);
+          y = even(Y0 + (y0 - Y0) * i);
+          ctx.fillRect(x, y, 2, Math.max(2, even(Y1 + (y1 - Y1) * i) - y));
+        }
+      }
+      if (x0 < X0) {
+        for (x = x0; x < X0; x += 2) {
+          i = (x - x0) / Math.max(1, X0 - x0);
+          y = even(y0 + (Y0 - y0) * i);
+          var foot = even(y1 + (Y1 - y1) * i);
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(x, y, 2, Math.max(2, foot - y));
+          ctx.fillStyle = colors.ink;
+          toned(x, y, 2, Math.max(2, foot - y), x === x0 ? 16 : 4);
+        }
+      }
+      // Solid architectural south face bounded cleanly between projected top and ground foot
+      if (Y1 < y1) {
+        for (y = Y1; y < y1; y += 2) {
+          i = (y - Y1) / Math.max(1, y1 - Y1);
+          l = even(X0 + (x0 - X0) * i);
+          r = even(X1 + (x1 - X1) * i);
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(l, y, Math.max(2, r - l), 2);
+          ctx.fillStyle = colors.ink;
+          if (southTone > 0) toned(l, y, Math.max(2, r - l), 2, southTone);
+          ctx.fillRect(l, y, 2, 2);
+          ctx.fillRect(Math.max(l, r - 2), y, 2, 2);
+        }
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(x0, y1 - 2, w, 2);
+      }
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0));
+      ctx.fillStyle = colors.ink;
+      if (roofTone > 0) toned(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0), roofTone);
+      ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), 2);
+      ctx.fillRect(X0, Y1 - 2, Math.max(2, X1 - X0), 2);
+      ctx.fillRect(X0, Y0, 2, Math.max(2, Y1 - Y0));
+      ctx.fillRect(X1 - 2, Y0, 2, Math.max(2, Y1 - Y0));
+    }
+
+    // Crisp upright column matching shrine() / piling(): solid ink shaft, high-left paper catch-light, flat cap.
+    function stagePillar(cx, footY, halfW, h, capH) {
+      var capY = sY(footY, h);
+      var tipX = sX(cx, h);
+      var w = halfW * 2;
+      var cH = capH || 4;
+      for (var v = capY; v <= footY; v += 2) {
+        var frac = (v - capY) / Math.max(1, footY - capY);
+        var u = even(tipX + (cx - tipX) * frac);
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(u - halfW, v, w, 2);
+        // High-left paper catch-light
+        ctx.fillStyle = colors.bg;
+        if (v < footY - 2 && w >= 6) ctx.fillRect(u - halfW + 2, v, 2, 2);
+      }
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(tipX - halfW - 2, capY - cH, w + 4, cH + 2);
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(tipX - halfW, capY - cH + 2, w, Math.max(2, cH - 2));
+      return { tipX: tipX, capY: capY - cH };
+    }
+
+    function drawDistinctiveBack(px, py, pw, ph) {
+      var bx = 176, by = 152;
+      if (kind === 'Sonus') {
+        // Stepped acoustic baffle columns flanking behind the entity + pulsing floor ripples
+        stagePillar(bx - 16, 150, 5, 28, 6);
+        stagePillar(bx + pw + 16, 150, 5, 28, 6);
+        var ring = isReduced ? 0 : Math.floor((t * 1.4) % 3) * 4;
+        ctx.fillStyle = colors.inkFaint;
+        ctx.fillRect(bx - 22 - ring, 152, 6, 2);
+        ctx.fillRect(bx + pw + 16 + ring, 152, 6, 2);
+        ctx.fillStyle = colors.line;
+        ctx.fillRect(bx - 32 - ring, 158, 12, 2);
+        ctx.fillRect(bx + pw + 20 + ring, 158, 12, 2);
+        ctx.fillRect(bx - 10, 146, pw + 20, 1);
+      } else if (kind === 'Somnus') {
+        // Calm stratified Bayer mist bank rising behind the entity
+        var sPhase = isReduced ? 0 : Math.floor(t * 1.3);
+        var mLeft = bx - 18, mRight = bx + pw + 18;
+        var mTop = sY(148, 22);
+        ctx.fillStyle = colors.ink;
+        for (var my = mTop; my < 170; my += 2) {
+          var frac = (my - mTop) / Math.max(1, 170 - mTop);
+          var shift = sX(mLeft, Math.round(20 * (1 - frac))) - mLeft;
+          for (var mx = mLeft; mx < mRight; mx += 2) {
+            var edgeFade = Math.min(1, Math.min(mx - mLeft, mRight - mx) / 22);
+            var dens = (frac * 9 + (mx > 240 ? 2 : 0)) * edgeFade;
+            var q = dens >= 10 ? 12 : dens >= 6 ? 8 : dens >= 2 ? 4 : 0;
+            if (q && bayer4[(((my + grain[1]) >> 1) & 3) * 4 + ((((mx + grain[0]) >> 1) + sPhase) & 3)] < q) {
+              ctx.fillRect(mx + shift, my, 2, 2);
+            }
+          }
+        }
+      } else if (kind === 'Gravitas') {
+        // Recessed monolith terrace and raised stone plinth (paper top keeps tentacles crisp)
+        stageSlab(bx - 20, 140, pw + 40, 16, 10, 0, 8);
+        stageSlab(bx - 8, by - 2, pw + 16, 14, 6, 0, 12);
+      } else if (kind === 'Silentium') {
+        // Slender sanctuary stelae framing a wide quiet paper margin
+        stagePillar(bx - 16, 148, 4, 30, 4);
+        var rStele = stagePillar(bx + pw + 16, 148, 4, 30, 4);
+        ctx.fillStyle = colors.line;
+        ctx.fillRect(bx - 12, 146, pw + 24, 1);
+        ctx.fillRect(bx - 16, 148, 1, 20);
+        ctx.fillRect(bx + pw + 16, 148, 1, 20);
+        var dotOn = isReduced || Math.sin(t * 0.7) > -0.2;
+        if (dotOn) {
+          ctx.fillStyle = colors.accent;
+          ctx.fillRect(rStele.tipX - 1, rStele.capY - 4, 2, 2);
+        }
+      } else if (kind === 'Vigilia') {
+        // Rear corner watch-pylons with floor sight-rails and inward notches
+        var lPylon = stagePillar(bx - 16, 146, 4, 32, 6);
+        var rPylon = stagePillar(bx + pw + 16, 146, 4, 32, 6);
+        ctx.fillStyle = colors.line;
+        ctx.fillRect(bx - 16, 146, 1, 24);
+        ctx.fillRect(bx + pw + 16, 146, 1, 24);
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(lPylon.tipX + 6, lPylon.capY + 4, 6, 2);
+        ctx.fillRect(rPylon.tipX - 12, rPylon.capY + 4, 6, 2);
+      }
+    }
+
+    function drawDistinctiveFront(px, py, pw, ph) {
+      var bx = 176;
+      if (kind === 'Sonus') {
+        // Low foreground resonance posts and front floor ticks
+        stagePillar(bx - 14, 170, 4, 10, 4);
+        stagePillar(bx + pw + 14, 170, 4, 10, 4);
+        var tick = isReduced ? 0 : Math.floor((t * 1.4) % 3) * 3;
+        ctx.fillStyle = colors.inkSoft;
+        ctx.fillRect(bx - 4 - tick, 168, 6, 2);
+        ctx.fillRect(bx + pw - 2 + tick, 168, 6, 2);
+      } else if (kind === 'Somnus') {
+        // Low curling Bayer mist veil across the very foot (never above py + ph - 12)
+        var sPhase = isReduced ? 0 : Math.floor(t * 1.3);
+        var baseTop = Math.max(py + ph - 10, 148);
+        ctx.fillStyle = colors.ink;
+        for (var my = baseTop; my < 172; my += 2) {
+          var dens = my > 162 ? 8 : 4;
+          for (var mx = bx - 14; mx < bx + pw + 14; mx += 2) {
+            if (bayer4[(((my + grain[1]) >> 1) & 3) * 4 + ((((mx + grain[0]) >> 1) - sPhase) & 3)] < dens) {
+              ctx.fillRect(mx, my, 2, 2);
+            }
+          }
+        }
+      } else if (kind === 'Gravitas') {
+        // Low foreground corner counter-slabs framing the plinth rim
+        stageSlab(bx - 16, 160, 14, 10, 8, 0, 12);
+        stageSlab(bx + pw + 2, 160, 14, 10, 8, 0, 12);
+      } else if (kind === 'Silentium') {
+        // Quiet low threshold stones anchoring the kept margin
+        stagePillar(bx - 16, 170, 4, 8, 4);
+        stagePillar(bx + pw + 16, 170, 4, 8, 4);
+      } else if (kind === 'Vigilia') {
+        // Low front corner watch-pylons with pulsing inward sighting ticks
+        var vOff = isReduced ? 0 : (Math.sin(t * 1.1) > 0.35 ? 2 : 0);
+        var fl = stagePillar(bx - 16, 170, 4, 12, 4);
+        var fr = stagePillar(bx + pw + 16, 170, 4, 12, 4);
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(fl.tipX + 6 + vOff, fl.capY + 4, 6, 2);
+        ctx.fillRect(fr.tipX - 12 - vOff, fr.capY + 4, 6, 2);
+      }
+
+      // Trust-ready projected terracotta threshold bar across the front plinth edge
+      if (trustReady) {
+        var tx0 = sX(bx + 14, 4), tx1 = sX(bx + pw - 14, 4), ty0 = sY(170, 4);
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(tx0, ty0, tx1 - tx0, 4);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(tx0 + 4, ty0 + 2, Math.max(0, tx1 - tx0 - 8), 2);
+      }
+    }
+
+    // Quiet floor plane anchored to the ground (no sliding planes)
     ctx.fillStyle = colors.line;
     ctx.fillRect(0, 174, VIEW_W, 1);
+    for (var fi = 0; fi < 4; fi++) {
+      var fx = 152 + fi * 58;
+      ctx.fillRect(fx, 146, 1, 28);
+    }
 
-    // Distinctive-specific breathing posture & flat 1-bit atmosphere around the enemy plate
-    var sprite = getSprite(b.enemy_svg, true);
-    var px = 176;
-    var py = 26;
+    // Distinctive-specific breathing posture
     var pw = 128;
     var ph = 128;
     var breath = 0;
     if (!isReduced && b.outcome === 'ongoing') {
       if (kind === 'Somnus') breath = Math.round(Math.sin(t * 0.9) * 1.5);
       else if (kind === 'Sonus') breath = Math.sin(t * 1.6) > 0.3 ? -1 : 0;
-      else if (kind === 'Vigilia') breath = 0;
-      else if (kind === 'Silentium') breath = 0;
+      else if (kind === 'Vigilia' || kind === 'Silentium') breath = 0;
       else breath = Math.sin(t * 0.55) > 0.65 ? 1 : 0; // Gravitas: near-still
     }
-    py += breath;
+    var encFoeY = enc < 1 ? even(-14 * Math.pow(1 - Math.min(1, enc / 0.72), 2)) : 0;
+    var px = 176 + (isReduced ? 0 : even(battleMotion.foeX));
+    var py = 26 + breath + encFoeY + (isReduced ? 0 : even(battleMotion.foeY));
 
-    if (kind === 'Sonus') {
-      // Expanding broken pixel ripple ticks flanking the entity
-      var ring = isReduced ? 0 : Math.floor((t * 1.4) % 3) * 3;
-      ctx.fillStyle = colors.line;
-      for (var ry = py + 12; ry < py + ph - 12; ry += 12) {
-        ctx.fillRect(px - 8 - ring, ry, 2, 6);
-        ctx.fillRect(px + pw + 6 + ring, ry, 2, 6);
-      }
-      ctx.fillStyle = colors.inkFaint;
-      ctx.fillRect(px - 4, py + 48, 2, 32);
-      ctx.fillRect(px + pw + 2, py + 48, 2, 32);
-    } else if (kind === 'Somnus') {
-      // Low Bayer mist strip along the base
-      var sPhase = isReduced ? 0 : Math.floor(t * 0.9);
-      ctx.fillStyle = colors.line;
-      for (var mx = px - 12; mx < px + pw + 12; mx += 4) {
-        for (var my = py + ph - 8; my < py + ph + 16; my += 4) {
-          if (bayer4[(((my / 4) | 0) & 3) * 4 + ((((mx / 4) | 0) + sPhase) & 3)] < (my > py + ph ? 7 : 4)) {
-            ctx.fillRect(mx, my, 2, 2);
-          }
-        }
-      }
-    } else if (kind === 'Gravitas') {
-      // Stepped horizontal strata slabs anchoring the base
-      ctx.fillStyle = colors.line;
-      ctx.fillRect(px - 10, py + ph + 4, pw + 20, 2);
-      ctx.fillRect(px - 2, py + ph + 9, pw + 4, 2);
-      ctx.fillStyle = colors.inkSoft;
-      ctx.fillRect(px + 20, py + ph + 14, pw - 40, 2);
-    } else if (kind === 'Silentium') {
-      // Wide held margin and a quiet outer hairline
-      ctx.strokeStyle = colors.line;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(px - 6.5, py - 6.5, pw + 13, ph + 13);
-      var dotOn = isReduced || Math.sin(t * 0.7) > -0.2;
-      if (dotOn) {
-        ctx.fillStyle = colors.accent;
-        ctx.fillRect(px + pw + 6, py - 7, 2, 2);
-      }
-    } else if (kind === 'Vigilia') {
-      // Corner watch-reticle ticks tightening on slow pulse
-      var vOff = isReduced ? 0 : (Math.sin(t * 1.1) > 0.35 ? 1 : 0);
-      var g = 5 - vOff;
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(px - g, py - g, 8, 2); ctx.fillRect(px - g, py - g, 2, 8);
-      ctx.fillRect(px + pw + g - 8, py - g, 8, 2); ctx.fillRect(px + pw + g - 2, py - g, 2, 8);
-      ctx.fillRect(px - g, py + ph + g - 2, 8, 2); ctx.fillRect(px - g, py + ph + g - 8, 2, 8);
-      ctx.fillRect(px + pw + g - 8, py + ph + g - 2, 8, 2); ctx.fillRect(px + pw + g - 2, py + ph + g - 8, 2, 8);
-    }
+    // 1. Back distinctive architecture
+    drawDistinctiveBack(px, py, pw, ph);
 
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(px, py, pw, ph);
-    ctx.strokeStyle = b.trust >= b.trust_needed ? colors.accent : colors.ink;
-    ctx.lineWidth = b.trust >= b.trust_needed ? 2 : 1;
-    ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-    // Until its views have come the plate is empty, but not for long. One whose views are
+    // 2. Ground cast shade from the high-left lamp
+    shade(px + 28, 160, 72);
+
+    // 3. Foe entity cutout in space (no card border, never resized)
+    var foeSource = getSprite(b.enemy_svg, true);
+    var foeKey = b.enemy_svg + '|svg';
+    // Until its views have come the place is empty, but not for long. One whose views are
     // late has been seen as it is drawn, and does not turn its back after that.
     if (arrival) {
       var turning = arrival.paint(colors);
-      if (turning || Date.now() - arrivedAt < 800) sprite = turning;
-      else {
+      if (turning || Date.now() - arrivedAt < 800) {
+        foeSource = turning;
+        foeKey = b.enemy_svg + '|' + (arrival.frameKey ? arrival.frameKey() : 't');
+      } else {
         arrival.run(false);
         arrival = null;
       }
     }
-    if (sprite) {
+    if (foeSource) {
+      var cutSize = foeSource.width === 64 ? 64 : 128;
+      var foeCut = cutoutSprite(foeSource, foeKey + '|cut|' + cutSize, cutSize);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, px, py, pw, ph);
+      ctx.drawImage(foeCut, px, py, pw, ph);
     }
 
-    // Enemy info (left)
+    // 4. Front distinctive elements (strictly lower base only — face stays clear)
+    drawDistinctiveFront(px, py, pw, ph);
+
+    // 5. Encounter lowering strata ridge: seen far behind the layer first, then near
+    if (enc < 0.78) {
+      var ridgeH = even(68 * Math.pow(1 - enc / 0.78, 1.5));
+      if (ridgeH >= 2) {
+        var rTop = 174 - ridgeH;
+        var rL = 132, rR = 348;
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(rL, rTop, rR - rL, ridgeH);
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(rL, rTop, rR - rL, 2);
+        for (var ry = rTop + 2; ry < 174; ry += 2) {
+          var rf = (ry - rTop) / Math.max(1, ridgeH);
+          var rDens = 4 + rf * 12;
+          toned(rL, ry, rR - rL, 2, rDens);
+        }
+      }
+    }
+
+    // 6. Lead companion standing in the foreground-right plane
+    var hasLead = view.party && view.party.length > 0;
+    var lead = hasLead ? view.party[0] : null;
+    if (lead) {
+      var lKind = lead.distinctive;
+      var lBreath = 0;
+      if (!isReduced && b.outcome === 'ongoing') {
+        if (lKind === 'Somnus') lBreath = Math.round(Math.sin(t * 0.9 + 1.2) * 1.2);
+        else if (lKind === 'Sonus') lBreath = Math.sin(t * 1.6 + 0.8) > 0.35 ? -1 : 0;
+      }
+      var lx = 402 + (isReduced ? 0 : even(battleMotion.leadX));
+      var ly = 100 + lBreath + (isReduced ? 0 : even(battleMotion.leadY));
+      shade(lx + 10, 162, 42);
+      ctx.fillStyle = colors.line;
+      ctx.fillRect(lx - 2, 171, 68, 1);
+
+      var leadSource = getSprite(lead.svg_file, true);
+      var leadKey = lead.svg_file + '|svg';
+      if (leadTurn) {
+        var lTurning = leadTurn.paint(colors);
+        if (lTurning || Date.now() - leadArrivedAt < 800) {
+          leadSource = lTurning;
+          leadKey = lead.svg_file + '|' + (leadTurn.frameKey ? leadTurn.frameKey() : 't');
+        } else {
+          leadTurn.run(false);
+          leadTurn = null;
+        }
+      }
+      if (leadSource) {
+        var leadCut = downsampledCutout(leadSource, leadKey + '|lead64');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(leadCut, lx, ly, 64, 64);
+      }
+    }
+
+    grain = savedGrain;
+
+    // Enemy info (left, cleanly clear of the stage pillars)
     ctx.textAlign = 'left';
     ctx.font = 'italic 600 18px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText(b.enemy_name, 16, 40);
+    ctx.fillText(b.enemy_name, 16, 40, 118);
     drawSigil(b.distinctive, 16, 48, 1.5, colors.inkSoft);
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText(b.distinctive + ' · Lv.' + b.enemy_level, 31, 57);
+    ctx.fillText(b.distinctive + ' · Lv.' + b.enemy_level, 31, 57, 102);
 
     ctx.fillStyle = colors.ink;
     ctx.fillText(b.enemy_hp + '/' + b.enemy_max_hp, 16, 77);
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.inkFaint;
-    ctx.fillText(b.temperament, 156, 77);
+    ctx.fillText(b.temperament, 130, 77);
     ctx.textAlign = 'left';
-    drawBar(16, 82, 140, 8, b.enemy_hp / Math.max(1, b.enemy_max_hp), colors.ink);
+    drawBar(16, 82, 114, 8, b.enemy_hp / Math.max(1, b.enemy_max_hp), colors.ink);
 
-    ctx.fillStyle = b.trust >= b.trust_needed ? colors.accent : colors.inkSoft;
+    ctx.fillStyle = trustReady ? colors.accent : colors.inkSoft;
     ctx.fillText(b.trust + '/' + b.trust_needed, 16, 108);
-    drawBar(16, 113, 140, 8, b.trust / Math.max(1, b.trust_needed), colors.accent);
+    drawBar(16, 113, 114, 8, b.trust / Math.max(1, b.trust_needed), colors.accent);
 
     if (b.preferred_acts && b.preferred_acts.length > 0) {
       ctx.font = '500 10px "Manrope", sans-serif';
       ctx.fillStyle = colors.accent;
-      ctx.fillText(b.preferred_acts.join(' · '), 16, 140);
+      ctx.fillText(b.preferred_acts.join(' · '), 16, 140, 114);
     }
 
-    // Hero + Lead companion (right)
+    // Hero HP/SP (top-right, clear of stage) & Lead stats (name above, compact facts beside)
     ctx.textAlign = 'right';
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText('Lv.' + view.level, VIEW_W - 16, 38);
+    ctx.fillText('Lv.' + view.level + '  ·  HP ' + view.hp + '/' + view.max_hp, VIEW_W - 16, 32);
+    drawBar(VIEW_W - 130, 38, 114, 7, view.hp / Math.max(1, view.max_hp), colors.ink);
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText('HP ' + view.hp + '/' + view.max_hp, VIEW_W - 16, 54);
-    drawBar(VIEW_W - 156, 60, 140, 8, view.hp / Math.max(1, view.max_hp), colors.ink);
-    ctx.fillText('SP ' + view.sp + '/' + view.max_sp, VIEW_W - 16, 84);
-    drawBar(VIEW_W - 156, 90, 140, 8, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
+    ctx.fillText('SP ' + view.sp + '/' + view.max_sp, VIEW_W - 16, 58);
+    drawBar(VIEW_W - 130, 64, 114, 7, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
 
-    if (view.party && view.party.length > 0) {
-      var lead = view.party[0];
-      var lspr = getSprite(lead.svg_file, true);
-      ctx.strokeStyle = colors.line;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(VIEW_W - 68.5, 111.5, 53, 53);
-      if (lspr) {
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(lspr, VIEW_W - 66, 114, 48, 48);
-      }
-      ctx.font = '500 10px "Manrope", sans-serif';
+    if (lead) {
+      ctx.font = '600 10px "Manrope", sans-serif';
       ctx.fillStyle = colors.ink;
-      ctx.fillText(lead.name, VIEW_W - 76, 124);
+      ctx.fillText(lead.name, VIEW_W - 16, 92, 128);
+      var lTextX = 396;
+      ctx.font = '500 9.5px "Manrope", sans-serif';
       ctx.fillStyle = colors.inkSoft;
-      var lNameW = ctx.measureText(lead.distinctive + ' · Lv.' + lead.level).width;
-      drawSigil(lead.distinctive, Math.round(VIEW_W - 91 - lNameW), 129, 1.5, colors.inkSoft);
-      ctx.fillText(lead.distinctive + ' · Lv.' + lead.level, VIEW_W - 76, 138);
+      var lKindW = Math.min(48, ctx.measureText(lead.distinctive).width);
+      drawSigil(lead.distinctive, Math.round(lTextX - 13 - lKindW), 110, 1.5, colors.inkSoft);
+      ctx.fillText(lead.distinctive, lTextX, 119, 48);
       ctx.fillStyle = colors.inkFaint;
-      ctx.fillText(lead.hp + '/' + lead.max_hp + ' · ' + lead.mood, VIEW_W - 76, 152);
+      ctx.fillText('Lv.' + lead.level + ' · ' + lead.mood, lTextX, 133, 60);
+      ctx.fillText(lead.hp + '/' + lead.max_hp, lTextX, 146, 60);
       // 1-bit matchup chevron
       if (b.strikes === 'hard' || b.struck === 'hard') {
-        var cx = VIEW_W - 83;
-        var cy = 158;
+        var cx = lTextX - 7;
+        var cy = 153;
         ctx.fillStyle = b.strikes === 'hard' ? colors.accent : colors.inkFaint;
         if (b.strikes === 'hard') {
           ctx.fillRect(cx + 2, cy, 2, 2);
@@ -1651,25 +2149,46 @@
     }
 
     // A conversation is drawn over the log, so leave its place empty.
-    if (view.dialogue) return;
+    if (!view.dialogue) {
+      // Battle log panel
+      ctx.fillStyle = colors.bgSoft;
+      ctx.fillRect(14, 186, VIEW_W - 28, 118);
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(14.5, 186.5, VIEW_W - 29, 117);
 
-    // Battle log panel
-    ctx.fillStyle = colors.bgSoft;
-    ctx.fillRect(14, 186, VIEW_W - 28, 118);
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(14.5, 186.5, VIEW_W - 29, 117);
+      ctx.textAlign = 'left';
+      ctx.font = '400 12px "Manrope", sans-serif';
+      ctx.fillStyle = colors.ink;
+      var y = 212;
+      for (var i = 0; i < b.log.length; i++) {
+        var wlines = wrapText(b.log[i], VIEW_W - 56);
+        for (var j = 0; j < wlines.length; j++) {
+          if (y < 292) {
+            ctx.fillText(wlines[j], 26, y);
+            y += 17;
+          }
+        }
+      }
+    }
 
-    ctx.textAlign = 'left';
-    ctx.font = '400 12px "Manrope", sans-serif';
-    ctx.fillStyle = colors.ink;
-    var y = 212;
-    for (var i = 0; i < b.log.length; i++) {
-      var wlines = wrapText(b.log[i], VIEW_W - 56);
-      for (var j = 0; j < wlines.length; j++) {
-        if (y < 292) {
-          ctx.fillText(wlines[j], 26, y);
-          y += 17;
+    // Peripheral HUD & log settle in after the creature emerges from depth
+    if (enc < 0.85) {
+      var hudP = Math.max(0, Math.min(1, (enc - 0.35) / 0.5));
+      var hBlk = 8;
+      ctx.fillStyle = colors.bg;
+      var zones = [
+        [0, 0, 140, 174],
+        [338, 0, 142, 174],
+        [0, 176, VIEW_W, VIEW_H - 176]
+      ];
+      for (var zi = 0; zi < zones.length; zi++) {
+        var zx0 = zones[zi][0], zy0 = zones[zi][1], zw = zones[zi][2], zh = zones[zi][3];
+        for (var gy = zy0; gy < zy0 + zh; gy += hBlk) {
+          for (var gx = zx0; gx < zx0 + zw; gx += hBlk) {
+            var hTh = (bayer4[((gy / hBlk) & 3) * 4 + ((gx / hBlk) & 3)] + 0.5) / 16;
+            if (hTh > hudP) ctx.fillRect(gx, gy, hBlk, hBlk);
+          }
         }
       }
     }
@@ -2678,6 +3197,7 @@
     var seen = !isReduced && inViewport && !document.hidden;
     titleTurn.run(Boolean(seen && view && view.mode === 'title'));
     if (arrival) arrival.run(seen);
+    if (leadTurn) leadTurn.run(seen);
   }
 
   // Boot WASM
