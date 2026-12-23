@@ -50,6 +50,8 @@ window.StrataViews = (function () {
     // How long the picture there is now should stand, and then what follows it
     function wait() {
       if (cover % 16) return 45;
+      // Mola looks straight out of the picture for one breath.
+      if (!quick && id === 'mola-strata' && turned() === ROUND / 4) return 600;
       // It is heavy: slow to leave its rest and slow to come back to it
       if (at !== to) return quick ? QUICK : SLOW + 40 * Math.max(0, 4 - Math.min(turned(), ROUND - turned()));
       return home() ? cover ? REST : 45 : HOLD;
@@ -103,12 +105,12 @@ window.StrataViews = (function () {
       last = key;
       ctx.drawImage(solid, 0, -turned() * n);
       const cut = ctx.getImageData(0, 0, n, n);
-      const ink = colors ? colors.ink.match(/\d+/g) : [0, 0, 0];
-      const paper = colors ? colors.bg.match(/\d+/g) : [255, 255, 255];
+      const ink = colors ? colors.ink.match(/\d+/g).slice(0, 3).map(Number) : [0, 0, 0];
+      const paper = colors ? colors.bg.match(/\d+/g).slice(0, 3).map(Number) : [255, 255, 255];
       for (let i = 0; i < n * n; i++) {
         const from = bayer[((i / n | 0) & 3) * 4 + (i % n & 3)] < cover ? drawing : cut;
         const tint = from.data[i * 4] > 127 ? paper : ink;
-        cut.data.set(tint.slice(0, 3), i * 4);
+        cut.data.set(tint, i * 4);
         cut.data[i * 4 + 3] = 255;
       }
       ctx.putImageData(cut, 0, 0);

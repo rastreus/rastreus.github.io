@@ -70,6 +70,9 @@ export const knot = {
 export const MODELS = {
   'mola-strata': {
     size: 64, at: [30, 31], tilt: 13, rest: 12, looks: 3,
+    // She rests twelve degrees off profile. Let the two end views be
+    // square to the eye without changing the drawing she leaves from.
+    sample: (a, rest) => a - rest * PI / 180 * sin(a) ** 2,
     parts: [
       // The body: a sunfish, blunt in front, dark towards the tail
       [p => blend(ball(p, [-1, 0, 0], [17, 12, 12]), ball(p, [-12, 2, 0], [7.5, 5, 8]), 6), p => {
@@ -298,7 +301,7 @@ const FINE = [[1, 0], [-1, 0], [0, 1], [0, -1]], BROAD = [...FINE, [1, 1], [-1, 
 export function cut(model, view) {
   const n = model.size, K = model.looks || 2; // two by two looks a pixel, three by three for the small one
   const phase = view / VIEWS * 2 * PI;
-  const angle = model.sample ? model.sample(phase) : phase;
+  const angle = model.sample ? model.sample(phase, model.rest) : phase;
   const degrees = model.sample ? angle * 180 / PI : view / VIEWS * 360;
   const a = -(degrees + (model.rest || 0)) * PI / 180, ca = cos(a), sa = sin(a);
   const parts = typeof model.parts === 'function' ? model.parts(angle) : model.parts;

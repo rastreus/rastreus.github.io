@@ -207,7 +207,9 @@ with beings from a slightly adjacent dimension.
   move more than half the way to the next one like it, or it seems to run
   backwards. Space the cuts to suit the solid. Nodus has four bands around
   the tube and spends more cuts edge-on, where its rim sweeps fastest. Keep
-  the quarters true and the same beat between cuts.
+  the knot's quarters true. Mola starts obliquely, meets the eye squarely
+  after two steps by hand, and lingers there for one breath when turning
+  on her own.
 - **Hard cuts.** Between two views of a solid there is nothing to hide, and a
   dissolve there reads as fog. The one dissolve is between the drawing and the
   solid, in the game's 4×4 Bayer order.

@@ -56,6 +56,15 @@ test('the knot sweeps less than half a band pitch per cut', async () => {
   }
 });
 
+test('two manual steps bring Mola squarely to front or back', async () => {
+  const { MODELS } = await import('../../views.mjs');
+  const { sample, rest } = MODELS['mola-strata'];
+  assert.equal(sample(0, rest), 0);
+  for (const quarter of [Math.PI / 2, 3 * Math.PI / 2]) {
+    assert.ok(Math.abs(sample(quarter, rest) + rest * Math.PI / 180 - quarter) < 1e-10);
+  }
+});
+
 // No view is a repeat, and none is a jump: the last leads into the first like any other
 test('a turn has no seam', () => {
   for (const id of ids) {
