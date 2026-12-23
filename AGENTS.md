@@ -28,7 +28,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
-  more controller for it to read; `strata-dex.js` is the Bestiary drawer, which only reads; `strata-score.js` is what is heard, as notes, and
+  more controller for it to read; `strata-dex.js` is the Bestiary drawer, which only reads; `strata-views.js` turns the creatures that have a strip in `views/`; `strata-score.js` is what is heard, as notes, and
   `strata-audio.js` the instrument and when it may play (no audio files, ever); `pad-*.svg` are the three controller drawings.
 - `about.html` — the owner's statement, the "rastreus" stanza, then three bio
   lines. All are the owner's own words (see Content rules).
@@ -48,6 +48,9 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `game/crates/strata-core/src/distinctive.rs` — the five distinctives and the one matrix of
   who strikes whom hard. Battles read it, and `pieces.mjs` writes it into `pieces.js` for
   the chart and the cards. Never write a match-up anywhere else.
+- `views.mjs` — the five creatures that turn, each modelled as one solid. `node views.mjs [id …]`,
+  by hand and without packages, cuts the strips in `game/web/views/`. Never edit those by hand;
+  `game/tests/depth.test.js` checks them against the models.
 - `dex.js` — the reference: index, filter, card, and chart, read from `pieces.js`. The gallery
   and the game's Bestiary are both made of it.
 - `gallery.js` — the gallery's panel and piece addresses, and the lightbox behind the

@@ -196,30 +196,50 @@ with beings from a slightly adjacent dimension.
 
 ## Faux depth
 
-- The game turns a creature by choosing among drawings. Its SVG remains the
-  authority for the resting pose. Keep the cuts side by side at native size
-  in a one-bit PNG under `game/web/views/`. Draw what comes round the edge.
-  Let a fin hide, a second eye appear, a horn cross the sail. A squeeze of
-  the whole plate cannot do that.
-- Five stops make a short arc. Mola goes from profile through three-quarter
-  to face-on, then takes the first two drawings in reflection. The other
-  strips put the familiar drawing in the middle. Turn back at the last
-  drawing. Never imply a back view that nobody drew.
-- Give a cut time to read. In the crossing, take each pixel from one neighbour
-  or the other in the game's 4×4 Bayer order (`StrataViews.bayer`). Keep the
-  screen visible in the seam. No alpha blend, smoothing or invented frames.
-  A deliberate step lands on a drawing. Reduced motion leaves only steps.
-- One screen shades the turned edge, the far bank and the tree crown. Count
-  from zero to sixteen ink marks in a four-square cell. Change that count
-  across a surface to turn it into the light. Use whole pixels and the
-  existing ink and paper, with the artwork plate inverted as usual.
-- Keep the walked grid authoritative. Distant courses move less than a tile
-  per step. Near growth can reach across a boot. Leave the face, route marks
-  and HUD legible. Change sprite size in steps with the feet planted.
-  A view or camera change must never send a command or enter the save.
-- Spend at most 8 KiB per strip. Fetch on first sight, keep the ordinary
-  plate as fallback and release a card's samples when it closes. The title
-  pays for Mola alone. No atlas of all eighty on the opening request.
+- **A turn is slices of one solid.** Views drawn one at a time drift: the line
+  changes weight, the eye changes shape, and it is another animal. So each
+  creature that turns is modelled once, in `views.mjs`, and every view is cut
+  from that model under one lamp. A drawing slid over its own grey shadow is
+  not a turn. If a creature cannot be modelled, it does not turn.
+- **The lamp stays, the creature moves through it.** High on the left, always.
+  The shade sliding over the body is most of what makes it heavy.
+- **Forty-eight views, all the way round.** Between two views a mark should not
+  move more than half the way to the next one like it, or it seems to run
+  backwards. The knot's bands set the number. They are about twelve pixels
+  apart, and a view moves them three to six, except at the rim seen end on,
+  where it is nearly eight: the one place that is still too sparse. Fewer views
+  need plainer creatures, never a blend.
+- **Hard cuts.** Between two views of a solid there is nothing to hide, and a
+  dissolve there reads as fog. The one dissolve is between the drawing and the
+  solid, in the game's 4×4 Bayer order.
+- **The drawing is home.** A creature rests as its SVG, blinks as its SVG, and
+  comes back to it after every turn. It leaves slowly and settles slowly. The
+  model's first view must share the drawing's pose closely enough to dissolve
+  into: the same way round, the same eye, the same hand.
+- **Five tones.** Paper, a quarter, a half, three quarters, ink, each a clean
+  weave of the one screen. Marks (an eye, a seam) are ink or paper outright. An
+  outline is a break in depth, never a slope: one pixel on the 64 grid, two on
+  the 128.
+- **Met from behind.** A wild creature with views has its back to you and turns
+  to face you, once, and then rests as drawn. It never holds up a choice.
+- **One lens for the country.** The ground is flat and moves as one. What stands
+  on it has a height: its top is drawn that much higher and leans from the
+  middle of the picture. Parallax comes from height and from nothing else.
+  Never paint a distance over ground that can be walked.
+- **Far rows first.** A wall may cover the legs of whoever stands behind it, not
+  the face, and growth parts round a face. Nothing changes size by how
+  far off it is, because in this view nothing is far off.
+- **A country is known by what it is built of and what grows there.** One entry
+  each in `LAND`: the roof, the face, the growth, and how far wind can move it.
+- **The picture walks after the step.** The game takes a step at once and the
+  eye follows within about 140 ms. The screen lies on the ground, not on the
+  glass, so it does not crawl as the eye moves. No view, turn, or glide may send
+  a command or enter the save.
+- **Reduced motion** leaves the drawing at rest, steps by hand, and a picture
+  that arrives with the step.
+- **The bill.** At most 12 KiB for a strip on the 64 grid and 40 KiB on the 128,
+  fetched when the creature is first looked at. The title pays for Mola alone.
+  The strips are cut by `views.mjs` and never touched by hand.
 
 ## Shapes
 
@@ -249,7 +269,7 @@ flow so the world feels inhabited even while it waits for a hand.
   steps, ordered dithers, hairline accents, or compositor opacity only. Loops
   pause when off-screen or when the tab is hidden.
 - **Reduced motion is stillness.** Under `prefers-reduced-motion: reduce`, every
-  ambient breath, sway, bob, blink, dissolve, and CSS transition stops and holds
+  ambient breath, sway, bob, blink, turn, glide, dissolve, and CSS transition stops and holds
   one curated still frame.
 
 ## Audio

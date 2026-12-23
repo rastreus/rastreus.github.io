@@ -30,7 +30,8 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 │                       # strata-score.js (what is heard, as notes), strata-audio.js (what plays it),
 │                       # strata-pad.js (controller mapping), strata-pad-panel.js (its settings), pad-*.svg,
 │                       # strata-touch.js (the on-screen buttons, read as a controller),
-│                       # strata-dex.js (the Bestiary drawer)
+│                       # strata-dex.js (the Bestiary drawer), strata-views.js (the creatures that turn),
+│                       # views/ (their strips, written by views.mjs)
 ├── about.html          # About — statement, stanza, and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
@@ -40,6 +41,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
 ├── pieces.mjs          # Writes the pieces' data and lists from Strata's species table: `node pieces.mjs`
 ├── pieces.js           # The eighty pieces as data (written by pieces.mjs; read by the pages and the agent tools)
+├── views.mjs           # Models the creatures that turn, and cuts their strips: `node views.mjs`
 ├── dex.js              # The reference: index, filter, and card, for the gallery and the game
 ├── gallery.js          # Gallery: the panel, and the lightbox (whole-pixel zoom, pan, swipe, notes, the board and kin)
 ├── creature-*.svg      # Seventy-eight gallery creatures (128x128 1-bit SVG masters)
@@ -175,6 +177,12 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - The buttons are drawn inline in `game.html` (`#strata-deck`), three CSS pixels to one drawn pixel. Each has a face, a line, and a mark, and a pressed one swaps ink for paper.
 - They show where the main pointer is a finger. Touch controls, under Controller, turns them on or off anywhere, and is kept in `localStorage["strata-pad-v1"]`.
 - `styles.css` has two layouts: upright, with the buttons held to the foot of the screen, and sideways, with the game docked between them. Check both, on a real phone if you can.
+
+### Change a creature that turns
+
+- Each is one solid in `MODELS` in `views.mjs`: distances to its parts, and the paint on each. `node views.mjs mola-strata` cuts that one again; with no name it cuts all five, in about a minute.
+- To add one, model it, cut it, and give its drawing in `DRAWINGS` in `game/web/strata-views.js`. Its first view has to match the pose of its SVG, because the one dissolves into the other.
+- `game/tests/depth.test.js` fails if a strip is over its allowance, has a seam, or is not what its model gives. Then watch it turn: "Faux depth" in `DESIGN.md` says what to look for.
 
 ### Change the Bestiary
 
