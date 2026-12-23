@@ -11,9 +11,9 @@ export const toss = (i, k = 0) => { const h = sin(i * 127.1 + k * 311.7) * 43758
 // Parts written in the drawing's pixels, stood about the middle they turn on
 export const drawn = (model, parts) => ({
   size: 128, tilt: 0, ...model,
-  parts: parts.map(([f, paint, slight]) => {
+  parts: parts.map(([f, paint, slight, pen]) => {
     const [x, y] = model.at, own = p => [p[0] + x, p[1] + y, p[2]];
-    return [p => f(own(p)), p => paint(own(p)), slight];
+    return [p => f(own(p)), p => paint(own(p)), slight, pen];
   })
 });
 

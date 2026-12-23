@@ -35,6 +35,7 @@ const slab = (flat, z, half) => max(flat, abs(z) - half);
 // ---- The creatures ----
 // A part is [distance, paint]. Paint takes the point and returns the darkness it is born
 // with, 0 to 1, added to the shade; INK and PAPER are drawn marks no lamp can change.
+// From 2 to 3 it is a tone of its own, 0 to 1, for what gives light instead of taking it.
 const INK = 9, PAPER = -9;
 
 // The pen. A line is as wide as the drawing has it: one pixel, two, or, where the drawing

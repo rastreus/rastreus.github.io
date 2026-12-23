@@ -54,7 +54,7 @@ export function cut(model, view) {
         parts.forEach(([f], i) => { const v = f(p); if (v < best) { best = v; which = i; } });
         const lit = (dx * lamp[0] + dy * lamp[1] + dz * lamp[2]) / k;
         const paint = parts[which][1](p);
-        return [which, t, paint === INK ? 1 : paint === PAPER ? 0 : clamp(0.55 - 0.9 * lit + paint, 0, 1), abs(paint) === 9];
+        return [which, t, paint === INK ? 1 : paint === PAPER ? 0 : paint >= 2 ? paint - 2 : clamp(0.55 - 0.9 * lit + paint, 0, 1), abs(paint) === 9];
       }
       t += max(d * 0.8, 0.02);
     }
@@ -94,13 +94,18 @@ export function cut(model, view) {
     // An edge is drawn once: on the last pixel of a thing, or where it passes behind another.
     // Only a break in the depth is an edge; a face that leans steadily away is not.
     // A thread or a speck, the third word of its part, is too slight to be drawn round
-    let edge = false;
-    for (const [u, v] of model.pen || BROAD) {
+    // A fourth is a pen of its own, finer than the rest, or none for what fades into light
+    // Where one black thing passes before another the line between is scratched out white, if the model asks
+    let edge = false, scratch = false;
+    for (const [u, v] of parts[part[i]]?.[3] || model.pen || BROAD) {
       const j = (y + v) * n + x + u, k = (y - v) * n + x - u;
       if (x + u < 0 || y + v < 0 || x + u >= n || y + v >= n || part[j] < 0) edge = true;
-      else if (!parts[part[j]]?.[2] && depth[i] - depth[j] > 2.5 && (part[k] < 0 || depth[i] - depth[j] - abs(depth[k] - depth[i]) > 2.5)) edge = true;
+      else if (!parts[part[j]]?.[2] && depth[i] - depth[j] > 2.5 && (part[k] < 0 || depth[i] - depth[j] - abs(depth[k] - depth[i]) > 2.5)) {
+        if (!model.scratch || level[i] < 16) edge = true;
+        else if (abs(u) + abs(v) === 1) scratch = true;
+      }
     }
-    ink[i] = edge || BAYER[(y & 3) * 4 + (x & 3)] < level[i] ? 1 : 0;
+    ink[i] = edge || !scratch && BAYER[(y & 3) * 4 + (x & 3)] < level[i] ? 1 : 0;
   }
   return ink;
 }
