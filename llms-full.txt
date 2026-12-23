@@ -146,7 +146,7 @@ Each distinctive has a signature, heard when a creature is met, in battle, and w
 
 #### Bestiary
 
-Five creatures turn all the way round: Mola Strata, Nodus Gneiss, Persona Mica, Hydra Halite, and Anulus Chondrite, one of each distinctive. On the title, Left and Right turn Mola. In the Bestiary, tap either half of the picture to turn a creature. Met in the wild, one has its back to you and turns to face you. Under reduced motion they turn only by hand. These are visual changes only.
+All sixty-four creatures of the game turn all the way round. On the title, Left and Right turn Mola. In the Bestiary, tap either half of the picture to turn a creature. Met in the wild, one has its back to you and turns to face you. Under reduced motion they turn only by hand. These are visual changes only.
 
 
 The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 080, which the game does not have), and “All 80” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.

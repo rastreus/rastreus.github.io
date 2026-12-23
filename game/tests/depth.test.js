@@ -30,6 +30,13 @@ test('a strip is a whole revolution in one bit, within its allowance', () => {
   }
 });
 
+test('the files for agents say how many turn', () => {
+  assert.equal(ids.length, 64);
+  for (const file of ['llms.txt', 'llms-full.txt']) {
+    assert.match(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), /All sixty-four creatures of the game turn all the way round\./, file);
+  }
+});
+
 test('every strip is still what its model gives', async () => {
   const { MODELS } = await import('../../views.mjs');
   assert.deepEqual(Object.keys(MODELS).sort(), ids);
