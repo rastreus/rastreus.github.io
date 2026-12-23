@@ -13,8 +13,10 @@ export const chert = {
   // A through-cut, including the channel to the rim. The eye hangs in the void.
   'lacuna-chert': carved('lacuna-chert', (x,y,r,dark) => {
     if (hypot(x-61,y-27)<6) return [0, 5, 9, true];
-    const vein = sin(.14*x+.07*y+1.6*cos(y*.064));
-    return [0, 11+2*vein, vein>.18 ? 9 : -.4, dark>.61 ? 9 : dark>.3 ? .28 : -.4, 1.2*dark];
+    // Conchoidal scars flake away from the head and the two shoulders.
+    const scar = min(hypot(x-61,y-30), hypot(x-28,y-65), hypot(x-97,y-61));
+    const vein = max(0, 1-abs(scar-25)/8);
+    return [0, 11+2*vein, scar<25 ? -.45 : -.12, dark>.61 ? 9 : dark>.3 ? .28 : -.4, 0];
   }),
 
   // Two hoops on opposite diagonals, each passing through the other's
@@ -26,13 +28,13 @@ export const chert = {
       const d=hypot(along/57,across/24);
       if (abs(d-1)>.27) return null;
       return [across*.83/d+sign*8, 7*Math.sqrt(1-((d-1)/.27)**2),
-        sin(y*.32+sign*1.3)>.2 ? 9 : -.32, true];
+        sign>0 ? 9 : -.6, true];
     });
     if (abs(u)<20 && abs(v)+abs(u)*.53<23) {
       layers.push([0,16-.45*abs(u),-.45,true]);
     }
     return layers;
-  }, { pen:BROAD }),
+  }, { pen:BROAD, calm:3 }),
 
   'arcus-karst': carved('arcus-karst', (x,y,r,dark,mid) => {
     if (y<49) {
@@ -62,6 +64,7 @@ export const chert = {
   }),
 
   'chorus-tufa': carved('chorus-tufa', (x,y) => {
+    if (x<2 || x>126) return [];
     if (y>=111) return [0,max(3,dome(x,0,64,0,64,1,30)),.17];
     return pipes.map(([a,b,z,w]) => {
       const lip = hypot((x-a)/(w+5),(y-b)/7);

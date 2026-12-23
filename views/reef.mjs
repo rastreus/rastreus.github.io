@@ -3,12 +3,11 @@ import { blend, ball, limb, INK, PAPER, BROAD, FINE, smooth } from './shapes.mjs
 import { drawn, worn, within, blade } from './build.mjs';
 const { abs, atan2, hypot, sin, cos, max, min } = Math;
 
-const bands = dark => dark>.55 ? 9 : -.32;
 
 export const reef = {
   'lophius-geode': carved('lophius-geode', (x,y,r) => {
     // A forward hanging prism, thin fins and a scooped flank with a crown of facets.
-    if (y<30 || x<23 && y<55) return [x<45 ? 9 : -5, min(r,6)];
+    if (y<30 || x<23 && y<55) return [x<45 ? 6 : -5, min(r,6)];
     const body = dome(x,y,61,69,42,38,31);
     const jaw = dome(x,y,32,81,27,23,20);
     const d = hypot(x-75,y-75), t = Math.atan2(y-75,x-75);
@@ -43,6 +42,7 @@ export const reef = {
   }),
 
   'hippocampus-fern': carved('hippocampus-fern', (x,y,r) => {
+    if (y>127) return [];
     if (y<18 || x>72 && y<43) return [5*sin(.26*x),min(r,3)];
     if (x>79) return [9*sin(.105*(y-42)),min(2,r),-.1];
     const spiral = hypot(x-42,y-105);
@@ -64,7 +64,7 @@ export const reef = {
     const ray = lower>.5 ? Math.atan2(y-70,u-14)*.8 : Math.atan2(y-40,u-6)*.8;
     const hem = vein>(lower>.5 ? 40 : 54) || abs(y-74-.1*u)<.8;
     return [-(u-9)*(.46-.3*lower)+2*sin(.05*y), 2+max(0,5-spot*.5),
-      hem || abs(ray-Math.round(ray))*vein<1.2 ? 9 : -.7, spot<11 || bands(dark)];
+      hem || abs(ray-Math.round(ray))*vein<1.2 ? 9 : -.7, spot<11 || (sin(.34*u+.95*cos(.12*y)+(x>64 ? 1 : 0))>.18 ? 9 : -.36)];
   }, { pen: BROAD, calm: 5 }),
 
   'corvus-flint': carved('corvus-flint', (x,y,r) => {
