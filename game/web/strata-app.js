@@ -2070,10 +2070,11 @@
     // 4. Front distinctive elements (strictly lower base only — face stays clear)
     drawDistinctiveFront(px, py, pw, ph);
 
-    // 5. Encounter lowering strata ridge: seen far behind the layer first, then near
+    // 5. Encounter lowering strata ridge: the material of the country just left
     if (enc < 0.78) {
       var ridgeH = even(68 * Math.pow(1 - enc / 0.78, 1.5));
       if (ridgeH >= 2) {
+        var land = LAND[view.map.region] || LAND.Shallows;
         var rTop = 174 - ridgeH;
         var rL = 132, rR = 348;
         ctx.fillStyle = colors.bg;
@@ -2081,9 +2082,9 @@
         ctx.fillStyle = colors.ink;
         ctx.fillRect(rL, rTop, rR - rL, 2);
         for (var ry = rTop + 2; ry < 174; ry += 2) {
-          var rf = (ry - rTop) / Math.max(1, ridgeH);
-          var rDens = 4 + rf * 12;
-          toned(rL, ry, rR - rL, 2, rDens);
+          for (var rx = rL; rx < rR; rx += 2) {
+            stipple(rx, ry, land.face(rx, ry - rTop));
+          }
         }
       }
     }
@@ -2196,6 +2197,7 @@
     // A conversation is drawn over the log, so leave its place empty.
     if (!view.dialogue) {
       // Battle log panel
+      ledge(14, 304, VIEW_W - 28, 10);
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(14, 186, VIEW_W - 28, 118);
       ctx.strokeStyle = colors.ink;
