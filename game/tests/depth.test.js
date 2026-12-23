@@ -29,12 +29,18 @@ test('a strip is a whole revolution in one bit, within its allowance', () => {
 });
 
 test('every strip is still what its model gives', async () => {
-  const { MODELS, cut } = await import('../../views.mjs');
+  const { MODELS } = await import('../../views.mjs');
   assert.deepEqual(Object.keys(MODELS).sort(), ids);
-  for (const id of ids) {
-    const strip = views(id);
-    for (const v of [0, 17]) assert.ok(Buffer.from(cut(MODELS[id], v)).equals(Buffer.from(strip[v])), `${id} ${v}: run node views.mjs ${id}`);
-  }
+  const { Worker } = require('node:worker_threads');
+  const count = Math.min(ids.length, 6, require('node:os').availableParallelism());
+  await Promise.all(Array.from({ length: count }, (_, index) => new Promise((resolve, reject) => {
+    const workerData = ids.filter((_, i) => i % count === index).map(id => {
+      const strip = views(id);
+      return { id, samples: [0, 17].map(v => [v, strip[v]]) };
+    });
+    new Worker(path.join(__dirname, 'check-views.mjs'), { workerData })
+      .on('error', reject).on('exit', code => code ? reject(Error('strip worker exited ' + code)) : resolve());
+  })));
 });
 
 // The dissolve is only as good as this: the solid has to begin where the drawing stands
