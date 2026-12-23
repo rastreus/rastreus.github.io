@@ -1161,7 +1161,28 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
 .dex-chart td.is-hard:not(:first-child) { border-color: var(--bg); background: var(--ink); color: var(--bg); font-weight: 600; }
 .dex-words { margin: 1.25rem 0 0; font-size: 0.8125rem; line-height: 1.5; }
 .dex-words div { padding-block: 0.625rem; border-top: 1px solid var(--line); }
-.dex-words dt { font-family: var(--serif); font-style: italic; font-size: 1.1875rem; line-height: 1.2; }
+.dex-words dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+.dex-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.kind-sigil {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  color: var(--ink-soft);
+}
+.dex-kind:hover .kind-sigil,
+.dex-kind:focus-visible .kind-sigil { color: var(--accent); }
 .dex-words dt span { font-family: var(--sans); font-style: normal; font-size: 0.8125rem; color: var(--ink-faint); }
 .dex-words dd { margin: 0.25rem 0 0; }
 .dex-words .dex-why { color: var(--ink-soft); }
@@ -1767,13 +1788,50 @@ footer details a { color: var(--ink-soft); }
   .game-tool-btns { flex-shrink: 0; }
 }
 .game-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.625rem;
   margin: 0;
+  min-width: 0;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+.meta-place {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.meta-region {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+.hud-chimes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.hud-chime {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--ink-faint);
+  background: transparent;
+}
+.hud-chime.is-lit {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.meta-sigil { color: var(--ink-soft); }
+.game-cabinet[data-distinctive="sonus"] .meta-sigil,
+.game-cabinet[data-distinctive="silentium"] .meta-sigil { color: var(--ink); }
 .game-tool-btns {
   display: flex;
   align-items: center;
@@ -1845,12 +1903,20 @@ footer details a { color: var(--ink-soft); }
   touch-action: manipulation;
 }
 .game-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
   padding: 0.5rem 0.875rem;
   font-size: 0.8125rem;
   letter-spacing: 0.03em;
   min-height: 2.375rem;
 }
 .game-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
   padding: 0.25rem 0.625rem;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
@@ -1945,7 +2011,72 @@ footer details a { color: var(--ink-soft); }
   border: 1px solid var(--line);
   filter: var(--plate-filter);
 }
-.game-card-body { overflow-wrap: anywhere; min-width: 0; flex: 1 1 auto; }
+.game-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.game-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.45rem;
+}
+.game-lead-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+.game-card-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.game-card-meter {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(2.5rem, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+.game-meter {
+  display: block;
+  height: 6px;
+  border: 1px solid var(--ink);
+  background: var(--bg-soft);
+}
+.game-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.game-meter-fill.is-accent { background: var(--accent); }
+.game-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.125rem;
+}
+.lesson-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.lesson-pip {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--ink-faint);
+}
+.lesson-pip.is-done {
+  border-color: var(--accent);
+  background: var(--accent);
+}
 .game-card-acts,
 .game-chip-row {
   display: flex;
@@ -1953,6 +2084,73 @@ footer details a { color: var(--ink-soft); }
   gap: 0.375rem;
   margin-top: 0.375rem;
 }
+.strata-graph {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin: 0 auto 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+}
+.strata-edge {
+  stroke: var(--ink-faint);
+  stroke-width: 1.25;
+}
+.strata-edge.is-locked {
+  stroke: var(--line);
+  stroke-dasharray: 4 3;
+}
+.strata-node-box {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+.strata-node.is-here .strata-node-box {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.strata-node.is-lit .strata-node-box {
+  stroke: var(--accent);
+}
+.strata-node-pip {
+  fill: var(--bg);
+  stroke: var(--ink-faint);
+  stroke-width: 1;
+}
+.strata-node-pip.is-lit {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.strata-node.is-here .strata-node-pip {
+  fill: var(--bg);
+  stroke: var(--bg);
+}
+.strata-graph-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.strata-node text {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--ink-soft);
+}
+.strata-node.is-here text { fill: var(--accent); }
+.beat-rail {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 0.625rem;
+}
+.beat-pip {
+  flex: 1 1 0;
+  height: 4px;
+  background: var(--line);
+}
+.beat-pip.is-done { background: var(--ink-faint); }
+.beat-pip.is-cur { background: var(--accent); }
 .game-bag-row {
   display: flex;
   align-items: center;
@@ -2549,6 +2747,12 @@ html:has(.is-theatre) {
   .pad-row {
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
   }
+  .strata-graph-pulse {
+    animation: strata-breathe 3.6s ease-in-out infinite;
+  }
+  .game-cabinet[data-mode="battle"] .game-btn.is-accent {
+    animation: strata-breathe-soft 4.2s ease-in-out infinite;
+  }
   .skip { transition: transform 160ms ease; }
   .links .arr { transition: color 180ms ease, transform 160ms ease; }
   .links a:hover .arr, .links a:focus-visible .arr { transform: translate(2px, -2px); }
@@ -2557,6 +2761,14 @@ html:has(.is-theatre) {
   .not-found-home:focus-visible .not-found-arrow { transform: translateX(-2px); }
 }
 
+@keyframes strata-breathe {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes strata-breathe-soft {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
 @keyframes lightbox-in { from { opacity: 0; } }
 @keyframes drawer-in { from { transform: translateX(100%); } }
 @keyframes sheet-in { from { transform: translateY(100%); } }

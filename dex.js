@@ -45,6 +45,79 @@
     next: 'M2 1h1v1h-1zM3 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z',
     close: 'M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z'
   };
+
+  // The five distinctives as 7×7 1-bit pixel sigils: shared by Gallery, Bestiary, HUD, and Canvas.
+  var SIGILS = {
+    Sonus: [
+      '...#...',
+      '.#.#.#.',
+      '.#.#.#.',
+      '#.#.#.#',
+      '.#.#.#.',
+      '.#.#.#.',
+      '...#...'
+    ],
+    Somnus: [
+      '..###..',
+      '.##....',
+      '##.....',
+      '##.....',
+      '##.....',
+      '.##....',
+      '..###..'
+    ],
+    Gravitas: [
+      '..###..',
+      '.......',
+      '.#####.',
+      '.#####.',
+      '.......',
+      '#######',
+      '#######'
+    ],
+    Silentium: [
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######'
+    ],
+    Vigilia: [
+      '.......',
+      '..###..',
+      '.#...#.',
+      '#..#..#',
+      '.#...#.',
+      '..###..',
+      '.......'
+    ]
+  };
+
+  function sigilPath(name) {
+    var rows = SIGILS[name];
+    if (!rows) return '';
+    var d = '';
+    for (var y = 0; y < rows.length; y++) {
+      var r = rows[y];
+      for (var x = 0; x < r.length; x++) {
+        if (r[x] === '#') d += 'M' + x + ' ' + y + 'h1v1h-1z';
+      }
+    }
+    return d;
+  }
+
+  function sigil(name, size) {
+    var d = sigilPath(name);
+    var px = size || 14;
+    var wrap = make('span', 'kind-sigil-wrap');
+    wrap.setAttribute('aria-hidden', 'true');
+    if (!d) return wrap;
+    wrap.innerHTML = '<svg class="pixel-glyph kind-sigil" width="' + px + '" height="' + px +
+      '" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="' + d + '" /></svg>';
+    return wrap.firstChild;
+  }
   function tool(glyph, label, run) {
     var button = make('button', 'dex-tool');
     button.type = 'button';
@@ -202,8 +275,8 @@
 
     var words = make('dl', 'dex-words');
     five.kinds.forEach(function (kind) {
-      var name = make('dt', '', kind.name);
-      name.append(' ', make('span', '', kind.english));
+      var name = make('dt');
+      name.append(sigil(kind.name, 14), kind.name, ' ', make('span', '', kind.english));
       var gloss = make('dd', '', kind.gloss);
       var entry = make('div');
       entry.append(name, gloss);
@@ -285,8 +358,10 @@
         text.textContent = piece.description.charAt(0).toUpperCase() + piece.description.slice(1) + '.';
         values[0].textContent = piece.layer;
         values[1].textContent = piece.temperament;
+        el.dataset.distinctive = piece.distinctive.toLowerCase();
         var its = kindAt(piece.distinctive);
         kind.textContent = piece.distinctive + ', ' + five.kinds[its].english;
+        kind.prepend(sigil(piece.distinctive, 14));
         values[3].textContent = hard(function (i) { return five.matrix[its][i]; });
         values[4].textContent = 'by ' + hard(function (i) { return five.matrix[i][its]; });
         values[5].textContent = piece.skill + ', ' + piece.effect;
@@ -309,5 +384,5 @@
     };
   }
 
-  window.RastreusDex = { numberOf: numberOf, find: find, make: make, tool: tool, index: index, card: card, chart: chart };
+  window.RastreusDex = { numberOf: numberOf, find: find, make: make, tool: tool, index: index, card: card, chart: chart, SIGILS: SIGILS, sigil: sigil };
 })();

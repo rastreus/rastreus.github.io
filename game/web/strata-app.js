@@ -30,6 +30,87 @@
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
   var isReduced = reducedQuery ? reducedQuery.matches : false;
+  var inViewport = true;
+  var bootTime = Date.now();
+  var dissolveRaf = 0;
+  var prevFrame = null;
+  var dissolveStart = 0;
+  var DISSOLVE_MS = 280;
+
+  function breathTime() {
+    return isReduced ? 0 : (Date.now() - bootTime) / 1000;
+  }
+
+  function stopDissolve() {
+    if (dissolveRaf) {
+      window.cancelAnimationFrame(dissolveRaf);
+      dissolveRaf = 0;
+    }
+    prevFrame = null;
+  }
+
+  function captureFrame() {
+    if (isReduced || !canvas.width || !canvas.height) return null;
+    try {
+      var off = document.createElement('canvas');
+      off.width = VIEW_W;
+      off.height = VIEW_H;
+      var octx = off.getContext('2d');
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(canvas, 0, 0, VIEW_W, VIEW_H);
+      return off;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function startDissolve(snapshot) {
+    stopDissolve();
+    if (isReduced || !snapshot || document.hidden || !inViewport) return;
+    prevFrame = snapshot;
+    dissolveStart = performance.now();
+    function tick(now) {
+      dissolveRaf = 0;
+      if (isReduced || !prevFrame) {
+        stopDissolve();
+        render();
+        return;
+      }
+      var p = (now - dissolveStart) / DISSOLVE_MS;
+      if (p >= 1) {
+        stopDissolve();
+        render();
+        return;
+      }
+      renderScene();
+      // Overlay remaining old pixels in 8px Bayer blocks
+      var blk = 8;
+      var cols = VIEW_W / blk;
+      var rows = VIEW_H / blk;
+      for (var gy = 0; gy < rows; gy++) {
+        for (var gx = 0; gx < cols; gx++) {
+          var th = (bayer4[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
+          if (th > p) {
+            ctx.drawImage(prevFrame, gx * blk, gy * blk, blk, blk, gx * blk, gy * blk, blk, blk);
+          }
+        }
+      }
+      dissolveRaf = window.requestAnimationFrame(tick);
+    }
+    dissolveRaf = window.requestAnimationFrame(tick);
+  }
+
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      inViewport = entries[0].isIntersecting;
+      if (!inViewport) stopDissolve();
+      startLoop();
+    }, { threshold: 0.01 }).observe(canvas);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopDissolve();
+    startLoop();
+  });
 
   // The canvas holds this many of its own pixels for each of the game's.
   function setScale(scale) {
@@ -62,6 +143,7 @@
   if (reducedQuery && reducedQuery.addEventListener) {
     reducedQuery.addEventListener('change', function (e) {
       isReduced = e.matches;
+      if (isReduced) stopDissolve();
       startLoop();
       render();
     });
@@ -157,6 +239,57 @@
     octx.putImageData(idata, 0, 0);
     tintedCache[key] = off;
     return off;
+  }
+
+  function drawSigil(name, x, y, scale, color) {
+    var rows = window.RastreusDex && window.RastreusDex.SIGILS && window.RastreusDex.SIGILS[name];
+    if (!rows) return false;
+    var s = scale || 1;
+    ctx.fillStyle = color || colors.ink;
+    for (var ry = 0; ry < rows.length; ry++) {
+      var r = rows[ry];
+      for (var rx = 0; rx < r.length; rx++) {
+        if (r[rx] === '#') ctx.fillRect(x + rx * s, y + ry * s, s, s);
+      }
+    }
+    return true;
+  }
+
+  function pieceBySlug(slugName) {
+    var list = window.RastreusPieces;
+    if (!list || !slugName) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === slugName) return list[i];
+    }
+    return null;
+  }
+
+  function activeDistinctive(v) {
+    if (!v || v.mode === 'title') return '';
+    if (v.battle && (v.mode === 'battle' || v.mode === 'dialogue')) return v.battle.distinctive || '';
+    if (v.mode === 'dialogue' && v.dialogue && v.dialogue.speaker_slug) {
+      var sp = pieceBySlug(v.dialogue.speaker_slug);
+      if (sp) return sp.distinctive;
+    }
+    if (v.party && v.party.length > 0) return v.party[0].distinctive || '';
+    return '';
+  }
+
+  var CHIME_NAMES = ['Chime of Growth', 'Chime of Stone', 'Chime of Deep', 'Chime of Sky'];
+
+  function drawChimeStones(x, y, chimes) {
+    for (var i = 0; i < 4; i++) {
+      var lit = chimes && chimes.indexOf(CHIME_NAMES[i]) >= 0;
+      var cx = x + i * 8;
+      if (lit) {
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(cx, y, 5, 5);
+      } else {
+        ctx.strokeStyle = colors.inkFaint;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx + 0.5, y + 0.5, 4, 4);
+      }
+    }
   }
 
   // Bespoke 16x16 Hero pixel sprite (drawn at 2x = 32x32)
@@ -303,9 +436,9 @@
     });
     field.appendChild(name);
     field.appendChild(input);
-    actionsEl.appendChild(makeBtn('New Journey', startRun, { accent: first }));
+    actionsEl.appendChild(makeBtn('Begin', startRun, { accent: first }));
     actionsEl.appendChild(field);
-    actionsEl.appendChild(makeBtn('Another Seed', function () {
+    actionsEl.appendChild(makeBtn('Roll', function () {
       nextSeed = randomSeed();
       input.value = String(nextSeed);
     }));
@@ -367,6 +500,9 @@
   function dispatch(cmd) {
     if (!engine) return;
     if (window.StrataAudio) window.StrataAudio.unlock();
+    var beforeMap = view ? view.map.id : '';
+    var beforeMode = view ? view.mode : '';
+    var snapshot = !isReduced && view ? captureFrame() : null;
     var res = engine.step(cmd);
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
@@ -378,6 +514,9 @@
     if (view.mode !== 'battle') {
       battleSub = 'root';
     }
+    var crossing =
+      view.map.id !== beforeMap ||
+      (beforeMode !== view.mode && (beforeMode === 'battle' || view.mode === 'battle' || beforeMode === 'title' || view.mode === 'victory'));
     // Auto-save on map transition, story beat advance, or victory
     var evs = (res.events && res.events.events) || [];
     var shouldSave =
@@ -392,7 +531,8 @@
       persistSave(true);
     }
     announce();
-    render();
+    if (crossing && snapshot) startDissolve(snapshot);
+    else render();
     syncUI();
   }
 
@@ -462,14 +602,15 @@
       }
     } else if (ch === '~') {
       // Bayer-dithered tide wave
-      var phase = isReduced ? 0 : (animTick % 4);
+      var t = breathTime();
+      var phase = isReduced ? 0 : Math.floor(t * 1.15);
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.ink;
       for (var wy = 0; wy < 8; wy++) {
         for (var wx = 0; wx < 8; wx++) {
           var threshold = bayer4[((wy + phase) % 4) * 4 + ((wx + mapX) % 4)] / 16;
-          var wave = region === 'The Sky' ? 0.25 : 0.42;
+          var wave = (region === 'The Sky' ? 0.24 : 0.40) + (isReduced ? 0 : 0.06 * Math.sin(t * 0.7 + mapX * 0.6));
           if (wave > threshold) {
             ctx.fillRect(sx + wx * 4, sy + wy * 4, 2, 2);
           }
@@ -480,11 +621,11 @@
         ctx.fillRect(sx + 6, sy + 12, 12, 2);
       }
     } else if (ch === '"') {
-      // Wild grass / spores / quiet rim moss
+      // Wild grass / spores / quiet rim moss — passing wind front
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.inkSoft;
-      var sway = isReduced ? 0 : ((animTick + mapX + mapY) % 2);
+      var sway = isReduced ? 0 : Math.round(Math.sin(breathTime() * 1.3 + mapX * 0.7 + mapY * 0.4));
       ctx.fillRect(sx + 4 + sway, sy + 8, 2, 8);
       ctx.fillRect(sx + 14 - sway, sy + 14, 2, 10);
       ctx.fillRect(sx + 24 + sway, sy + 6, 2, 9);
@@ -530,8 +671,9 @@
     } else if (ch === 'H') {
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
+      var hPulse = isReduced ? 0 : (Math.sin(breathTime() * 1.4) > 0.35 ? 1 : 0);
       ctx.strokeStyle = colors.accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1 + hPulse;
       ctx.strokeRect(sx + 5, sy + 5, 22, 22);
       ctx.fillStyle = colors.accent;
       ctx.fillRect(sx + 14, sy + 9, 4, 14);
@@ -577,51 +719,63 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Slow Bayer tide band across bottom (kept clear of subtitle)
-    var phase = isReduced ? 1.4 : animTick * 0.25;
-    for (var y = 224; y < VIEW_H; y += 8) {
+    // Slow tide-paced Bayer wave band across bottom
+    var t = breathTime();
+    var phase = isReduced ? 1.4 : t * 0.48;
+    for (var y = 216; y < VIEW_H; y += 8) {
       for (var x = 0; x < VIEW_W; x += 8) {
         var nx = (x / VIEW_W) * 2 - 1;
-        var ny = (y - 224) / (VIEW_H - 224);
-        var swell = 0.26 + ny * 0.62 + 0.16 * Math.sin(nx * 3.5 + phase);
+        var ny = (y - 216) / (VIEW_H - 216);
+        var swell = 0.22 + ny * 0.66 + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
         var th = bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16;
         if (swell > th) {
-          ctx.fillStyle = swell > 0.92 ? colors.accent : colors.ink;
+          ctx.fillStyle = swell > 0.94 ? colors.accent : colors.ink;
           ctx.fillRect(x, y, 8, 8);
         }
       }
     }
 
-    // Mola Strata emblem frame
+    // Mola Strata emblem frame breathing gently on the tide
     var mola = getSprite('avatar.svg', true);
+    var mBob = isReduced ? 0 : Math.round(Math.sin(t * 0.9));
     ctx.fillStyle = colors.bg;
-    ctx.fillRect(178, 18, 124, 124);
+    ctx.fillRect(178, 22 + mBob, 124, 124);
     ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(178, 18, 124, 124);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(178.5, 22.5 + mBob, 123, 123);
     if (mola) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(mola, 180, 20, 120, 120);
+      ctx.drawImage(mola, 180, 24 + mBob, 120, 120);
+      // Occasional calm blink over Mola's real eye (64x64: [16, 28, 23, 32])
+      if (!isReduced && (t % 6.6) > 6.35) {
+        var px = 120 / 64;
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(Math.round(180 + 16 * px), Math.round(24 + mBob + 28 * px), Math.round(8 * px), Math.round(5 * px));
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(Math.round(180 + 16 * px), Math.round(24 + mBob + 30 * px), Math.round(8 * px), 2);
+      }
     }
 
     ctx.textAlign = 'center';
     ctx.fillStyle = colors.ink;
-    ctx.font = 'italic 600 32px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Strata', VIEW_W / 2, 178);
-    ctx.font = '600 11px "Manrope", sans-serif';
-    ctx.fillStyle = colors.inkSoft;
-    ctx.fillText('THE SLEEPING MOLA', VIEW_W / 2, 200);
+    ctx.font = 'italic 500 38px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Strata', VIEW_W / 2, 188);
   }
 
-  // A decision mark: three small stones, the top one warm
+  // A decision mark: three small stones, the top one warm and gently breathing
   function drawMark(x, y) {
+    var lift = isReduced ? 0 : (Math.sin(breathTime() * 1.6 + x * 0.1) > 0.25 ? 1 : 0);
     ctx.fillStyle = colors.bg;
     ctx.fillRect(x + 4, y + 4, 24, 26);
     ctx.fillStyle = colors.ink;
     ctx.fillRect(x + 6, y + 22, 20, 6);
     ctx.fillRect(x + 9, y + 14, 14, 6);
     ctx.fillStyle = colors.accent;
-    ctx.fillRect(x + 12, y + 6, 8, 6);
+    ctx.fillRect(x + 12, y + 6 - lift, 8, 6);
+    if (lift) {
+      ctx.fillRect(x + 8, y + 4, 2, 2);
+      ctx.fillRect(x + 22, y + 4, 2, 2);
+    }
     ctx.fillStyle = colors.bg;
     ctx.fillRect(x + 8, y + 24, 4, 2);
     ctx.fillRect(x + 18, y + 16, 2, 2);
@@ -657,11 +811,17 @@
       }
     }
 
-    // Entities (chests, NPCs & decision marks)
-    var bob = isReduced ? 0 : (animTick % 2);
+    // Entities (chests, portals, NPCs & decision marks)
+    var t = breathTime();
+    var bob = isReduced ? 0 : (Math.sin(t * 1.6) > 0 ? 1 : 0);
+    var nearPortal = null;
     for (var i = 0; i < map.entities.length; i++) {
       var e = map.entities[i];
       if (!e.active) continue;
+      if (e.kind === 'portal') {
+        var dist = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
+        if (dist <= 2 && (!nearPortal || dist < nearPortal.dist)) nearPortal = { name: e.name, dist: dist };
+      }
       if (e.x < camX || e.x >= camX + COLS || e.y < camY || e.y >= camY + ROWS) continue;
       var ex = (e.x - camX) * TILE;
       var ey = (e.y - camY) * TILE;
@@ -675,25 +835,37 @@
         ctx.fillRect(ex + 14, ey + 15, 4, 4);
       } else if (e.kind === 'mark') {
         drawMark(ex, ey);
+      } else if (e.kind === 'portal') {
+        // Subtle 1-bit threshold ticks marking a live route edge
+        var pTick = isReduced ? 0 : (Math.sin(t * 1.8 + i) > 0.2 ? 1 : 0);
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(ex + 4, ey + 4 + pTick, 4, 2);
+        ctx.fillRect(ex + 24, ey + 4 + pTick, 4, 2);
+        ctx.fillRect(ex + 4, ey + 26 - pTick, 4, 2);
+        ctx.fillRect(ex + 24, ey + 26 - pTick, 4, 2);
       } else if (e.kind === 'npc' && e.svg_file) {
         var sp = getSprite(e.svg_file, false);
+        var eBob = isReduced ? 0 : (Math.sin(t * 1.2 + i * 1.3) > 0.15 ? 1 : 0);
         ctx.fillStyle = colors.bg;
         ctx.fillRect(ex + 1, ey + 1, TILE - 2, TILE - 2);
         ctx.strokeStyle = colors.line;
         ctx.lineWidth = 1;
         ctx.strokeRect(ex + 0.5, ey + 0.5, TILE - 1, TILE - 1);
         if (sp) {
-          ctx.drawImage(sp, ex + 2, ey + 2 + (i % 2 === 0 ? bob : 0), TILE - 4, TILE - 4);
+          ctx.drawImage(sp, ex + 2, ey + 2 + eBob, TILE - 4, TILE - 4);
         } else {
           ctx.fillStyle = colors.ink;
           ctx.fillRect(ex + 10, ey + 10, 12, 12);
         }
         if (e.beckons) {
-          // One terracotta pixel: there is more to say here than usual
+          // Breathing terracotta pip: there is more to say here than usual
+          var pip = isReduced ? 6 : (Math.sin(t * 2.0 + i) > 0 ? 6 : 4);
+          var off = pip === 6 ? 24 : 25;
+          var top = pip === 6 ? 2 : 3;
           ctx.fillStyle = colors.bg;
           ctx.fillRect(ex + 22, ey, 10, 10);
           ctx.fillStyle = colors.accent;
-          ctx.fillRect(ex + 24, ey + 2, 6, 6);
+          ctx.fillRect(ex + off, ey + top, pip, pip);
         }
       }
     }
@@ -701,7 +873,7 @@
     // Hero
     drawHero((view.player_x - camX) * TILE, (view.player_y - camY) * TILE, view.facing, bob);
 
-    // Compact top HUD bar
+    // Compact top HUD bar: place, route edge, micro-bars, 4 chime stones, lead sigil
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, 24);
     ctx.fillStyle = colors.line;
@@ -709,16 +881,41 @@
     ctx.textAlign = 'left';
     ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText(map.name.toUpperCase(), 10, 16);
+    var placeText = map.name.toUpperCase();
+    ctx.fillText(placeText, 10, 16);
+    if (nearPortal) {
+      var px = 16 + ctx.measureText(placeText).width;
+      ctx.fillStyle = colors.accent;
+      ctx.font = '600 10px "Manrope", sans-serif';
+      ctx.fillText('→ ' + nearPortal.name, px, 16);
+    }
+
+    // Right: lead sigil, 4 chime stones, HP/SP micro-bars
+    var leadKind = view.party && view.party.length > 0 ? view.party[0].distinctive : '';
+    var rightX = VIEW_W - 10;
+    if (leadKind) {
+      rightX -= 14;
+      drawSigil(leadKind, rightX, 5, 2, colors.ink);
+      rightX -= 8;
+    }
+    rightX -= 30;
+    drawChimeStones(rightX, 9, view.chimes);
+    rightX -= 10;
+
+    // SP bar + value
     ctx.textAlign = 'right';
+    ctx.font = '600 9px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText(
-      'HP ' + view.hp + '/' + view.max_hp +
-      '  SP ' + view.sp + '/' + view.max_sp +
-      '  LV ' + view.level +
-      '  BEAT ' + view.current_beat_index + '/12',
-      VIEW_W - 10, 16
-    );
+    rightX -= 36;
+    drawBar(rightX, 9, 36, 6, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
+    ctx.fillText(String(view.sp), rightX - 4, 15);
+    rightX -= 28;
+
+    // HP bar + value
+    ctx.fillStyle = colors.ink;
+    rightX -= 42;
+    drawBar(rightX, 9, 42, 6, view.hp / Math.max(1, view.max_hp), colors.ink);
+    ctx.fillText(String(view.hp), rightX - 4, 15);
 
     if (view.toast) {
       ctx.font = '500 11px "Manrope", sans-serif';
@@ -727,12 +924,12 @@
       ctx.fillStyle = colors.bg;
       ctx.fillRect(10, VIEW_H - 8 - th, VIEW_W - 20, th);
       ctx.strokeStyle = colors.ink;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(10, VIEW_H - 8 - th, VIEW_W - 20, th);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10.5, VIEW_H - 8 - th + 0.5, VIEW_W - 21, th - 1);
       ctx.textAlign = 'center';
       ctx.fillStyle = colors.ink;
-      for (var t = 0; t < tl.length; t++) {
-        ctx.fillText(tl[t], VIEW_W / 2, VIEW_H - th + 9 + t * 14);
+      for (var ti = 0; ti < tl.length; ti++) {
+        ctx.fillText(tl[ti], VIEW_W / 2, VIEW_H - th + 9 + ti * 14);
       }
     }
   }
@@ -769,9 +966,14 @@
     }
 
     ctx.textAlign = 'left';
-    ctx.font = 'italic 600 15px "Cormorant Garamond", Georgia, serif';
+    ctx.font = 'italic 600 16px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.accent;
-    ctx.fillText(d.speaker, tx, by + 22);
+    var spPiece = d.speaker_slug ? pieceBySlug(d.speaker_slug) : null;
+    var nameX = tx;
+    if (spPiece && drawSigil(spPiece.distinctive, tx, by + 13, 1.5, colors.accent)) {
+      nameX = tx + 15;
+    }
+    ctx.fillText(d.speaker, nameX, by + 23);
 
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
@@ -780,15 +982,31 @@
       ctx.fillText(lines[i], tx, by + 44 + i * 16);
     }
 
-    ctx.textAlign = 'right';
-    ctx.font = '600 10px "Manrope", sans-serif';
-    ctx.fillStyle = colors.inkFaint;
+    // Quiet 1-bit pixel indicators instead of wordy prompts
+    var ix = bx + bw - 22;
+    var iy = by + bh - 16;
     if (d.choices && d.choices.length > 0) {
-      ctx.fillText('CHOOSE BELOW', bx + bw - 12, by + bh - 10);
+      // Three-node fork glyph
+      ctx.fillStyle = colors.accent;
+      ctx.fillRect(ix, iy + 3, 2, 2);
+      ctx.fillRect(ix + 2, iy + 3, 2, 1);
+      ctx.fillRect(ix + 4, iy + 1, 2, 5);
+      ctx.fillRect(ix + 6, iy + 1, 2, 2);
+      ctx.fillRect(ix + 6, iy + 5, 2, 2);
     } else if (d.has_more) {
-      ctx.fillText('CONTINUE ▸', bx + bw - 12, by + bh - 10);
+      // Breathing chevron
+      var nud = isReduced ? 0 : (Math.sin(breathTime() * 2.4) > 0 ? 1 : 0);
+      ctx.fillStyle = colors.inkSoft;
+      ctx.fillRect(ix + 2 + nud, iy + 1, 2, 1);
+      ctx.fillRect(ix + 3 + nud, iy + 2, 2, 1);
+      ctx.fillRect(ix + 4 + nud, iy + 3, 2, 1);
+      ctx.fillRect(ix + 3 + nud, iy + 4, 2, 1);
+      ctx.fillRect(ix + 2 + nud, iy + 5, 2, 1);
     } else {
-      ctx.fillText('OK', bx + bw - 12, by + bh - 10);
+      // Quiet hollow stop square
+      ctx.strokeStyle = colors.inkFaint;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ix + 3.5, iy + 1.5, 4, 4);
     }
   }
 
@@ -805,24 +1023,89 @@
   function renderBattle() {
     var b = view.battle;
     if (!b) return;
+    var t = breathTime();
+    var kind = b.distinctive;
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Subtle dithered ground line
+    // Subtle ground line
     ctx.fillStyle = colors.line;
     ctx.fillRect(0, 174, VIEW_W, 1);
 
-    // Enemy plate
+    // Distinctive-specific breathing posture & flat 1-bit atmosphere around the enemy plate
     var sprite = getSprite(b.enemy_svg, true);
-    var wobble = isReduced || b.outcome !== 'ongoing' ? 0 : (animTick % 2) * 2;
+    var px = 176;
+    var py = 26;
+    var pw = 128;
+    var ph = 128;
+    var breath = 0;
+    if (!isReduced && b.outcome === 'ongoing') {
+      if (kind === 'Somnus') breath = Math.round(Math.sin(t * 0.9) * 1.5);
+      else if (kind === 'Sonus') breath = Math.sin(t * 1.6) > 0.3 ? -1 : 0;
+      else if (kind === 'Vigilia') breath = 0;
+      else if (kind === 'Silentium') breath = 0;
+      else breath = Math.sin(t * 0.55) > 0.65 ? 1 : 0; // Gravitas: near-still
+    }
+    py += breath;
+
+    if (kind === 'Sonus') {
+      // Expanding broken pixel ripple ticks flanking the entity
+      var ring = isReduced ? 0 : Math.floor((t * 1.4) % 3) * 3;
+      ctx.fillStyle = colors.line;
+      for (var ry = py + 12; ry < py + ph - 12; ry += 12) {
+        ctx.fillRect(px - 8 - ring, ry, 2, 6);
+        ctx.fillRect(px + pw + 6 + ring, ry, 2, 6);
+      }
+      ctx.fillStyle = colors.inkFaint;
+      ctx.fillRect(px - 4, py + 48, 2, 32);
+      ctx.fillRect(px + pw + 2, py + 48, 2, 32);
+    } else if (kind === 'Somnus') {
+      // Low Bayer mist strip along the base
+      var sPhase = isReduced ? 0 : Math.floor(t * 0.9);
+      ctx.fillStyle = colors.line;
+      for (var mx = px - 12; mx < px + pw + 12; mx += 4) {
+        for (var my = py + ph - 8; my < py + ph + 16; my += 4) {
+          if (bayer4[(((my / 4) | 0) & 3) * 4 + ((((mx / 4) | 0) + sPhase) & 3)] < (my > py + ph ? 7 : 4)) {
+            ctx.fillRect(mx, my, 2, 2);
+          }
+        }
+      }
+    } else if (kind === 'Gravitas') {
+      // Stepped horizontal strata slabs anchoring the base
+      ctx.fillStyle = colors.line;
+      ctx.fillRect(px - 10, py + ph + 4, pw + 20, 2);
+      ctx.fillRect(px - 2, py + ph + 9, pw + 4, 2);
+      ctx.fillStyle = colors.inkSoft;
+      ctx.fillRect(px + 20, py + ph + 14, pw - 40, 2);
+    } else if (kind === 'Silentium') {
+      // Wide held margin and a quiet outer hairline
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px - 6.5, py - 6.5, pw + 13, ph + 13);
+      var dotOn = isReduced || Math.sin(t * 0.7) > -0.2;
+      if (dotOn) {
+        ctx.fillStyle = colors.accent;
+        ctx.fillRect(px + pw + 6, py - 7, 2, 2);
+      }
+    } else if (kind === 'Vigilia') {
+      // Corner watch-reticle ticks tightening on slow pulse
+      var vOff = isReduced ? 0 : (Math.sin(t * 1.1) > 0.35 ? 1 : 0);
+      var g = 5 - vOff;
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(px - g, py - g, 8, 2); ctx.fillRect(px - g, py - g, 2, 8);
+      ctx.fillRect(px + pw + g - 8, py - g, 8, 2); ctx.fillRect(px + pw + g - 2, py - g, 2, 8);
+      ctx.fillRect(px - g, py + ph + g - 2, 8, 2); ctx.fillRect(px - g, py + ph + g - 8, 2, 8);
+      ctx.fillRect(px + pw + g - 8, py + ph + g - 2, 8, 2); ctx.fillRect(px + pw + g - 2, py + ph + g - 8, 2, 8);
+    }
+
     ctx.fillStyle = colors.bg;
-    ctx.fillRect(176, 26 + wobble, 128, 128);
+    ctx.fillRect(px, py, pw, ph);
     ctx.strokeStyle = b.trust >= b.trust_needed ? colors.accent : colors.ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(176, 26 + wobble, 128, 128);
+    ctx.lineWidth = b.trust >= b.trust_needed ? 2 : 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
     if (sprite) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, 176, 26 + wobble, 128, 128);
+      ctx.drawImage(sprite, px, py, pw, ph);
     }
 
     // Enemy info (left)
@@ -830,45 +1113,46 @@
     ctx.font = 'italic 600 18px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
     ctx.fillText(b.enemy_name, 16, 40);
+    drawSigil(b.distinctive, 16, 48, 1.5, colors.inkSoft);
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText(b.distinctive.toUpperCase() + '  ·  LV ' + b.enemy_level, 16, 56);
+    ctx.fillText(b.distinctive + ' · Lv.' + b.enemy_level, 31, 57);
 
     ctx.fillStyle = colors.ink;
-    ctx.fillText('HP ' + b.enemy_hp + '/' + b.enemy_max_hp, 16, 76);
+    ctx.fillText(b.enemy_hp + '/' + b.enemy_max_hp, 16, 77);
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.inkFaint;
-    ctx.fillText(b.temperament.toUpperCase(), 156, 76);
+    ctx.fillText(b.temperament, 156, 77);
     ctx.textAlign = 'left';
-    drawBar(16, 82, 140, 10, b.enemy_hp / b.enemy_max_hp, colors.ink);
+    drawBar(16, 82, 140, 8, b.enemy_hp / Math.max(1, b.enemy_max_hp), colors.ink);
 
     ctx.fillStyle = b.trust >= b.trust_needed ? colors.accent : colors.inkSoft;
-    ctx.fillText('TRUST ' + b.trust + '/' + b.trust_needed, 16, 108);
-    drawBar(16, 114, 140, 10, b.trust / b.trust_needed, colors.accent);
+    ctx.fillText(b.trust + '/' + b.trust_needed, 16, 108);
+    drawBar(16, 113, 140, 8, b.trust / Math.max(1, b.trust_needed), colors.accent);
 
     if (b.preferred_acts && b.preferred_acts.length > 0) {
       ctx.font = '500 10px "Manrope", sans-serif';
-      ctx.fillStyle = colors.inkFaint;
-      ctx.fillText('Likes: ' + b.preferred_acts.join(', '), 16, 140);
+      ctx.fillStyle = colors.accent;
+      ctx.fillText(b.preferred_acts.join(' · '), 16, 140);
     }
 
     // Hero + Lead companion (right)
     ctx.textAlign = 'right';
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText('YOU  LV ' + view.level, VIEW_W - 16, 38);
+    ctx.fillText('Lv.' + view.level, VIEW_W - 16, 38);
     ctx.fillStyle = colors.inkSoft;
     ctx.fillText('HP ' + view.hp + '/' + view.max_hp, VIEW_W - 16, 54);
-    drawBar(VIEW_W - 156, 60, 140, 10, view.hp / view.max_hp, colors.ink);
-    ctx.fillText('SP ' + view.sp + '/' + view.max_sp, VIEW_W - 16, 86);
-    drawBar(VIEW_W - 156, 92, 140, 10, view.sp / view.max_sp, colors.inkSoft);
+    drawBar(VIEW_W - 156, 60, 140, 8, view.hp / Math.max(1, view.max_hp), colors.ink);
+    ctx.fillText('SP ' + view.sp + '/' + view.max_sp, VIEW_W - 16, 84);
+    drawBar(VIEW_W - 156, 90, 140, 8, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
 
     if (view.party && view.party.length > 0) {
       var lead = view.party[0];
       var lspr = getSprite(lead.svg_file, true);
       ctx.strokeStyle = colors.line;
       ctx.lineWidth = 1;
-      ctx.strokeRect(VIEW_W - 68, 112, 52, 52);
+      ctx.strokeRect(VIEW_W - 68.5, 111.5, 53, 53);
       if (lspr) {
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(lspr, VIEW_W - 66, 114, 48, 48);
@@ -877,12 +1161,26 @@
       ctx.fillStyle = colors.ink;
       ctx.fillText(lead.name, VIEW_W - 76, 124);
       ctx.fillStyle = colors.inkSoft;
+      var lNameW = ctx.measureText(lead.distinctive + ' · Lv.' + lead.level).width;
+      drawSigil(lead.distinctive, Math.round(VIEW_W - 91 - lNameW), 129, 1.5, colors.inkSoft);
       ctx.fillText(lead.distinctive + ' · Lv.' + lead.level, VIEW_W - 76, 138);
       ctx.fillStyle = colors.inkFaint;
-      ctx.fillText('HP ' + lead.hp + '/' + lead.max_hp, VIEW_W - 76, 152);
-      var cue = b.strikes === 'hard' ? 'Strikes hard' : b.struck === 'hard' ? 'Struck hard' : lead.mood;
-      ctx.fillStyle = cue === lead.mood ? colors.inkFaint : colors.accent;
-      ctx.fillText(cue, VIEW_W - 76, 165);
+      ctx.fillText(lead.hp + '/' + lead.max_hp + ' · ' + lead.mood, VIEW_W - 76, 152);
+      // 1-bit matchup chevron
+      if (b.strikes === 'hard' || b.struck === 'hard') {
+        var cx = VIEW_W - 83;
+        var cy = 158;
+        ctx.fillStyle = b.strikes === 'hard' ? colors.accent : colors.inkFaint;
+        if (b.strikes === 'hard') {
+          ctx.fillRect(cx + 2, cy, 2, 2);
+          ctx.fillRect(cx + 1, cy + 2, 4, 2);
+          ctx.fillRect(cx, cy + 4, 6, 2);
+        } else {
+          ctx.fillRect(cx, cy, 6, 2);
+          ctx.fillRect(cx + 1, cy + 2, 4, 2);
+          ctx.fillRect(cx + 2, cy + 4, 2, 2);
+        }
+      }
     }
 
     // A conversation is drawn over the log, so leave its place empty.
@@ -892,13 +1190,13 @@
     ctx.fillStyle = colors.bgSoft;
     ctx.fillRect(14, 186, VIEW_W - 28, 118);
     ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(14, 186, VIEW_W - 28, 118);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(14.5, 186.5, VIEW_W - 29, 117);
 
     ctx.textAlign = 'left';
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    var y = 210;
+    var y = 212;
     for (var i = 0; i < b.log.length; i++) {
       var wlines = wrapText(b.log[i], VIEW_W - 56);
       for (var j = 0; j < wlines.length; j++) {
@@ -914,9 +1212,10 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Subtle Bayer border
+    // Slow Bayer tide border
+    var vp = isReduced ? 0 : Math.floor(breathTime() * 0.9);
     for (var x = 0; x < VIEW_W; x += 8) {
-      if ((x / 8) % 2 === 0) {
+      if ((((x / 8) | 0) + vp) % 2 === 0) {
         ctx.fillStyle = colors.ink;
         ctx.fillRect(x, 0, 8, 8);
         ctx.fillRect(x, VIEW_H - 8, 8, 8);
@@ -965,7 +1264,7 @@
     );
   }
 
-  function render() {
+  function renderScene() {
     if (!view) return;
     if (view.mode === 'title') renderTitle();
     else if (view.mode === 'overworld' || view.mode === 'menu') renderOverworld();
@@ -974,11 +1273,19 @@
     else if (view.mode === 'victory') renderVictory();
   }
 
+  function render() {
+    if (dissolveRaf) return;
+    renderScene();
+  }
+
   function makeBtn(label, onClick, opts) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'game-btn' + (opts && opts.accent ? ' is-accent' : '') + (opts && opts.active ? ' is-active' : '');
-    b.textContent = label;
+    if (opts && opts.sigil && window.RastreusDex && window.RastreusDex.sigil) {
+      b.appendChild(window.RastreusDex.sigil(opts.sigil, 12));
+    }
+    b.appendChild(document.createTextNode(label));
     if (opts && opts.disabled) b.disabled = true;
     b.addEventListener('click', onClick);
     return b;
@@ -1012,8 +1319,8 @@
       add('interact', 'Interact', send('Confirm'), { accent: true });
       add('party', 'Party', send({ MenuTab: 0 }));
       add('bag', 'Bag', send({ MenuTab: 1 }));
-      add('bestiary', 'Bestiary (' + view.seen_count + '/64)', openDex, { aside: true });
-      add('journal', 'Journal (' + view.beats_visited + '/12)', send({ MenuTab: 3 }));
+      add('bestiary', 'Bestiary', openDex, { aside: true });
+      add('journal', 'Journal', send({ MenuTab: 3 }));
       ['Up', 'Down', 'Left', 'Right'].forEach(function (dir) {
         add('move-' + dir.toLowerCase(), 'Move ' + dir.toLowerCase(), send({ Move: dir }), { aside: true });
       });
@@ -1038,7 +1345,7 @@
       } else if (battleSub === 'item') {
         view.items.forEach(function (it) {
           if (it.qty > 0) {
-            add('use-' + slug(it.name), it.name + ' (' + it.qty + ')', function () {
+            add('use-' + slug(it.name), it.name + ' ×' + it.qty, function () {
               battleSub = 'root';
               dispatch({ BattleAction: { Item: it.id } });
             }, { accent: it.id === 'Tidestone' });
@@ -1048,10 +1355,10 @@
       } else if (battleSub === 'swap') {
         view.party.slice(1).forEach(function (c, offset) {
           var idx = offset + 1;
-          add('swap-' + c.slug, c.name + ' (' + c.distinctive + ', ' + c.hp + '/' + c.max_hp + ')', function () {
+          add('swap-' + c.slug, c.name + ' · ' + c.hp + '/' + c.max_hp, function () {
             battleSub = 'root';
             dispatch({ BattleAction: { SwapCompanion: idx } });
-          }, { disabled: c.hp === 0 });
+          }, { disabled: c.hp === 0, sigil: c.distinctive });
         });
         add('back', 'Back', turnTo('root'));
       } else {
@@ -1059,8 +1366,8 @@
         if (bt.can_speak) add('speak', 'Speak', send({ BattleAction: 'Speak' }));
         add('fight', 'Fight', send({ BattleAction: 'Fight' }));
         add('act', 'Act', turnTo('act'), { accent: !canBefriend });
-        add('befriend', 'Befriend (' + bt.trust + '/' + bt.trust_needed + ')', send({ BattleAction: 'Befriend' }), { accent: canBefriend });
-        add('skill', 'Skill (4 SP)', send({ BattleAction: 'Skill' }), { disabled: view.sp < 4 });
+        add('befriend', 'Befriend', send({ BattleAction: 'Befriend' }), { accent: canBefriend });
+        add('skill', 'Skill', send({ BattleAction: 'Skill' }), { disabled: view.sp < 4 });
         add('item', 'Item', turnTo('item'));
         if (view.party.length > 1) add('swap', 'Swap', turnTo('swap'));
         if (bt.can_flee) add('flee', 'Flee', send({ BattleAction: 'Flee' }));
@@ -1086,7 +1393,7 @@
         });
       }
     } else if (view.mode === 'victory') {
-      add('keep-exploring', 'Keep Exploring', send('ContinueAfterVictory'), { accent: true });
+      add('keep-exploring', 'Wander', send('ContinueAfterVictory'), { accent: true });
     }
     return list;
   }
@@ -1122,11 +1429,42 @@
     var enteringWorld = view.mode === 'overworld' && view.mode !== lastMode;
     if (view.mode !== lastMode) settlePads();
     lastMode = view.mode;
+    var curKind = activeDistinctive(view);
+    cabinetEl.dataset.mode = view.mode;
+    cabinetEl.dataset.region = slug(view.map.region);
+    cabinetEl.dataset.distinctive = curKind ? curKind.toLowerCase() : '';
+
     if (metaEl) {
-      metaEl.textContent =
-        view.mode === 'title'
-          ? ''
-          : view.map.region + ' — ' + view.map.name + ' · Beat ' + view.current_beat_index + '/12: ' + view.current_beat_label;
+      metaEl.textContent = '';
+      if (view.mode !== 'title') {
+        var place = document.createElement('span');
+        place.className = 'meta-place';
+        place.textContent = view.map.name;
+        metaEl.appendChild(place);
+        if (view.map.region && view.map.region !== view.map.name) {
+          var reg = document.createElement('span');
+          reg.className = 'meta-region';
+          reg.textContent = view.map.region;
+          metaEl.appendChild(reg);
+        }
+        var litCount = 0;
+        var chimesWrap = document.createElement('span');
+        chimesWrap.className = 'hud-chimes';
+        CHIME_NAMES.forEach(function (nm) {
+          var on = view.chimes && view.chimes.indexOf(nm) >= 0;
+          if (on) litCount++;
+          var stone = document.createElement('span');
+          stone.className = 'hud-chime' + (on ? ' is-lit' : '');
+          chimesWrap.appendChild(stone);
+        });
+        chimesWrap.setAttribute('aria-label', litCount + ' of 4 chimes');
+        metaEl.appendChild(chimesWrap);
+        if (curKind && window.RastreusDex && window.RastreusDex.sigil) {
+          var sig = window.RastreusDex.sigil(curKind, 12);
+          sig.classList.add('meta-sigil');
+          metaEl.appendChild(sig);
+        }
+      }
     }
 
     saveBtn.disabled = view.mode === 'title';
@@ -1174,21 +1512,95 @@
     }
   }
 
+  function sigilHtml(name, size) {
+    if (!window.RastreusDex || !window.RastreusDex.sigil) return '';
+    return window.RastreusDex.sigil(name, size || 12).outerHTML;
+  }
+
+  function meterHtml(val, max, accent) {
+    var pct = Math.max(0, Math.min(100, Math.round((val / Math.max(1, max)) * 100)));
+    return '<span class="game-meter" aria-hidden="true"><span class="game-meter-fill' + (accent ? ' is-accent' : '') + '" style="width:' + pct + '%"></span></span>';
+  }
+
+  // Stratified 10-node world graph matching the real map portals
+  var GRAPH_NODES = [
+    { id: 'quiet_rim', label: 'Quiet Rim', x: 210, y: 20, anchor: 'middle', dy: -10 },
+    { id: 'sky', label: 'Sky', x: 130, y: 58, anchor: 'end', dx: -9, dy: 4, chime: 'Chime of Sky' },
+    { id: 'cottage', label: 'Cottage', x: 100, y: 108, anchor: 'end', dx: -9, dy: 4 },
+    { id: 'shallows', label: 'Tide Village', x: 210, y: 108, anchor: 'middle', dy: 18 },
+    { id: 'cairn_study', label: 'Study', x: 320, y: 108, anchor: 'start', dx: 9, dy: 4 },
+    { id: 'stone', label: 'Stone', x: 310, y: 74, anchor: 'start', dx: 9, dy: 4, chime: 'Chime of Stone' },
+    { id: 'loom_vault', label: 'Loom Vault', x: 382, y: 42, anchor: 'start', dx: 9, dy: 4 },
+    { id: 'grown', label: 'Grown', x: 310, y: 148, anchor: 'start', dx: 9, dy: 4, chime: 'Chime of Growth' },
+    { id: 'conservatory', label: 'Conservatory', x: 382, y: 174, anchor: 'start', dx: 9, dy: 4 },
+    { id: 'deep', label: 'Deep', x: 210, y: 176, anchor: 'middle', dy: 18, chime: 'Chime of Deep' }
+  ];
+  var GRAPH_EDGES = [
+    ['quiet_rim', 'sky', 'excubitor_open'],
+    ['sky', 'shallows'],
+    ['cottage', 'shallows'],
+    ['shallows', 'cairn_study'],
+    ['shallows', 'stone'],
+    ['stone', 'loom_vault'],
+    ['shallows', 'grown'],
+    ['grown', 'conservatory'],
+    ['shallows', 'deep'],
+    ['quiet_rim', 'shallows', 'mola_awake', true]
+  ];
+
+  function worldGraphHtml(v) {
+    var byId = {};
+    GRAPH_NODES.forEach(function (n) { byId[n.id] = n; });
+    var flags = v.flags || [];
+    var chimes = v.chimes || [];
+    var edges = GRAPH_EDGES.map(function (ed) {
+      var a = byId[ed[0]], b = byId[ed[1]];
+      var req = ed[2];
+      var onlyWhen = ed[3];
+      var open = !req || flags.indexOf(req) >= 0;
+      if (onlyWhen && !open) return '';
+      return '<line class="strata-edge' + (open ? '' : ' is-locked') + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" />';
+    }).join('');
+    var nodes = GRAPH_NODES.map(function (n) {
+      var here = v.map.id === n.id;
+      var lit = n.chime && chimes.indexOf(n.chime) >= 0;
+      var cls = 'strata-node' + (here ? ' is-here' : '') + (lit ? ' is-lit' : '');
+      var tx = n.x + (n.dx || 0);
+      var ty = n.y + (n.dy || 0);
+      return '<g class="' + cls + '" data-node="' + n.id + '">' +
+        (here ? '<rect class="strata-graph-pulse" x="' + (n.x - 8) + '" y="' + (n.y - 8) + '" width="16" height="16" />' : '') +
+        '<rect class="strata-node-box" x="' + (n.x - 5) + '" y="' + (n.y - 5) + '" width="10" height="10" />' +
+        (n.chime ? '<rect class="strata-node-pip' + (lit ? ' is-lit' : '') + '" x="' + (n.x - 2) + '" y="' + (n.y - 2) + '" width="4" height="4" />' : '') +
+        '<text x="' + tx + '" y="' + ty + '" text-anchor="' + n.anchor + '">' + n.label + '</text>' +
+        '</g>';
+    }).join('');
+    return '<svg class="strata-graph" viewBox="0 0 470 206" role="img" aria-label="World routes — currently at ' + v.map.name + '">' +
+      edges + nodes + '</svg>';
+  }
+
   function renderMenuHtml(v) {
     if (v.menu_tab === 0) {
       if (v.party.length === 0) {
-        return '<p class="game-empty">No companions yet. Visit Nautilus Cairn in Tide Village.</p>';
+        return '<p class="game-empty">Alone.</p>';
       }
       var html = '<div class="game-party-grid">';
       v.party.forEach(function (c, i) {
+        var pips = '';
+        for (var p = 0; p < c.lessons_max; p++) {
+          pips += '<span class="lesson-pip' + (p < c.lessons ? ' is-done' : '') + '"></span>';
+        }
         html +=
-          '<div class="game-card">' +
+          '<div class="game-card" data-distinctive="' + c.distinctive.toLowerCase() + '">' +
           '<img class="game-card-sprite" src="' + c.svg_file + '" alt="' + c.name + '" width="48" height="48" />' +
           '<div class="game-card-body">' +
-          '<strong>' + c.name + '</strong>' + (i === 0 ? ' <span class="game-muted">· Leading</span>' : '') + ' ' +
-          '<span class="game-muted">Lv.' + c.level + ' · ' + c.distinctive + ' · ' + c.mood + '</span>' +
-          '<div class="game-muted">HP ' + c.hp + '/' + c.max_hp + ' · Attack ' + c.attack + ' · Defence ' + c.defence + '</div>' +
-          '<div class="game-muted">Bond ' + c.bond_xp + '/' + c.bond_next + ' · Lessons ' + c.lessons + '/' + c.lessons_max + ' · ' + c.skill_name + '</div>' +
+          '<div class="game-card-head"><strong>' + c.name + '</strong>' +
+          (i === 0 ? ' <span class="game-lead-dot" aria-label="Leading"></span>' : '') +
+          ' <span class="game-muted">Lv.' + c.level + '</span></div>' +
+          '<div class="game-card-kind">' + sigilHtml(c.distinctive, 12) + '<span>' + c.distinctive + ' · ' + c.mood + '</span></div>' +
+          '<div class="game-card-meter"><span class="game-muted">HP</span>' + meterHtml(c.hp, c.max_hp, false) + '<span class="game-muted">' + c.hp + '/' + c.max_hp + '</span></div>' +
+          '<div class="game-card-meter"><span class="game-muted">Bond</span>' + meterHtml(c.bond_xp, c.bond_next, true) + '<span class="game-muted">Atk ' + c.attack + ' · Def ' + c.defence + '</span></div>' +
+          '<div class="game-card-foot"><span class="lesson-pips" aria-label="' + c.lessons + ' of ' + c.lessons_max + ' lessons">' + pips + '</span>' +
+          '<span class="game-muted">' + c.skill_name + '</span></div>' +
           '<div class="game-card-acts">' +
           '<button type="button" class="game-btn-sm" data-choice="feed-' + c.slug + '">Feed</button>' +
           (i > 0
@@ -1198,9 +1610,9 @@
       });
       html += '</div>';
       if (v.sanctuary.length > 0) {
-        html += '<p class="game-subhead">Sanctuary (' + v.sanctuary.length + ')</p><div class="game-chip-row">';
+        html += '<p class="game-subhead">Sanctuary</p><div class="game-chip-row">';
         v.sanctuary.forEach(function (s) {
-          html += '<button type="button" class="game-btn-sm" data-choice="swap-in-' + s.slug + '">Swap in ' + s.name + ' (Lv.' + s.level + ' · ' + s.distinctive + ')</button>';
+          html += '<button type="button" class="game-btn-sm" data-choice="swap-in-' + s.slug + '">' + sigilHtml(s.distinctive, 11) + ' ' + s.name + ' · Lv.' + s.level + '</button>';
         });
         html += '</div>';
       }
@@ -1210,7 +1622,7 @@
       var out = '<div class="game-bag-list">';
       v.items.forEach(function (it) {
         out +=
-          '<div class="game-bag-row"><span><strong>' + it.name + '</strong> x' + it.qty +
+          '<div class="game-bag-row"><span><strong>' + it.name + '</strong> ×' + it.qty +
           ' — <span class="game-muted">' + it.desc + '</span></span>' +
           (it.qty > 0 && it.id !== 'Tidestone'
             ? '<button type="button" class="game-btn-sm" data-choice="use-' + slug(it.name) + '">Use</button>'
@@ -1231,20 +1643,26 @@
     }
     if (v.menu_tab === 2) {
       // The arrow keys can stop at this page of the menu. The drawer holds the rest.
-      return '<p class="game-muted">Seen ' + v.seen_count + '/64 · Befriended ' + v.befriend_count + '/64</p>' +
-        '<div class="game-chip-row"><button type="button" class="game-btn-sm" data-choice="bestiary">Open the Bestiary</button></div>';
+      return '<p class="game-muted">' + v.seen_count + '/64 seen · ' + v.befriend_count + '/64 befriended</p>' +
+        '<div class="game-chip-row"><button type="button" class="game-btn-sm" data-choice="bestiary">Bestiary</button></div>';
     }
-    var jh = '<ol class="game-journal">';
+    var jh = worldGraphHtml(v);
+    var rail = '<div class="beat-rail" aria-label="' + v.beats_visited + ' of 12">';
     v.beats.forEach(function (b) {
+      rail += '<span class="beat-pip' + (b.visited ? ' is-done' : '') + (b.current ? ' is-cur' : '') + '"></span>';
+    });
+    rail += '</div>';
+    jh += rail + '<ol class="game-journal">';
+    v.beats.forEach(function (b) {
+      if (!b.visited && !b.current) return;
       jh += '<li class="' + (b.visited ? 'is-done' : '') + (b.current ? ' is-cur' : '') + '">' +
-        '<strong>' + b.label + '</strong>' +
-        (b.visited ? ' — <span class="game-muted">' + b.summary + '</span>' : ' — <span class="game-muted">Unreached</span>') +
+        '<strong>' + b.label + '</strong> — <span class="game-muted">' + b.summary + '</span>' +
         '</li>';
     });
     jh += '</ol><p class="game-subhead">The Roundel</p><p class="game-hum">' + v.hum + '</p>';
-    jh += '<p class="game-subhead">What you decided</p>';
+    jh += '<p class="game-subhead">Paths</p>';
     if (v.decisions.length === 0) {
-      return jh + '<p class="game-empty">Nothing yet. Small stacks of stones mark places that want an answer.</p>';
+      return jh + '<p class="game-empty">None yet.</p>';
     }
     // One line per conversation: answers given in a row at one place belong together.
     var talks = [];
@@ -1737,7 +2155,7 @@
     if (!muteBtn || !window.StrataAudio) return;
     var m = window.StrataAudio.isMuted();
     muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
-    muteBtn.textContent = m ? 'Sound Off' : 'Sound On';
+    muteBtn.textContent = m ? 'Muted' : 'Sound';
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', function () {
@@ -1764,13 +2182,16 @@
   }
 
   function startLoop() {
-    if (animTimer) window.clearInterval(animTimer);
-    if (!isReduced) {
+    if (animTimer) {
+      window.clearInterval(animTimer);
+      animTimer = 0;
+    }
+    if (!isReduced && inViewport && !document.hidden) {
       animTimer = window.setInterval(function () {
-        if (document.hidden) return;
+        if (document.hidden || !inViewport) return;
         animTick++;
         render();
-      }, 600);
+      }, 320);
     }
   }
 

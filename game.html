@@ -126,11 +126,11 @@
 
         <section class="game-cabinet" aria-label="Strata 1-bit RPG">
           <div class="game-toolbar">
-            <p class="game-meta" id="strata-meta">Loading…</p>
+            <div class="game-meta" id="strata-meta"></div>
             <div class="game-tool-btns">
               <span class="game-status" id="strata-status" aria-live="polite"></span>
               <button type="button" class="game-btn-sm" id="strata-save">Save</button>
-              <button type="button" class="game-btn-sm" id="strata-mute" aria-pressed="false">Sound On</button>
+              <button type="button" class="game-btn-sm" id="strata-mute" aria-pressed="false">Sound</button>
               <button type="button" class="game-btn-sm" id="strata-dex-open" aria-haspopup="dialog">Bestiary</button>
               <button type="button" class="game-btn-sm" id="strata-pad-toggle" aria-expanded="false" aria-controls="strata-pad-panel">Controller</button>
               <button type="button" class="game-btn-sm" id="strata-full">Full Screen</button>
@@ -165,12 +165,12 @@
                   </div>
                   <figcaption id="strata-pad-name"></figcaption>
                 </figure>
-                <p class="game-muted">Choose an action, then press a button.</p>
+                <p class="game-muted">Pick an action, then press.</p>
                 <p class="pad-note" id="strata-pad-note" role="status"></p>
               </div>
               <div class="pad-keys">
                 <ol class="pad-list" id="strata-pad-list" role="list" aria-label="Button for each action"></ol>
-                <button type="button" class="game-btn" id="strata-pad-reset">Reset to Defaults</button>
+                <button type="button" class="game-btn" id="strata-pad-reset">Reset</button>
               </div>
             </div>
           </section>
@@ -203,7 +203,7 @@
           </div>
         </section>
 
-        <p class="game-help">Arrow keys or WASD to move, Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world.</p>
+        <p class="game-help" aria-label="Controls: WASD or arrow keys to move, Enter to confirm, Escape to go back, M for menu, B for Bestiary">WASD · Enter · Esc · M · B</p>
       </div>
     </main>
 
