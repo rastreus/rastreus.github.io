@@ -198,15 +198,15 @@ with beings from a slightly adjacent dimension.
 
 - **A turn is slices of one solid.** Views drawn one at a time drift: the line
   changes weight, the eye changes shape, and it is another animal. So each
-  creature that turns is modelled once, in `views.mjs`, and every view is cut
+  creature that turns is modelled once, in `views/`, and every view is cut
   from that model under one lamp. A drawing slid over its own grey shadow is
   not a turn.
 - **Three kinds of solid.** Most creatures are bodies. Some are pictures of a
   surface (Tessera, Vortex, Lacuna, Stilla): those are thick tablets, cut in relief
   on both faces. Two are impossible (Trigon, Furca): build the broken object that
   closes only from where the drawing stands, and let the turn give it away. One
-  that is none of these does not turn. So far only bodies have been made: prove a
-  tablet and an impossible one before the rest of their kind.
+  that is none of these does not turn. Lacuna is the first tablet. Its hollow goes
+  through both faces. Prove one impossible figure before making the other.
 - **Its anatomy is the drawing's.** As many eyes, on the same faces, and no more.
   A creature may turn its face away. But give the back something of its own: its
   outline should change as it turns, or there is nothing to see.

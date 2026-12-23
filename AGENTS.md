@@ -48,7 +48,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `game/crates/strata-core/src/distinctive.rs` — the five distinctives and the one matrix of
   who strikes whom hard. Battles read it, and `pieces.mjs` writes it into `pieces.js` for
   the chart and the cards. Never write a match-up anywhere else.
-- `views.mjs` — the five creatures that turn, each modelled as one solid. `node views.mjs [id …]`,
+- `views.mjs` and `views/` — the creatures that turn, each modelled as one solid by layer. `node views.mjs [id …]`,
   by hand and without packages, cuts the strips in `game/web/views/`. Never edit those by hand;
   `game/tests/depth.test.js` checks them against the models.
 - `dex.js` — the reference: index, filter, card, and chart, read from `pieces.js`. The gallery
