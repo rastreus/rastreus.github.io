@@ -1722,6 +1722,7 @@ footer details a { color: var(--ink-soft); }
   font-size: 0.75rem;
   color: var(--accent);
 }
+.game-status:empty { margin-inline-end: -0.5rem; } /* nothing said, no gap */
 .game-stage {
   width: 100%;
   aspect-ratio: 3 / 2;
