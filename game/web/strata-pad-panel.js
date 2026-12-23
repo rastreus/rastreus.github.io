@@ -189,13 +189,13 @@
   /* ---------- The words ---------- */
   function statusText() {
     if (!navigator.getGamepads) return 'This browser cannot use controllers.';
-    if (!pad) return 'No controller connected. Connect one, then press any button on it.';
+    if (!pad) return 'No controller. Connect one, then press any button.';
     var text = 'Connected: ' + Pad.padName(pad.id) + '.';
     if (prefs.layout === 'auto' && !Pad.detectFamily(pad.id)) {
-      text += ' Auto does not know this one, so it uses the Xbox layout.';
+      text += ' Not recognised. Shown as Xbox.';
     }
     if (pad.mapping !== 'standard') {
-      text += ' This browser does not know its button order. Set each button below.';
+      text += ' Its button order is unknown. Set each button below.';
     }
     return text;
   }
@@ -225,7 +225,7 @@
 
   function listen(action) {
     listening = listening === action ? null : action;
-    noteEl.textContent = listening ? 'Press a button for ' + labelOf(action) + '. Esc keeps it as it was.' : '';
+    noteEl.textContent = listening ? 'Press a button for ' + labelOf(action) + '. Esc cancels.' : '';
     sync();
   }
 
@@ -316,7 +316,7 @@
     delete prefs.maps[family];
     listening = null;
     writePrefs();
-    noteEl.textContent = 'Defaults restored for ' + Pad.FAMILIES[family].name + '.';
+    noteEl.textContent = 'Defaults restored.';
     sync();
   });
   toggleBtn.addEventListener('click', function () {

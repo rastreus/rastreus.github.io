@@ -610,7 +610,7 @@
     ctx.fillText('Strata', VIEW_W / 2, 178);
     ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText('THE SLEEPING MOLA  ·  64 CREATURES  ·  RUST / WASM', VIEW_W / 2, 200);
+    ctx.fillText('THE SLEEPING MOLA', VIEW_W / 2, 200);
   }
 
   // A decision mark: three small stones, the top one warm
@@ -1105,7 +1105,7 @@
     if (metaEl) {
       metaEl.textContent =
         view.mode === 'title'
-          ? '64 creatures · 12 Hero’s Journey beats · ' + view.endings_total + ' endings'
+          ? ''
           : view.map.region + ' — ' + view.map.name + ' · Beat ' + view.current_beat_index + '/12: ' + view.current_beat_label;
     }
 
@@ -1157,7 +1157,7 @@
   function renderMenuHtml(v) {
     if (v.menu_tab === 0) {
       if (v.party.length === 0) {
-        return '<p class="game-empty">No companions yet. Visit Nautilus Cairn in Tide Village or befriend creatures in battle.</p>';
+        return '<p class="game-empty">No companions yet. Visit Nautilus Cairn in Tide Village.</p>';
       }
       var html = '<div class="game-party-grid">';
       v.party.forEach(function (c) {
@@ -1761,7 +1761,6 @@
       view = engine.init(nextSeed);
       lastMapId = view.map.id;
       lastBeatCount = view.beats_visited;
-      if (statusEl) statusEl.textContent = hasSavedGame ? 'Saved journey ready.' : 'Ready.';
       render();
       syncUI();
       startLoop();
