@@ -45,6 +45,20 @@ test('every strip is still what its model gives', async () => {
   })));
 });
 
+test('Trigon closes at the left foot only from the drawing', () => {
+  const strip = views('trigon-beryl');
+  const row = (v, y) => strip[v].subarray(y*128, (y+1)*128);
+  assert.ok(row(0, 102).subarray(5, 89).every(Boolean));
+  assert.ok(row(0, 83).subarray(54, 74).every(on => !on));
+  // Edge on, the sill and the free end occupy separate depth intervals.
+  for (const v of [12, 36]) {
+    const ends = row(v, 102);
+    assert.ok(ends.subarray(44, 58).some(Boolean));
+    assert.ok(ends.subarray(70, 84).some(Boolean));
+    assert.ok(!ends.subarray(59, 69).some(Boolean));
+  }
+});
+
 test('Lacuna is cut through, with an eye in the hollow on both faces', () => {
   const strip = views('lacuna-chert');
   for (const v of [0, 24]) {
