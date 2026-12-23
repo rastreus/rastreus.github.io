@@ -121,7 +121,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 ## Writings
 
-- [Writings — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
+- [Writings — Russell Dillin](https://rastreus.com/writing.html): Occasional posts. None published yet.
 
 ## Agent tools (WebMCP)
 
