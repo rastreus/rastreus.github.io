@@ -832,10 +832,14 @@
     ctx.fillText(b.enemy_name, 16, 40);
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText(b.temperament.toUpperCase() + '  ·  LV ' + b.enemy_level, 16, 56);
+    ctx.fillText(b.distinctive.toUpperCase() + '  ·  LV ' + b.enemy_level, 16, 56);
 
     ctx.fillStyle = colors.ink;
     ctx.fillText('HP ' + b.enemy_hp + '/' + b.enemy_max_hp, 16, 76);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.inkFaint;
+    ctx.fillText(b.temperament.toUpperCase(), 156, 76);
+    ctx.textAlign = 'left';
     drawBar(16, 82, 140, 10, b.enemy_hp / b.enemy_max_hp, colors.ink);
 
     ctx.fillStyle = b.trust >= b.trust_needed ? colors.accent : colors.inkSoft;
@@ -870,10 +874,15 @@
         ctx.drawImage(lspr, VIEW_W - 66, 114, 48, 48);
       }
       ctx.font = '500 10px "Manrope", sans-serif';
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(lead.name, VIEW_W - 76, 124);
       ctx.fillStyle = colors.inkSoft;
-      ctx.fillText(lead.name, VIEW_W - 76, 134);
+      ctx.fillText(lead.distinctive + ' · Lv.' + lead.level, VIEW_W - 76, 138);
       ctx.fillStyle = colors.inkFaint;
-      ctx.fillText(lead.mood + ' · ' + lead.skill_name, VIEW_W - 76, 148);
+      ctx.fillText('HP ' + lead.hp + '/' + lead.max_hp, VIEW_W - 76, 152);
+      var cue = b.strikes === 'hard' ? 'Strikes hard' : b.struck === 'hard' ? 'Struck hard' : lead.mood;
+      ctx.fillStyle = cue === lead.mood ? colors.inkFaint : colors.accent;
+      ctx.fillText(cue, VIEW_W - 76, 165);
     }
 
     // A conversation is drawn over the log, so leave its place empty.
@@ -1036,6 +1045,15 @@
           }
         });
         add('back', 'Back', turnTo('root'));
+      } else if (battleSub === 'swap') {
+        view.party.slice(1).forEach(function (c, offset) {
+          var idx = offset + 1;
+          add('swap-' + c.slug, c.name + ' (' + c.distinctive + ', ' + c.hp + '/' + c.max_hp + ')', function () {
+            battleSub = 'root';
+            dispatch({ BattleAction: { SwapCompanion: idx } });
+          }, { disabled: c.hp === 0 });
+        });
+        add('back', 'Back', turnTo('root'));
       } else {
         var canBefriend = bt.trust >= bt.trust_needed;
         if (bt.can_speak) add('speak', 'Speak', send({ BattleAction: 'Speak' }));
@@ -1044,6 +1062,7 @@
         add('befriend', 'Befriend (' + bt.trust + '/' + bt.trust_needed + ')', send({ BattleAction: 'Befriend' }), { accent: canBefriend });
         add('skill', 'Skill (4 SP)', send({ BattleAction: 'Skill' }), { disabled: view.sp < 4 });
         add('item', 'Item', turnTo('item'));
+        if (view.party.length > 1) add('swap', 'Swap', turnTo('swap'));
         if (bt.can_flee) add('flee', 'Flee', send({ BattleAction: 'Flee' }));
       }
     } else if (view.mode === 'menu') {
@@ -1053,9 +1072,10 @@
       add('close', 'Close', send('Cancel'), { accent: true });
       if (view.menu_tab === 0) {
         view.party.forEach(function (c, i) {
-          ['Feed', 'Train', 'Rest'].forEach(function (kind) {
-            add(kind.toLowerCase() + '-' + c.slug, kind + ' ' + c.name, send({ TendCompanion: { index: i, kind: kind } }), { aside: true });
-          });
+          add('feed-' + c.slug, 'Feed ' + c.name, send({ TendCompanion: { index: i, kind: 'Feed' } }), { aside: true });
+          if (i > 0) {
+            add('lead-' + c.slug, 'Lead ' + c.name, send({ Lead: i }), { aside: true, disabled: c.hp === 0 });
+          }
         });
         view.sanctuary.forEach(function (c, i) {
           add('swap-in-' + c.slug, 'Swap in ' + c.name, send({ SwapParty: { party_idx: 0, sanctuary_idx: i } }), { aside: true });
@@ -1160,25 +1180,27 @@
         return '<p class="game-empty">No companions yet. Visit Nautilus Cairn in Tide Village.</p>';
       }
       var html = '<div class="game-party-grid">';
-      v.party.forEach(function (c) {
+      v.party.forEach(function (c, i) {
         html +=
           '<div class="game-card">' +
           '<img class="game-card-sprite" src="' + c.svg_file + '" alt="' + c.name + '" width="48" height="48" />' +
           '<div class="game-card-body">' +
-          '<strong>' + c.name + '</strong> ' +
-          '<span class="game-muted">Lv.' + c.level + ' · ' + c.mood + ' · ' + c.skill_name + '</span>' +
-          '<div class="game-muted">HP ' + c.hp + '/' + c.max_hp + ' · Bond ' + c.bond_xp + '/' + c.bond_next + '</div>' +
+          '<strong>' + c.name + '</strong>' + (i === 0 ? ' <span class="game-muted">· Leading</span>' : '') + ' ' +
+          '<span class="game-muted">Lv.' + c.level + ' · ' + c.distinctive + ' · ' + c.mood + '</span>' +
+          '<div class="game-muted">HP ' + c.hp + '/' + c.max_hp + ' · Attack ' + c.attack + ' · Defence ' + c.defence + '</div>' +
+          '<div class="game-muted">Bond ' + c.bond_xp + '/' + c.bond_next + ' · Lessons ' + c.lessons + '/' + c.lessons_max + ' · ' + c.skill_name + '</div>' +
           '<div class="game-card-acts">' +
           '<button type="button" class="game-btn-sm" data-choice="feed-' + c.slug + '">Feed</button>' +
-          '<button type="button" class="game-btn-sm" data-choice="train-' + c.slug + '">Train</button>' +
-          '<button type="button" class="game-btn-sm" data-choice="rest-' + c.slug + '">Rest</button>' +
+          (i > 0
+            ? '<button type="button" class="game-btn-sm" data-choice="lead-' + c.slug + '"' + (c.hp === 0 ? ' disabled' : '') + '>Lead</button>'
+            : '') +
           '</div></div></div>';
       });
       html += '</div>';
       if (v.sanctuary.length > 0) {
         html += '<p class="game-subhead">Sanctuary (' + v.sanctuary.length + ')</p><div class="game-chip-row">';
         v.sanctuary.forEach(function (s) {
-          html += '<button type="button" class="game-btn-sm" data-choice="swap-in-' + s.slug + '">Swap in ' + s.name + '</button>';
+          html += '<button type="button" class="game-btn-sm" data-choice="swap-in-' + s.slug + '">Swap in ' + s.name + ' (Lv.' + s.level + ' · ' + s.distinctive + ')</button>';
         });
         html += '</div>';
       }

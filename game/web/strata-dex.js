@@ -9,6 +9,7 @@
   if (!Dex || !drawer || !drawer.showModal) return;
 
   var known = null; // the game's own bestiary, once a journey has begun
+  var owned = null; // party and sanctuary companions by slug
   var chosen = 0;
   var fromList = false; // whether going back from this card means the list
   var fromCard = false; // and from the chart, the card
@@ -82,7 +83,7 @@
 
   function showCard(i) {
     chosen = i;
-    card.show(i, standing(i));
+    card.show(i, standing(i), owned && owned[pieces[i].id]);
     index.mark(i);
     showSides('card');
     body.scrollTop = 0;
@@ -121,6 +122,11 @@
     if (drawer.open || !view) return;
     fill();
     known = view.mode === 'title' ? null : view.bestiary;
+    owned = null;
+    if (known) {
+      owned = {};
+      view.party.concat(view.sanctuary).forEach(function (c) { owned[c.slug] = c; });
+    }
     index.entries.forEach(function (entry, i) {
       var says = known && known[i] && known[i].seen ? standing(i) : '';
       entry.querySelector('.dex-mark').className = 'dex-mark' + (says ? ' is-' + says.toLowerCase() : '');

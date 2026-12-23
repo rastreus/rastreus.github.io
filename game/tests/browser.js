@@ -210,6 +210,8 @@ async function replayByTools(trace, expectedTitle, expectedTurns) {
     const ids = Object.keys(state.choices);
     if (cmd.Move) return 'move-' + cmd.Move.toLowerCase();
     if (cmd.Select !== undefined) return ids[cmd.Select];
+    if (cmd.Lead !== undefined) return 'lead-' + view.party[cmd.Lead].slug;
+    if (cmd.UseFieldItem) return 'use-' + cmd.UseFieldItem.toLowerCase();
     if (cmd === 'Confirm') {
       if (state.scene === 'overworld') return 'interact';
       return ids[view.dialogue && view.dialogue.choices.length ? view.dialogue.choice_idx : 0];
@@ -217,6 +219,7 @@ async function replayByTools(trace, expectedTitle, expectedTurns) {
     const action = cmd.BattleAction;
     if (action.Act) return ['act', action.Act.toLowerCase()];
     if (action.Item) return ['item', 'use-' + action.Item.toLowerCase()];
+    if (action.SwapCompanion !== undefined) return ['swap', 'swap-' + view.party[action.SwapCompanion].slug];
     return action.toLowerCase();
   }
   check((await call('strata_state')).scene === 'title', 'Start at the title');

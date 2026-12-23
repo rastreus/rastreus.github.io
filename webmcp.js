@@ -113,6 +113,7 @@
           description: piece.description,
           layer: piece.layer,
           temperament: piece.temperament,
+          distinctive: piece.distinctive,
           skill: piece.skill + ', ' + piece.effect,
           base: { hp: piece.hp, attack: piece.attack, defence: piece.defence },
           url: new URL('gallery.html#' + piece.id, root).href,
@@ -215,7 +216,11 @@
         turn: view.turn,
         you: { hp: view.hp + '/' + view.max_hp, sp: view.sp + '/' + view.max_sp, level: view.level },
         party: view.party.map(function (c) {
-          return { name: c.name, level: c.level, hp: c.hp + '/' + c.max_hp, mood: c.mood, skill: c.skill_name };
+          return {
+            name: c.name, distinctive: c.distinctive, level: c.level,
+            hp: c.hp + '/' + c.max_hp, attack: c.attack, defence: c.defence,
+            lessons: c.lessons + '/' + c.lessons_max, mood: c.mood, skill: c.skill_name
+          };
         })
       });
       if (view.toast) state.text = view.toast;
@@ -224,7 +229,9 @@
       var b = view.battle;
       state.battle = {
         enemy: b.enemy_name, level: b.enemy_level, hp: b.enemy_hp + '/' + b.enemy_max_hp,
-        temperament: b.temperament, trust: b.trust + '/' + b.trust_needed, outcome: b.outcome
+        temperament: b.temperament, distinctive: b.distinctive,
+        strikes: b.strikes, struck: b.struck,
+        trust: b.trust + '/' + b.trust_needed, outcome: b.outcome
       };
       if (b.preferred_acts.length) state.battle.likes = b.preferred_acts;
       state.text = b.log.join(' ');

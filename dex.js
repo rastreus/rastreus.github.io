@@ -244,6 +244,9 @@
       facts.appendChild(row);
       return value;
     });
+    var yoursRow = make('div');
+    var yoursValue = make('dd');
+    yoursRow.append(make('dt', '', 'Yours'), yoursValue);
     var current = 0;
     var kind = values[2];
     if (explain) {
@@ -260,12 +263,17 @@
     line.append(number, state);
     el.append(plate, line, name, text, facts);
 
+    function moved(label, now, base) {
+      var diff = now - base;
+      return label + ' ' + now + (diff > 0 ? ' (+' + diff + ')' : '');
+    }
+
     return {
       el: el,
       plate: plate,
       name: name,
-      // `known`: where the player stands with it, in the game only
-      show: function (i, known) {
+      // `known`: where the player stands with it; `yours`: companion stats, in the game only
+      show: function (i, known, yours) {
         var piece = pieces[i];
         current = i;
         img.src = piece.art;
@@ -283,6 +291,19 @@
         values[4].textContent = 'by ' + hard(function (i) { return five.matrix[i][its]; });
         values[5].textContent = piece.skill + ', ' + piece.effect;
         values[6].textContent = 'HP ' + piece.hp + ' · Attack ' + piece.attack + ' · Defence ' + piece.defence;
+        if (yours) {
+          var parts = [
+            'Lv. ' + yours.level,
+            moved('HP', yours.max_hp, piece.hp) + ' · ' +
+              moved('Attack', yours.attack, piece.attack) + ' · ' +
+              moved('Defence', yours.defence, piece.defence)
+          ];
+          if (yours.lessons > 0) parts.push(yours.lessons + '/' + yours.lessons_max + ' lessons');
+          yoursValue.textContent = parts.join(' · ');
+          facts.appendChild(yoursRow);
+        } else if (yoursRow.parentNode) {
+          yoursRow.parentNode.removeChild(yoursRow);
+        }
         document.dispatchEvent(new Event('rastreus:piece')); // for blink.js
       }
     };
