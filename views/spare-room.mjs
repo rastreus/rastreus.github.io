@@ -1,0 +1,105 @@
+// The Spare Room. Each rib runs from z-radius to z+radius, with the
+// drawing's marks on the near face and the far face under the lamp.
+import { carved, dome } from './sections.mjs';
+import { layer } from './back-step.mjs';
+import { INK } from './shapes.mjs';
+const { abs, min, max, sin, hypot } = Math;
+const opts = { frame:true, calm:2 };
+
+export const spareRoom = {
+  'helix-coquina': carved('helix-coquina', (x,y,r) => {
+    if (y>95 && x>76 || y>110) return layer(3,0,1,.1,true);
+    if (x>92) return layer(2,5*sin(x/7),1,0,true);
+    if (x<33 || y>87 && x<79) return layer(1,x<17 ? -6 : 6,min(9,r),.38,true);
+    // The other cheek has a winding handle, offset on the spindle.
+    const hub = hypot(x-61,y-66), crank = hypot(x-72,y-59);
+    const shell = 4+dome(x,y,61,66,30,31,14);
+    const lift = crank<4 ? 10 : abs(y-66+.64*(x-61))<2 && x>=60 && x<74 ? 4 : 0;
+    return [-lift/2,shell+lift/2,abs(hub-22)<1 || hub<4 ? INK : 0,true];
+  }, opts),
+
+  'spheniscus-cryolite': carved('spheniscus-cryolite', (x,y,r) => {
+    if (y>119) return layer(5,0,1,INK,true);
+    if (y<43 && x<72) return [0,min(r,19),INK,true];
+    if (y>111 || x<22) return layer(1,5,min(r,8),INK,true);
+    // The door swings towards us. Bottle racks project from its inner skin.
+    if (x>76) return layer(2,16+(x-76)*.36,3,INK,true,y>51 && y<105 && x<104 ? 4 : 0);
+    const shelf = [46,72,91,106].some(h=>abs(y-h)<2);
+    const grille = x>29 && x<66 && y>52 && y<103 && (y%7<2 || x<32 || x>63);
+    const inset = shelf || x<27 || x>69 ? 0 : 15;
+    return [-inset/2,17-inset/2,grille ? .12 : INK,true];
+  }, {...opts,scratch:true}),
+
+  'equus-wollastonite': carved('equus-wollastonite', (x,y,r,d,mid) => {
+    if (y>119) return layer(6,0,1,INK,true);
+    if (x>86 && y>91) {
+      const wool = dome(x,y,106,107,16,16,14);
+      return layer(1,9,max(1,wool),sin(.7*x+.35*y+.03*(y-106)**2)>.5 ? INK : 0,true);
+    }
+    if (x>79 && (y<47 || x>103)) return layer(2,6*sin(y/12),1,INK,true);
+    const stripe = d>.58 && x<58 ? INK : -.18;
+    if (y<46 && x>42) return layer(3,11,min(9,r),0,true);
+    if (y>89) return layer(4,mid<36 || mid>84 ? 8 : -8,min(5,r),stripe,true);
+    return [0,max(3,dome(x,y,66,68,42,25,17),dome(x,y,36,44,16,36,11)),stripe,true];
+  }, opts),
+
+  'crocodilus-phonolite': carved('crocodilus-phonolite', (x,y,r) => {
+    if (y>119 || y<15 && x>94) return layer(5,0,1,INK,true);
+    if (x<24 && y>48) return layer(1,9,min(6,r),0,true);
+    if (y>94) return layer(2,x<58 ? 12 : -12,min(4,r),INK,true);
+    if (y<69 && y<.47*x+14) return layer(3,0,min(14,r),.77,true);
+    if (y<68 && x<96) return layer(4,-11,1.4,INK,true);
+    const key = y<79 && x<95;
+    return [0,key ? 19 : 16,key && x%6<1 ? INK : key ? -.22 : .78,true];
+  }, opts),
+
+  'lepus-mirabilite': carved('lepus-mirabilite', (x,y,r) => {
+    if (y>120) return layer(6,0,1,INK,true);
+    if (x>71) {
+      if (y>92) return layer(1,8,min(15,r),y<99 ? .2 : INK,true);
+      return layer(2,9,min(8,r),y>65 ? INK : .1,true);
+    }
+    if (y<30 || x>60) return layer(3,x<36 ? -5 : 6,min(5,r),.17,true);
+    if (y<64) return [0,max(2,dome(x,y,42,46,22,19,16)),0,true];
+    const tail=dome(x,y,35,101,9,9,13);
+    const coat=max(3,dome(x,y,37,88,26,27,16));
+    return [-tail/2,coat+tail/2,tail || y>110 ? -.14 : abs(y-85)<2 ? .1 : INK,true];
+  }, opts),
+
+  'cygnus-steatite': carved('cygnus-steatite', (x,y,r) => {
+    if (y>110) return layer(4,0,1,INK,true);
+    if (y<63 && x>68) return layer(1,-9,min(8,r),0,true);
+    if (y<63 && x<68) return layer(2,5,min(10,r),0,true);
+    if (y>102) return layer(3,x<56 ? -12 : 12,min(7,r),INK,true);
+    const bowl = dome(x,y,62,71,54,34,29);
+    const rim = abs(y-72+.13*(x-64))<3;
+    return [0,max(3,bowl)+(rim ? 3 : 0),rim ? -.18 : .22,true];
+  }, opts),
+
+  'anguis-electrum': carved('anguis-electrum', (x,y,r) => {
+    if (y<1) return [];
+    if (y>120) return layer(5,0,1,INK,true);
+    if (y<48 && x<57) return [6,min(14,r),.1,true];
+    if (y<48 && x<87) return layer(1,5,min(10,r),x%8<3 ? INK : .12,true);
+    if (y<78) return layer(2,x<57 ? -8 : 8,min(6,r),.45,true);
+    // Two runs per coil, with air between. They meet at the ends.
+    const t = (x-64)/49, z=17*Math.sqrt(max(0,1-t*t));
+    const band = Math.round((y-84)/16);
+    const tube = max(2,dome(x,y,64,84+16*band,70,10,8));
+    const diamonds = abs((x+band*10)%20-10)+abs(y-84-16*band)<6;
+    return [[z,tube,.24,true],[-z,tube,diamonds ? INK : -1,INK]];
+  }, {...opts,calm:4}),
+
+  'bradypus-pumice': carved('bradypus-pumice', (x,y,r,d) => {
+    if (y<12) return layer(5,0,1,INK,true);
+    if (x<26 || x>102) {
+      const swing=(y-15)*.29*(x<26 ? 1 : -1);
+      return layer(1,swing,min(3,r),d>.64 ? INK : -.16,true);
+    }
+    if (y<32 || y<65 && abs(x-64)>25)
+      return layer(2,(y-14)*.16,min(6,r),.18,true);
+    if (y<73) return [6,max(3,dome(x,y,64,52,24,20,17)),.45,true];
+    if (y>102 || abs(x-64)>20) return layer(3,-8,min(6,r),.22,true);
+    return [-3,max(3,dome(x,y,64,86,23,22,15)),.28,true];
+  }, opts),
+};

@@ -22,7 +22,8 @@ import { grown } from './views/grown.mjs';
 import { thresholds } from './views/thresholds.mjs';
 import { rim } from './views/rim.mjs';
 import { backStep } from './views/back-step.mjs';
-export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky, ...grown, ...vault, ...thresholds, ...rim, ...backStep };
+import { spareRoom } from './views/spare-room.mjs';
+export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky, ...grown, ...vault, ...thresholds, ...rim, ...backStep, ...spareRoom };
 export const VIEWS = 48;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
