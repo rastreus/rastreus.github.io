@@ -50,7 +50,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `site.webmanifest`, `sitemap.xml`, `robots.txt`, `humans.txt` — platform
   and crawler companions.
 - `llms.txt`, `llms-full.txt` — agent-readable mirrors of the site's content.
-- `CNAME` — not present yet; once added for the custom domain (`rastreus.com`), never edit or delete.
+- `CNAME` — present and live: it sets the custom domain (`rastreus.com`). Never edit or delete.
 
 ## How it works
 
