@@ -216,9 +216,10 @@ a startup landing page, it does not belong here.
   small framed plate in the footer with the caption "Strata Roundel". It is a
   featured artefact, not the logo; keep it small everywhere but the gallery.
 - **Gallery** — a reference, not a wall (the owner's direction, 2026-12-22: "more like an
-  informational Pokédex"). An index of all sixty-four, each a number (001–064), the piece
+  informational Pokédex"). An index of all seventy-two, each a number (001–072), the piece
   at 64px or the nearest whole size in a hairline frame, and its name in the italic serif:
-  eight across from 720px, so a row is a layer of the game, and four across a phone. The
+  eight across from 720px, so a row is a layer (eight of the game's, and the Back Step), and
+  four across a phone. The
   chosen one has a terracotta frame. A filter above it, held at the top while scrolling,
   finds by name or number. The art is sized by `round()` to `--art-step`, so every source
   pixel covers the same whole number of device pixels at any width.
@@ -235,8 +236,9 @@ a startup landing page, it does not belong here.
   at every width. A small square after a number says how the player stands with a creature:
   hollow in ink for seen, solid terracotta for befriended. The card says it in words, in
   terracotta only when befriended. Over a battle or a conversation it opens at the card of
-  the creature there. All sixty-four can be read from the start, as they can in the gallery.
-- **Creatures** — `creature-*.svg`, sixty-two 128-grid 1-bit pieces. Six cross an
+  the creature there. All seventy-two can be read from the start, as they can in the
+  gallery. The last eight are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
+- **Creatures** — `creature-*.svg`, seventy 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight
   are stranger, crossing an idea with a stone: Nodus Gneiss (a knot), Lacuna Chert
@@ -258,16 +260,26 @@ a startup landing page, it does not belong here.
   are mythic, archetypes and never a named figure, each at some threshold: Portitor
   Lignite (a ferryman), Textrix Chrysotile (a weaver), Limen Travertine (a gate), Vigil
   Dolerite (a watcher), Excubitor Porphyry (a guardian), Cervus Fulgurite (a guide),
-  Baiulus Dunite (a bearer), Claviger Hematite (a keeper of keys). The last eight are
+  Baiulus Dunite (a bearer), Claviger Hematite (a keeper of keys). Eight are
   alien, nothing earthly in the anatomy: Tripus Taenite (three legs), Instar Olivine
   (four ages), Scissio Breccia (a splitting), Vesica Borax (a gasbag), Auris Troilite (an
   ear), Lingua Suevite (a tongue), Reticulum Perovskite (a net), Nidus Lonsdaleite (a
-  nest). With Mola Strata and the Roundel they make sixty-four, and the set is complete.
+  nest). With Mola Strata and the Roundel those make sixty-four, the cast of the game. The
+  last eight are strays, on a layer of their own, the Back Step, and only in the gallery (the
+  owner's direction, 2026-12-22: "unique and distinct and whimsical"). Each crosses an animal
+  with something from around the house, and each is one joke: Giraffa Septaria (a giraffe
+  bent to fit its picture), Canis Vermiculite (a dachshund and a concertina), Bufo Hiddenite
+  (a toad with somebody in), Erinaceus Ozokerite (a hedgehog and birthday candles), Cuculus
+  Quartz (a clock running late), Pagurus Kaolin (a hermit crab in a teapot), Milvus Aerinite
+  (a kite that is a kite), Felis Bitumen (a cat poured down the stairs).
   All are named the same way: the being, then the material. Pure black on white, 2px
   outlines, Bayer and checker shading, solid black masses, a telling eye, no text. They
   invert via `--plate-filter` like the rest.
   Measure a new piece against every other before it goes in: never within 2 points of
-  ink coverage, 0.1 of aspect, and 0.1 of mirror symmetry all at once.
+  ink coverage, 0.1 of aspect, and 0.1 of mirror symmetry all at once. Ink is a share of the
+  whole square; aspect is width over height of what is drawn; symmetry is ink on ink over all
+  ink when that box is mirrored. `game/tests/art.test.js` measures all seventy-two. Then look:
+  a piece that passes and still reads as another's sibling is redrawn.
   One accepted exception (the owner, 2026-12-21): Nautilus Cairn and Corvus Flint sit
   within all three of each other and stay; the measures are a guardrail, the pieces unmistakable.
 - **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
@@ -282,19 +294,20 @@ a startup landing page, it does not belong here.
   pinch stops at whole-piece scale). On phones the bar is two rows: the name, note,
   and close, then previous and next in the bottom corners with zoom between them. An
   open piece has an address (`gallery.html#nautilus-cairn`), and Back closes it.
-- **The board** — sixty-four pieces are eight rows of eight. Zooming out past `1×`
+- **The board** — seventy-two pieces are nine rows of eight. Zooming out past `1×`
   steps back to the whole set as one plate, `1/8×`, with a terracotta frame on the
   piece you came from; moving over or scrubbing across it says each name, choosing
   one brings it forward.
   The glyph beside the page title (sixteen dots on a 7×7 grid) opens it directly.
   A cell is always the piece at 1, ½, or ¼ of its pixels, never in between.
 - **The kin** — one step further back, `1/64×`, the set becomes Mola Strata. She is
-  64 pixels square and there are sixty-four pieces, so every pixel of her is one of
-  them: white on black where she is ink, black on white where she is paper. The piece
+  64 pixels square and the game's cast is sixty-four pieces, so every pixel of her is one of
+  them (the strays stay on the board: XOR needs a power of two): white on black where she
+  is ink, black on white where she is paper. The piece
   at column x, row y is number x XOR y, so each appears once in every row and once in
   every column. Selecting or scrubbing any piece lights up all sixty-four of its
   `x ⊕ y` positions in terracotta on Mola Strata and shows a crisp 1-bit specimen
-  loupe in the corner to open it directly. It is a view, not a sixty-fifth piece;
+  loupe in the corner to open it directly. It is a view, not one more piece;
   nothing on the page announces it. Keys: `+` `-` `0` `i` `b`, `Home`, `End`, and
   the arrows. It fades in over 180ms only when motion is allowed.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
