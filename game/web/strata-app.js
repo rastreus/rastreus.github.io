@@ -647,17 +647,17 @@
   function wave(n, period) { return Math.abs((n % period) / period * 2 - 1); }
   var LAND = {
     'Shallows': { roof: 4, face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; },
-      plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, sway: 1.6 },
+      plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, root: 4, sway: 1.6 },
     'Grown Country': { roof: 8, face: function (u, v) { return 14 - ((u * 7 + v * 11) % 13) * 0.8; },
-      plant: fern, tall: function (n) { return 10 + 8 * toss(n); }, sway: 2.4 },
+      plant: fern, tall: function (n) { return 10 + 8 * toss(n); }, root: 4, sway: 2.4 },
     'Stone Country': { roof: 0, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
-      tall: function (n) { return 4 + 17 * wave(n, 7); }, root: 9, sway: 0 },
+      plant: shard, tall: function (n) { return 12 + 12 * toss(n); }, root: 8, sway: 0 },
     'The Deep': { roof: 12, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
-      tall: function (n) { return n % 5 === 1 ? 26 : 8 + 6 * wave(n, 5); }, root: 16, sway: 4 },
+      plant: kelp, tall: function (n) { return 14 + 12 * wave(n, 5); }, root: 12, sway: 2.2 },
     'The Sky': { roof: 0, face: function (u, v) { return v < 4 ? 2 : 6; },
-      tall: function (n) { return 10 + 9 * Math.sqrt(1 - Math.pow(wave(n, 11), 2)); }, root: 3, sway: 0.8 },
+      tall: function (n) { return 10 + 9 * Math.sqrt(1 - Math.pow(wave(n, 11), 2)); }, root: 4, sway: 0.8 },
     'Quiet Rim': { roof: 0, face: function (u, v) { return v === 4 ? 0 : 12; },
-      tall: function (n) { return n % 7 === 2 ? 18 : 4 * toss(n); }, root: 4, sway: 1 }
+      tall: function (n) { return n % 7 === 2 ? 18 : 6 * toss(n); }, root: 4, sway: 1 }
   };
   var DOOR = 28;
   var SHELF = 20;
@@ -756,16 +756,53 @@
     var reach = Math.min(4, h - j - 2);
     if (j && reach) ctx.fillRect(j % 4 ? x + 2 : x - reach, y, reach, 2);
   }
-  function clumps(sx, base, mx, my, land, low, behind, sway) {
+  // Sculpted faceted mineral spires for Stone Country: high-left lit, shaded right.
+  function shard(x, y, j, h, seed) {
+    var w = Math.max(2, even((seed % 2 ? 10 : 8) * (1 - j / Math.max(2, h))));
+    var left = x - even(w / 2);
+    if (j === h - 2 || w <= 2) {
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(x, y, 2, 2);
+      return;
+    }
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(left, y, w, 2);
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(left, y, 2, 2);
+    ctx.fillRect(left + w - 2, y, 2, 2);
+    for (var u = 2; u < w - 2; u += 2) {
+      stipple(left + u, y, u < w / 2 ? 4 : 12);
+    }
+    // Crisp interior ridge offset toward the lamp
+    if (w >= 6 && j < h - 4) ctx.fillRect(left + 2, y, 2, 2);
+  }
+
+  // Undulating kelp fronds for The Deep: paper air between fronds, dark root.
+  function kelp(x, y, j, h, seed) {
+    var curve = (seed % 2 ? 1 : -1) * Math.round(Math.sin(j * 0.45 + seed) * 2);
+    var u = x + even(curve);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(u - 2, y, 4, 2);
+    ctx.fillStyle = colors.ink;
+    stipple(u - 2, y, 4);
+    ctx.fillRect(u, y, 2, 2);
+    if (j > 2 && j < h - 2 && (j + seed) % 6 === 0) {
+      ctx.fillRect(seed % 2 ? u - 4 : u + 2, y, 2, 2);
+    }
+  }
+
+  function clumps(sx, base, mx, my, land, part, behind, sway) {
     for (var i = 0; i < 2; i++) {
       var seed = mx * 2 + my * 43 + i + (behind ? 17 : 0);
       // The near row stands in the gaps of the far one, so the bed has air in it
       var x = sx + (behind ? 2 : 10) + 16 * i + even(6 * toss(seed + 3)) - 2;
       var y = base - even(4 * toss(seed + 7));
-      var h = low ? 8 : Math.min(20, y - topY(y, land.tall(seed)));
+      var fullH = Math.min(20, y - topY(y, land.tall(seed)));
+      var h = Math.max(4, even(fullH + (8 - fullH) * part));
+      if (part >= 0.95) h = Math.min(8, y - (base - 16));
       var lean = topX(x, h) - x + sway + 6 * toss(seed + 1) - 3;
       ctx.fillStyle = colors.ink;
-      toned(x - 6, y - 2, 14, 4, 6);
+      toned(x - 6, y - 2, 14, 4, land.root || 4);
       for (var j = 0; j < h; j += 2) {
         land.plant(x + even(lean * j / h), y - j - 2, j, h, seed);
       }
@@ -774,18 +811,20 @@
 
   // What grows, in two rows a tile: one behind whoever stands in it and one before. Each
   // row is a body, its tips drawn, light under them and dark at the root, and taller than
-  // the way to the next, whose dark it breaks. It parts before a walker's face (`low`)
-  function growth(sx, base, mx, my, land, low, behind) {
+  // the way to the next, whose dark it breaks. It parts smoothly before a walker (`part` 0..1)
+  function growth(sx, base, mx, my, land, part, behind) {
     var sway = isReduced ? 0 : land.sway * Math.sin(breathTime() * 1.3 + mx * 0.7 + my * 0.4);
-    if (land.plant) return clumps(sx, base, mx, my, land, low, behind, sway);
-    for (var c = 0; c < TILE; c += 2) {
+    var p = typeof part === 'number' ? Math.max(0, Math.min(1, part)) : (part ? 1 : 0);
+    if (land.plant) return clumps(sx, base, mx, my, land, p, behind, sway);
+    for (var c = 0; c < TILE; c += 4) {
       var n = mx * 16 + c / 2 + my * 37 + (behind ? 5 : 0);
-      // Offset neighbouring fans at the root as well as at the tip.
       var seed = Math.floor(n / 6) + my * 13;
-      var foot = base - even(6 * toss(seed));
+      var foot = base - even(4 * toss(seed));
       var h = land.tall(n) * (0.8 + 0.4 * toss(seed + 5));
-      var tall = Math.max(2, Math.min(low ? 8 : 30, foot - topY(foot, h)));
-      var tip = topX(sx + c, h) - sx - c + sway;
+      var fullH = Math.max(2, Math.min(26, foot - topY(foot, h)));
+      var tall = Math.max(2, even(fullH + (8 - fullH) * p));
+      if (p >= 0.95) tall = Math.min(8, foot - (base - 16));
+      var tip = topX(sx + c, tall) - sx - c + sway;
       ctx.fillStyle = colors.bg;
       for (var j = 0; j < tall; j += 2) {
         var x = sx + c + even(tip * (j / tall) * (j / tall));
@@ -799,18 +838,69 @@
     }
   }
 
-  // The crossed thorns and the mist stand above their own thresholds.
-  function barrier(ch, sx, sy, mx) {
-    for (var i = 0; i < TILE; i += 2) {
-      var x = sx + i, y = sy + 8;
-      var h = ch === 'B' ? 8 + 16 * wave(i + mx, 10) : 10 + 12 * wave(i + mx, 24);
-      var tip = topX(x, h), rise = y - topY(y, h);
-      ctx.fillStyle = colors.ink;
-      for (var j = 0; j < rise; j += 2) {
-        var u = x + even((tip - x) * j / rise);
-        if (ch === 'B') {
-          if (j < 4 || i % 8 === 0 || j === rise - 2) ctx.fillRect(u, y - j, 2, 2);
-        } else stipple(u, y - j, 16 - 12 * j / rise);
+  // Standing brambles (B) and dark mist (D), projected across full tile depth under the country lens.
+  function barrier(ch, sx, sy, mx, my) {
+    var t = breathTime();
+    for (var row = 0; row < 2; row++) {
+      var base = sy + (row ? 26 : 14);
+      if (ch === 'B') {
+        // Two staggered rows of arched/crossed thorny canes with high-left catch-light and rare thorn-buds
+        for (var i = 0; i < 3; i++) {
+          var seed = mx * 7 + my * 13 + row * 11 + i * 5;
+          var rx = sx + 4 + i * 10 + (row ? 2 : -2);
+          var h = 14 + even(10 * toss(seed));
+          var tipX = topX(rx, h) + (i % 2 ? -4 : 4);
+          var tipY = topY(base, h);
+          var rise = Math.max(4, base - tipY);
+          for (var j = 0; j < rise; j += 2) {
+            var frac = j / rise;
+            var u = rx + even((tipX - rx) * frac + Math.sin(frac * Math.PI) * (i % 2 ? 4 : -4));
+            var v = base - j;
+            ctx.fillStyle = colors.ink;
+            ctx.fillRect(u, v, 4, 2);
+            // High-left paper catch-light on the cane
+            if (j % 4 === 0 && j < rise - 2) {
+              ctx.fillStyle = colors.bg;
+              ctx.fillRect(u, v, 2, 2);
+            }
+            // Cross-thorns
+            if (j > 2 && j < rise - 2 && (j + seed) % 6 === 0) {
+              ctx.fillStyle = colors.ink;
+              ctx.fillRect(u + (i % 2 ? -2 : 4), v, 2, 2);
+            }
+          }
+          // Terracotta thorn-bud at upper junction
+          if ((seed % 3) === 0) {
+            ctx.fillStyle = colors.accent;
+            ctx.fillRect(tipX, tipY + 2, 2, 2);
+          }
+        }
+      } else {
+        // Rising stratified mist columns shaded in the 5 Bayer weaves, drifting softly
+        var sway = isReduced ? 0 : Math.round(Math.sin(t * 0.9 + mx * 0.8 + row) * 2);
+        for (var c = 0; c < TILE; c += 4) {
+          var mseed = mx * 11 + my * 17 + row * 7 + c;
+          var h = 16 + even(10 * wave(mseed, 16));
+          var top = topY(base, h);
+          var tip = topX(sx + c, h) + sway;
+          var rise = Math.max(4, base - top);
+          for (var j = 0; j < rise; j += 2) {
+            var frac = j / rise;
+            var u = sx + c + even((tip - (sx + c)) * frac);
+            var v = base - j;
+            var density = (1 - frac) * 14 + (c > 16 ? 4 : 0) + (row ? 2 : 0);
+            ctx.fillStyle = colors.bg;
+            if (density >= 4) ctx.fillRect(u, v, 4, 2);
+            ctx.fillStyle = colors.ink;
+            stipple(u, v, density);
+            stipple(u + 2, v, density);
+          }
+        }
+        // Subtle lantern-glint core tucked inside the near mist bank
+        if (row === 1) {
+          ctx.fillStyle = colors.accent;
+          ctx.fillRect(sx + 14 + even(sway / 2), base - 10, 2, 2);
+        }
       }
     }
   }
@@ -986,17 +1076,19 @@
       ctx.fillStyle = colors.accent;
       ctx.fillRect(sx + 14, sy + 9, 4, 14);
       ctx.fillRect(sx + 9, sy + 14, 14, 4);
-    } else if (ch === 'B' || ch === 'D' || ch === 'V') {
+    } else if (ch === 'B' || ch === 'D') {
+      ctx.fillStyle = colors.bgSoft;
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = colors.ink;
+      toned(sx, sy + 6, TILE, 22, ch === 'D' ? 8 : 4);
+      ctx.fillStyle = colors.accent;
+      ctx.fillRect(sx + 14, sy + 24, 4, 2);
+    } else if (ch === 'V') {
       ctx.fillStyle = colors.ink;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.bg;
-      if (ch === 'B') {
-        ctx.fillRect(sx + 2, sy + 10, 28, 4);
-        ctx.fillRect(sx + 10, sy + 2, 4, 28);
-      } else {
-        for (var dy = 0; dy < 32; dy += 8) {
-          ctx.fillRect(sx + (dy % 16), sy + dy, 8, 2);
-        }
+      for (var dy = 0; dy < 32; dy += 8) {
+        ctx.fillRect(sx + (dy % 16), sy + dy, 8, 2);
       }
       ctx.fillStyle = colors.accent;
       ctx.fillRect(sx + 14, sy + 14, 4, 4);
@@ -1187,31 +1279,38 @@
     var hop = eye.walking ? -2 * (Math.floor((at[2] + at[3]) / 16) & 1) : isReduced ? 0 : (Math.sin(t * 1.6) > 0 ? 1 : 0);
     var heroRow = Math.round(at[3] / TILE + 0.2);
     var nearPortal = null;
-    var faces = [Math.round(at[2] / TILE) + ',' + heroRow];
+    var npcTiles = {};
     map.entities.forEach(function (e) {
-      if (e.active && e.kind !== 'portal') faces.push(e.x + ',' + e.y);
+      if (e.active && e.kind !== 'portal') npcTiles[e.x + ',' + e.y] = true;
       if (!e.active || e.kind !== 'portal') return;
       var dist = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
       if (dist <= 2 && (!nearPortal || dist < nearPortal.dist)) nearPortal = { name: e.name, dist: dist };
     });
+    function partFor(mx, my) {
+      var npcPart = npcTiles[mx + ',' + my] ? 1 : 0;
+      var heroDist = Math.hypot(mx * TILE - at[2], my * TILE - at[3]);
+      var heroPart = Math.max(0, Math.min(1, 1 - heroDist / (TILE * 0.95)));
+      return Math.max(npcPart, heroPart);
+    }
     for (my = top; my <= top + ROWS + 1; my++) {
       each(my, function (ch, sx, sy, mx, my) {
-        if (ch === 'B' || ch === 'D') barrier(ch, sx, sy, mx);
+        if (ch === 'B' || ch === 'D') barrier(ch, sx, sy, mx, my);
         else if (ch === 'H' && tileAt(mx - 1, my) !== 'H') {
           var width = tileAt(mx + 1, my) === 'H' ? TILE * 2 : TILE;
           // In a room the first row is against the wall under the HUD.
           var lowArch = map.interior && my === 1;
-          shrine(sx + width / 2, sy + (lowArch ? 24 : 10), width / 2 - 2, lowArch ? 14 : 26);
+          shrine(sx + width / 2, sy + 24, width / 2 - 2, lowArch ? 14 : 24);
         } else if (ch === '=') {
           if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
           if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
         } else if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
-        else if (ch === '"') growth(sx, sy + 16, mx, my, land, false, true);
+        else if (ch === '"') growth(sx, sy + 16, mx, my, land, 0, true);
       });
       map.entities.forEach(function (e, i) {
-        // Restore the far row's faces over high stone and lintels, before
-        // the nearer actors. Their feet stay behind the foreground.
-        if (e.active && e.y === my - 1 && e.kind === 'npc' && e.svg_file && e.x >= left - 1 && e.x <= left + COLS + 1) {
+        // Restore the far row's faces over high stone walls, never over open shrine arches.
+        if (e.active && e.y === my - 1 && e.kind === 'npc' && e.svg_file &&
+            heightOf(tileAt(e.x, my)) > 0 &&
+            e.x >= left - 1 && e.x <= left + COLS + 1) {
           drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t, true);
         }
       });
@@ -1224,7 +1323,7 @@
       }
       each(my, function (ch, sx, sy, mx, my) {
         if (ch === 'T' && !map.interior) tree(sx, sy, mx, my);
-        else if (ch === '"') growth(sx, sy + 32, mx, my, land, faces.indexOf(mx + ',' + my) >= 0);
+        else if (ch === '"') growth(sx, sy + 32, mx, my, land, partFor(mx, my));
       });
     }
 
