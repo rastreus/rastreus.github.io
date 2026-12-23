@@ -1,11 +1,14 @@
-/* rastreus.com — gallery lightbox: one piece at a time, at whole-pixel scale.
-   Every piece is drawn on the same 128-pixel square (Mola Strata, a 64-pixel
+/* rastreus.com — the gallery: an index of sixty-four pieces, a panel that says what is
+   known of the one you choose (both from dex.js), and, for a closer look, a lightbox:
+   one piece at a time, at whole-pixel scale. In the lightbox every piece is drawn on the same 128-pixel square (Mola Strata, a 64-pixel
    sprite, doubled) and the canvas is stretched with image-rendering: pixelated,
    always so that one source pixel covers a whole number of device pixels. */
 (function () {
+  var Dex = window.RastreusDex;
+  var pieces = window.RastreusPieces;
   var box = document.getElementById('lightbox');
-  var links = Array.prototype.slice.call(document.querySelectorAll('.piece-frame'));
-  if (!box || !box.showModal || !links.length) return; // links still open the SVGs
+  var links = Array.prototype.slice.call(document.querySelectorAll('.dex-entry'));
+  if (!Dex || !box || !box.showModal || !links.length) return; // links still open the SVGs
 
   var stage = document.getElementById('lightbox-stage');
   var art = document.getElementById('lightbox-art');
@@ -28,7 +31,6 @@
   var loupeEl = document.getElementById('lightbox-loupe');
   var plate = art.parentNode;
   var current = 0;
-  var last = links[0]; // where focus goes on closing
   var level = 0;
 
   function button(act) {
@@ -108,13 +110,11 @@
   var drawn = '';
 
   function name(index) {
-    return links[index].parentNode.querySelector('.piece-name').textContent;
+    return pieces[index].name;
   }
   function noteText(index) {
-    var alt = links[index].querySelector('img').alt || '';
-    var colon = alt.indexOf(': ');
-    var body = colon >= 0 ? alt.slice(colon + 2) : alt;
-    return body ? body.charAt(0).toUpperCase() + body.slice(1) : '';
+    var body = pieces[index].description;
+    return body.charAt(0).toUpperCase() + body.slice(1);
   }
   function inkPercent(ink) {
     var sum = 0;
@@ -122,7 +122,7 @@
     return Math.round((sum / ink.length) * 100) + '% ink';
   }
   function updateNote() {
-    var num = String(current + 1).padStart(2, '0');
+    var num = Dex.numberOf(current);
     if (level === BOARD) {
       metaEl.textContent = links.length + ' pieces · 8 × 8';
     } else if (level === KIN) {
@@ -431,16 +431,10 @@
     current = (index + links.length) % links.length;
     level = 0;
     var link = links[current];
-    last = link;
     address();
-    art.setAttribute('aria-label', link.querySelector('img').alt);
+    art.setAttribute('aria-label', name(current) + ': ' + pieces[current].description);
     art.setAttribute('data-piece', idOf(current)); // for blink.js
-    try {
-      sessionStorage.setItem('rastreus:visitor', JSON.stringify({
-        id: idOf(current),
-        src: link.getAttribute('href')
-      }));
-    } catch (e) {}
+    remember(current);
     document.dispatchEvent(new Event('rastreus:piece'));
     layout();
     load(current, function (ink, img) {
@@ -468,23 +462,122 @@
   }
   function visit(index) { // opened from the page, so Back should return to it
     history.scrollRestoration = 'manual'; // on closing, the last piece seen decides
-    history.pushState(null, '', '#' + idOf(index));
+    history.pushState({ closer: true }, '', '#' + idOf(index));
     entered = true;
     open(index);
   }
+  function remember(index) { // for dither.js: the last one visited swims by at home
+    try {
+      sessionStorage.setItem('rastreus:visitor', JSON.stringify({ id: idOf(index), src: pieces[index].art }));
+    } catch (e) {}
+  }
+
+  /* ---------- The panel ----------
+     The index and one piece's card. Where there is room the card stands beside the
+     index and is always there. Where there is not, it is a sheet over the index, and
+     closing it, or Back, returns to the place it was opened from. */
+  var panel = document.getElementById('dex-panel');
+  var wide = window.matchMedia('(min-width: 1000px)');
+  var chosen = 0;
+  var picked = false; // whether anyone asked for it, or it is only there to begin with
+  var sheetEntered = false; // whether opening the sheet added the entry that Back removes
+  var card = Dex.card(visit);
+  var body = Dex.make('div', 'dex-body');
+  var bar = Dex.make('div', 'dex-bar');
+  var find = document.getElementById('dex-find');
+  var dex = Dex.index({
+    list: document.getElementById('dex-index'),
+    filter: document.getElementById('dex-filter'),
+    count: document.getElementById('dex-count'),
+    none: document.getElementById('dex-none')
+  }, pick);
+  var closeTool = Dex.tool('close', 'Close', function () { panel.close(); });
+  closeTool.classList.add('dex-close');
+  card.name.setAttribute('aria-live', 'polite');
+  bar.append(
+    Dex.tool('prev', 'Previous piece', function () { leaf(-1); }),
+    Dex.tool('next', 'Next piece', function () { leaf(1); }),
+    closeTool
+  );
+  body.appendChild(card.el);
+  panel.append(bar, body);
+  find.hidden = false;
+
+  function turnTo(i) {
+    chosen = i;
+    picked = true;
+    card.show(i);
+    dex.mark(i);
+    body.scrollTop = 0;
+    remember(i);
+  }
+  function pick(i) { // from the index
+    turnTo(i);
+    if (wide.matches) return settle();
+    history.scrollRestoration = 'manual';
+    history.pushState(null, '', '#' + idOf(i));
+    sheetEntered = true;
+    panel.showModal();
+  }
+  function leaf(d) {
+    turnTo(dex.beside(chosen, d));
+    settle();
+  }
+  function settle() { // the address of what the panel shows, or of the gallery alone
+    var named = wide.matches ? picked : panel.open;
+    try {
+      history.replaceState(null, '', named ? '#' + idOf(chosen) : location.pathname + location.search);
+    } catch (e) {}
+  }
+  function restoreScrolling() {
+    // A reload or a return from another page should land where it was left
+    setTimeout(function () { history.scrollRestoration = 'auto'; }, 300);
+  }
+  function seat() { // beside the index, or a sheet
+    if (wide.matches) {
+      if (panel.open) panel.close();
+      sheetEntered = false;
+      panel.setAttribute('open', '');
+    } else {
+      panel.removeAttribute('open');
+      if (picked && !box.open) panel.showModal();
+    }
+  }
+  wide.addEventListener('change', seat);
+
+  panel.addEventListener('close', function () {
+    if (wide.matches) return;
+    dex.focus(chosen);
+    if (sheetEntered) history.back();
+    else settle();
+    sheetEntered = false;
+    picked = false;
+    restoreScrolling();
+  });
+  panel.addEventListener('click', function (e) { // beside the sheet
+    if (e.target === panel && !wide.matches) panel.close();
+  });
+  panel.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    leaf(e.key === 'ArrowLeft' ? -1 : 1);
+  });
 
   /* ---------- Address ----------
-     An open piece is a place: it has its own address to share, and the Back
-     button or gesture closes it instead of leaving the gallery. */
-  var entered = false; // whether opening added the history entry that Back removes
+     A piece is a place: it has its own address to share, and the Back button or
+     gesture closes what lies over the index instead of leaving the gallery. The
+     lightbox has the piece's address too, and marks its history entry as `closer`. */
+  var entered = false; // whether opening the lightbox added the entry that Back removes
+  var returning = false; // on the way back from it
   var ALL = links.length; // the board has an address too
 
   function idOf(index) {
-    return index === ALL ? 'all' : links[index].closest('li').id;
+    return index === ALL ? 'all' : pieces[index].id;
   }
   function address() {
     try {
-      history.replaceState(null, '', '#' + idOf(level < 0 ? ALL : current));
+      history.replaceState(history.state, '', '#' + idOf(level < 0 ? ALL : current));
     } catch (e) {} // Safari allows only so many a minute; a held arrow key can pass it
   }
   function fromAddress() {
@@ -493,52 +586,55 @@
     return -1;
   }
   window.addEventListener('popstate', function () {
-    var index = fromAddress();
-    if (index >= 0 && !box.open) {
-      entered = true;
-      open(index);
-    } else if (index === ALL) {
-      zoomTo(BOARD);
-    } else if (index >= 0 && (index !== current || level < 0)) {
-      show(index);
-    } else if (index < 0 && box.open) {
-      entered = false;
-      box.close();
+    var at = fromAddress();
+    var closer = at === ALL || (at >= 0 && Boolean(history.state && history.state.closer));
+    if (returning) {
+      returning = false;
+      settle();
+    } else if (closer) {
+      if (!box.open) {
+        entered = true;
+        open(at);
+      } else if (at === ALL) zoomTo(BOARD);
+      else if (at !== current || level < 0) show(at);
+    } else {
+      if (box.open) {
+        entered = false;
+        box.close();
+      }
+      if (at >= 0) {
+        turnTo(at);
+        if (!panel.open) {
+          sheetEntered = true;
+          panel.showModal();
+        }
+      } else if (panel.open && !wide.matches) {
+        sheetEntered = false;
+        panel.close();
+      }
     }
-  });
-
-  // For webmcp.js: what the lightbox says about a piece, without opening it.
-  window.RastreusGallery = {
-    count: links.length,
-    piece: function (index) {
-      return { id: idOf(index), name: name(index), note: noteText(index), art: links[index].href };
-    }
-  };
-
-  links.forEach(function (link, i) {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab, download
-      e.preventDefault();
-      visit(i);
-    });
   });
 
   var all = document.getElementById('all-pieces');
   all.hidden = false;
-  all.addEventListener('click', function () {
-    last = all;
-    visit(ALL);
-  });
+  all.addEventListener('click', function () { visit(ALL); });
 
   // Return to the piece last seen, which may not be the one that was opened.
   box.addEventListener('close', function () {
-    last.focus();
-    if (entered) history.back();
-    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (level < 0) {
+      if (panel.open && !wide.matches) card.plate.focus();
+      else all.focus();
+    } else {
+      turnTo(current);
+      if (panel.open) card.plate.focus();
+      else dex.focus(current);
+    }
+    if (entered) {
+      returning = true;
+      history.back();
+    } else settle();
     entered = false;
-    // A reload or a return from another page should land where it was left
-    setTimeout(function () { history.scrollRestoration = 'auto'; }, 300);
+    restoreScrolling();
   });
 
   function step(d) {
@@ -773,131 +869,11 @@
 
   window.addEventListener('resize', layout);
 
-  /* ---------- Eight-stratum thumb ruler ----------
-     One tiny 1-bit square per measure of eight pieces along the right edge.
-     Click to jump, hover to peek, or drag along the rail to scrub all sixty-four. */
-  var ruler = document.getElementById('strata-ruler');
-  var callout = document.getElementById('strata-callout');
-  if (ruler && callout && links.length >= ACROSS) {
-    var strataCount = Math.ceil(links.length / ACROSS);
-    var pips = [];
-    var activeStratum = 0;
-
-    var setCallout = function (pieceIndex, yPx) {
-      callout.textContent = '';
-      var num = document.createElement('span');
-      num.className = 'strata-num';
-      num.textContent = String(pieceIndex + 1).padStart(2, '0');
-      callout.appendChild(num);
-      callout.appendChild(document.createTextNode(name(pieceIndex)));
-      var r = ruler.getBoundingClientRect();
-      var pct = r.height > 0 ? Math.max(0, Math.min(100, ((yPx - r.top) / r.height) * 100)) : 50;
-      callout.style.setProperty('--callout-y', pct + '%');
-      callout.hidden = false;
-    };
-
-    var setActiveStratum = function (s) {
-      activeStratum = Math.max(0, Math.min(strataCount - 1, s));
-      for (var p = 0; p < pips.length; p++) {
-        if (p === activeStratum) pips[p].setAttribute('aria-current', 'location');
-        else pips[p].removeAttribute('aria-current');
-        pips[p].classList.toggle('is-past', p < activeStratum);
-      }
-    };
-
-    for (var s = 0; s < strataCount; s++) {
-      (function (stratum) {
-        var startIdx = stratum * ACROSS;
-        var endIdx = Math.min(links.length - 1, startIdx + ACROSS - 1);
-        var pip = document.createElement('button');
-        pip.type = 'button';
-        pip.className = 'strata-pip';
-        pip.setAttribute('aria-label', 'Stratum ' + (stratum + 1) + ': ' + name(startIdx) + ' to ' + name(endIdx));
-        pip.addEventListener('click', function () {
-          if (railScrubbed) return;
-          links[startIdx].closest('li').scrollIntoView({
-            behavior: still.matches ? 'auto' : 'smooth',
-            block: 'start'
-          });
-          setActiveStratum(stratum);
-        });
-        pip.addEventListener('pointerenter', function (e) {
-          if (e.pointerType === 'touch') return;
-          var pr = pip.getBoundingClientRect();
-          setCallout(startIdx, pr.top + pr.height / 2);
-        });
-        pip.addEventListener('pointerleave', function () {
-          if (!railPointer) callout.hidden = true;
-        });
-        ruler.appendChild(pip);
-        pips.push(pip);
-      })(s);
-    }
-
-    setActiveStratum(0);
-    ruler.hidden = false;
-
-    if ('IntersectionObserver' in window) {
-      var itemToIdx = new Map();
-      var visible = new Set();
-      var rulerObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          var idx = itemToIdx.get(entry.target);
-          if (entry.isIntersecting) visible.add(idx);
-          else visible.delete(idx);
-        });
-        if (visible.size > 0 && !railPointer) {
-          var minIdx = Math.min.apply(null, Array.from(visible));
-          setActiveStratum(Math.floor(minIdx / ACROSS));
-        }
-      }, { rootMargin: '-25% 0px -55% 0px' });
-      links.forEach(function (link, idx) {
-        var li = link.closest('li');
-        itemToIdx.set(li, idx);
-        rulerObserver.observe(li);
-      });
-    }
-
-    var railPointer = null;
-    var railScrubbed = false;
-    var railLast = -1;
-    var scrubAt = function (clientY, smooth) {
-      var r = ruler.getBoundingClientRect();
-      if (r.height <= 0) return;
-      var frac = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
-      var idx = Math.min(links.length - 1, Math.floor(frac * links.length));
-      setCallout(idx, clientY);
-      if (idx !== railLast) {
-        railLast = idx;
-        setActiveStratum(Math.floor(idx / ACROSS));
-        links[idx].closest('li').scrollIntoView({
-          behavior: smooth && !still.matches ? 'smooth' : 'instant',
-          block: 'start'
-        });
-      }
-    };
-    ruler.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      railPointer = { id: e.pointerId, y: e.clientY };
-      railScrubbed = false;
-      railLast = -1;
-      ruler.setPointerCapture(e.pointerId);
-    });
-    ruler.addEventListener('pointermove', function (e) {
-      if (!railPointer || e.pointerId !== railPointer.id) return;
-      if (!railScrubbed && Math.abs(e.clientY - railPointer.y) < 6) return;
-      railScrubbed = true;
-      scrubAt(e.clientY, false);
-    });
-    var endRail = function (e) {
-      if (!railPointer || (e && e.pointerId !== railPointer.id)) return;
-      railPointer = null;
-      callout.hidden = true;
-      if (railScrubbed) setTimeout(function () { railScrubbed = false; }, 0);
-    };
-    ruler.addEventListener('pointerup', endRail);
-    ruler.addEventListener('pointercancel', endRail);
-  }
-
-  if (fromAddress() >= 0) open(fromAddress());
+  /* ---------- Beginning ---------- */
+  var first = fromAddress();
+  if (first >= 0 && first < ALL) turnTo(first);
+  else card.show(chosen);
+  if (!picked && wide.matches) dex.mark(chosen);
+  seat();
+  if (first === ALL) open(ALL);
 })();

@@ -11,7 +11,7 @@ Purpose: The home of Strata, a 1-bit RPG
 Last update: 2026-12-22
 Language: English
 Stack: Six static HTML pages (index, writing, links, gallery, game, about)
-       and a 404, shared styles.css, theme.js, blink.js, dither.js, and gallery.js (plus inline
+       and a 404, shared styles.css, theme.js, blink.js, dither.js, dex.js, and gallery.js (plus inline
        head bootstrap for FOUC-free theming), a pure-Rust/WASM 1-bit RPG
        (game/ compiled to static game/web/strata.wasm) with a seeded
        decision graph and five endings, playable by keyboard,

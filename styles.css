@@ -844,23 +844,15 @@ h1:focus-visible {
 .all-pieces[hidden] { display: none; }
 .all-pieces:hover, .all-pieces:focus-visible { color: var(--accent); }
 
-/* ---------- Gallery ----------
-   The pieces are 64 or 128 source pixels square. --art-step is the smallest
-   CSS size at which 128 of them land on whole device pixels; the art takes the
-   largest multiple that fits its frame, so no pixel is ever a different size. */
-:root { --art-step: 128px; }
-@media (min-resolution: 1.5dppx) { :root { --art-step: 85.3333px; } }
-@media (min-resolution: 2dppx) { :root { --art-step: 64px; } }
-@media (min-resolution: 3dppx) { :root { --art-step: 42.6667px; } }
-.gallery {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 4.5vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem);
-}
-.piece { margin: 0; }
+/* ---------- The pieces ----------
+   They are 64 or 128 source pixels square. --art-step is the smallest CSS size at
+   which 128 of them land on whole device pixels; the art takes the largest multiple
+   that fits its frame, so no pixel is ever a different size. --dex-cell leaves room
+   in the index for one step, border and all. */
+:root { --art-step: 128px; --dex-cell: 76px; }
+@media (min-resolution: 1.5dppx) { :root { --art-step: 85.3333px; --dex-cell: 88px; } }
+@media (min-resolution: 2dppx) { :root { --art-step: 64px; --dex-cell: 76px; } }
+@media (min-resolution: 3dppx) { :root { --art-step: 42.6667px; --dex-cell: 88px; } }
 .piece-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -868,9 +860,6 @@ h1:focus-visible {
   aspect-ratio: 1;
   border-radius: 2px;
 }
-.piece-frame:hover, .piece-frame:focus-visible { border-color: var(--ink-faint); }
-.piece-frame:active { border-color: var(--accent); }
-.piece:has(.piece-frame:hover, .piece-frame:focus-visible) .piece-name { color: var(--ink); }
 .piece-art {
   width: min(100%, 256px);
   height: auto;
@@ -879,126 +868,274 @@ h1:focus-visible {
 @supports (width: round(down, 100%, 64px)) {
   .piece-art { width: max(min(100%, 64px), round(down, 100%, var(--art-step))); }
 }
-.piece-name {
-  margin-top: 0.625rem;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.375rem;
-  line-height: 1.3;
-  color: var(--ink-soft);
-}
-@media (min-width: 720px) {
-  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .piece-frame { padding: 0.75rem; }
-}
-/* Below that, a measure of eight: one large, two pairs, one large, one pair.
-   Eight measures make the set, in under half the scroll of one long column. */
-@media (max-width: 719.98px) {
-  .gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.75rem, 7vw, 2.5rem) clamp(0.75rem, 3.6vw, 1.25rem);
-  }
-  .gallery li:nth-child(8n + 1),
-  .gallery li:nth-child(8n + 6) { grid-column: 1 / -1; }
-  .gallery li:not(:nth-child(8n + 1), :nth-child(8n + 6)) .piece-name {
-    margin-top: 0.375rem;
-    font-size: clamp(1rem, 4.6vw, 1.125rem);
-    line-height: 1.2;
-  }
-}
 
-/* ---------- Gallery strata ruler ----------
-   Eight 1-bit squares along the right edge — one per measure of eight pieces.
-   Click to jump, or scrub with a thumb across all sixty-four. */
-.strata-ruler {
-  position: fixed;
-  inset-inline-end: max(0.25rem, env(safe-area-inset-right, 0px));
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-  z-index: 4;
+/* ---------- The reference (dex.js) ----------
+   An index to look down and a card for one piece. The gallery sets them side by
+   side; a small screen, and the game, put the card (and in the game the index) in a
+   drawer: from the foot of a phone, from the right of anything wider. */
+.dex-find {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.strata-ruler[hidden] { display: none; }
-html:has(.lightbox[open]) .strata-ruler { visibility: hidden; }
-@media (max-height: 440px) {
-  .strata-ruler { display: none; }
-}
-.strata-pip {
-  appearance: none;
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  cursor: pointer;
-}
-.strata-pip::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--ink-faint);
+  gap: 0.75rem;
+  padding-block: 0.5rem;
   background: var(--bg);
 }
-.strata-pip:hover::before,
-.strata-pip:focus-visible::before {
-  border-color: var(--ink);
-}
-.strata-pip.is-past::before {
-  background: var(--ink-faint);
-  border-color: var(--ink-faint);
-}
-.strata-pip[aria-current="location"]::before {
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.strata-callout {
-  position: absolute;
-  inset-inline-end: calc(100% + 0.5rem);
-  top: var(--callout-y, 50%);
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.375rem;
-  white-space: nowrap;
-  padding: 0.25rem 0.625rem;
+.dex-find[hidden], .dex-none[hidden], .dex-index [hidden] { display: none; }
+.dex-filter {
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.9375rem;
-  line-height: 1.2;
-  pointer-events: none;
-}
-.strata-callout[hidden] { display: none; }
-.strata-num {
   font-family: var(--sans);
-  font-style: normal;
+  font-size: 1rem; /* 16px stops iOS from zooming the page when it takes focus */
+}
+.dex-filter::placeholder { color: var(--ink-faint); opacity: 1; }
+.dex-filter:hover { border-color: var(--ink-faint); }
+.dex-count {
+  flex: none;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  word-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+.dex-count:empty { display: none; }
+.dex-none { margin: 1rem 0; color: var(--ink-soft); }
+.dex-index {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--dex-cell), 1fr));
+  gap: 0.875rem 4px;
+}
+.dex-index li { scroll-margin-block: 5rem 1rem; }
+.dex-entry {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  scroll-margin-block: 5rem 1rem;
+}
+.dex-no {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  font-family: var(--sans);
   font-size: 0.6875rem;
   font-weight: 600;
+  line-height: 1.6;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint);
 }
-@media (max-width: 560px) {
-  .strata-ruler { inset-inline-end: env(safe-area-inset-right, 0px); }
-  .strata-pip { width: 1.25rem; height: 2rem; }
+.piece-name {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.05;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
-@media (max-width: 560px) and (max-height: 620px) {
-  .strata-pip { height: 1.5rem; }
+.dex-entry:hover .piece-frame { border-color: var(--ink-faint); }
+.dex-entry[aria-current="true"] .piece-frame,
+.dex-entry:active .piece-frame {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
 }
+.dex-entry[aria-current="true"] .dex-no { color: var(--accent); }
+
+.dex-drawer {
+  color: var(--ink);
+  background: var(--bg);
+  border: 0 solid var(--ink);
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+.dex-drawer:modal {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(22.25rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-inline-start-width: 1px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.dex-drawer:modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+/* The page stays in sight, and still */
+.dex-drawer::backdrop {
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.dex-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.375rem max(0.375rem, env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.dex-drawer:modal .dex-bar { border-bottom: 1px solid var(--line); }
+.dex-tool {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.dex-tool:hover, .dex-tool:focus-visible, .dex-tool:active { color: var(--ink); background: var(--bg-soft); }
+.dex-tool:focus-visible { outline-offset: -2px; }
+.dex-tool[hidden] { display: none; }
+.dex-close { margin-inline-start: auto; }
+.dex-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+.dex-plate {
+  appearance: none;
+  width: 100%;
+  aspect-ratio: auto;
+  padding: 0;
+  color: inherit;
+}
+button.dex-plate { cursor: zoom-in; }
+button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink-faint); }
+/* Never so tall that the words under it are out of sight */
+.dex-plate .piece-art { width: min(100%, 256px); }
+@supports (width: round(down, 100%, 64px)) {
+  .dex-plate .piece-art { width: max(128px, round(down, min(100%, 46svh), var(--art-step))); }
+}
+.dex-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+.dex-state { font-size: 0.8125rem; color: var(--accent); }
+.dex-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+.dex-text {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.dex-facts {
+  margin: 0.875rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  word-spacing: 0.06em;
+}
+.dex-facts div {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-block: 0.4375rem;
+  border-top: 1px solid var(--line);
+}
+.dex-facts dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.7727; /* the values' own line, so the two sit level */
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.dex-facts dd { margin: 0; }
+
+/* Eight across wherever they fit: a row for each layer of the game */
+@media (min-width: 720px) {
+  .dex-main .dex-index { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: clamp(4px, 0.8vw, 12px); }
+}
+/* Four across a phone, with a little of the page's margin */
+@media (max-width: 599.98px) {
+  .dex-main .dex-index { margin-inline: -0.5rem; }
+}
+/* A phone held upright: the drawer comes from its foot */
+@media (max-width: 599.98px) and (orientation: portrait) {
+  .dex-drawer:modal {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 3rem);
+    border-inline-start-width: 0;
+    border-block-start-width: 1px;
+  }
+  .dex-bar { padding-top: 0; }
+}
+/* The gallery with room for both */
+@media (min-width: 1000px) {
+  .dex {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+  .dex .dex-drawer:not(:modal) {
+    position: sticky;
+    inset: 0.5rem auto auto;
+    display: block;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+  .dex .dex-drawer:not(:modal) .dex-body { padding: 0.125rem 0 0.5rem; overflow: visible; }
+  .dex .dex-drawer:not(:modal) .dex-bar { min-height: 0; margin-block: 0.4375rem 0.5rem; padding-inline: 0; justify-content: flex-end; }
+  .dex .dex-drawer:not(:modal) .dex-close { display: none; }
+}
+/* Closer to the title than a page of prose: the index is what is wanted */
+.page-body:has(> .dex) { padding-top: clamp(1.5rem, 4dvh, 3rem); }
+.page-body:has(> .dex) .page-head { margin-bottom: 0.5rem; }
 
 /* ---------- Gallery lightbox ----------
    gallery.js sizes the canvas; the stage scrolls, so touch, wheel, and
@@ -2331,6 +2468,10 @@ html:has(.is-theatre) {
   .not-found-home-label { transition: text-decoration-color 180ms ease; }
 
   .lightbox[open] { animation: lightbox-in 180ms ease; }
+  .dex-drawer:modal { animation: drawer-in 220ms cubic-bezier(0.3, 0, 0.1, 1); }
+  @media (max-width: 599.98px) and (orientation: portrait) {
+    .dex-drawer:modal { animation-name: sheet-in; }
+  }
   footer details::details-content {
     transition: block-size 200ms ease, content-visibility 200ms ease, display 200ms ease;
     transition-behavior: allow-discrete;
@@ -2355,6 +2496,8 @@ html:has(.is-theatre) {
 }
 
 @keyframes lightbox-in { from { opacity: 0; } }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
 
 /* ---------- Touch targets ----------
    Kept last: these must outrank the equally specific base rules above. */
@@ -2363,9 +2506,6 @@ html:has(.is-theatre) {
   .site-nav a[aria-current="page"]::after { inset-block-end: 0.5625rem; }
   .lightbox-controls button { width: 2.75rem; height: 2.75rem; }
   .game-btn, .game-btn-sm, .pad-row { min-height: 2.75rem; min-width: 2.75rem; }
-  .strata-pip { width: 1.25rem; height: 2.25rem; }
-  @media (max-width: 560px) and (max-height: 620px) { .strata-pip { height: 1.5rem; } }
-  @media (min-width: 561px) { .strata-pip { width: 2rem; } }
   .machine-list a { padding-block: 0.8125rem; } /* inline: enlarges the target, not the line */
   .machine-list li { padding-block: 0.75rem; }
 }

@@ -89,7 +89,7 @@
   var gallery = [
     {
       name: 'get_gallery_piece',
-      description: 'Gives the name, description, address, and artwork file of a gallery piece by its number. Without a number, lists all the pieces with theirs.',
+      description: 'Tells what is known of a gallery piece by its number: name, description, its part in Strata, address, and artwork file. Without a number, lists all the pieces with theirs.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -98,23 +98,25 @@
       },
       annotations: { readOnlyHint: true },
       run: function (input) {
-        var pieces = window.RastreusGallery;
+        var pieces = window.RastreusPieces; // pieces.js: what the page itself shows
         if (!pieces) return fail('the gallery is not ready. Call again in a moment.');
         if (input.number === undefined) {
-          var list = [];
-          for (var i = 0; i < pieces.count; i++) list.push(i + 1 + ' ' + pieces.piece(i).name);
-          return list.join('; ');
+          return pieces.map(function (piece, i) { return i + 1 + ' ' + piece.name; }).join('; ');
         }
-        if (!isWhole(input.number, 1, pieces.count)) {
-          return fail('number must be a whole number from 1 to ' + pieces.count + '.');
+        if (!isWhole(input.number, 1, pieces.length)) {
+          return fail('number must be a whole number from 1 to ' + pieces.length + '.');
         }
-        var piece = pieces.piece(input.number - 1);
+        var piece = pieces[input.number - 1];
         return {
           number: input.number,
           name: piece.name,
-          description: piece.note,
+          description: piece.description,
+          layer: piece.layer,
+          temperament: piece.temperament,
+          skill: piece.skill + ', ' + piece.effect,
+          base: { hp: piece.hp, attack: piece.attack, defence: piece.defence },
           url: new URL('gallery.html#' + piece.id, root).href,
-          art: piece.art
+          art: new URL(piece.art, root).href
         };
       }
     }

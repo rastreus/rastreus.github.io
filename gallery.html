@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  rastreus.com — Gallery (the 1-bit pixel pieces, at size).
+  rastreus.com — Gallery (the 1-bit pixel pieces: an index, and what is known of each).
   Maintainer guide: README.md. Machine-readable index: llms.txt.
 -->
 <html lang="en">
@@ -116,398 +116,91 @@
           </button>
         </header>
 
-        <!-- Each piece links to its own SVG, so the page works without scripts.
-             The id is the piece's address: gallery.html#nautilus-cairn opens it. -->
-        <ul class="gallery" role="list">
-          <li id="mola-strata">
-            <figure class="piece">
-              <a class="piece-frame" href="avatar.svg"><img class="piece-art" src="avatar.svg" alt="Mola Strata: a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel" width="512" height="512" decoding="async" /></a>
-              <figcaption class="piece-name">Mola Strata</figcaption>
-            </figure>
-          </li>
-          <li id="strata-roundel">
-            <figure class="piece">
-              <a class="piece-frame" href="roundel.svg"><img class="piece-art" src="roundel.svg" alt="Strata Roundel: a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles, composed as one emblem" width="512" height="512" decoding="async" /></a>
-              <figcaption class="piece-name">Strata Roundel</figcaption>
-            </figure>
-          </li>
-          <li id="nautilus-cairn">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-nautilus-cairn.svg"><img class="piece-art" src="creature-nautilus-cairn.svg" alt="Nautilus Cairn: a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Nautilus Cairn</figcaption>
-            </figure>
-          </li>
-          <li id="lophius-geode">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-lophius-geode.svg"><img class="piece-art" src="creature-lophius-geode.svg" alt="Lophius Geode: a round anglerfish with needle teeth and a crystal for a lure, its flank broken open on a hollow lined with crystals" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Lophius Geode</figcaption>
-            </figure>
-          </li>
-          <li id="hippocampus-fern">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-hippocampus-fern.svg"><img class="piece-art" src="creature-hippocampus-fern.svg" alt="Hippocampus Fern: a ring-plated seahorse with a crest of curled young fronds, fern fins, and a tail wound like a fiddlehead" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Hippocampus Fern</figcaption>
-            </figure>
-          </li>
-          <li id="saturnia-shale">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-saturnia-shale.svg"><img class="piece-art" src="creature-saturnia-shale.svg" alt="Saturnia Shale: a moth with comb antennae and four eyespots, its wings bedded like shale and slipped along a fault on one side" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Saturnia Shale</figcaption>
-            </figure>
-          </li>
-          <li id="corvus-flint">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-corvus-flint.svg"><img class="piece-art" src="creature-corvus-flint.svg" alt="Corvus Flint: a raven knapped from flint in flat rippled facets, standing on a struck stone among the chips" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Corvus Flint</figcaption>
-            </figure>
-          </li>
-          <li id="strix-burl">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-strix-burl.svg"><img class="piece-art" src="creature-strix-burl.svg" alt="Strix Burl: an owl with tree-ring eyes, one half shut, bark-plated wings, and bracket-fungus ears, perched on a log" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Strix Burl</figcaption>
-            </figure>
-          </li>
-          <li id="nodus-gneiss">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-nodus-gneiss.svg"><img class="piece-art" src="creature-nodus-gneiss.svg" alt="Nodus Gneiss: a banded stone body tied into a knot with no head and no tail, one heavy-lidded eye open in the grain" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Nodus Gneiss</figcaption>
-            </figure>
-          </li>
-          <li id="lacuna-chert">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-lacuna-chert.svg"><img class="piece-art" src="creature-lacuna-chert.svg" alt="Lacuna Chert: a being that is only a hollow in the rock, long-headed and three-legged, the bands bending around it and one arm reaching out through the edge" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Lacuna Chert</figcaption>
-            </figure>
-          </li>
-          <li id="rota-pyrite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-rota-pyrite.svg"><img class="piece-art" src="creature-rota-pyrite.svg" alt="Rota Pyrite: two interlocked wheels rimmed with eyes, turning around a striated cube with an eye of its own" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Rota Pyrite</figcaption>
-            </figure>
-          </li>
-          <li id="arcus-karst">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-arcus-karst.svg"><img class="piece-art" src="creature-arcus-karst.svg" alt="Arcus Karst: a table of limestone walking on eight thin legs, stone towers on its back and an eye among the stalactites below" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Arcus Karst</figcaption>
-            </figure>
-          </li>
-          <li id="medusa-obsidian">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-medusa-obsidian.svg"><img class="piece-art" src="creature-medusa-obsidian.svg" alt="Medusa Obsidian: a drifting bell of black glass holding a night sky, a crescent where the eye would be, trailing ruffled arms and beaded threads" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Medusa Obsidian</figcaption>
-            </figure>
-          </li>
-          <li id="persona-mica">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-persona-mica.svg"><img class="piece-art" src="creature-persona-mica.svg" alt="Persona Mica: a mask split into thin sheets that have slid out of line, one eye open and one shut" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Persona Mica</figcaption>
-            </figure>
-          </li>
-          <li id="chorus-tufa">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-chorus-tufa.svg"><img class="piece-art" src="creature-chorus-tufa.svg" alt="Chorus Tufa: ten stone pipes grown from one crust, every mouth open, something looking out of the tallest" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Chorus Tufa</figcaption>
-            </figure>
-          </li>
-          <li id="hydra-halite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-hydra-halite.svg"><img class="piece-art" src="creature-hydra-halite.svg" alt="Hydra Halite: a stepped salt crystal with five necks of small cubes, each ending in a cube with one eye" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Hydra Halite</figcaption>
-            </figure>
-          </li>
-          <li id="talpa-anthracite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-talpa-anthracite.svg"><img class="piece-art" src="creature-talpa-anthracite.svg" alt="Talpa Anthracite: a mole of broken coal, eyes shut, a many-fingered star for a nose and two great pale hands held up out of the rubble" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Talpa Anthracite</figcaption>
-            </figure>
-          </li>
-          <li id="cetus-marl">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-cetus-marl.svg"><img class="piece-art" src="creature-cetus-marl.svg" alt="Cetus Marl: a whale bedded like the seabed, fossils in its side and sea lilies grown up on its back, one heavy-lidded eye open" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Cetus Marl</figcaption>
-            </figure>
-          </li>
-          <li id="stilla-calcite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-stilla-calcite.svg"><img class="piece-art" src="creature-stilla-calcite.svg" alt="Stilla Calcite: two cave beings, one hanging asleep and one risen and watching, their four hands held around a single falling drop" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Stilla Calcite</figcaption>
-            </figure>
-          </li>
-          <li id="oniscus-basalt">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-oniscus-basalt.svg"><img class="piece-art" src="creature-oniscus-basalt.svg" alt="Oniscus Basalt: a giant sea louse seen from above, its back a pavement of six-sided basalt columns" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Oniscus Basalt</figcaption>
-            </figure>
-          </li>
-          <li id="catena-opal">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-catena-opal.svg"><img class="piece-art" src="creature-catena-opal.svg" alt="Catena Opal: a drifting colony strung in one long spiral, a bell with a single eye leading a chain of opal beads and trailing threads" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Catena Opal</figcaption>
-            </figure>
-          </li>
-          <li id="sopor-granite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-sopor-granite.svg"><img class="piece-art" src="creature-sopor-granite.svg" alt="Sopor Granite: a granite giant curled asleep under a hill, its back the rise of the ground and pines growing along it" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Sopor Granite</figcaption>
-            </figure>
-          </li>
-          <li id="polypus-agate">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-polypus-agate.svg"><img class="piece-art" src="creature-polypus-agate.svg" alt="Polypus Agate: eight banded arms curling out from one heavy-lidded eye, ringed like a cut stone" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Polypus Agate</figcaption>
-            </figure>
-          </li>
-          <li id="fumus-barite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-fumus-barite.svg"><img class="piece-art" src="creature-fumus-barite.svg" alt="Fumus Barite: a being of black smoke leaning out of a vent on the sea floor, half-lidded, tube worms standing on either side" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Fumus Barite</figcaption>
-            </figure>
-          </li>
-          <li id="ala-selenite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-ala-selenite.svg"><img class="piece-art" src="creature-ala-selenite.svg" alt="Ala Selenite: a six-winged being of clear crystal, narrow face calm inside a ring, its body a hanging blade" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Ala Selenite</figcaption>
-            </figure>
-          </li>
-          <li id="cometes-rime">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-cometes-rime.svg"><img class="piece-art" src="creature-cometes-rime.svg" alt="Cometes Rime: a hound of faceted ice, nose down into its fall, one long ear laid back and its mane streaming out as a tail" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Cometes Rime</figcaption>
-            </figure>
-          </li>
-          <li id="ovum-regolith">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-ovum-regolith.svg"><img class="piece-art" src="creature-ovum-regolith.svg" alt="Ovum Regolith: a cratered moon broken open like an egg, two eyes in the dark inside and three clawed fingers over the edge" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Ovum Regolith</figcaption>
-            </figure>
-          </li>
-          <li id="eclipsis-tektite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-eclipsis-tektite.svg"><img class="piece-art" src="creature-eclipsis-tektite.svg" alt="Eclipsis Tektite: a disc of black glass standing in front of its own fire, two eyes half shut" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Eclipsis Tektite</figcaption>
-            </figure>
-          </li>
-          <li id="anulus-chondrite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-anulus-chondrite.svg"><img class="piece-art" src="creature-anulus-chondrite.svg" alt="Anulus Chondrite: a small round world of packed stone grains, looking sideways over a tilted ring of rubble" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Anulus Chondrite</figcaption>
-            </figure>
-          </li>
-          <li id="grus-iolite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-grus-iolite.svg"><img class="piece-art" src="creature-grus-iolite.svg" alt="Grus Iolite: a crane in flight, legs trailing, a constellation held in the dark of its raised wing" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Grus Iolite</figcaption>
-            </figure>
-          </li>
-          <li id="satelles-kamacite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-satelles-kamacite.svg"><img class="piece-art" src="creature-satelles-kamacite.svg" alt="Satelles Kamacite: an iron being adrift, one eye in the dish of its head, two etched panels for wings and four thin legs folded under" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Satelles Kamacite</figcaption>
-            </figure>
-          </li>
-          <li id="custos-pallasite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-custos-pallasite.svg"><img class="piece-art" src="creature-custos-pallasite.svg" alt="Custos Pallasite: a tall keeper with a crescent moon for a head, robed in iron set with crystals, holding a small dark sun on a thread" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Custos Pallasite</figcaption>
-            </figure>
-          </li>
-          <li id="agaricus-jasper">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-agaricus-jasper.svg"><img class="piece-art" src="creature-agaricus-jasper.svg" alt="Agaricus Jasper: an old mushroom under a banded jasper cap, half-lidded in the shade of its gills, a ruff at its neck and its young standing round it" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Agaricus Jasper</figcaption>
-            </figure>
-          </li>
-          <li id="filix-malachite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-filix-malachite.svg"><img class="piece-art" src="creature-filix-malachite.svg" alt="Filix Malachite: a fern frond still coiled, banded like malachite along its length, one eye awake at the centre of the spiral" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Filix Malachite</figcaption>
-            </figure>
-          </li>
-          <li id="radix-peat">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-radix-peat.svg"><img class="piece-art" src="creature-radix-peat.svg" alt="Radix Peat: a root-mind buried in black peat, folded like a brain around one open eye, roots reaching out past the soil and two small leaves above it" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Radix Peat</figcaption>
-            </figure>
-          </li>
-          <li id="drosera-amber">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-drosera-amber.svg"><img class="piece-art" src="creature-drosera-amber.svg" alt="Drosera Amber: a sundew with one eye, every lash a stalk with a bead of amber on it, two sticky arms curled and waiting" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Drosera Amber</figcaption>
-            </figure>
-          </li>
-          <li id="physarum-ochre">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-physarum-ochre.svg"><img class="piece-art" src="creature-physarum-ochre.svg" alt="Physarum Ochre: a slime mould spreading in six lobes from one corner, an eye in each and one of them shut, its fruit standing on stalks behind it" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Physarum Ochre</figcaption>
-            </figure>
-          </li>
-          <li id="lycoperdon-chalk">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-lycoperdon-chalk.svg"><img class="piece-art" src="creature-lycoperdon-chalk.svg" alt="Lycoperdon Chalk: a chalk-white puffball asleep and breathing out, some of the spores in its breath already looking around" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Lycoperdon Chalk</figcaption>
-            </figure>
-          </li>
-          <li id="clathrus-cinnabar">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-clathrus-cinnabar.svg"><img class="piece-art" src="creature-clathrus-cinnabar.svg" alt="Clathrus Cinnabar: a cage fungus risen out of its torn egg, something small and dark inside with its fingers on the bars" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Clathrus Cinnabar</figcaption>
-            </figure>
-          </li>
-          <li id="arum-onyx">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-arum-onyx.svg"><img class="piece-art" src="creature-arum-onyx.svg" alt="Arum Onyx: a striped hood of banded onyx grown from a corm, two level eyes and a long pale nose in the dark of it" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Arum Onyx</figcaption>
-            </figure>
-          </li>
-          <li id="trigon-beryl">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-trigon-beryl.svg"><img class="piece-art" src="creature-trigon-beryl.svg" alt="Trigon Beryl: an impossible triangle of three straight beams, an eye on each looking along it to the next" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Trigon Beryl</figcaption>
-            </figure>
-          </li>
-          <li id="furca-rutile">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-furca-rutile.svg"><img class="piece-art" src="creature-furca-rutile.svg" alt="Furca Rutile: a block with a calm face and two shoulders, standing on three legs, a boot on every one" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Furca Rutile</figcaption>
-            </figure>
-          </li>
-          <li id="plica-talc">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-plica-talc.svg"><img class="piece-art" src="creature-plica-talc.svg" alt="Plica Talc: one long strip folded back and forth until it stood up, the last fold a beaked head looking down" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Plica Talc</figcaption>
-            </figure>
-          </li>
-          <li id="tessera-slate">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-tessera-slate.svg"><img class="piece-art" src="creature-tessera-slate.svg" alt="Tessera Slate: a pavement of sleeping faces, black and white cut to fit each other, one come loose and wide awake" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Tessera Slate</figcaption>
-            </figure>
-          </li>
-          <li id="stella-galena">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-stella-galena.svg"><img class="piece-art" src="creature-stella-galena.svg" alt="Stella Galena: a many-pointed solid standing on its two longest points, a slit eye in its one flat face" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Stella Galena</figcaption>
-            </figure>
-          </li>
-          <li id="vortex-bismuth">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-vortex-bismuth.svg"><img class="piece-art" src="creature-vortex-bismuth.svg" alt="Vortex Bismuth: a square stair turning down inside itself, two small eyes at the bottom" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Vortex Bismuth</figcaption>
-            </figure>
-          </li>
-          <li id="libra-zircon">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-libra-zircon.svg"><img class="piece-art" src="creature-libra-zircon.svg" alt="Libra Zircon: a circle and a square balanced on one beam, each with an eye on the other" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Libra Zircon</figcaption>
-            </figure>
-          </li>
-          <li id="umbra-graphite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-umbra-graphite.svg"><img class="piece-art" src="creature-umbra-graphite.svg" alt="Umbra Graphite: a small plain cube and the shadow it throws, a cube-headed figure bending over to look at it" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Umbra Graphite</figcaption>
-            </figure>
-          </li>
-          <li id="portitor-lignite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-portitor-lignite.svg"><img class="piece-art" src="creature-portitor-lignite.svg" alt="Portitor Lignite: a hooded ferryman with one eye, poling three small passengers over in a boat that watches the water" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Portitor Lignite</figcaption>
-            </figure>
-          </li>
-          <li id="textrix-chrysotile">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-textrix-chrysotile.svg"><img class="piece-art" src="creature-textrix-chrysotile.svg" alt="Textrix Chrysotile: a weaver who is her own loom, arms for the beam and a warp of stone thread, her eyes shut and the cloth’s eyes open" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Textrix Chrysotile</figcaption>
-            </figure>
-          </li>
-          <li id="limen-travertine">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-limen-travertine.svg"><img class="piece-art" src="creature-limen-travertine.svg" alt="Limen Travertine: a seated colossus of banded stone with a doorway for a chest, one eye shut, and another eye looking out of the dark inside" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Limen Travertine</figcaption>
-            </figure>
-          </li>
-          <li id="vigil-dolerite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-vigil-dolerite.svg"><img class="piece-art" src="creature-vigil-dolerite.svg" alt="Vigil Dolerite: a caped watcher folded up on top of a stone post, its long arms let down the sides, three eyes on three horizons" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Vigil Dolerite</figcaption>
-            </figure>
-          </li>
-          <li id="excubitor-porphyry">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-excubitor-porphyry.svg"><img class="piece-art" src="creature-excubitor-porphyry.svg" alt="Excubitor Porphyry: a great horned guardian beast, black and set with pale crystals, a small door ajar in its side with a stair going up" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Excubitor Porphyry</figcaption>
-            </figure>
-          </li>
-          <li id="cervus-fulgurite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-cervus-fulgurite.svg"><img class="piece-art" src="creature-cervus-fulgurite.svg" alt="Cervus Fulgurite: a stag guide with antlers of forked lightning glass, a flame at every tip, its cloak fading out into light" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Cervus Fulgurite</figcaption>
-            </figure>
-          </li>
-          <li id="baiulus-dunite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-baiulus-dunite.svg"><img class="piece-art" src="creature-baiulus-dunite.svg" alt="Baiulus Dunite: a bent, bearded giant with a staff, carrying a hill on a strap across its brow and a village on the hill" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Baiulus Dunite</figcaption>
-            </figure>
-          </li>
-          <li id="claviger-hematite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-claviger-hematite.svg"><img class="piece-art" src="creature-claviger-hematite.svg" alt="Claviger Hematite: a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised and a ring of small keys in the other" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Claviger Hematite</figcaption>
-            </figure>
-          </li>
-          <li id="tripus-taenite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-tripus-taenite.svg"><img class="piece-art" src="creature-tripus-taenite.svg" alt="Tripus Taenite: three etched iron legs and no body above them, an eye for every knee and a round mouth where they meet, a young one standing underneath" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Tripus Taenite</figcaption>
-            </figure>
-          </li>
-          <li id="instar-olivine">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-instar-olivine.svg"><img class="piece-art" src="creature-instar-olivine.svg" alt="Instar Olivine: one being at four ages, each carried inside the last, the eldest with four eyes, then three, then two, and an egg with one" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Instar Olivine</figcaption>
-            </figure>
-          </li>
-          <li id="scissio-breccia">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-scissio-breccia.svg"><img class="piece-art" src="creature-scissio-breccia.svg" alt="Scissio Breccia: a being of broken stone becoming two, its halves walking away from each other, one long eye still shared between them" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Scissio Breccia</figcaption>
-            </figure>
-          </li>
-          <li id="vesica-borax">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-vesica-borax.svg"><img class="piece-art" src="creature-vesica-borax.svg" alt="Vesica Borax: a striped gasbag with no face, its senses let down on strings: an eye, an ear, a nose, a hand, and a mouth" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Vesica Borax</figcaption>
-            </figure>
-          </li>
-          <li id="auris-troilite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-auris-troilite.svg"><img class="piece-art" src="creature-auris-troilite.svg" alt="Auris Troilite: a black stem on seven toes with five horns to hear by and no face, a small one-eyed thing speaking into the largest" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Auris Troilite</figcaption>
-            </figure>
-          </li>
-          <li id="lingua-suevite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-lingua-suevite.svg"><img class="piece-art" src="creature-lingua-suevite.svg" alt="Lingua Suevite: a round dark thing with five open mouths and two shut, a long tongue out of the topmost with an eye at its tip, looking back" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Lingua Suevite</figcaption>
-            </figure>
-          </li>
-          <li id="reticulum-perovskite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-reticulum-perovskite.svg"><img class="piece-art" src="creature-reticulum-perovskite.svg" alt="Reticulum Perovskite: six eyes joined by twelve bones into an open frame, with nothing inside it but a small dark heart" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Reticulum Perovskite</figcaption>
-            </figure>
-          </li>
-          <li id="nidus-lonsdaleite">
-            <figure class="piece">
-              <a class="piece-frame" href="creature-nidus-lonsdaleite.svg"><img class="piece-art" src="creature-nidus-lonsdaleite.svg" alt="Nidus Lonsdaleite: a black comb of seven cells with every age of the brood in it at once, egg, grub, and wrapped sleeper, the eldest climbing out on three arms" width="512" height="512" loading="lazy" decoding="async" /></a>
-              <figcaption class="piece-name">Nidus Lonsdaleite</figcaption>
-            </figure>
-          </li>
-        </ul>
+        <div class="dex">
+          <div class="dex-main">
+            <!-- gallery.js reveals it: without scripts there is nothing to filter with -->
+            <div class="dex-find" id="dex-find" hidden>
+              <input type="search" id="dex-filter" class="dex-filter" placeholder="Name or number" aria-label="Find a piece by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+              <span class="dex-count" id="dex-count" role="status"></span>
+            </div>
+            <!-- Each piece links to its own SVG, so the page works without scripts.
+                 The id is the piece's address: gallery.html#nautilus-cairn opens it.
+                 The list is written by pieces.mjs from Strata's species table. -->
+            <ul class="dex-index" id="dex-index" role="list">
+          <!-- pieces: written by pieces.mjs -->
+          <li id="mola-strata"><a class="dex-entry" href="avatar.svg"><span class="dex-no">001</span><span class="piece-frame"><img class="piece-art" src="avatar.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Mola Strata</span></a></li>
+          <li id="strata-roundel"><a class="dex-entry" href="roundel.svg"><span class="dex-no">002</span><span class="piece-frame"><img class="piece-art" src="roundel.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Strata Roundel</span></a></li>
+          <li id="nautilus-cairn"><a class="dex-entry" href="creature-nautilus-cairn.svg"><span class="dex-no">003</span><span class="piece-frame"><img class="piece-art" src="creature-nautilus-cairn.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Nautilus Cairn</span></a></li>
+          <li id="lophius-geode"><a class="dex-entry" href="creature-lophius-geode.svg"><span class="dex-no">004</span><span class="piece-frame"><img class="piece-art" src="creature-lophius-geode.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Lophius Geode</span></a></li>
+          <li id="hippocampus-fern"><a class="dex-entry" href="creature-hippocampus-fern.svg"><span class="dex-no">005</span><span class="piece-frame"><img class="piece-art" src="creature-hippocampus-fern.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Hippocampus Fern</span></a></li>
+          <li id="saturnia-shale"><a class="dex-entry" href="creature-saturnia-shale.svg"><span class="dex-no">006</span><span class="piece-frame"><img class="piece-art" src="creature-saturnia-shale.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Saturnia Shale</span></a></li>
+          <li id="corvus-flint"><a class="dex-entry" href="creature-corvus-flint.svg"><span class="dex-no">007</span><span class="piece-frame"><img class="piece-art" src="creature-corvus-flint.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Corvus Flint</span></a></li>
+          <li id="strix-burl"><a class="dex-entry" href="creature-strix-burl.svg"><span class="dex-no">008</span><span class="piece-frame"><img class="piece-art" src="creature-strix-burl.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Strix Burl</span></a></li>
+          <li id="nodus-gneiss"><a class="dex-entry" href="creature-nodus-gneiss.svg"><span class="dex-no">009</span><span class="piece-frame"><img class="piece-art" src="creature-nodus-gneiss.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Nodus Gneiss</span></a></li>
+          <li id="lacuna-chert"><a class="dex-entry" href="creature-lacuna-chert.svg"><span class="dex-no">010</span><span class="piece-frame"><img class="piece-art" src="creature-lacuna-chert.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Lacuna Chert</span></a></li>
+          <li id="rota-pyrite"><a class="dex-entry" href="creature-rota-pyrite.svg"><span class="dex-no">011</span><span class="piece-frame"><img class="piece-art" src="creature-rota-pyrite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Rota Pyrite</span></a></li>
+          <li id="arcus-karst"><a class="dex-entry" href="creature-arcus-karst.svg"><span class="dex-no">012</span><span class="piece-frame"><img class="piece-art" src="creature-arcus-karst.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Arcus Karst</span></a></li>
+          <li id="medusa-obsidian"><a class="dex-entry" href="creature-medusa-obsidian.svg"><span class="dex-no">013</span><span class="piece-frame"><img class="piece-art" src="creature-medusa-obsidian.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Medusa Obsidian</span></a></li>
+          <li id="persona-mica"><a class="dex-entry" href="creature-persona-mica.svg"><span class="dex-no">014</span><span class="piece-frame"><img class="piece-art" src="creature-persona-mica.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Persona Mica</span></a></li>
+          <li id="chorus-tufa"><a class="dex-entry" href="creature-chorus-tufa.svg"><span class="dex-no">015</span><span class="piece-frame"><img class="piece-art" src="creature-chorus-tufa.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Chorus Tufa</span></a></li>
+          <li id="hydra-halite"><a class="dex-entry" href="creature-hydra-halite.svg"><span class="dex-no">016</span><span class="piece-frame"><img class="piece-art" src="creature-hydra-halite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Hydra Halite</span></a></li>
+          <li id="talpa-anthracite"><a class="dex-entry" href="creature-talpa-anthracite.svg"><span class="dex-no">017</span><span class="piece-frame"><img class="piece-art" src="creature-talpa-anthracite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Talpa Anthracite</span></a></li>
+          <li id="cetus-marl"><a class="dex-entry" href="creature-cetus-marl.svg"><span class="dex-no">018</span><span class="piece-frame"><img class="piece-art" src="creature-cetus-marl.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Cetus Marl</span></a></li>
+          <li id="stilla-calcite"><a class="dex-entry" href="creature-stilla-calcite.svg"><span class="dex-no">019</span><span class="piece-frame"><img class="piece-art" src="creature-stilla-calcite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Stilla Calcite</span></a></li>
+          <li id="oniscus-basalt"><a class="dex-entry" href="creature-oniscus-basalt.svg"><span class="dex-no">020</span><span class="piece-frame"><img class="piece-art" src="creature-oniscus-basalt.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Oniscus Basalt</span></a></li>
+          <li id="catena-opal"><a class="dex-entry" href="creature-catena-opal.svg"><span class="dex-no">021</span><span class="piece-frame"><img class="piece-art" src="creature-catena-opal.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Catena Opal</span></a></li>
+          <li id="sopor-granite"><a class="dex-entry" href="creature-sopor-granite.svg"><span class="dex-no">022</span><span class="piece-frame"><img class="piece-art" src="creature-sopor-granite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Sopor Granite</span></a></li>
+          <li id="polypus-agate"><a class="dex-entry" href="creature-polypus-agate.svg"><span class="dex-no">023</span><span class="piece-frame"><img class="piece-art" src="creature-polypus-agate.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Polypus Agate</span></a></li>
+          <li id="fumus-barite"><a class="dex-entry" href="creature-fumus-barite.svg"><span class="dex-no">024</span><span class="piece-frame"><img class="piece-art" src="creature-fumus-barite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Fumus Barite</span></a></li>
+          <li id="ala-selenite"><a class="dex-entry" href="creature-ala-selenite.svg"><span class="dex-no">025</span><span class="piece-frame"><img class="piece-art" src="creature-ala-selenite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Ala Selenite</span></a></li>
+          <li id="cometes-rime"><a class="dex-entry" href="creature-cometes-rime.svg"><span class="dex-no">026</span><span class="piece-frame"><img class="piece-art" src="creature-cometes-rime.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Cometes Rime</span></a></li>
+          <li id="ovum-regolith"><a class="dex-entry" href="creature-ovum-regolith.svg"><span class="dex-no">027</span><span class="piece-frame"><img class="piece-art" src="creature-ovum-regolith.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Ovum Regolith</span></a></li>
+          <li id="eclipsis-tektite"><a class="dex-entry" href="creature-eclipsis-tektite.svg"><span class="dex-no">028</span><span class="piece-frame"><img class="piece-art" src="creature-eclipsis-tektite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Eclipsis Tektite</span></a></li>
+          <li id="anulus-chondrite"><a class="dex-entry" href="creature-anulus-chondrite.svg"><span class="dex-no">029</span><span class="piece-frame"><img class="piece-art" src="creature-anulus-chondrite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Anulus Chondrite</span></a></li>
+          <li id="grus-iolite"><a class="dex-entry" href="creature-grus-iolite.svg"><span class="dex-no">030</span><span class="piece-frame"><img class="piece-art" src="creature-grus-iolite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Grus Iolite</span></a></li>
+          <li id="satelles-kamacite"><a class="dex-entry" href="creature-satelles-kamacite.svg"><span class="dex-no">031</span><span class="piece-frame"><img class="piece-art" src="creature-satelles-kamacite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Satelles Kamacite</span></a></li>
+          <li id="custos-pallasite"><a class="dex-entry" href="creature-custos-pallasite.svg"><span class="dex-no">032</span><span class="piece-frame"><img class="piece-art" src="creature-custos-pallasite.svg" alt="" width="128" height="128" decoding="async" /></span><span class="piece-name">Custos Pallasite</span></a></li>
+          <li id="agaricus-jasper"><a class="dex-entry" href="creature-agaricus-jasper.svg"><span class="dex-no">033</span><span class="piece-frame"><img class="piece-art" src="creature-agaricus-jasper.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Agaricus Jasper</span></a></li>
+          <li id="filix-malachite"><a class="dex-entry" href="creature-filix-malachite.svg"><span class="dex-no">034</span><span class="piece-frame"><img class="piece-art" src="creature-filix-malachite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Filix Malachite</span></a></li>
+          <li id="radix-peat"><a class="dex-entry" href="creature-radix-peat.svg"><span class="dex-no">035</span><span class="piece-frame"><img class="piece-art" src="creature-radix-peat.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Radix Peat</span></a></li>
+          <li id="drosera-amber"><a class="dex-entry" href="creature-drosera-amber.svg"><span class="dex-no">036</span><span class="piece-frame"><img class="piece-art" src="creature-drosera-amber.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Drosera Amber</span></a></li>
+          <li id="physarum-ochre"><a class="dex-entry" href="creature-physarum-ochre.svg"><span class="dex-no">037</span><span class="piece-frame"><img class="piece-art" src="creature-physarum-ochre.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Physarum Ochre</span></a></li>
+          <li id="lycoperdon-chalk"><a class="dex-entry" href="creature-lycoperdon-chalk.svg"><span class="dex-no">038</span><span class="piece-frame"><img class="piece-art" src="creature-lycoperdon-chalk.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Lycoperdon Chalk</span></a></li>
+          <li id="clathrus-cinnabar"><a class="dex-entry" href="creature-clathrus-cinnabar.svg"><span class="dex-no">039</span><span class="piece-frame"><img class="piece-art" src="creature-clathrus-cinnabar.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Clathrus Cinnabar</span></a></li>
+          <li id="arum-onyx"><a class="dex-entry" href="creature-arum-onyx.svg"><span class="dex-no">040</span><span class="piece-frame"><img class="piece-art" src="creature-arum-onyx.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Arum Onyx</span></a></li>
+          <li id="trigon-beryl"><a class="dex-entry" href="creature-trigon-beryl.svg"><span class="dex-no">041</span><span class="piece-frame"><img class="piece-art" src="creature-trigon-beryl.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Trigon Beryl</span></a></li>
+          <li id="furca-rutile"><a class="dex-entry" href="creature-furca-rutile.svg"><span class="dex-no">042</span><span class="piece-frame"><img class="piece-art" src="creature-furca-rutile.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Furca Rutile</span></a></li>
+          <li id="plica-talc"><a class="dex-entry" href="creature-plica-talc.svg"><span class="dex-no">043</span><span class="piece-frame"><img class="piece-art" src="creature-plica-talc.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Plica Talc</span></a></li>
+          <li id="tessera-slate"><a class="dex-entry" href="creature-tessera-slate.svg"><span class="dex-no">044</span><span class="piece-frame"><img class="piece-art" src="creature-tessera-slate.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Tessera Slate</span></a></li>
+          <li id="stella-galena"><a class="dex-entry" href="creature-stella-galena.svg"><span class="dex-no">045</span><span class="piece-frame"><img class="piece-art" src="creature-stella-galena.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Stella Galena</span></a></li>
+          <li id="vortex-bismuth"><a class="dex-entry" href="creature-vortex-bismuth.svg"><span class="dex-no">046</span><span class="piece-frame"><img class="piece-art" src="creature-vortex-bismuth.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Vortex Bismuth</span></a></li>
+          <li id="libra-zircon"><a class="dex-entry" href="creature-libra-zircon.svg"><span class="dex-no">047</span><span class="piece-frame"><img class="piece-art" src="creature-libra-zircon.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Libra Zircon</span></a></li>
+          <li id="umbra-graphite"><a class="dex-entry" href="creature-umbra-graphite.svg"><span class="dex-no">048</span><span class="piece-frame"><img class="piece-art" src="creature-umbra-graphite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Umbra Graphite</span></a></li>
+          <li id="portitor-lignite"><a class="dex-entry" href="creature-portitor-lignite.svg"><span class="dex-no">049</span><span class="piece-frame"><img class="piece-art" src="creature-portitor-lignite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Portitor Lignite</span></a></li>
+          <li id="textrix-chrysotile"><a class="dex-entry" href="creature-textrix-chrysotile.svg"><span class="dex-no">050</span><span class="piece-frame"><img class="piece-art" src="creature-textrix-chrysotile.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Textrix Chrysotile</span></a></li>
+          <li id="limen-travertine"><a class="dex-entry" href="creature-limen-travertine.svg"><span class="dex-no">051</span><span class="piece-frame"><img class="piece-art" src="creature-limen-travertine.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Limen Travertine</span></a></li>
+          <li id="vigil-dolerite"><a class="dex-entry" href="creature-vigil-dolerite.svg"><span class="dex-no">052</span><span class="piece-frame"><img class="piece-art" src="creature-vigil-dolerite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Vigil Dolerite</span></a></li>
+          <li id="excubitor-porphyry"><a class="dex-entry" href="creature-excubitor-porphyry.svg"><span class="dex-no">053</span><span class="piece-frame"><img class="piece-art" src="creature-excubitor-porphyry.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Excubitor Porphyry</span></a></li>
+          <li id="cervus-fulgurite"><a class="dex-entry" href="creature-cervus-fulgurite.svg"><span class="dex-no">054</span><span class="piece-frame"><img class="piece-art" src="creature-cervus-fulgurite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Cervus Fulgurite</span></a></li>
+          <li id="baiulus-dunite"><a class="dex-entry" href="creature-baiulus-dunite.svg"><span class="dex-no">055</span><span class="piece-frame"><img class="piece-art" src="creature-baiulus-dunite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Baiulus Dunite</span></a></li>
+          <li id="claviger-hematite"><a class="dex-entry" href="creature-claviger-hematite.svg"><span class="dex-no">056</span><span class="piece-frame"><img class="piece-art" src="creature-claviger-hematite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Claviger Hematite</span></a></li>
+          <li id="tripus-taenite"><a class="dex-entry" href="creature-tripus-taenite.svg"><span class="dex-no">057</span><span class="piece-frame"><img class="piece-art" src="creature-tripus-taenite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Tripus Taenite</span></a></li>
+          <li id="instar-olivine"><a class="dex-entry" href="creature-instar-olivine.svg"><span class="dex-no">058</span><span class="piece-frame"><img class="piece-art" src="creature-instar-olivine.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Instar Olivine</span></a></li>
+          <li id="scissio-breccia"><a class="dex-entry" href="creature-scissio-breccia.svg"><span class="dex-no">059</span><span class="piece-frame"><img class="piece-art" src="creature-scissio-breccia.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Scissio Breccia</span></a></li>
+          <li id="vesica-borax"><a class="dex-entry" href="creature-vesica-borax.svg"><span class="dex-no">060</span><span class="piece-frame"><img class="piece-art" src="creature-vesica-borax.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Vesica Borax</span></a></li>
+          <li id="auris-troilite"><a class="dex-entry" href="creature-auris-troilite.svg"><span class="dex-no">061</span><span class="piece-frame"><img class="piece-art" src="creature-auris-troilite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Auris Troilite</span></a></li>
+          <li id="lingua-suevite"><a class="dex-entry" href="creature-lingua-suevite.svg"><span class="dex-no">062</span><span class="piece-frame"><img class="piece-art" src="creature-lingua-suevite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Lingua Suevite</span></a></li>
+          <li id="reticulum-perovskite"><a class="dex-entry" href="creature-reticulum-perovskite.svg"><span class="dex-no">063</span><span class="piece-frame"><img class="piece-art" src="creature-reticulum-perovskite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Reticulum Perovskite</span></a></li>
+          <li id="nidus-lonsdaleite"><a class="dex-entry" href="creature-nidus-lonsdaleite.svg"><span class="dex-no">064</span><span class="piece-frame"><img class="piece-art" src="creature-nidus-lonsdaleite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Nidus Lonsdaleite</span></a></li>
+          <!-- /pieces -->
+            </ul>
+            <p class="dex-none" id="dex-none" hidden>No piece by that name or number.</p>
+          </div>
+          <!-- One piece and what is known of it (gallery.js). Beside the index where
+               there is room; where there is not, a sheet from the foot of the screen. -->
+          <dialog class="dex-drawer" id="dex-panel" aria-label="The chosen piece"></dialog>
+        </div>
       </div>
-      <nav class="strata-ruler" id="strata-ruler" aria-label="Gallery strata" hidden>
-        <span class="strata-callout" id="strata-callout" aria-hidden="true" hidden></span>
-      </nav>
     </main>
 
     <div class="wrap-wide">
@@ -617,6 +310,8 @@
     </dialog>
 
     <script src="theme.js" defer></script>
+    <script src="pieces.js" defer></script>
+    <script src="dex.js" defer></script>
     <script src="blink.js" defer></script>
     <script src="gallery.js" defer></script>
   </body>

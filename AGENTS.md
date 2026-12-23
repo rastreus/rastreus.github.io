@@ -11,8 +11,9 @@ human-facing maintainer guide. Read both before changing anything visual.
 
 - Preview: `python3 -m http.server 8000` from the repo root, then open
   `http://localhost:8000`. (Opening files directly breaks root-absolute paths.)
-- There is no build, lint, or test suite. Verification is visual and manual —
-  see "Definition of done".
+- Test: `node --test game/tests/*.test.js` (Node only; the gallery and Bestiary tests
+  drive headless Chrome, and are skipped without it), and `cargo test` in `game/`.
+  There is no build or lint. Looking is still part of it: see "Definition of done".
 - Deploy: merging to `main` is deploying. Pages republishes within ~2 minutes.
 
 ## Map
@@ -22,8 +23,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `writing.html` — Writings index (no posts yet).
 - `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
   Jpad "Coming later").
-- `gallery.html` — the 1-bit pieces at size: Mola Strata, the Strata Roundel,
-  then the creatures. Each links to its SVG; `gallery.js` opens it in a lightbox.
+- `gallery.html` — the sixty-four 1-bit pieces as a numbered index with a filter, and a
+  panel with the card of the one chosen. Without scripts each links to its SVG.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
@@ -39,8 +40,13 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `theme.js` — the Light / Auto / Dark theme controller (footer radiogroup).
 - `blink.js` — the creatures blink, on every page. Holds the eye positions.
 - `dither.js` — the home hero's Bayer dither canvas. Home page only.
-- `gallery.js` — the gallery lightbox: zoom, pan, swipe, pinch detent, specimen
-  notes, strata thumb ruler, keyboard shortcuts, piece addresses, and the two steps
+- `game/crates/strata-core/src/species.rs` — the one place the pieces are described.
+  `pieces.mjs` (`node pieces.mjs`, by hand) writes `pieces.js`, the index in
+  `gallery.html`, and the lists in both llms files from it. Never edit those by hand.
+- `dex.js` — the reference: index, filter, and card, read from `pieces.js`. The gallery
+  and the game's Bestiary are both made of it.
+- `gallery.js` — the gallery's panel and piece addresses, and the lightbox behind the
+  card's picture: zoom, pan, swipe, pinch detent, specimen notes, keyboard shortcuts, and the two steps
   back (the 8×8 board, then Mola Strata made of the set with XOR constellations and
   a specimen loupe). Gallery only.
 - `creature-*.svg` — sixty-two 128×128 1-bit creatures, kin to Mola Strata. The SVG is

@@ -199,12 +199,19 @@
     host.addEventListener('blur', function () { clearTimeout(timer); });
   });
 
-  // In the lightbox each piece looks up once it has settled
+  // In the lightbox, and on its card, each piece looks up once it has settled
   var greet = 0;
   document.addEventListener('rastreus:piece', function () {
     clear();
     clearTimeout(greet);
-    greet = setTimeout(function () { if (box.open && !one.hidden) someone(false); }, 1100);
+    greet = setTimeout(function () {
+      if (box && box.open) {
+        if (!one.hidden) someone(false);
+        return;
+      }
+      var chosen = document.querySelector('.dex-plate .piece-art');
+      if (chosen && chosen.offsetParent) blink(chosen, pieceOf(chosen));
+    }, 1100);
   });
   if (box) {
     box.addEventListener('close', function () {

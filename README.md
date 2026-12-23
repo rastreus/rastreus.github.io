@@ -9,7 +9,7 @@ Six static HTML pages and a 404. Minimal text, no build step, no framework, no t
 - **Home** (`index.html`) — the way into *Strata*: title, premise, and Play above the Bayer ordered dither canvas, then the four chimes and their keepers
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- **Gallery** (`gallery.html`) — the 1-bit pixel pieces at large size, with a zoomable lightbox
+- **Gallery** (`gallery.html`) — the 64 1-bit pixel pieces as a numbered index with a filter, a card for each, and a zoomable lightbox
 - **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring all 64 gallery creatures
 - **About** (`about.html`) — Russell's statement, the "rastreus" stanza and a brief plain biography
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
@@ -36,7 +36,10 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── webmcp.js           # Tools for AI agents (WebMCP): two on every page, more on the gallery and the game
 ├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
-├── gallery.js          # Gallery lightbox: whole-pixel zoom, pan, swipe, notes, strata ruler, the board and kin
+├── pieces.mjs          # Writes the pieces' data and lists from Strata's species table: `node pieces.mjs`
+├── pieces.js           # The sixty-four pieces as data (written by pieces.mjs; read by the pages and the agent tools)
+├── dex.js              # The reference: index, filter, and card, for the gallery and the game
+├── gallery.js          # Gallery: the panel, and the lightbox (whole-pixel zoom, pan, swipe, notes, the board and kin)
 ├── creature-*.svg      # Sixty-two gallery creatures (128x128 1-bit SVG masters)
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
@@ -130,9 +133,17 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 ### Add a gallery piece
 
 1. Add the art as a square 1-bit SVG, 64 or 128 pixels to a side: pure black on white, `shape-rendering="crispEdges"`, no text.
-2. In `gallery.html`, copy an `<li>` in `<ul class="gallery">`; set `id` (the name, hyphenated: its address), `href`, `src`, `alt`, and the caption.
+2. Add its row to the species table, `game/crates/strata-core/src/species.rs`: the slug is its address, `description` is the gallery's text, and `field_note` is the short form for `llms.txt`. Then run `node pieces.mjs` and `sh game/build-wasm.sh`.
 3. If it has open eyes, add their boxes to `EYES` in `blink.js`, or it will never blink.
-4. Add the piece to `llms.txt` and `llms-full.txt`.
+4. Run `node --test game/tests/*.test.js`.
+
+The set is complete at sixty-four, and the board, the kin, and the tests count on it.
+
+### Change what is said of a piece
+
+`species.rs` is the only place a piece is described. Edit its row, then run `node pieces.mjs`, which writes `pieces.js`, the index in `gallery.html`, and the lists in `llms.txt` and `llms-full.txt`, and `sh game/build-wasm.sh`. `game/tests/pieces.test.js` fails if any of them, or the compiled game, is behind.
+
+`game/tests/gallery.test.js` works the page in headless Chrome, with no packages. It is skipped where Chrome is missing; set `CHROME` to its path if it is somewhere unusual.
 
 ### Change the home page
 
@@ -190,7 +201,8 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 
 - [ ] All six pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
-- [ ] Gallery lightbox opens, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the piece
+- [ ] Gallery: the filter finds by name and number, a piece opens in the panel (a sheet on a phone), and Back closes the sheet
+- [ ] Gallery lightbox opens from the panel's picture, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the panel
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
 - [ ] JSON-LD in `<head>` still matches visible content

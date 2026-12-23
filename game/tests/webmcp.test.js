@@ -192,17 +192,30 @@ test('go_to_page stays put on the open page or an unknown one', async () => {
 
 /* ---------- Gallery ---------- */
 
-test('get_gallery_piece describes a piece, or lists them all', async () => {
-  const pieces = [['mola-strata', 'Mola Strata', 'A sunfish spirit', 'avatar.svg'], ['nautilus-cairn', 'Nautilus Cairn', 'A nautilus', 'creature-nautilus-cairn.svg']]
-    .map(([id, name, note, art]) => ({ id, name, note, art: SITE + art }));
-  const { call } = await open('gallery.html', { RastreusGallery: { count: 2, piece: i => pieces[i] } });
-  assert.deepEqual(await call('get_gallery_piece', { number: 2 }), {
-    number: 2, name: 'Nautilus Cairn', description: 'A nautilus',
+test('get_gallery_piece reads the data the gallery page loads', async () => {
+  // As the page does it: pieces.js first, then the tools.
+  const page = {};
+  page.window = page;
+  vm.runInNewContext(read('pieces.js'), page);
+  const { RastreusPieces } = page;
+  const { call } = await open('gallery.html', { RastreusPieces });
+  assert.deepEqual(await call('get_gallery_piece', { number: 3 }), {
+    number: 3, name: 'Nautilus Cairn',
+    description: 'a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones',
+    layer: 'Shallows', temperament: 'Ancient', skill: 'Stone Ledger, reveals what a creature likes and lifts Trust',
+    base: { hp: 40, attack: 7, defence: 5 },
     url: SITE + 'gallery.html#nautilus-cairn', art: SITE + 'creature-nautilus-cairn.svg'
   });
-  assert.equal(await call('get_gallery_piece', {}), '1 Mola Strata; 2 Nautilus Cairn');
-  for (const number of [0, 3, 1.5, '1', null, NaN]) {
-    isError(await call('get_gallery_piece', { number }), /from 1 to 2/);
+  const list = (await call('get_gallery_piece', {})).split('; ');
+  assert.equal(list.length, 64);
+  assert.equal(list[63], '64 Nidus Lonsdaleite');
+  for (let number = 1; number <= 64; number++) {
+    const piece = await call('get_gallery_piece', { number });
+    assert.equal(piece.name, RastreusPieces[number - 1].name);
+    assert.ok(fs.existsSync(path.join(ROOT, new URL(piece.art).pathname)), piece.art);
+  }
+  for (const number of [0, 65, 1.5, '1', null, NaN]) {
+    isError(await call('get_gallery_piece', { number }), /from 1 to 64/);
   }
   isError(await (await open('gallery.html')).call('get_gallery_piece', { number: 1 }), /not ready/);
 });

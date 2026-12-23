@@ -215,15 +215,21 @@ a startup landing page, it does not belong here.
 - **The Strata Roundel** — a 128-grid 1-bit composed emblem, preserved as a
   small framed plate in the footer with the caption "Strata Roundel". It is a
   featured artefact, not the logo; keep it small everywhere but the gallery.
-- **Gallery** — the pieces in framed square plates on the wide stage, two across
-  from 720px; Mola Strata and the Roundel first. Below 720px they fall into measures
-  of eight (one large, two pairs, one large, one pair), so a phone gets a rhythm and
-  not one long column. A quiet rail of eight 1-bit squares along the right edge
-  marks the eight strata: click to jump, hover to peek, or drag with a thumb to
-  scrub across all sixty-four. A name in the italic
-  serif is the only caption. Art is sized by `round()` to `--art-step` (floored to
-  keep paired phone tiles visible on 1× screens), so every
-  source pixel covers the same whole number of device pixels at any width.
+- **Gallery** — a reference, not a wall (the owner's direction, 2026-12-22: "more like an
+  informational Pokédex"). An index of all sixty-four, each a number (001–064), the piece
+  at 64px or the nearest whole size in a hairline frame, and its name in the italic serif:
+  eight across from 720px, so a row is a layer of the game, and four across a phone. The
+  chosen one has a terracotta frame. A filter above it, held at the top while scrolling,
+  finds by name or number. The art is sized by `round()` to `--art-step`, so every source
+  pixel covers the same whole number of device pixels at any width.
+- **The card** — one piece and what is known of it: the picture at the largest whole size
+  its column holds, then number, name, description, and four hairline-ruled facts: layer,
+  temperament, skill, base. Beside the index from 1000px, always there and held in view.
+  Below that it is a drawer: a sheet from the foot of a phone, a panel from the right of
+  anything wider, edged with one ink line, the page still in sight behind it. It slides in
+  over 220ms only when motion is allowed. What a creature likes is not on it: in Strata,
+  Inspect is how that is learned. Compact in the index is not diminished: the card gives
+  the piece its size, and pressing the picture gives it the whole screen (the lightbox).
 - **Creatures** — `creature-*.svg`, sixty-two 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight
@@ -260,8 +266,8 @@ a startup landing page, it does not belong here.
   within all three of each other and stay; the measures are a guardrail, the pieces unmistakable.
 - **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
   its name, and a row of 7×7 pixel glyphs (specimen note, previous, next, zoom,
-  close). The note drawer reveals each piece's index, ink coverage, and field
-  description (from its alt text) without adding copy to the gallery grid. `1×` is
+  close). It opens from the card's picture. The note drawer reveals each piece's index,
+  ink coverage, and description. `1×` is
   the largest whole-pixel size that fits; it zooms to 6×, and the scale readout
   itself steps between whole piece, `1/8×`, and `1/64×`. Click for detail, drag or
   scroll to pan, click beside the piece or press Esc to close. A finger works the

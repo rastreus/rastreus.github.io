@@ -8,7 +8,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 - [Home](https://rastreus.com/): The way into Strata — its title, premise, and Play link above the generative Bayer ordered dither canvas, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its gallery plate
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's 1-bit pixel pieces at large size — Mola Strata, the Strata Roundel, and sixty-two more creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's sixty-four 1-bit pixel pieces — Mola Strata, the Strata Roundel, and sixty-two more creatures — as a numbered index with a filter, and what is known of each: its description and its part in Strata
 - [Game](https://rastreus.com/game.html): Strata — a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring all 64 gallery creatures
 - [About](https://rastreus.com/about.html): Russell's statement, the "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
@@ -40,70 +40,72 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 ## Gallery
 
+<!-- pieces: written by pieces.mjs -->
 - [Mola Strata](https://rastreus.com/avatar.svg): 64×64; a sunfish spirit with a serrated sail crest, chanterelle horns, and a basalt keel
-- [Strata Roundel](https://rastreus.com/roundel.svg): 128×128; a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles
+- [Strata Roundel](https://rastreus.com/roundel.svg): 128×128; a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles composed as one emblem
 - [Nautilus Cairn](https://rastreus.com/creature-nautilus-cairn.svg): 128×128; a chambered nautilus balanced on three river stones
-- [Lophius Geode](https://rastreus.com/creature-lophius-geode.svg): 128×128; an anglerfish with a crystal lure and a geode in its flank
+- [Lophius Geode](https://rastreus.com/creature-lophius-geode.svg): 128×128; an anglerfish with needle teeth, a crystal lure, and a geode in its flank
 - [Hippocampus Fern](https://rastreus.com/creature-hippocampus-fern.svg): 128×128; a seahorse with fern fins and a fiddlehead tail
 - [Saturnia Shale](https://rastreus.com/creature-saturnia-shale.svg): 128×128; a moth with bedded shale wings, one slipped along a fault
-- [Corvus Flint](https://rastreus.com/creature-corvus-flint.svg): 128×128; a raven knapped from flint
+- [Corvus Flint](https://rastreus.com/creature-corvus-flint.svg): 128×128; a raven knapped from flint among chips of struck stone
 - [Strix Burl](https://rastreus.com/creature-strix-burl.svg): 128×128; an owl of bark and tree rings, one eye half shut
-- [Nodus Gneiss](https://rastreus.com/creature-nodus-gneiss.svg): 128×128; an endless banded body tied in a knot, one eye open in the grain
-- [Lacuna Chert](https://rastreus.com/creature-lacuna-chert.svg): 128×128; a hollow in the rock with an eye and one arm out through the edge
-- [Rota Pyrite](https://rastreus.com/creature-rota-pyrite.svg): 128×128; two interlocked wheels of eyes around a watching cube
-- [Arcus Karst](https://rastreus.com/creature-arcus-karst.svg): 128×128; a limestone country walking on eight legs, its eye underneath
-- [Medusa Obsidian](https://rastreus.com/creature-medusa-obsidian.svg): 128×128; a drifting bell of black glass with a night sky inside
-- [Persona Mica](https://rastreus.com/creature-persona-mica.svg): 128×128; a mask split into sheets and slid out of line, one eye shut
-- [Chorus Tufa](https://rastreus.com/creature-chorus-tufa.svg): 128×128; ten open-mouthed pipes on one crust, something looking out of the tallest
-- [Hydra Halite](https://rastreus.com/creature-hydra-halite.svg): 128×128; a salt crystal with five necks, a one-eyed cube on each
-- [Talpa Anthracite](https://rastreus.com/creature-talpa-anthracite.svg): 128×128; a coal mole with shut eyes, a star for a nose, and two great pale hands
-- [Cetus Marl](https://rastreus.com/creature-cetus-marl.svg): 128×128; a whale of bedded seafloor, fossils in its side and sea lilies on its back
-- [Stilla Calcite](https://rastreus.com/creature-stilla-calcite.svg): 128×128; two cave beings, one hanging and one rising, and the drop between them
-- [Oniscus Basalt](https://rastreus.com/creature-oniscus-basalt.svg): 128×128; a giant sea louse with a back of six-sided basalt columns
+- [Nodus Gneiss](https://rastreus.com/creature-nodus-gneiss.svg): 128×128; a banded stone body tied into a knot with no head and no tail
+- [Lacuna Chert](https://rastreus.com/creature-lacuna-chert.svg): 128×128; a hollow in the rock with an eye and one arm reaching out through the edge
+- [Rota Pyrite](https://rastreus.com/creature-rota-pyrite.svg): 128×128; two interlocked wheels rimmed with eyes turning around a watching cube
+- [Arcus Karst](https://rastreus.com/creature-arcus-karst.svg): 128×128; a limestone table walking on eight thin legs, towers on its back
+- [Medusa Obsidian](https://rastreus.com/creature-medusa-obsidian.svg): 128×128; a drifting bell of black glass holding a night sky
+- [Persona Mica](https://rastreus.com/creature-persona-mica.svg): 128×128; a mask split into thin sheets that have slid out of line
+- [Chorus Tufa](https://rastreus.com/creature-chorus-tufa.svg): 128×128; ten stone pipes grown from one crust, every mouth open
+- [Hydra Halite](https://rastreus.com/creature-hydra-halite.svg): 128×128; a stepped salt crystal with five necks of small cubes
+- [Talpa Anthracite](https://rastreus.com/creature-talpa-anthracite.svg): 128×128; a coal mole with shut eyes, a star for a nose, and two pale hands
+- [Cetus Marl](https://rastreus.com/creature-cetus-marl.svg): 128×128; a whale of bedded seafloor with fossils in its side and sea lilies on its back
+- [Stilla Calcite](https://rastreus.com/creature-stilla-calcite.svg): 128×128; two cave beings cradling a single falling drop between four hands
+- [Oniscus Basalt](https://rastreus.com/creature-oniscus-basalt.svg): 128×128; a giant sea louse paved in six-sided basalt columns
 - [Catena Opal](https://rastreus.com/creature-catena-opal.svg): 128×128; a one-eyed bell leading a long spiral of opal beads
-- [Sopor Granite](https://rastreus.com/creature-sopor-granite.svg): 128×128; a granite giant curled asleep under a hill, pines along its back
-- [Polypus Agate](https://rastreus.com/creature-polypus-agate.svg): 128×128; eight banded arms curling from one eye, ringed like a cut stone
-- [Fumus Barite](https://rastreus.com/creature-fumus-barite.svg): 128×128; a being of black smoke risen from a sea-floor vent among tube worms
-- [Ala Selenite](https://rastreus.com/creature-ala-selenite.svg): 128×128; six wings around a calm face, the body a hanging blade of crystal
-- [Cometes Rime](https://rastreus.com/creature-cometes-rime.svg): 128×128; a hound of faceted ice, falling, its mane streaming out behind
-- [Ovum Regolith](https://rastreus.com/creature-ovum-regolith.svg): 128×128; a cratered moon broken open like an egg, something inside looking out
-- [Eclipsis Tektite](https://rastreus.com/creature-eclipsis-tektite.svg): 128×128; a black glass disc with its fire behind it, two eyes half shut
-- [Anulus Chondrite](https://rastreus.com/creature-anulus-chondrite.svg): 128×128; a small world looking sideways over its ring of rubble
-- [Grus Iolite](https://rastreus.com/creature-grus-iolite.svg): 128×128; a crane in flight with a constellation in its wing
-- [Satelles Kamacite](https://rastreus.com/creature-satelles-kamacite.svg): 128×128; an iron satellite with etched panels for wings and an eye in its dish
-- [Custos Pallasite](https://rastreus.com/creature-custos-pallasite.svg): 128×128; a crescent-headed keeper robed in iron and crystal, a small sun on a thread
-- [Agaricus Jasper](https://rastreus.com/creature-agaricus-jasper.svg): 128×128; an old mushroom in a ruff, half-lidded under a banded cap, its young around it
-- [Filix Malachite](https://rastreus.com/creature-filix-malachite.svg): 128×128; a fern frond still coiled, an eye at the centre of the spiral
-- [Radix Peat](https://rastreus.com/creature-radix-peat.svg): 128×128; a root-mind in black peat, folded like a brain around one open eye
-- [Drosera Amber](https://rastreus.com/creature-drosera-amber.svg): 128×128; a one-eyed sundew, a bead of amber on every lash, two arms curled and waiting
-- [Physarum Ochre](https://rastreus.com/creature-physarum-ochre.svg): 128×128; a slime mould spreading in six lobes, an eye in each, one of them shut
-- [Lycoperdon Chalk](https://rastreus.com/creature-lycoperdon-chalk.svg): 128×128; a puffball asleep and breathing out spores, some already looking around
-- [Clathrus Cinnabar](https://rastreus.com/creature-clathrus-cinnabar.svg): 128×128; a cage fungus risen from its torn egg, something small and dark holding the bars
-- [Arum Onyx](https://rastreus.com/creature-arum-onyx.svg): 128×128; a striped hood grown from a corm, two level eyes and a long pale nose in its dark
-- [Trigon Beryl](https://rastreus.com/creature-trigon-beryl.svg): 128×128; an impossible triangle of three beams, an eye on each
-- [Furca Rutile](https://rastreus.com/creature-furca-rutile.svg): 128×128; a block with two shoulders and three legs, a boot on every one
-- [Plica Talc](https://rastreus.com/creature-plica-talc.svg): 128×128; one long strip folded until it stood up, the last fold a beaked head
-- [Tessera Slate](https://rastreus.com/creature-tessera-slate.svg): 128×128; a pavement of sleeping faces fitted edge to edge, one come loose and awake
-- [Stella Galena](https://rastreus.com/creature-stella-galena.svg): 128×128; a many-pointed solid standing on two of its points, a slit eye in its one flat face
-- [Vortex Bismuth](https://rastreus.com/creature-vortex-bismuth.svg): 128×128; a square stair turning down inside itself, two small eyes at the bottom
-- [Libra Zircon](https://rastreus.com/creature-libra-zircon.svg): 128×128; a circle and a square balanced on one beam, each with an eye on the other
-- [Umbra Graphite](https://rastreus.com/creature-umbra-graphite.svg): 128×128; a small plain cube, and its shadow bending over to look at it
-- [Portitor Lignite](https://rastreus.com/creature-portitor-lignite.svg): 128×128; a one-eyed ferryman poling three small passengers across, an eye in the grain of the boat
-- [Textrix Chrysotile](https://rastreus.com/creature-textrix-chrysotile.svg): 128×128; a weaver who is her own loom, her eyes shut and the eyes in her cloth open
-- [Limen Travertine](https://rastreus.com/creature-limen-travertine.svg): 128×128; a seated colossus with a doorway for a chest, something awake in the dark inside
-- [Vigil Dolerite](https://rastreus.com/creature-vigil-dolerite.svg): 128×128; a watcher folded up on a stone post, long arms let down the sides, three eyes on three horizons
-- [Excubitor Porphyry](https://rastreus.com/creature-excubitor-porphyry.svg): 128×128; a horned guardian beast with a small door ajar in its side, a stair going up inside
-- [Cervus Fulgurite](https://rastreus.com/creature-cervus-fulgurite.svg): 128×128; a stag with antlers of forked lightning glass, a flame at every tip
-- [Baiulus Dunite](https://rastreus.com/creature-baiulus-dunite.svg): 128×128; a bent giant carrying a hill by a strap across its brow, a village on the hill
-- [Claviger Hematite](https://rastreus.com/creature-claviger-hematite.svg): 128×128; a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised
-- [Tripus Taenite](https://rastreus.com/creature-tripus-taenite.svg): 128×128; three iron legs and no body above them, an eye for every knee, a mouth where they meet
-- [Instar Olivine](https://rastreus.com/creature-instar-olivine.svg): 128×128; one being at four ages, each inside the last, four eyes, then three, then two, then one
-- [Scissio Breccia](https://rastreus.com/creature-scissio-breccia.svg): 128×128; a being of broken stone becoming two, one long eye still shared between the halves
-- [Vesica Borax](https://rastreus.com/creature-vesica-borax.svg): 128×128; a striped gasbag with no face, its senses let down on strings
-- [Auris Troilite](https://rastreus.com/creature-auris-troilite.svg): 128×128; five horns to hear by and no face, something small speaking into the largest
-- [Lingua Suevite](https://rastreus.com/creature-lingua-suevite.svg): 128×128; a round thing, mostly mouths, one tongue out with an eye at its tip, looking back
-- [Reticulum Perovskite](https://rastreus.com/creature-reticulum-perovskite.svg): 128×128; six eyes and twelve bones, nothing inside but a small dark heart
-- [Nidus Lonsdaleite](https://rastreus.com/creature-nidus-lonsdaleite.svg): 128×128; a black comb with every age of the brood in it at once, the eldest climbing out
+- [Sopor Granite](https://rastreus.com/creature-sopor-granite.svg): 128×128; a granite giant curled asleep under a hill with pines on its back
+- [Polypus Agate](https://rastreus.com/creature-polypus-agate.svg): 128×128; eight banded arms curling out from one heavy-lidded eye
+- [Fumus Barite](https://rastreus.com/creature-fumus-barite.svg): 128×128; a being of black smoke leaning out of a vent among tube worms
+- [Ala Selenite](https://rastreus.com/creature-ala-selenite.svg): 128×128; six clear crystal wings framing a calm face and hanging blade
+- [Cometes Rime](https://rastreus.com/creature-cometes-rime.svg): 128×128; a hound of faceted ice falling nose-first, mane streaming behind
+- [Ovum Regolith](https://rastreus.com/creature-ovum-regolith.svg): 128×128; a cratered moon cracked like an egg, eyes peering from the dark inside
+- [Eclipsis Tektite](https://rastreus.com/creature-eclipsis-tektite.svg): 128×128; a black glass disc standing in front of its own fire
+- [Anulus Chondrite](https://rastreus.com/creature-anulus-chondrite.svg): 128×128; a small round world looking sideways over its ring of rubble
+- [Grus Iolite](https://rastreus.com/creature-grus-iolite.svg): 128×128; a crane in flight holding a constellation inside its raised wing
+- [Satelles Kamacite](https://rastreus.com/creature-satelles-kamacite.svg): 128×128; an iron satellite with etched panel wings and an eye in its dish
+- [Custos Pallasite](https://rastreus.com/creature-custos-pallasite.svg): 128×128; a crescent-headed keeper robed in iron and crystal, holding a dark sun
+- [Agaricus Jasper](https://rastreus.com/creature-agaricus-jasper.svg): 128×128; an old mushroom under a banded jasper cap with its young around it
+- [Filix Malachite](https://rastreus.com/creature-filix-malachite.svg): 128×128; a coiled fern frond with one eye awake at the center
+- [Radix Peat](https://rastreus.com/creature-radix-peat.svg): 128×128; a root-mind buried in black peat, folded around one open eye
+- [Drosera Amber](https://rastreus.com/creature-drosera-amber.svg): 128×128; a sundew with amber beads on every lash and two curled arms
+- [Physarum Ochre](https://rastreus.com/creature-physarum-ochre.svg): 128×128; a slime mould spreading in six lobes, an eye in each
+- [Lycoperdon Chalk](https://rastreus.com/creature-lycoperdon-chalk.svg): 128×128; a chalk-white puffball asleep and breathing out watching spores
+- [Clathrus Cinnabar](https://rastreus.com/creature-clathrus-cinnabar.svg): 128×128; a cage fungus risen from its egg with something small gripping the bars
+- [Arum Onyx](https://rastreus.com/creature-arum-onyx.svg): 128×128; a striped hood of banded onyx with two level eyes inside
+- [Trigon Beryl](https://rastreus.com/creature-trigon-beryl.svg): 128×128; an impossible triangle of three straight beams, an eye on each
+- [Furca Rutile](https://rastreus.com/creature-furca-rutile.svg): 128×128; a block with a calm face, two shoulders, and three booted legs
+- [Plica Talc](https://rastreus.com/creature-plica-talc.svg): 128×128; one long strip folded back and forth until the last fold looked down
+- [Tessera Slate](https://rastreus.com/creature-tessera-slate.svg): 128×128; a pavement of sleeping faces, one come loose and wide awake
+- [Stella Galena](https://rastreus.com/creature-stella-galena.svg): 128×128; a many-pointed solid balanced on its two longest points
+- [Vortex Bismuth](https://rastreus.com/creature-vortex-bismuth.svg): 128×128; a square stair turning down inside itself with two small eyes at the bottom
+- [Libra Zircon](https://rastreus.com/creature-libra-zircon.svg): 128×128; a circle and a square balanced on one beam, watching each other
+- [Umbra Graphite](https://rastreus.com/creature-umbra-graphite.svg): 128×128; a small plain cube and the cube-headed shadow bending to inspect it
+- [Portitor Lignite](https://rastreus.com/creature-portitor-lignite.svg): 128×128; a one-eyed ferryman poling three small passengers in a watching boat
+- [Textrix Chrysotile](https://rastreus.com/creature-textrix-chrysotile.svg): 128×128; a weaver who is her own loom, her eyes shut and the cloth's eyes open
+- [Limen Travertine](https://rastreus.com/creature-limen-travertine.svg): 128×128; a seated colossus of banded stone with a doorway for a chest
+- [Vigil Dolerite](https://rastreus.com/creature-vigil-dolerite.svg): 128×128; a caped watcher folded on a stone post, three eyes on three horizons
+- [Excubitor Porphyry](https://rastreus.com/creature-excubitor-porphyry.svg): 128×128; a horned guardian beast with a small door ajar in its side
+- [Cervus Fulgurite](https://rastreus.com/creature-cervus-fulgurite.svg): 128×128; a stag guide with antlers of forked lightning glass, a flame at every tip
+- [Baiulus Dunite](https://rastreus.com/creature-baiulus-dunite.svg): 128×128; a bent giant carrying a hill and a village by a strap across its brow
+- [Claviger Hematite](https://rastreus.com/creature-claviger-hematite.svg): 128×128; a keeper of keys that is itself a key, a keyhole for a pupil
+- [Tripus Taenite](https://rastreus.com/creature-tripus-taenite.svg): 128×128; three etched iron legs with eyes for knees and a young one beneath
+- [Instar Olivine](https://rastreus.com/creature-instar-olivine.svg): 128×128; one being at four ages nested inside each other, four eyes down to one
+- [Scissio Breccia](https://rastreus.com/creature-scissio-breccia.svg): 128×128; a stone being becoming two, one long eye still stretched between them
+- [Vesica Borax](https://rastreus.com/creature-vesica-borax.svg): 128×128; a striped gasbag whose senses hang down on five neat strings
+- [Auris Troilite](https://rastreus.com/creature-auris-troilite.svg): 128×128; five horns to hear by, a tiny one-eyed creature whispering into the largest
+- [Lingua Suevite](https://rastreus.com/creature-lingua-suevite.svg): 128×128; a round dark thing of five open mouths, an eye at the tip of its tongue
+- [Reticulum Perovskite](https://rastreus.com/creature-reticulum-perovskite.svg): 128×128; six eyes joined by twelve bones around nothing but a small dark heart
+- [Nidus Lonsdaleite](https://rastreus.com/creature-nidus-lonsdaleite.svg): 128×128; a black comb of seven cells holding every age of its brood at once
+<!-- /pieces -->
 
 ## Game
 
@@ -118,7 +120,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 In a browser with WebMCP (a draft standard: Chrome, behind `chrome://flags/#enable-webmcp-testing`), each page registers tools on `document.modelContext`. Call them instead of reading the page or a screenshot. Answers are text or JSON. One that begins `Error:` changed nothing unless it says otherwise, and tells you what to do next.
 
 - Every page: `get_current_page` (which page this is, its purpose, and the pages there are) and `go_to_page` (`page`: home, writings, links, gallery, game, or about)
-- Gallery: `get_gallery_piece` (`number`, 1 to 64: its name, description, address, and artwork; without a number, all the names)
+- Gallery: `get_gallery_piece` (`number`, 1 to 64: its name, description, layer, temperament, skill, base numbers, address, and artwork; without a number, all the names)
 - Game: `strata_state` (scene, place, health, party, words, the map in view, and the choices open now), `strata_choose` (`id` of an open choice; `steps`, 1 to 20, to walk), `strata_new_game` (optional `seed`; replaces the journey in progress, so ask the player first), and `strata_save`
 
 ## Repository docs
@@ -129,8 +131,9 @@ In a browser with WebMCP (a draft standard: Chrome, behind `chrome://flags/#enab
 
 ## For agents maintaining this site
 
-- Read the README first. Six static HTML pages (`index.html`, `links.html`, `gallery.html`, `game.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, `blink.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (continuous wall-clock phase, honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden, supports tap ripples and press-and-hold swells, and lets Mola Strata or the last gallery creature visited in the tab session swim through scaled whole). `blink.js` makes the creatures blink (off under reduced motion). `gallery.js` drives the gallery strata thumb ruler and lightbox (whole-pixel zoom, tappable scale readout, specimen field notes with ink coverage, swipe/pinch/pull gestures, keyboard shortcuts); without it each piece links to its SVG. Each piece has an address: `gallery.html#` and its name, hyphenated (`#nautilus-cairn`); `gallery.html#all` is the whole set as one eight-by-eight board, and zooming out once more draws Mola Strata (64×64 pixels) with one of the sixty-four pieces for each pixel, lighting up the selected piece's `x XOR y` constellation with a corner specimen loupe.
+- Read the README first. Six static HTML pages (`index.html`, `links.html`, `gallery.html`, `game.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, `blink.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (continuous wall-clock phase, honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden, supports tap ripples and press-and-hold swells, and lets Mola Strata or the last gallery creature visited in the tab session swim through scaled whole). `blink.js` makes the creatures blink (off under reduced motion). `dex.js` is the reference: the index, its filter, and the card for one piece. `gallery.js` sets it out on the gallery (the card beside the index, or a sheet on small screens) and drives the lightbox behind the card's picture (whole-pixel zoom, tappable scale readout, specimen field notes with ink coverage, swipe/pinch/pull gestures, keyboard shortcuts); without them each piece links to its SVG. Each piece has an address: `gallery.html#` and its name, hyphenated (`#nautilus-cairn`); `gallery.html#all` is the whole set as one eight-by-eight board, and zooming out once more draws Mola Strata (64×64 pixels) with one of the sixty-four pieces for each pixel, lighting up the selected piece's `x XOR y` constellation with a corner specimen loupe.
 - `webmcp.js` holds the agent tools above. `theme.js` fetches it only where the browser has WebMCP. If a tool changes, change its description here and in `llms-full.txt` in the same commit.
+- The pieces are described once, in Strata's species table (`game/crates/strata-core/src/species.rs`). `node pieces.mjs` writes `pieces.js`, the index in `gallery.html`, and the lists here and in `llms-full.txt` from it. Never edit those by hand.
 - Machine-readable companions live at the root: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
 - To add a link or project: copy an `<li>` inside the appropriate `<ul class="links">` in `links.html`, and mirror the change in `llms.txt` and `llms-full.txt`.
 - To publish Jpad: replace its `<div class="row is-soon">` placeholder in `links.html` with an `<a>` row, remove the "Coming later" pill, and update `llms.txt` / `llms-full.txt`.

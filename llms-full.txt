@@ -37,70 +37,74 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 ## Gallery (`https://rastreus.com/gallery.html`)
 
-- Mola Strata — https://rastreus.com/avatar.svg
-- Strata Roundel — https://rastreus.com/roundel.svg
-- Nautilus Cairn — https://rastreus.com/creature-nautilus-cairn.svg
-- Lophius Geode — https://rastreus.com/creature-lophius-geode.svg
-- Hippocampus Fern — https://rastreus.com/creature-hippocampus-fern.svg
-- Saturnia Shale — https://rastreus.com/creature-saturnia-shale.svg
-- Corvus Flint — https://rastreus.com/creature-corvus-flint.svg
-- Strix Burl — https://rastreus.com/creature-strix-burl.svg
-- Nodus Gneiss — https://rastreus.com/creature-nodus-gneiss.svg
-- Lacuna Chert — https://rastreus.com/creature-lacuna-chert.svg
-- Rota Pyrite — https://rastreus.com/creature-rota-pyrite.svg
-- Arcus Karst — https://rastreus.com/creature-arcus-karst.svg
-- Medusa Obsidian — https://rastreus.com/creature-medusa-obsidian.svg
-- Persona Mica — https://rastreus.com/creature-persona-mica.svg
-- Chorus Tufa — https://rastreus.com/creature-chorus-tufa.svg
-- Hydra Halite — https://rastreus.com/creature-hydra-halite.svg
-- Talpa Anthracite — https://rastreus.com/creature-talpa-anthracite.svg
-- Cetus Marl — https://rastreus.com/creature-cetus-marl.svg
-- Stilla Calcite — https://rastreus.com/creature-stilla-calcite.svg
-- Oniscus Basalt — https://rastreus.com/creature-oniscus-basalt.svg
-- Catena Opal — https://rastreus.com/creature-catena-opal.svg
-- Sopor Granite — https://rastreus.com/creature-sopor-granite.svg
-- Polypus Agate — https://rastreus.com/creature-polypus-agate.svg
-- Fumus Barite — https://rastreus.com/creature-fumus-barite.svg
-- Ala Selenite — https://rastreus.com/creature-ala-selenite.svg
-- Cometes Rime — https://rastreus.com/creature-cometes-rime.svg
-- Ovum Regolith — https://rastreus.com/creature-ovum-regolith.svg
-- Eclipsis Tektite — https://rastreus.com/creature-eclipsis-tektite.svg
-- Anulus Chondrite — https://rastreus.com/creature-anulus-chondrite.svg
-- Grus Iolite — https://rastreus.com/creature-grus-iolite.svg
-- Satelles Kamacite — https://rastreus.com/creature-satelles-kamacite.svg
-- Custos Pallasite — https://rastreus.com/creature-custos-pallasite.svg
-- Agaricus Jasper — https://rastreus.com/creature-agaricus-jasper.svg
-- Filix Malachite — https://rastreus.com/creature-filix-malachite.svg
-- Radix Peat — https://rastreus.com/creature-radix-peat.svg
-- Drosera Amber — https://rastreus.com/creature-drosera-amber.svg
-- Physarum Ochre — https://rastreus.com/creature-physarum-ochre.svg
-- Lycoperdon Chalk — https://rastreus.com/creature-lycoperdon-chalk.svg
-- Clathrus Cinnabar — https://rastreus.com/creature-clathrus-cinnabar.svg
-- Arum Onyx — https://rastreus.com/creature-arum-onyx.svg
-- Trigon Beryl — https://rastreus.com/creature-trigon-beryl.svg
-- Furca Rutile — https://rastreus.com/creature-furca-rutile.svg
-- Plica Talc — https://rastreus.com/creature-plica-talc.svg
-- Tessera Slate — https://rastreus.com/creature-tessera-slate.svg
-- Stella Galena — https://rastreus.com/creature-stella-galena.svg
-- Vortex Bismuth — https://rastreus.com/creature-vortex-bismuth.svg
-- Libra Zircon — https://rastreus.com/creature-libra-zircon.svg
-- Umbra Graphite — https://rastreus.com/creature-umbra-graphite.svg
-- Portitor Lignite — https://rastreus.com/creature-portitor-lignite.svg
-- Textrix Chrysotile — https://rastreus.com/creature-textrix-chrysotile.svg
-- Limen Travertine — https://rastreus.com/creature-limen-travertine.svg
-- Vigil Dolerite — https://rastreus.com/creature-vigil-dolerite.svg
-- Excubitor Porphyry — https://rastreus.com/creature-excubitor-porphyry.svg
-- Cervus Fulgurite — https://rastreus.com/creature-cervus-fulgurite.svg
-- Baiulus Dunite — https://rastreus.com/creature-baiulus-dunite.svg
-- Claviger Hematite — https://rastreus.com/creature-claviger-hematite.svg
-- Tripus Taenite — https://rastreus.com/creature-tripus-taenite.svg
-- Instar Olivine — https://rastreus.com/creature-instar-olivine.svg
-- Scissio Breccia — https://rastreus.com/creature-scissio-breccia.svg
-- Vesica Borax — https://rastreus.com/creature-vesica-borax.svg
-- Auris Troilite — https://rastreus.com/creature-auris-troilite.svg
-- Lingua Suevite — https://rastreus.com/creature-lingua-suevite.svg
-- Reticulum Perovskite — https://rastreus.com/creature-reticulum-perovskite.svg
-- Nidus Lonsdaleite — https://rastreus.com/creature-nidus-lonsdaleite.svg
+Sixty-four pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 64”), or says “No piece by that name or number.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Skill, and Base. Pressing the picture opens it at full size, to zoom.
+
+<!-- pieces: written by pieces.mjs -->
+- 001 Mola Strata — https://rastreus.com/avatar.svg — a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel. Layer: Shallows. Temperament: Ancient. Skill: Tide Breath, heals you and lifts Trust. Base: HP 96, attack 13, defence 7.
+- 002 Strata Roundel — https://rastreus.com/roundel.svg — a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles, composed as one emblem. Layer: Shallows. Temperament: Ancient. Skill: Seal Echo, raises a ward and lifts Trust. Base: HP 60, attack 8, defence 6.
+- 003 Nautilus Cairn — https://rastreus.com/creature-nautilus-cairn.svg — a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones. Layer: Shallows. Temperament: Ancient. Skill: Stone Ledger, reveals what a creature likes and lifts Trust. Base: HP 40, attack 7, defence 5.
+- 004 Lophius Geode — https://rastreus.com/creature-lophius-geode.svg — a round anglerfish with needle teeth and a crystal for a lure, its flank broken open on a hollow lined with crystals. Layer: Shallows. Temperament: Shy. Skill: Crystal Lure, reveals what a creature likes and lifts Trust. Base: HP 30, attack 8, defence 4.
+- 005 Hippocampus Fern — https://rastreus.com/creature-hippocampus-fern.svg — a ring-plated seahorse with a crest of curled young fronds, fern fins, and a tail wound like a fiddlehead. Layer: Shallows. Temperament: Curious. Skill: Frond Curl, heals you and lifts Trust. Base: HP 26, attack 6, defence 4.
+- 006 Saturnia Shale — https://rastreus.com/creature-saturnia-shale.svg — a moth with comb antennae and four eyespots, its wings bedded like shale and slipped along a fault on one side. Layer: Shallows. Temperament: Dreamy. Skill: Fault Dust, softens attacks and lifts Trust. Base: HP 28, attack 6, defence 4.
+- 007 Corvus Flint — https://rastreus.com/creature-corvus-flint.svg — a raven knapped from flint in flat rippled facets, standing on a struck stone among the chips. Layer: Shallows. Temperament: Proud. Skill: Spark Peck, strikes for damage. Base: HP 29, attack 8, defence 4.
+- 008 Strix Burl — https://rastreus.com/creature-strix-burl.svg — an owl with tree-ring eyes, one half shut, bark-plated wings, and bracket-fungus ears, perched on a log. Layer: Shallows. Temperament: Dreamy. Skill: Ring Gaze, raises a ward and lifts Trust. Base: HP 34, attack 7, defence 5.
+- 009 Nodus Gneiss — https://rastreus.com/creature-nodus-gneiss.svg — a banded stone body tied into a knot with no head and no tail, one heavy-lidded eye open in the grain. Layer: Stone Country. Temperament: Restless. Skill: Grain Twist, softens attacks and lifts Trust. Base: HP 34, attack 8, defence 6.
+- 010 Lacuna Chert — https://rastreus.com/creature-lacuna-chert.svg — a being that is only a hollow in the rock, long-headed and three-legged, the bands bending around it and one arm reaching out through the edge. Layer: Stone Country. Temperament: Shy. Skill: Edge Reach, strikes for damage. Base: HP 32, attack 9, defence 5.
+- 011 Rota Pyrite — https://rastreus.com/creature-rota-pyrite.svg — two interlocked wheels rimmed with eyes, turning around a striated cube with an eye of its own. Layer: Stone Country. Temperament: Restless. Skill: Brass Orbit, strikes for damage. Base: HP 38, attack 9, defence 6.
+- 012 Arcus Karst — https://rastreus.com/creature-arcus-karst.svg — a table of limestone walking on eight thin legs, stone towers on its back and an eye among the stalactites below. Layer: Stone Country. Temperament: Ancient. Skill: Limestone Step, raises a ward and lifts Trust. Base: HP 46, attack 9, defence 7.
+- 013 Medusa Obsidian — https://rastreus.com/creature-medusa-obsidian.svg — a drifting bell of black glass holding a night sky, a crescent where the eye would be, trailing ruffled arms and beaded threads. Layer: Stone Country. Temperament: Dreamy. Skill: Night Bell, reveals what a creature likes and lifts Trust. Base: HP 35, attack 10, defence 5.
+- 014 Persona Mica — https://rastreus.com/creature-persona-mica.svg — a mask split into thin sheets that have slid out of line, one eye open and one shut. Layer: Stone Country. Temperament: Curious. Skill: Sheet Slide, softens attacks and lifts Trust. Base: HP 33, attack 8, defence 4.
+- 015 Chorus Tufa — https://rastreus.com/creature-chorus-tufa.svg — ten stone pipes grown from one crust, every mouth open, something looking out of the tallest. Layer: Stone Country. Temperament: Proud. Skill: Ten-Pipe Chord, heals you and lifts Trust. Base: HP 62, attack 11, defence 7.
+- 016 Hydra Halite — https://rastreus.com/creature-hydra-halite.svg — a stepped salt crystal with five necks of small cubes, each ending in a cube with one eye. Layer: Stone Country. Temperament: Restless. Skill: Salt Chorus, strikes for damage. Base: HP 39, attack 9, defence 6.
+- 017 Talpa Anthracite — https://rastreus.com/creature-talpa-anthracite.svg — a mole of broken coal, eyes shut, a many-fingered star for a nose and two great pale hands held up out of the rubble. Layer: The Deep. Temperament: Dreamy. Skill: Rubble Nap, raises a ward and lifts Trust. Base: HP 40, attack 8, defence 7.
+- 018 Cetus Marl — https://rastreus.com/creature-cetus-marl.svg — a whale bedded like the seabed, fossils in its side and sea lilies grown up on its back, one heavy-lidded eye open. Layer: The Deep. Temperament: Ancient. Skill: Seabed Song, heals you and lifts Trust. Base: HP 74, attack 12, defence 8.
+- 019 Stilla Calcite — https://rastreus.com/creature-stilla-calcite.svg — two cave beings, one hanging asleep and one risen and watching, their four hands held around a single falling drop. Layer: The Deep. Temperament: Shy. Skill: Drop Hold, heals you and lifts Trust. Base: HP 36, attack 8, defence 6.
+- 020 Oniscus Basalt — https://rastreus.com/creature-oniscus-basalt.svg — a giant sea louse seen from above, its back a pavement of six-sided basalt columns. Layer: The Deep. Temperament: Proud. Skill: Hex Armor, raises a ward and lifts Trust. Base: HP 44, attack 9, defence 8.
+- 021 Catena Opal — https://rastreus.com/creature-catena-opal.svg — a drifting colony strung in one long spiral, a bell with a single eye leading a chain of opal beads and trailing threads. Layer: The Deep. Temperament: Curious. Skill: Bead Spiral, reveals what a creature likes and lifts Trust. Base: HP 35, attack 9, defence 5.
+- 022 Sopor Granite — https://rastreus.com/creature-sopor-granite.svg — a granite giant curled asleep under a hill, its back the rise of the ground and pines growing along it. Layer: The Deep. Temperament: Dreamy. Skill: Hill Slumber, raises a ward and lifts Trust. Base: HP 58, attack 9, defence 8.
+- 023 Polypus Agate — https://rastreus.com/creature-polypus-agate.svg — eight banded arms curling out from one heavy-lidded eye, ringed like a cut stone. Layer: The Deep. Temperament: Curious. Skill: Band Reach, softens attacks and lifts Trust. Base: HP 40, attack 10, defence 6.
+- 024 Fumus Barite — https://rastreus.com/creature-fumus-barite.svg — a being of black smoke leaning out of a vent on the sea floor, half-lidded, tube worms standing on either side. Layer: The Deep. Temperament: Restless. Skill: Vent Puff, softens attacks and lifts Trust. Base: HP 38, attack 10, defence 5.
+- 025 Ala Selenite — https://rastreus.com/creature-ala-selenite.svg — a six-winged being of clear crystal, narrow face calm inside a ring, its body a hanging blade. Layer: The Sky. Temperament: Proud. Skill: Blade Wing, strikes for damage. Base: HP 44, attack 11, defence 6.
+- 026 Cometes Rime — https://rastreus.com/creature-cometes-rime.svg — a hound of faceted ice, nose down into its fall, one long ear laid back and its mane streaming out as a tail. Layer: The Sky. Temperament: Restless. Skill: Tail Streak, strikes for damage. Base: HP 42, attack 12, defence 5.
+- 027 Ovum Regolith — https://rastreus.com/creature-ovum-regolith.svg — a cratered moon broken open like an egg, two eyes in the dark inside and three clawed fingers over the edge. Layer: The Sky. Temperament: Shy. Skill: Shell Peek, raises a ward and lifts Trust. Base: HP 46, attack 9, defence 7.
+- 028 Eclipsis Tektite — https://rastreus.com/creature-eclipsis-tektite.svg — a disc of black glass standing in front of its own fire, two eyes half shut. Layer: The Sky. Temperament: Proud. Skill: Corona Glare, strikes for damage. Base: HP 48, attack 12, defence 6.
+- 029 Anulus Chondrite — https://rastreus.com/creature-anulus-chondrite.svg — a small round world of packed stone grains, looking sideways over a tilted ring of rubble. Layer: The Sky. Temperament: Curious. Skill: Ring Tilt, reveals what a creature likes and lifts Trust. Base: HP 41, attack 10, defence 6.
+- 030 Grus Iolite — https://rastreus.com/creature-grus-iolite.svg — a crane in flight, legs trailing, a constellation held in the dark of its raised wing. Layer: The Sky. Temperament: Dreamy. Skill: Wing Chart, heals you and lifts Trust. Base: HP 40, attack 10, defence 5.
+- 031 Satelles Kamacite — https://rastreus.com/creature-satelles-kamacite.svg — an iron being adrift, one eye in the dish of its head, two etched panels for wings and four thin legs folded under. Layer: The Sky. Temperament: Curious. Skill: Dish Ping, reveals what a creature likes and lifts Trust. Base: HP 43, attack 10, defence 7.
+- 032 Custos Pallasite — https://rastreus.com/creature-custos-pallasite.svg — a tall keeper with a crescent moon for a head, robed in iron set with crystals, holding a small dark sun on a thread. Layer: The Sky. Temperament: Ancient. Skill: Thread Sun, raises a ward and lifts Trust. Base: HP 80, attack 13, defence 8.
+- 033 Agaricus Jasper — https://rastreus.com/creature-agaricus-jasper.svg — an old mushroom under a banded jasper cap, half-lidded in the shade of its gills, a ruff at its neck and its young standing round it. Layer: Grown Country. Temperament: Ancient. Skill: Spore Tea, heals you and lifts Trust. Base: HP 36, attack 7, defence 6.
+- 034 Filix Malachite — https://rastreus.com/creature-filix-malachite.svg — a fern frond still coiled, banded like malachite along its length, one eye awake at the centre of the spiral. Layer: Grown Country. Temperament: Shy. Skill: Spiral Peek, heals you and lifts Trust. Base: HP 28, attack 7, defence 5.
+- 035 Radix Peat — https://rastreus.com/creature-radix-peat.svg — a root-mind buried in black peat, folded like a brain around one open eye, roots reaching out past the soil and two small leaves above it. Layer: Grown Country. Temperament: Ancient. Skill: Root Pulse, raises a ward and lifts Trust. Base: HP 56, attack 10, defence 6.
+- 036 Drosera Amber — https://rastreus.com/creature-drosera-amber.svg — a sundew with one eye, every lash a stalk with a bead of amber on it, two sticky arms curled and waiting. Layer: Grown Country. Temperament: Curious. Skill: Bead Snap, softens attacks and lifts Trust. Base: HP 32, attack 9, defence 4.
+- 037 Physarum Ochre — https://rastreus.com/creature-physarum-ochre.svg — a slime mould spreading in six lobes from one corner, an eye in each and one of them shut, its fruit standing on stalks behind it. Layer: Grown Country. Temperament: Curious. Skill: Six-Lobe Spread, reveals what a creature likes and lifts Trust. Base: HP 34, attack 8, defence 5.
+- 038 Lycoperdon Chalk — https://rastreus.com/creature-lycoperdon-chalk.svg — a chalk-white puffball asleep and breathing out, some of the spores in its breath already looking around. Layer: Grown Country. Temperament: Dreamy. Skill: Chalk Breath, softens attacks and lifts Trust. Base: HP 30, attack 7, defence 4.
+- 039 Clathrus Cinnabar — https://rastreus.com/creature-clathrus-cinnabar.svg — a cage fungus risen out of its torn egg, something small and dark inside with its fingers on the bars. Layer: Grown Country. Temperament: Shy. Skill: Lattice Hold, raises a ward and lifts Trust. Base: HP 33, attack 8, defence 5.
+- 040 Arum Onyx — https://rastreus.com/creature-arum-onyx.svg — a striped hood of banded onyx grown from a corm, two level eyes and a long pale nose in the dark of it. Layer: Grown Country. Temperament: Proud. Skill: Hood Shade, softens attacks and lifts Trust. Base: HP 35, attack 9, defence 5.
+- 041 Trigon Beryl — https://rastreus.com/creature-trigon-beryl.svg — an impossible triangle of three straight beams, an eye on each looking along it to the next. Layer: Folded Loom Vault. Temperament: Curious. Skill: Beam Turn, reveals what a creature likes and lifts Trust. Base: HP 38, attack 9, defence 6.
+- 042 Furca Rutile — https://rastreus.com/creature-furca-rutile.svg — a block with a calm face and two shoulders, standing on three legs, a boot on every one. Layer: Folded Loom Vault. Temperament: Proud. Skill: Three-Boot March, strikes for damage. Base: HP 40, attack 10, defence 6.
+- 043 Plica Talc — https://rastreus.com/creature-plica-talc.svg — one long strip folded back and forth until it stood up, the last fold a beaked head looking down. Layer: Folded Loom Vault. Temperament: Shy. Skill: Paper Fold, softens attacks and lifts Trust. Base: HP 34, attack 8, defence 5.
+- 044 Tessera Slate — https://rastreus.com/creature-tessera-slate.svg — a pavement of sleeping faces, black and white cut to fit each other, one come loose and wide awake. Layer: Folded Loom Vault. Temperament: Restless. Skill: Loose Fit, reveals what a creature likes and lifts Trust. Base: HP 36, attack 9, defence 6.
+- 045 Stella Galena — https://rastreus.com/creature-stella-galena.svg — a many-pointed solid standing on its two longest points, a slit eye in its one flat face. Layer: Folded Loom Vault. Temperament: Proud. Skill: Point Pivot, strikes for damage. Base: HP 42, attack 11, defence 6.
+- 046 Vortex Bismuth — https://rastreus.com/creature-vortex-bismuth.svg — a square stair turning down inside itself, two small eyes at the bottom. Layer: Folded Loom Vault. Temperament: Dreamy. Skill: Stair Spiral, softens attacks and lifts Trust. Base: HP 41, attack 10, defence 6.
+- 047 Libra Zircon — https://rastreus.com/creature-libra-zircon.svg — a circle and a square balanced on one beam, each with an eye on the other. Layer: Folded Loom Vault. Temperament: Ancient. Skill: Even Beam, raises a ward and lifts Trust. Base: HP 50, attack 10, defence 7.
+- 048 Umbra Graphite — https://rastreus.com/creature-umbra-graphite.svg — a small plain cube and the shadow it throws, a cube-headed figure bending over to look at it. Layer: Folded Loom Vault. Temperament: Shy. Skill: Shade Lean, softens attacks and lifts Trust. Base: HP 36, attack 9, defence 5.
+- 049 Portitor Lignite — https://rastreus.com/creature-portitor-lignite.svg — a hooded ferryman with one eye, poling three small passengers over in a boat that watches the water. Layer: Thresholds. Temperament: Ancient. Skill: Oar Swing, raises a ward and lifts Trust. Base: HP 44, attack 9, defence 6.
+- 050 Textrix Chrysotile — https://rastreus.com/creature-textrix-chrysotile.svg — a weaver who is her own loom, arms for the beam and a warp of stone thread, her eyes shut and the cloth’s eyes open. Layer: Thresholds. Temperament: Dreamy. Skill: Stone Warp, heals you and lifts Trust. Base: HP 42, attack 8, defence 6.
+- 051 Limen Travertine — https://rastreus.com/creature-limen-travertine.svg — a seated colossus of banded stone with a doorway for a chest, one eye shut, and another eye looking out of the dark inside. Layer: Thresholds. Temperament: Ancient. Skill: Threshold Knock, raises a ward and lifts Trust. Base: HP 58, attack 11, defence 8.
+- 052 Vigil Dolerite — https://rastreus.com/creature-vigil-dolerite.svg — a caped watcher folded up on top of a stone post, its long arms let down the sides, three eyes on three horizons. Layer: Thresholds. Temperament: Proud. Skill: Three-Horizon Watch, reveals what a creature likes and lifts Trust. Base: HP 46, attack 10, defence 7.
+- 053 Excubitor Porphyry — https://rastreus.com/creature-excubitor-porphyry.svg — a great horned guardian beast, black and set with pale crystals, a small door ajar in its side with a stair going up. Layer: Thresholds. Temperament: Ancient. Skill: Stair Gate, raises a ward and lifts Trust. Base: HP 68, attack 12, defence 8.
+- 054 Cervus Fulgurite — https://rastreus.com/creature-cervus-fulgurite.svg — a stag guide with antlers of forked lightning glass, a flame at every tip, its cloak fading out into light. Layer: Thresholds. Temperament: Proud. Skill: Glass Antler, reveals what a creature likes and lifts Trust. Base: HP 54, attack 11, defence 6.
+- 055 Baiulus Dunite — https://rastreus.com/creature-baiulus-dunite.svg — a bent, bearded giant with a staff, carrying a hill on a strap across its brow and a village on the hill. Layer: Thresholds. Temperament: Ancient. Skill: Hill Shift, heals you and lifts Trust. Base: HP 60, attack 9, defence 8.
+- 056 Claviger Hematite — https://rastreus.com/creature-claviger-hematite.svg — a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised and a ring of small keys in the other. Layer: Thresholds. Temperament: Curious. Skill: Key Ring, reveals what a creature likes and lifts Trust. Base: HP 45, attack 10, defence 7.
+- 057 Tripus Taenite — https://rastreus.com/creature-tripus-taenite.svg — three etched iron legs and no body above them, an eye for every knee and a round mouth where they meet, a young one standing underneath. Layer: The Quiet Rim. Temperament: Curious. Skill: Knee Blink, strikes for damage. Base: HP 48, attack 12, defence 6.
+- 058 Instar Olivine — https://rastreus.com/creature-instar-olivine.svg — one being at four ages, each carried inside the last, the eldest with four eyes, then three, then two, and an egg with one. Layer: The Quiet Rim. Temperament: Ancient. Skill: Four Ages, heals you and lifts Trust. Base: HP 52, attack 11, defence 7.
+- 059 Scissio Breccia — https://rastreus.com/creature-scissio-breccia.svg — a being of broken stone becoming two, its halves walking away from each other, one long eye still shared between them. Layer: The Quiet Rim. Temperament: Restless. Skill: Shared Gaze, softens attacks and lifts Trust. Base: HP 50, attack 12, defence 6.
+- 060 Vesica Borax — https://rastreus.com/creature-vesica-borax.svg — a striped gasbag with no face, its senses let down on strings: an eye, an ear, a nose, a hand, and a mouth. Layer: The Quiet Rim. Temperament: Dreamy. Skill: String Drift, softens attacks and lifts Trust. Base: HP 46, attack 10, defence 6.
+- 061 Auris Troilite — https://rastreus.com/creature-auris-troilite.svg — a black stem on seven toes with five horns to hear by and no face, a small one-eyed thing speaking into the largest. Layer: The Quiet Rim. Temperament: Shy. Skill: Horn Echo, reveals what a creature likes and lifts Trust. Base: HP 48, attack 10, defence 7.
+- 062 Lingua Suevite — https://rastreus.com/creature-lingua-suevite.svg — a round dark thing with five open mouths and two shut, a long tongue out of the topmost with an eye at its tip, looking back. Layer: The Quiet Rim. Temperament: Restless. Skill: Tongue Peek, softens attacks and lifts Trust. Base: HP 50, attack 12, defence 6.
+- 063 Reticulum Perovskite — https://rastreus.com/creature-reticulum-perovskite.svg — six eyes joined by twelve bones into an open frame, with nothing inside it but a small dark heart. Layer: The Quiet Rim. Temperament: Ancient. Skill: Twelve-Bone Knot, raises a ward and lifts Trust. Base: HP 86, attack 13, defence 8.
+- 064 Nidus Lonsdaleite — https://rastreus.com/creature-nidus-lonsdaleite.svg — a black comb of seven cells with every age of the brood in it at once, egg, grub, and wrapped sleeper, the eldest climbing out on three arms. Layer: The Quiet Rim. Temperament: Ancient. Skill: Seven-Cell Hum, heals you and lifts Trust. Base: HP 58, attack 12, defence 7.
+<!-- /pieces -->
 
 ## Game (`https://rastreus.com/game.html`)
 
@@ -178,7 +182,7 @@ Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, be
 |---|---|---|---|
 | Every page | `get_current_page` | none | The page’s name, title, address, and purpose, and the name and purpose of each page |
 | Every page | `go_to_page` | `page`: home, writings, links, gallery, game, or about | Opens that page in this tab |
-| Gallery | `get_gallery_piece` | `number`, 1 to 64 (optional) | The piece’s name, description, address, and artwork file. Without a number, every name with its number |
+| Gallery | `get_gallery_piece` | `number`, 1 to 64 (optional) | The piece’s name, description, `layer`, `temperament`, `skill`, `base` (HP, attack, defence), address, and artwork file. Without a number, every name with its number |
 | Game | `strata_state` | none | The game’s state, as below |
 | Game | `strata_choose` | `id` of an open choice; `steps`, 1 to 20 (optional, for walking) | Takes the choice and gives the state that follows |
 | Game | `strata_new_game` | `seed`, 0 to 999999999 (optional) | Starts a new journey and gives its state. Marked consequential: it replaces the journey in progress, and its first autosave replaces the saved one |

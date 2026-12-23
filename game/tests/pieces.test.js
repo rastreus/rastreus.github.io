@@ -1,0 +1,83 @@
+// One record of the pieces, and everything that shows them in step with it.
+// Run: node --test game/tests/pieces.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '../..');
+const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const plain = value => JSON.parse(JSON.stringify(value));
+
+// Run page scripts with only a window to stand on.
+function load(...files) {
+  const page = { TextEncoder, TextDecoder, WebAssembly, BigInt };
+  page.window = page;
+  for (const file of files) vm.runInNewContext(read(file), page);
+  return page;
+}
+
+test('what pieces.mjs writes is up to date with the species table', async () => {
+  const { render } = await import('../../pieces.mjs');
+  for (const [file, text] of Object.entries(render())) {
+    assert.ok(text === read(file), `${file} is out of date: run node pieces.mjs`);
+  }
+});
+
+test('there are sixty-four, each whole, each with its artwork', () => {
+  const pieces = plain(load('pieces.js').RastreusPieces);
+  assert.equal(pieces.length, 64);
+  for (const key of ['id', 'name', 'art', 'description']) {
+    assert.equal(new Set(pieces.map(p => p[key])).size, 64, key);
+  }
+  const keys = ['id', 'name', 'art', 'description', 'layer', 'temperament', 'skill', 'effect', 'hp', 'attack', 'defence'];
+  for (const piece of pieces) {
+    assert.deepEqual(Object.keys(piece), keys, piece.name);
+    assert.ok(Object.values(piece).every(Boolean), piece.name);
+    assert.equal(piece.id, piece.name.toLowerCase().replace(' ', '-'));
+    assert.ok(fs.existsSync(path.join(ROOT, piece.art)), piece.art);
+  }
+  const layers = pieces.map(p => p.layer);
+  assert.equal(new Set(layers).size, 8);
+  assert.ok(layers.every((layer, i) => layer === layers[i - i % 8]), 'eight to a layer, in order');
+});
+
+test('the compiled game names and draws the same sixty-four', async () => {
+  const page = load('pieces.js', 'game/web/strata-wasm.js');
+  page.fetch = async file => new Response(fs.readFileSync(path.join(ROOT, file)));
+  const engine = await page.StrataWasm.load('game/web/strata.wasm');
+  const bestiary = plain(engine.init(42).bestiary);
+  assert.deepEqual(
+    bestiary.map(b => [b.slug, b.name, b.svg_file, b.temperament]),
+    plain(page.RastreusPieces).map(p => [p.id, p.name, p.art, p.temperament])
+  );
+  assert.ok(bestiary.every((b, i) => b.id === i && b.stratum === Math.floor(i / 8)));
+});
+
+test('nothing else keeps a copy of a description', () => {
+  const from = load('pieces.js').RastreusPieces.map(p => p.description);
+  for (const file of ['gallery.html', 'game.html', 'gallery.js', 'dex.js', 'webmcp.js', 'game/web/strata-app.js']) {
+    assert.ok(!from.some(text => read(file).includes(text)), file);
+  }
+});
+
+test('a piece is found by any part of its name, or its number', () => {
+  const { find, numberOf } = load('pieces.js', 'dex.js').RastreusDex;
+  const names = query => plain(find(query)).map(i => i + 1);
+  assert.equal(names('').length, 64);
+  assert.equal(names('   ').length, 64);
+  assert.deepEqual(names('nautilus'), [3]);
+  assert.deepEqual(names('  NAUT cair '), [3]);
+  assert.deepEqual(names('cairn nautilus'), [3]);
+  assert.deepEqual(names('nautilus-cairn'), [3]);
+  assert.deepEqual(names('strata'), [1, 2]);
+  assert.deepEqual(names('003'), [3]);
+  assert.deepEqual(names('#003'), [3]);
+  assert.deepEqual(names('01'), [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+  assert.deepEqual(names('6'), [6, 60, 61, 62, 63, 64]);
+  assert.deepEqual(names('64'), [64]);
+  assert.deepEqual(names('65'), []);
+  assert.deepEqual(names('nautilus 4'), []);
+  assert.deepEqual([0, 9, 63].map(numberOf), ['001', '010', '064']);
+});

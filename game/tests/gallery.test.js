@@ -1,0 +1,203 @@
+// The gallery in a real browser: its index, its filter, and the panel for one piece.
+// Run: node --test game/tests/gallery.test.js
+const { describe, test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { launch, missing } = require('./chrome.js');
+
+const PHONE = { width: 390, height: 844, scale: 3, touch: true };
+let chrome;
+before(async () => { if (!missing) chrome = await launch(); });
+after(async () => { if (chrome) await chrome.close(); });
+
+// What the page shows, read from what is on it.
+function look() {
+  const text = sel => document.querySelector(sel).textContent;
+  const panel = document.querySelector('#dex-panel');
+  const entries = [...document.querySelectorAll('.dex-entry')].filter(el => el.offsetParent);
+  return {
+    listed: entries.length,
+    first: entries.length ? entries[0].innerText.replace(/\s+/g, ' ') : null,
+    count: text('#dex-count'),
+    none: !document.querySelector('#dex-none').hidden,
+    open: panel.open,
+    sheet: panel.matches(':modal'),
+    name: text('.dex-name'),
+    number: text('.dex-card .dex-no'),
+    art: document.querySelector('.dex-plate img').getAttribute('src'),
+    marked: [...document.querySelectorAll('.dex-entry[aria-current]')].map(el => el.parentNode.id),
+    hash: location.hash,
+    closer: document.querySelector('#lightbox').open,
+    focus: document.activeElement.closest('li')?.id || document.activeElement.id || document.activeElement.className
+  };
+}
+function subset(page, expected) {
+  return page.run(look).then(seen => {
+    const picked = Object.fromEntries(Object.keys(expected).map(key => [key, seen[key]]));
+    assert.deepEqual(picked, expected);
+  });
+}
+
+// Every test has pages of its own, so they can run side by side.
+describe('gallery', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
+
+test('the index is compact, and the first piece stands beside it', async () => {
+  const page = await chrome.open('gallery.html');
+  await subset(page, {
+    listed: 64, first: '001 Mola Strata', count: '', open: true, sheet: false,
+    name: 'Mola Strata', marked: ['mola-strata'], hash: ''
+  });
+  const seen = await page.run(() => {
+    const whole = [...document.querySelectorAll('.dex-entry')].filter(el => el.getBoundingClientRect().bottom <= innerHeight);
+    return { whole: whole.length, thumb: whole[0].querySelector('img').offsetWidth, big: document.querySelector('.dex-plate img').offsetWidth };
+  });
+  assert.ok(seen.whole >= 32, `${seen.whole} pieces whole on a laptop screen`);
+  assert.equal(seen.thumb, 64);
+  assert.equal(seen.big, 384, 'three screen pixels to one of the piece’s');
+  assert.deepEqual(page.errors, []);
+});
+
+test('the filter works as it is typed, and Enter opens the first found', async () => {
+  const page = await chrome.open('gallery.html');
+  await page.click('#dex-filter');
+  await page.type('ca');
+  const some = await page.run(look);
+  assert.ok(some.listed > 1 && some.listed < 64);
+  assert.equal(some.count, `${some.listed} of 64`);
+  await page.type('irn');
+  await subset(page, { listed: 1, first: '003 Nautilus Cairn', count: '1 of 64', name: 'Mola Strata' });
+  await page.press('Enter');
+  await subset(page, { name: 'Nautilus Cairn', number: '003', art: 'creature-nautilus-cairn.svg', marked: ['nautilus-cairn'], hash: '#nautilus-cairn', focus: 'dex-filter' });
+  await page.type('zz');
+  await subset(page, { listed: 0, count: '0 of 64', none: true, name: 'Nautilus Cairn' });
+  await page.run(() => {
+    const filter = document.querySelector('#dex-filter');
+    filter.value = '02';
+    filter.dispatchEvent(new Event('input'));
+  });
+  await subset(page, { listed: 10, first: '020 Oniscus Basalt', none: false });
+  // The panel's arrows keep to what was found.
+  await page.press('ArrowDown');
+  await page.press('Enter');
+  await page.click('.dex-tool[aria-label="Previous piece"]');
+  await subset(page, { name: 'Anulus Chondrite', hash: '#anulus-chondrite' });
+});
+
+test('the card says what the data says', async () => {
+  const page = await chrome.open('gallery.html');
+  const wrong = await page.run(() => {
+    const said = sel => [...document.querySelectorAll(sel)].map(el => el.textContent);
+    return RastreusPieces.filter((piece, i) => {
+      document.querySelectorAll('.dex-entry')[i].click();
+      const text = piece.description[0].toUpperCase() + piece.description.slice(1) + '.';
+      return JSON.stringify([said('.dex-text'), said('.dex-facts dd')]) !== JSON.stringify([[text], [
+        piece.layer, piece.temperament, piece.skill + ', ' + piece.effect,
+        `HP ${piece.hp} · Attack ${piece.attack} · Defence ${piece.defence}`
+      ]]) || document.querySelector('.dex-name').textContent !== piece.name;
+    }).map(piece => piece.id);
+  });
+  assert.deepEqual(wrong, []);
+});
+
+test('the index is worked by keyboard alone', async () => {
+  const page = await chrome.open('gallery.html');
+  await page.run('document.querySelector("#dex-filter").focus()');
+  assert.equal(await page.run('document.querySelectorAll(".dex-entry[tabindex=\\"0\\"]").length'), 1, 'one stop for Tab');
+  await page.press('Tab');
+  await subset(page, { focus: 'mola-strata' });
+  await page.press('ArrowDown');
+  await subset(page, { focus: 'nodus-gneiss', name: 'Mola Strata' });
+  await page.press('ArrowRight');
+  await page.press('Enter');
+  await subset(page, { focus: 'lacuna-chert', name: 'Lacuna Chert', hash: '#lacuna-chert' });
+  await page.press('End');
+  await subset(page, { focus: 'nidus-lonsdaleite' });
+  await page.press('ArrowDown');
+  await subset(page, { focus: 'nidus-lonsdaleite' });
+  await page.press('Home');
+  await page.press('ArrowUp');
+  await subset(page, { focus: 'dex-filter' });
+});
+
+test('on a phone the panel is a sheet, and Esc, Back, and a tap beside it close it', async () => {
+  const page = await chrome.open('gallery.html', PHONE);
+  await subset(page, { open: false, listed: 64, marked: [] });
+  const closers = {
+    esc: () => page.press('Escape'),
+    back: () => page.run('history.back()'),
+    beside: async () => {
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await page.tell('Input.dispatchMouseEvent', { type, x: 195, y: 10, button: 'left', clickCount: 1 });
+      }
+    },
+    button: () => page.click('.dex-close')
+  };
+  for (const [how, close] of Object.entries(closers)) {
+    await page.click('#lophius-geode .dex-entry');
+    await subset(page, { open: true, sheet: true, name: 'Lophius Geode', hash: '#lophius-geode' });
+    await page.click('.dex-tool[aria-label="Next piece"]');
+    await subset(page, { name: 'Hippocampus Fern', hash: '#hippocampus-fern' });
+    await close();
+    await page.until('!document.querySelector("#dex-panel").open && !location.hash').catch(() => assert.fail(how));
+    await page.until('document.activeElement.closest("#hippocampus-fern")').catch(() => assert.fail(how + ' lost the place'));
+    await page.pause(350); // until Back restores the scroll by itself again
+  }
+  assert.deepEqual(page.errors, []);
+});
+
+test('an address opens its piece, at any width', async () => {
+  for (const size of [{}, PHONE]) {
+    const page = await chrome.open('gallery.html#cetus-marl', size);
+    await subset(page, { open: true, sheet: Boolean(size.touch), name: 'Cetus Marl', marked: ['cetus-marl'], hash: '#cetus-marl' });
+    if (!size.touch) {
+      await page.click('.roundel-link'); // the footer's link, from inside the gallery
+      await page.until('document.querySelector(".dex-name").textContent === "Strata Roundel"');
+      await page.run('history.back()');
+      await page.until('document.querySelector(".dex-name").textContent === "Cetus Marl"');
+    }
+  }
+});
+
+test('the picture opens the lightbox, and leaving it returns to the panel', async () => {
+  for (const size of [{}, PHONE]) {
+    const page = await chrome.open('gallery.html#cetus-marl', size);
+    for (const leave of [() => page.press('Escape'), () => page.run('history.back()')]) {
+      await page.pause(300);
+      await page.click('.dex-plate');
+      await subset(page, { closer: true });
+      await page.press('ArrowRight');
+      const next = await page.run('document.querySelector("#lightbox-name").textContent');
+      await leave();
+      await page.until('!document.querySelector("#lightbox").open');
+      await page.until(name => document.querySelector('.dex-name').textContent === name && location.hash === '#' + name.toLowerCase().replace(' ', '-'), next);
+      await subset(page, { open: true, closer: false });
+    }
+    assert.deepEqual(page.errors, []);
+  }
+});
+
+test('the whole set still opens as one board', async () => {
+  const page = await chrome.open('gallery.html');
+  await page.click('#all-pieces');
+  await subset(page, { closer: true, hash: '#all' });
+  await page.press('Escape');
+  await page.until('!document.querySelector("#lightbox").open && !location.hash');
+  await subset(page, { focus: 'all-pieces' });
+});
+
+test('nothing overflows, and reduced motion moves nothing', async () => {
+  const looks = [1440, 1000, 999, 720, 600, 390, 320].flatMap(width => [{ width }, { width, dark: true }]);
+  await Promise.all(looks.map(async size => {
+    const page = await chrome.open('gallery.html#reticulum-perovskite', { height: 800, scale: 2, still: true, ...size });
+    const { over, clipped, moving } = await page.run(() => ({
+      over: document.documentElement.scrollWidth - innerWidth,
+      clipped: [...document.querySelectorAll('.dex-entry, .dex-card *')].filter(el => el.scrollWidth > el.clientWidth + 1 && el.clientWidth).map(el => el.className),
+      moving: document.getAnimations().length
+    }));
+    assert.ok(over <= 0, `${size.width}px: ${over}px over`);
+    assert.deepEqual(clipped, [], `${size.width}px`);
+    assert.equal(moving, 0);
+    assert.deepEqual(page.errors, []);
+  }));
+});
+
+});
