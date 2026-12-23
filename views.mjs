@@ -59,6 +59,14 @@ const EYE = [
 const SAIL = [[-7, -8], [-5, -17], [1, -23], [7, -26], [5, -20], [12, -23], [10, -16], [17, -18], [14, -11],
   [21, -11], [17, -6], [21, -4], [15, 2], [6, -4]];
 
+export const knot = {
+  radius: 9.4, bands: 4,
+  spine(t) {
+    const r = 15.5 * (2 + cos(3 * t));
+    return [-1.2 * r * sin(2 * t), -r * cos(2 * t), -12.5 * sin(3 * t)];
+  }
+};
+
 export const MODELS = {
   'mola-strata': {
     size: 64, at: [30, 31], tilt: 13, rest: 12, looks: 3,
@@ -105,9 +113,11 @@ export const MODELS = {
   // A trefoil of banded stone. The tube is found by walking the knot
   'nodus-gneiss': {
     size: 128, at: [64, 65], tilt: 7,
+    // A flat knot sweeps fastest across the picture edge-on. Spend more
+    // of the same 48 cuts there, keeping the quarter turns exact.
+    sample: a => a + 0.13 * sin(2 * a),
     parts: (() => {
-      const turn3 = 2 * PI, S = 15.5, R = 9.4, N = 72;
-      const on = t => [-1.2 * S * (2 + cos(3 * t)) * sin(2 * t), -S * (2 + cos(3 * t)) * cos(2 * t), -12.5 * sin(3 * t)];
+      const turn3 = 2 * PI, R = knot.radius, N = 72, on = knot.spine;
       const walk = Array.from({ length: N }, (_, i) => on(i / N * turn3));
       const near = p => {
         let best = Infinity, at = 0;
@@ -138,7 +148,7 @@ export const MODELS = {
         const o = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
         const side = [T[1] / k, -T[0] / k, 0], m = hypot(side[0], side[1]) || 1;
         const across = (o[0] * side[0] + o[1] * side[1]) / m, lens = 0.5 + 0.5 * cos(7 * t + 0.6);
-        const band = Math.atan2(across, o[2]) * 2.55 + 0.35 * sin(9 * t);
+        const band = Math.atan2(across, o[2]) * (knot.bands / 2) + 0.35 * sin(9 * t);
         if (lens > 0.93 && abs(cos(band)) > 0.55) return PAPER;
         const wave = sin(band * 2);
         return wave > 0.3 ? INK : 0.2;
@@ -287,8 +297,11 @@ const FINE = [[1, 0], [-1, 0], [0, 1], [0, -1]], BROAD = [...FINE, [1, 1], [-1, 
 
 export function cut(model, view) {
   const n = model.size, K = model.looks || 2; // two by two looks a pixel, three by three for the small one
-  const a = -(view / VIEWS * 360 + (model.rest || 0)) * PI / 180, ca = cos(a), sa = sin(a);
-  const parts = typeof model.parts === 'function' ? model.parts(view / VIEWS * 2 * PI) : model.parts;
+  const phase = view / VIEWS * 2 * PI;
+  const angle = model.sample ? model.sample(phase) : phase;
+  const degrees = model.sample ? angle * 180 / PI : view / VIEWS * 360;
+  const a = -(degrees + (model.rest || 0)) * PI / 180, ca = cos(a), sa = sin(a);
+  const parts = typeof model.parts === 'function' ? model.parts(angle) : model.parts;
   const ct = cos(model.tilt * PI / 180), st = sin(model.tilt * PI / 180);
   // From the picture into the creature
   const turn = (x, y, z) => { const y1 = y * ct - z * st, z1 = z * ct + y * st; return [x * ca + z1 * sa, y1, z1 * ca - x * sa]; };

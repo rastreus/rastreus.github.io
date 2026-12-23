@@ -37,6 +37,25 @@ test('every strip is still what its model gives', async () => {
   }
 });
 
+test('the knot sweeps less than half a band pitch per cut', async () => {
+  const { MODELS, VIEWS, knot } = await import('../../views.mjs');
+  const { sample } = MODELS['nodus-gneiss'];
+  const step = 2 * Math.PI / VIEWS;
+  const halfPitch = Math.PI * knot.radius / knot.bands;
+  for (let i = 0; i < VIEWS; i++) {
+    const a = sample(i * step), b = sample((i + 1) * step);
+    if (i % (VIEWS / 4) === 0) assert.ok(Math.abs(a - i * step) < 1e-10);
+    // Bound horizontal travel by the spine's displacement plus the
+    // longest chord any point on the tube can travel relative to it.
+    const rim = 2 * knot.radius * Math.sin((b - a) / 2);
+    for (let j = 0; j < 720; j++) {
+      const [x, , z] = knot.spine(j * Math.PI / 360);
+      const screen = t => x * Math.cos(t) + z * Math.sin(t);
+      assert.ok(Math.abs(screen(b) - screen(a)) + rim < halfPitch, 'cut ' + i);
+    }
+  }
+});
+
 // No view is a repeat, and none is a jump: the last leads into the first like any other
 test('a turn has no seam', () => {
   for (const id of ids) {

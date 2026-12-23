@@ -205,10 +205,9 @@ with beings from a slightly adjacent dimension.
   The shade sliding over the body is most of what makes it heavy.
 - **Forty-eight views, all the way round.** Between two views a mark should not
   move more than half the way to the next one like it, or it seems to run
-  backwards. The knot's bands set the number. They are about twelve pixels
-  apart, and a view moves them three to six, except at the rim seen end on,
-  where it is nearly eight: the one place that is still too sparse. Fewer views
-  need plainer creatures, never a blend.
+  backwards. Space the cuts to suit the solid. Nodus has four bands around
+  the tube and spends more cuts edge-on, where its rim sweeps fastest. Keep
+  the quarters true and the same beat between cuts.
 - **Hard cuts.** Between two views of a solid there is nothing to hide, and a
   dissolve there reads as fog. The one dissolve is between the drawing and the
   solid, in the game's 4×4 Bayer order.
