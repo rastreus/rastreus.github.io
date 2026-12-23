@@ -3,8 +3,9 @@
 // hard cut after another, and comes back to it. Only between the drawing and the solid is
 // there a dissolve: between two views of the same solid there is nothing to hide.
 window.StrataViews = (function () {
-  const available = new Set(['lophius-geode', 'lacuna-chert', 'mola-strata', 'nodus-gneiss', 'hydra-halite', 'persona-mica', 'anulus-chondrite']);
-  const DRAWINGS = Object.fromEntries(window.RastreusPieces.filter(p => available.has(p.id)).map(p => [p.id, p.art]));
+  const DRAWINGS = Object.fromEntries(window.RastreusPieces
+    .filter((p, i) => i < 10 || ['hydra-halite', 'persona-mica', 'anulus-chondrite'].includes(p.id))
+    .map(p => [p.id, p.art]));
   const ROUND = 48, EIGHTH = ROUND / 8;
   const REST = 3200, HOLD = 1800, GAZE = 1200, SLOW = 190, QUICK = 70; // milliseconds
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

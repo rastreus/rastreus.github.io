@@ -7,18 +7,25 @@ import { clamp, FINE } from './shapes.mjs';
 const { abs, cos, sin, sqrt, max, min, hypot } = Math;
 export const dome = (x, y, a, b, w, h, r) => r * sqrt(max(0, 1 - ((x-a)/w)**2 - ((y-b)/h)**2));
 
-export function carved(id, profile, { holes = [], pen = FINE, sample } = {}) {
+export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
   let rows;
   function measure() {
     const ink = drawing(id), body = new Uint8Array(128*128).fill(1);
-    const queue = [0, ...holes.map(([x,y]) => y*128+x)];
+    const queue = [0];
+    const blocked = i => ink[i] || seal && (ink[i-1] || ink[i+1] || ink[i-128] || ink[i+128]);
     while (queue.length) {
       const i = queue.pop();
-      if (!body[i] || ink[i]) continue;
+      if (!body[i] || blocked(i)) continue;
       body[i] = 0;
       queue.push(i-128, i+128);
       if (i%128) queue.push(i-1);
       if (i%128 < 127) queue.push(i+1);
+    }
+    if (seal) {
+      const copy = body.slice();
+      body.forEach((_, i) => {
+        if (!ink[i] && !(copy[i-1] && copy[i+1] && copy[i-128] && copy[i+128])) body[i]=0;
+      });
     }
     return Array.from({length:128}, (_, y) => {
       const ribs = [];

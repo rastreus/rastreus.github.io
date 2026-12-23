@@ -18,7 +18,7 @@ function views(id) {
 }
 
 test('a strip is a whole revolution in one bit, within its allowance', () => {
-  assert.equal(ids.length, 7);
+  assert.equal(ids.length, 13);
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
     const n = id === 'mola-strata' ? 64 : 128;
