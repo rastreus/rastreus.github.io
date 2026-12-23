@@ -24,7 +24,7 @@ pub(super) fn validate(s: &GameState, world: &World) -> Result<(), String> {
     if s.party
         .iter()
         .chain(&s.sanctuary)
-        .any(|c| unknown(c.species_id) || c.level == 0)
+        .any(|c| unknown(c.species_id) || c.level == 0 || c.lessons_taken() > crate::raising::LESSONS)
         || s.run.strays.values().flatten().any(|&id| unknown(id))
     {
         return Err("invalid creature".into());

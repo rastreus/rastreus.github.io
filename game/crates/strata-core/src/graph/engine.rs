@@ -5,13 +5,14 @@ use std::sync::OnceLock;
 use super::model::*;
 use super::{graph, seed};
 use crate::battle;
+use crate::raising;
 use crate::dialogue::{
     apply_after_action, battle_action_for, close_dialogue, grant_boss_victory_rewards,
     open_dialogue, DialogueEffect,
 };
 use crate::species::species_by_id;
 use crate::state::{
-    Companion, Decision, DialogueChoice, DialogueState, GameState, Memory, Mood, Omen,
+    Companion, Decision, DialogueChoice, DialogueState, GameState, Memory, Omen,
 };
 
 pub const KEEP: &str = "graph:keep";
@@ -403,11 +404,12 @@ fn apply(
             *s = (*s + n).clamp(-9, 9);
         }
         Effect::Bond(n) => {
-            for c in &mut state.party {
-                c.gain_bond(*n);
-            }
+            let grew: Vec<String> = state.party.iter_mut().filter_map(|c| c.gain_bond(*n)).collect();
             if !state.party.is_empty() {
                 note(state, "Your companions step closer".to_string());
+            }
+            for g in grew {
+                note(state, g);
             }
         }
         Effect::Hp(n) => {
@@ -416,7 +418,7 @@ fn apply(
             note(state, format!("HP {n:+}"));
         }
         Effect::Heal => {
-            state.heal_all();
+            raising::rest(state);
             out.sound = Some("heal");
         }
         Effect::Xp(n) => {
@@ -508,15 +510,7 @@ fn join(state: &mut GameState, id: u8, region: &str) {
     if known {
         return;
     }
-    let c = Companion {
-        species_id: id,
-        level: (state.player.level / 2).max(1),
-        bond_xp: 10,
-        hp: sp.base_hp,
-        max_hp: sp.base_hp,
-        mood: Mood::Calm,
-        met_in: region.to_string(),
-    };
+    let c = Companion::new(id, raising::wild_level(state), 10, region);
     if state.party.len() < 3 {
         state.party.push(c);
         state.run.notes.push(format!("{} joined your party!", sp.name));

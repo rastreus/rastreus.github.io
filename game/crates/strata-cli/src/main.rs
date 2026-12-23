@@ -15,6 +15,8 @@ strata-cli                              play here, by typing (--seed N)
   --run PROFILE --seed N [--trace FILE] one headless run; PROFILE is befriend,
                                         fight, opportunist, quiet, idler, random
   --matrix [N...]                       every profile on every seed given
+  --heed                                with --run or --matrix: a player who minds the
+                                        chart of distinctives, rests, and trains
   --world --seed N                      what the seed decided
   --dump-json                           the opening view";
 
@@ -43,13 +45,14 @@ fn main() {
         world(seed);
     } else if has("--matrix") {
         let seeds: Vec<u64> = args.iter().filter_map(|a| a.parse().ok()).collect();
-        matrix(if seeds.is_empty() { &[42, 7, 1234] } else { &seeds });
+        matrix(if seeds.is_empty() { &[42, 7, 1234] } else { &seeds }, has("--heed"));
     } else if let Some(p) = after("--run") {
         let Some(profile) = Profile::from_key(p) else {
             eprintln!("no such profile: {p}\n\n{HELP}");
             std::process::exit(2);
         };
         let mut pilot = Pilot::new(seed, profile);
+        pilot.heeds = has("--heed");
         match pilot.run() {
             Ok(r) => println!("{}", serde_json::to_string(&r).unwrap()),
             Err(e) => {
@@ -106,18 +109,21 @@ fn world(seed: u64) {
     }
 }
 
-fn matrix(seeds: &[u64]) {
+fn matrix(seeds: &[u64], heeds: bool) {
     println!(
-        "{:12} {:>6} {:>6} {:>5} {:>4} {:>5} {:>6} {:>5} {:>5}  ending",
-        "profile", "seed", "turns", "beats", "lvl", "chose", "friend", "fight", "falls"
+        "{:12} {:>6} {:>6} {:>5} {:>4} {:>5} {:>6} {:>5} {:>5} {:>5} {:>6} {:>5} {:>7}  ending",
+        "profile", "seed", "turns", "beats", "lvl", "chose", "friend", "fight", "falls", "close",
+        "lowest", "worn", "lessons"
     );
     for p in Profile::ALL {
         for &s in seeds {
-            match Pilot::new(s, p).run() {
+            let mut pilot = Pilot::new(s, p);
+            pilot.heeds = heeds;
+            match pilot.run() {
                 Ok(r) => println!(
-                    "{:12} {:>6} {:>6} {:>5} {:>4} {:>5} {:>6} {:>5} {:>5}  {}",
+                    "{:12} {:>6} {:>6} {:>5} {:>4} {:>5} {:>6} {:>5} {:>5} {:>5} {:>6} {:>5} {:>7}  {}",
                     r.profile, r.seed, r.turns, r.beats, r.level, r.decisions, r.befriended,
-                    r.fought, r.defeats, r.title
+                    r.fought, r.defeats, r.close_calls, r.lowest, r.worn_out, r.lessons, r.title
                 ),
                 Err(e) => println!("{:12} {s:>6}  FAILED {e}", p.key()),
             }
@@ -318,16 +324,24 @@ fn finish_battle(g: &mut Game) {
             g.step(Command::Confirm);
             break;
         }
-        if v.hp < 18 && g.state.item_count(ItemKind::PrismBiscuit) > 0 {
+        if v.hp < 26 && g.state.item_count(ItemKind::PrismBiscuit) > 0 {
             g.step(Command::BattleAction(BattleAction::Item(
                 ItemKind::PrismBiscuit,
             )));
-        } else if v.hp < 18 && g.state.item_count(ItemKind::SaltBiscuit) > 0 {
+        } else if v.hp < 26 && g.state.item_count(ItemKind::SaltBiscuit) > 0 {
             g.step(Command::BattleAction(BattleAction::Item(
                 ItemKind::SaltBiscuit,
             )));
+        } else if v.hp < 26 && v.sp >= 4 && !v.party.is_empty() {
+            g.step(Command::BattleAction(BattleAction::Skill));
         } else if b.trust >= b.trust_needed {
             g.step(Command::BattleAction(BattleAction::Befriend));
+        } else if g.state.battle.as_ref().is_some_and(|st| st.is_boss && !st.tidestone_used)
+            && g.state.item_count(ItemKind::Tidestone) > 0
+        {
+            g.step(Command::BattleAction(BattleAction::Item(
+                ItemKind::Tidestone,
+            )));
         } else {
             let sp = species_by_id(b.enemy_id);
             let act = sp.preferred_acts[(b.trust as usize / 10) % 2];
@@ -477,9 +491,9 @@ fn run_walkthrough(seed: u64) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    /// The decision graph is woven around the original run, never into it.
+    /// Re-locked after job 568 (distinctives, raising, boss pressure, and training): 546 -> 553 turns.
     #[test]
-    fn seed_42_walkthrough_still_takes_546_turns() {
-        assert_eq!(super::run_walkthrough(42), 546);
+    fn seed_42_walkthrough_takes_553_turns() {
+        assert_eq!(super::run_walkthrough(42), 553);
     }
 }

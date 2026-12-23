@@ -1,4 +1,5 @@
 use crate::graph;
+use crate::raising;
 use crate::species::species_by_slug;
 use crate::state::{
     Ability, Chime, Companion, DialogueChoice, DialogueState, GameState, ItemKind, KeyItem, Mode,
@@ -928,12 +929,16 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
 
 pub fn resolve_choice(state: &mut GameState, next_id: &str) -> DialogueEffect {
     let mut eff = DialogueEffect::default();
+    if let Some(said) = next_id.strip_prefix("lesson:") {
+        eff.sound = raising::answer(state, said).or(Some("cancel"));
+        return eff;
+    }
     let d = match next_id {
         "refusal_linger" => {
             state.advance_beat(StoryBeat::Refusal);
             state.set_flag("refusal_seen");
             state.set_flag("lingered");
-            state.heal_all();
+            raising::rest(state);
             make_dialogue(
                 "refusal_linger_done",
                 "Baiulus Dunite",
@@ -951,7 +956,7 @@ pub fn resolve_choice(state: &mut GameState, next_id: &str) -> DialogueEffect {
         "refusal_resolve" => {
             state.advance_beat(StoryBeat::Refusal);
             state.set_flag("refusal_seen");
-            state.heal_all();
+            raising::rest(state);
             make_dialogue(
                 "refusal_resolve_done",
                 "Your Quilt",
@@ -1024,7 +1029,7 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
     let mut eff = DialogueEffect::default();
     match action {
         "heal_all" => {
-            state.heal_all();
+            raising::rest(state);
             state.toast = Some("Restored HP, SP, and party spirits.".to_string());
             eff.sound = Some("heal");
         }
@@ -1037,15 +1042,9 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
                 state.add_item(ItemKind::SaltBiscuit, 2);
                 if let Some(fern) = species_by_slug("hippocampus-fern") {
                     if !state.party.iter().any(|c| c.species_id == fern.id) {
-                        state.party.push(Companion {
-                            species_id: fern.id,
-                            level: 1,
-                            bond_xp: 0,
-                            hp: fern.base_hp,
-                            max_hp: fern.base_hp,
-                            mood: Mood::Eager,
-                            met_in: "Cairn Study".to_string(),
-                        });
+                        let mut c = Companion::new(fern.id, 1, 0, "Cairn Study");
+                        c.mood = Mood::Eager;
+                        state.party.push(c);
                     }
                     state.mark_befriended(fern.id);
                 }

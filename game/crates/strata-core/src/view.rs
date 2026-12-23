@@ -1,10 +1,12 @@
 use serde::{Deserialize, Serialize};
 
 use crate::dialogue::start_npc_dialogue;
+use crate::distinctive::Force;
 use crate::graph;
+use crate::raising::{lead, LESSONS};
 use crate::species::{species_by_id, ALL_SPECIES};
 use crate::state::{
-    Ability, ActKind, BattleOutcome, Chime, GameState, ItemKind, KeyItem, Mode, StoryBeat,
+    Ability, ActKind, BattleOutcome, Chime, Companion, GameState, ItemKind, KeyItem, Mode, StoryBeat,
 };
 use crate::world::World;
 
@@ -56,11 +58,16 @@ pub struct CompanionView {
     pub slug: String,
     pub name: String,
     pub svg_file: String,
+    pub distinctive: String,
     pub level: u32,
     pub bond_xp: u32,
     pub bond_next: u32,
     pub hp: i32,
     pub max_hp: i32,
+    pub attack: i32,
+    pub defence: i32,
+    pub lessons: u32,
+    pub lessons_max: u32,
     pub mood: String,
     pub skill_name: String,
     pub met_in: String,
@@ -126,6 +133,10 @@ pub struct BattleView {
     pub enemy_max_hp: i32,
     pub enemy_level: u32,
     pub temperament: String,
+    pub distinctive: String,
+    /// How the lead's blows land on it, and its on them: hard, even, or soft.
+    pub strikes: String,
+    pub struck: String,
     pub trust: i32,
     pub trust_needed: i32,
     pub inspected: bool,
@@ -184,6 +195,29 @@ pub struct GameView {
     pub decisions: Vec<DecisionView>,
     pub ending: Option<EndingView>,
     pub endings_total: usize,
+}
+
+fn companion_view(c: &Companion) -> CompanionView {
+    let sp = species_by_id(c.species_id);
+    CompanionView {
+        species_id: c.species_id,
+        slug: sp.slug.to_string(),
+        name: sp.name.to_string(),
+        svg_file: sp.svg_file.to_string(),
+        distinctive: sp.distinctive.name().to_string(),
+        level: c.level,
+        bond_xp: c.bond_xp,
+        bond_next: c.bond_next(),
+        hp: c.hp,
+        max_hp: c.max_hp,
+        attack: c.attack(),
+        defence: c.defence(),
+        lessons: c.lessons_taken(),
+        lessons_max: LESSONS,
+        mood: c.mood.name().to_string(),
+        skill_name: sp.skill_name.to_string(),
+        met_in: c.met_in.clone(),
+    }
 }
 
 pub fn build_view(state: &GameState, world: &World) -> GameView {
@@ -261,49 +295,8 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
         });
     }
 
-    let party = state
-        .party
-        .iter()
-        .map(|c| {
-            let sp = species_by_id(c.species_id);
-            CompanionView {
-                species_id: c.species_id,
-                slug: sp.slug.to_string(),
-                name: sp.name.to_string(),
-                svg_file: sp.svg_file.to_string(),
-                level: c.level,
-                bond_xp: c.bond_xp,
-                bond_next: c.level * 25,
-                hp: c.hp,
-                max_hp: c.max_hp,
-                mood: c.mood.name().to_string(),
-                skill_name: sp.skill_name.to_string(),
-                met_in: c.met_in.clone(),
-            }
-        })
-        .collect();
-
-    let sanctuary = state
-        .sanctuary
-        .iter()
-        .map(|c| {
-            let sp = species_by_id(c.species_id);
-            CompanionView {
-                species_id: c.species_id,
-                slug: sp.slug.to_string(),
-                name: sp.name.to_string(),
-                svg_file: sp.svg_file.to_string(),
-                level: c.level,
-                bond_xp: c.bond_xp,
-                bond_next: c.level * 25,
-                hp: c.hp,
-                max_hp: c.max_hp,
-                mood: c.mood.name().to_string(),
-                skill_name: sp.skill_name.to_string(),
-                met_in: c.met_in.clone(),
-            }
-        })
-        .collect();
+    let party = state.party.iter().map(companion_view).collect();
+    let sanctuary = state.sanctuary.iter().map(companion_view).collect();
 
     let items = ItemKind::ALL
         .iter()
@@ -386,6 +379,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
     let battle = state.battle.as_ref().map(|b| {
         let sp = species_by_id(b.enemy_id);
         let trust_needed = b.trust_needed();
+        let ours = lead(state).map(|c| species_by_id(c.species_id).distinctive);
         BattleView {
             enemy_id: b.enemy_id,
             enemy_slug: sp.slug.to_string(),
@@ -395,6 +389,9 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             enemy_max_hp: b.enemy_max_hp,
             enemy_level: b.enemy_level,
             temperament: sp.temperament.name().to_string(),
+            distinctive: sp.distinctive.name().to_string(),
+            strikes: ours.map_or(Force::Even, |d| d.against(sp.distinctive)).key().to_string(),
+            struck: ours.map_or(Force::Even, |d| sp.distinctive.against(d)).key().to_string(),
             trust: b.trust,
             trust_needed,
             inspected: b.inspected,

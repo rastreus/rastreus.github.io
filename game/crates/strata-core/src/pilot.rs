@@ -8,8 +8,11 @@ use crate::battle::BattleAction;
 use crate::dialogue::start_npc_dialogue;
 use crate::graph::{self, Anchor, Choice, Effect, Hub, Lean, Target, KEEP};
 use crate::rng::Rng;
+use crate::distinctive::{Distinctive, Force};
+use crate::raising;
 use crate::species::species_by_id;
-use crate::state::{BattleOutcome, Dir, ItemKind, Mode};
+use crate::state::{BattleOutcome, Companion, Dir, ItemKind, Mode};
+use crate::world::TileKind;
 use crate::step::Command;
 use crate::Game;
 
@@ -85,6 +88,12 @@ pub struct Report {
     pub fought: u32,
     pub left_free: usize,
     pub defeats: u32,
+    /// Battles come through with a quarter of HP or less, and the least that was left.
+    pub close_calls: u32,
+    pub lowest: i32,
+    /// Lessons given, and companions worn out in battle.
+    pub lessons: u32,
+    pub worn_out: u32,
     pub tallies: BTreeMap<String, u32>,
 }
 
@@ -97,6 +106,12 @@ pub struct Pilot {
     heard: BTreeSet<String>,
     skipped: BTreeSet<String>,
     defeats: u32,
+    close_calls: u32,
+    lowest: i32,
+    worn_out: u32,
+    /// Heeds the chart, rests before a guardian, and eats when hurt. Without it a
+    /// pilot walks in with whoever happens to be in front, and never lies down.
+    pub heeds: bool,
     limit: usize,
 }
 
@@ -115,8 +130,17 @@ impl Pilot {
             heard: BTreeSet::new(),
             skipped: BTreeSet::new(),
             defeats: 0,
+            close_calls: 0,
+            lowest: i32::MAX,
+            worn_out: 0,
+            heeds: false,
             limit: 12_000,
         }
+    }
+
+    pub fn heeding(mut self) -> Self {
+        self.heeds = true;
+        self
     }
 
     fn step(&mut self, cmd: Command) -> Res<()> {
@@ -215,6 +239,10 @@ impl Pilot {
             fought: s.battles_won_fight,
             left_free: s.run.kith.len(),
             defeats: self.defeats,
+            close_calls: self.close_calls,
+            lowest: self.lowest,
+            lessons: s.party.iter().chain(&s.sanctuary).map(Companion::lessons_taken).sum(),
+            worn_out: self.worn_out,
             tallies: s.run.tallies.clone(),
         })
     }
@@ -226,6 +254,9 @@ impl Pilot {
                 return Ok(());
             }
             self.travel(map)?;
+            if self.heeds {
+                self.rest()?;
+            }
             self.talk(npc)?;
         }
         Err(self.stuck(&format!("story never reached {flag}")))
@@ -540,14 +571,65 @@ impl Pilot {
                 if b.outcome == BattleOutcome::Defeated {
                     self.defeats += 1;
                 }
+                let (hp, max) = (s.player.hp, s.player.max_hp);
+                self.lowest = self.lowest.min(hp);
+                self.close_calls += (hp > 0 && hp * 4 <= max) as u32;
                 self.step(Command::Confirm)?;
-                return Ok(());
+                return if self.heeds { self.mend() } else { Ok(()) };
             }
+            let standing = s.party.iter().filter(|c| c.hp > 0).count();
             let action = self.battle_action(rounds);
             self.step(Command::BattleAction(action))?;
+            let left = self.game.state.party.iter().filter(|c| c.hp > 0).count();
+            self.worn_out += standing.saturating_sub(left) as u32;
             if self.game.state.mode == Mode::Dialogue {
                 self.converse()?;
             }
+        }
+        Ok(())
+    }
+
+    /// Somebody in the party who would do better against this than whoever leads.
+    fn better_lead(&self, them: Distinctive) -> Option<usize> {
+        let party = &self.game.state.party;
+        let worth = |c: &Companion| {
+            let ours = species_by_id(c.species_id).distinctive;
+            let felt = |f: Force| f.quarters();
+            // Nobody nearly worn out is asked to stand in front.
+            felt(ours.against(them)) - felt(them.against(ours)) - 9 * (c.hp * 3 < c.max_hp) as i32
+        };
+        let now = party.first().map(worth)?;
+        let best = (1..party.len()).filter(|&i| party[i].hp > 0).max_by_key(|&i| worth(&party[i]))?;
+        (worth(&party[best]) >= now + 3).then_some(best)
+    }
+
+    /// Lies down at the nearest shrine on this map, if there is a need and a way.
+    fn rest(&mut self) -> Res<()> {
+        let s = &self.game.state;
+        let hurt = s.player.hp * 5 < s.player.max_hp * 4 || s.party.iter().any(|c| c.hp * 2 < c.max_hp);
+        let owed = s.lesson_due && s.party.iter().any(|c| c.lessons_taken() < raising::LESSONS);
+        let map = self.game.world.map(&s.player.map_id);
+        let (px, py) = (s.player.x, s.player.y);
+        let basin = (0..map.height)
+            .flat_map(|y| (0..map.width).map(move |x| (x, y)))
+            .filter(|&(x, y)| map.tile(x, y) == TileKind::Shrine)
+            .min_by_key(|(x, y)| (x - px).abs() + (y - py).abs());
+        let Some((x, y)) = basin else { return Ok(()) };
+        if (hurt || owed) && self.walk(x, y, false)? {
+            self.step(Command::Confirm)?;
+            self.settle()?;
+        }
+        Ok(())
+    }
+
+    /// Eats, after a battle that went badly.
+    fn mend(&mut self) -> Res<()> {
+        while self.game.state.mode == Mode::Overworld {
+            let s = &self.game.state;
+            if s.player.hp * 2 > s.player.max_hp || s.item_count(ItemKind::SaltBiscuit) == 0 {
+                break;
+            }
+            self.step(Command::UseFieldItem(ItemKind::SaltBiscuit))?;
         }
         Ok(())
     }
@@ -575,6 +657,11 @@ impl Pilot {
                 7 => BattleAction::Flee,
                 _ => gentle,
             };
+        }
+        if self.heeds && rounds == 1 {
+            if let Some(i) = self.better_lead(species_by_id(b.enemy_id).distinctive) {
+                return BattleAction::SwapCompanion(i);
+            }
         }
         if s.player.hp < 18.max(s.player.max_hp / 3) {
             for i in [ItemKind::PrismBiscuit, ItemKind::SaltBiscuit] {

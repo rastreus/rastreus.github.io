@@ -120,7 +120,7 @@ fn resolve_battle(g: &mut Game, befriend: bool) {
             break;
         }
         // Keep HP healthy during tough fights
-        if v.hp < 18 {
+        if v.hp < 26 {
             if g.state.item_count(ItemKind::PrismBiscuit) > 0 {
                 g.step(Command::BattleAction(BattleAction::Item(
                     ItemKind::PrismBiscuit,
@@ -139,6 +139,12 @@ fn resolve_battle(g: &mut Game, befriend: bool) {
         if befriend {
             if b.trust >= b.trust_needed {
                 g.step(Command::BattleAction(BattleAction::Befriend));
+            } else if g.state.battle.as_ref().is_some_and(|st| st.is_boss && !st.tidestone_used)
+                && g.state.item_count(ItemKind::Tidestone) > 0
+            {
+                g.step(Command::BattleAction(BattleAction::Item(
+                    ItemKind::Tidestone,
+                )));
             } else {
                 let sp = species_by_id(b.enemy_id);
                 let act = if b.turn_in_battle_or_zero() % 2 == 0 {

@@ -3,6 +3,7 @@ pub mod dialogue;
 pub mod distinctive;
 pub mod graph;
 pub mod pilot;
+pub mod raising;
 pub mod rng;
 mod save;
 pub mod species;
@@ -62,6 +63,9 @@ impl Game {
         save::validate(&state, &world)?;
         // Saves from before the graph existed get this run's marks on load.
         graph::seed::plant(&mut state, &world);
+        for c in state.party.iter_mut().chain(&mut state.sanctuary) {
+            c.refit();
+        }
         Ok(Self { state, world })
     }
 }
@@ -277,17 +281,17 @@ mod tests {
         assert_eq!(g.state.party[0].species_id, target.id);
         g.step(Command::Confirm);
 
-        // Monster Rancher tend care
+        // Monster Rancher tend care + rest at a shrine
         g.step(Command::TendCompanion {
             index: 0,
             kind: TendKind::Feed,
         });
         assert_eq!(g.state.party[0].mood, Mood::Eager);
-        g.step(Command::TendCompanion {
-            index: 0,
-            kind: TendKind::Rest,
-        });
+        g.state.party[0].mood = Mood::Tired;
+        g.state.party[0].hp = 1;
+        raising::rest(&mut g.state);
         assert_eq!(g.state.party[0].mood, Mood::Calm);
+        assert_eq!(g.state.party[0].hp, g.state.party[0].max_hp);
     }
 
     #[test]

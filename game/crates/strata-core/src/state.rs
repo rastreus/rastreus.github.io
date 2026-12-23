@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::distinctive::Distinctive;
 use crate::rng::Rng;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -302,16 +303,12 @@ impl Mood {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TendKind {
     Feed,
-    Train,
-    Rest,
 }
 
 impl TendKind {
     pub fn name(self) -> &'static str {
         match self {
             TendKind::Feed => "Feed",
-            TendKind::Train => "Train",
-            TendKind::Rest => "Rest",
         }
     }
 }
@@ -325,18 +322,9 @@ pub struct Companion {
     pub max_hp: i32,
     pub mood: Mood,
     pub met_in: String,
-}
-
-impl Companion {
-    pub fn gain_bond(&mut self, xp: u32) {
-        self.bond_xp += xp;
-        if self.bond_xp >= self.level * 25 {
-            self.bond_xp -= self.level * 25;
-            self.level += 1;
-            self.max_hp += 4;
-            self.hp = self.max_hp;
-        }
-    }
+    /// Lessons taken in each `raising::Focus`.
+    #[serde(default)]
+    pub lessons: [u32; 3],
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -385,15 +373,16 @@ impl Player {
     }
 
     pub fn atk(&self) -> i32 {
-        8 + (self.level as i32 - 1) * 3
+        8 + (self.level as i32 - 1) * 2
     }
 
     pub fn def(&self) -> i32 {
-        4 + (self.level as i32 - 1) * 2
+        4 + (self.level as i32 - 1)
     }
 
     pub fn xp_for_next_level(&self) -> u32 {
-        25 + (self.level - 1) * 20
+        let l = self.level - 1;
+        25 + l * 15 + l * l * 5
     }
 }
 
@@ -457,6 +446,9 @@ pub struct BattleState {
     /// The one chance to speak has been used.
     #[serde(default)]
     pub spoken: bool,
+    /// Which way blows have been explained: once each to a battle, by who struck whom.
+    #[serde(default)]
+    pub told: Vec<(Distinctive, Distinctive)>,
 }
 
 /// A decision mark, placed on the ground by the run's seed.
@@ -543,6 +535,12 @@ pub struct GameState {
     pub battles_won_befriend: u32,
     pub toast: Option<String>,
     pub ended_note: Option<String>,
+    /// Lay down, and has not got up yet.
+    #[serde(default)]
+    pub rested: bool,
+    /// Something has been met since the last lesson, so there is something to learn.
+    #[serde(default)]
+    pub lesson_due: bool,
     #[serde(default)]
     pub run: RunState,
 }
@@ -594,6 +592,8 @@ impl GameState {
             battles_won_befriend: 0,
             toast: None,
             ended_note: None,
+            rested: false,
+            lesson_due: false,
             run: RunState::default(),
         }
     }

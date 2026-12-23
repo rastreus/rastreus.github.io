@@ -5,6 +5,7 @@ use crate::dialogue::{
     apply_after_action, close_dialogue, make_dialogue, open_dialogue, resolve_choice, start_npc_dialogue,
 };
 use crate::graph;
+use crate::raising;
 use crate::species::species_by_id;
 use crate::state::{
     Ability, BattleOutcome, GameState, ItemKind, Mode, Mood, TendKind,
@@ -23,6 +24,8 @@ pub enum Command {
     BattleAction(BattleAction),
     TendCompanion { index: usize, kind: TendKind },
     SwapParty { party_idx: usize, sanctuary_idx: usize },
+    /// Put a party creature in front, where it strikes and is struck.
+    Lead(usize),
     UseFieldItem(ItemKind),
     ContinueAfterVictory,
     /// A new run on a chosen seed. `echo` names how the last one ended.
@@ -107,6 +110,7 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
             } => {
                 apply_swap_party(state, party_idx, sanctuary_idx, &mut res);
             }
+            Command::Lead(index) => apply_lead(state, index, &mut res),
             _ => {}
         },
         Mode::Dialogue => handle_dialogue_cmd(state, world, cmd, &mut res),
@@ -148,12 +152,15 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
             } => {
                 apply_swap_party(state, party_idx, sanctuary_idx, &mut res);
             }
+            Command::Lead(index) => apply_lead(state, index, &mut res),
             Command::UseFieldItem(item) => {
                 apply_field_item(state, item, &mut res);
             }
             _ => {}
         },
     }
+
+    raising::after_rest(state);
 
     // Speak can finish a battle from dialogue, too.
     if in_combat {
@@ -262,15 +269,7 @@ fn handle_move(
         if state.step_counter >= 3 && state.rng.chance(map.wild_rate) {
             state.step_counter = 0;
             if let Some(&sp_id) = state.rng.pick(&map.wild_pool) {
-                let level = match map.id.as_str() {
-                    "shallows" => 1,
-                    "grown" => 2,
-                    "stone" | "loom_vault" => 3,
-                    "deep" => 4,
-                    "sky" => 5,
-                    "quiet_rim" => 6,
-                    _ => 1,
-                };
+                let level = raising::wild_level(state);
                 let sp_id = graph::seed::vary_encounter(state, world, &map.id, sp_id);
                 begin_battle(
                     state,
@@ -353,7 +352,7 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     let ft = map.tile(fx, fy);
     let st = map.tile(state.player.x, state.player.y);
     if ft == TileKind::Shrine || st == TileKind::Shrine {
-        state.heal_all();
+        raising::rest(state);
         state.toast = Some("The shrine restores HP, SP, and party spirits.".to_string());
         res.sounds.push("heal".to_string());
         return;
@@ -530,7 +529,7 @@ fn apply_dialogue_effect(
     }
     if let Some((sp_id, lvl, is_boss, tag)) = eff.start_battle {
         let region = world.map(&state.player.map_id).region.clone();
-        begin_battle(state, sp_id, lvl, is_boss, Some(tag.to_string()), region);
+        begin_battle(state, sp_id, raising::woken(state, lvl), is_boss, Some(tag.to_string()), region);
         res.events.push(format!("boss_battle:{tag}"));
     }
     if let Some((m, x, y)) = eff.warp {
@@ -606,52 +605,27 @@ fn apply_field_item(state: &mut GameState, item: ItemKind, res: &mut StepResult)
 }
 
 fn apply_tend(state: &mut GameState, index: usize, kind: TendKind, res: &mut StepResult) {
-    let has_biscuit = if kind == TendKind::Feed {
-        state.take_item(ItemKind::SaltBiscuit)
-    } else {
-        true
-    };
-    if !has_biscuit {
-        state.toast = Some("Need a Salt Biscuit to feed.".to_string());
-        res.sounds.push("cancel".to_string());
-        return;
-    }
-    let Some(c) = state.party.get_mut(index) else {
+    if index >= state.party.len() {
         state.toast = Some("No companion in that slot.".to_string());
         res.sounds.push("cancel".to_string());
         return;
-    };
-    let name = species_by_id(c.species_id).name;
+    }
     match kind {
         TendKind::Feed => {
+            if !state.take_item(ItemKind::SaltBiscuit) {
+                state.toast = Some("Need a Salt Biscuit to feed.".to_string());
+                res.sounds.push("cancel".to_string());
+                return;
+            }
+            let c = &mut state.party[index];
+            let name = species_by_id(c.species_id).name;
             c.mood = Mood::Eager;
             c.hp = c.max_hp;
-            c.bond_xp += 15;
-            state.toast = Some(format!("Fed {name}. Mood: Eager (+15 Bond)."));
+            let grew = c.gain_bond(15);
+            let fed = format!("Fed {name}. Mood: Eager (+15 Bond).");
+            state.toast = Some(grew.map_or(fed.clone(), |g| format!("{fed} {g}")));
             res.sounds.push("trust".to_string());
         }
-        TendKind::Train => {
-            c.bond_xp += 12;
-            c.mood = if c.mood == Mood::Eager {
-                Mood::Calm
-            } else {
-                Mood::Tired
-            };
-            state.toast = Some(format!("Practiced chords with {name} (+12 Bond)."));
-            res.sounds.push("blip".to_string());
-        }
-        TendKind::Rest => {
-            c.mood = Mood::Calm;
-            c.hp = c.max_hp;
-            state.toast = Some(format!("{name} takes a quiet rest."));
-            res.sounds.push("heal".to_string());
-        }
-    }
-    if c.bond_xp >= c.level * 25 {
-        c.bond_xp -= c.level * 25;
-        c.level += 1;
-        c.max_hp += 4;
-        c.hp = c.max_hp;
     }
 }
 
@@ -667,6 +641,21 @@ fn apply_swap_party(
         state.toast = Some(format!("{name} joined your active party."));
         res.sounds.push("confirm".to_string());
     }
+}
+
+fn apply_lead(state: &mut GameState, index: usize, res: &mut StepResult) {
+    if index == 0 || index >= state.party.len() {
+        return;
+    }
+    let name = species_by_id(state.party[index].species_id).name;
+    if state.party[index].hp == 0 {
+        state.toast = Some(format!("{name} is worn out, and needs a rest first."));
+        res.sounds.push("cancel".to_string());
+        return;
+    }
+    state.party.swap(0, index);
+    state.toast = Some(format!("{name} walks in front."));
+    res.sounds.push("confirm".to_string());
 }
 
 pub fn abilities_list(state: &GameState) -> Vec<Ability> {

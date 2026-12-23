@@ -533,6 +533,10 @@ impl Tour<'_> {
                         self.go(Command::Confirm);
                         continue;
                     }
+                    if d.id == "lesson_who" || d.id == "lesson_what" {
+                        self.go(Command::Select(d.choices.len() - 1));
+                        continue;
+                    }
                     let mut pick = self.dice.range(0, d.choices.len() as u32 - 1) as usize;
                     if let (Some(lean), Some((_, n))) = (self.bent, graph::active_node(&self.s)) {
                         let toward = d.choices.iter().position(|c| {
