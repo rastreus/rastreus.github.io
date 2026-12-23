@@ -1,11 +1,10 @@
 // The Quiet Rim, where a body need not be one: eyes for knees, a being in four ages, a frame with a heart in it.
 import { blend, ball, block, limb, outline, INK, PAPER, FINE, BROAD } from './shapes.mjs';
-import { drawn, worn, within, chain, line, toss } from './build.mjs';
+import { drawn, worn, within, chain, line, toss, least } from './build.mjs';
 const { abs, atan2, cos, floor, hypot, max, min, sin, sqrt, PI } = Math;
 
 export const rim = {};
 
-const least = fs => p => { let d = Infinity; for (const f of fs) d = min(d, f(p)); return d; };
 // An eyeball looking out of the picture. Behind it is only the ball
 const eyeball = ([x, y, z, r], look, dark = 0) => [p => hypot(p[0] - x, p[1] - y, p[2] - z) - r, p => (p[2] > z ? look(p) : undefined) ?? dark];
 

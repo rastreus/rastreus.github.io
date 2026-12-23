@@ -1,4 +1,4 @@
-import { chain, drawn, worn, cutout, line, within } from './build.mjs';
+import { chain, drawn, worn, cutout, line, within, least } from './build.mjs';
 import { carved, dome } from './sections.mjs';
 import { ball, limb, outline, INK, PAPER, FINE, BROAD } from './shapes.mjs';
 const { abs, min, max, hypot, sin, cos, atan2, sqrt } = Math;
@@ -48,7 +48,6 @@ function puff() {
 
 // A tapering tube through many points, passed over quickly from far off
 const tube = points => { const f = chain(points), mid = points[points.length >> 1], reach = max(...points.map(q => hypot(q[0]-mid[0], q[1]-mid[1], q[2]-mid[2]) + q[3])); return within(mid, reach, f); };
-const least = fs => p => { let d = Infinity; for (const f of fs) d = min(d, f(p)); return d; };
 
 // One stem, wound forward as it winds in, so the eye it closes on is the nearest thing
 function filix() {

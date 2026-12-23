@@ -44,6 +44,13 @@ export const along = points => p => {
 };
 export const chain = points => { const f = along(points); return p => f(p)[0]; };
 
+// Whichever of several is nearest
+export const least = fs => p => { let d = Infinity; for (const f of fs) d = min(d, f(p)); return d; };
+
+// The line a thing stands on, drawn once and seen from every side: the edge of a flat round
+export const ground = (x, y, a, b = a) => [
+  p => max((hypot((p[0] - x) / a, p[2] / b) - 1) * min(a, b), abs(p[1] - y) - .9), () => INK, true];
+
 // A flat blade from a to b, facing n. `wide` gives its half width at each part of its length
 export function blade(a, b, n, wide, half) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;

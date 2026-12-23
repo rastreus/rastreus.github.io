@@ -1,11 +1,10 @@
 // Those who stand at the Thresholds: a boat, a loom, a doorway, a post, and the rest who keep a way in.
 import { blend, ball, block, limb, outline, INK, PAPER, FINE, BROAD } from './shapes.mjs';
-import { drawn, worn, within, chain, line, toss } from './build.mjs';
+import { drawn, worn, within, chain, line, toss, least } from './build.mjs';
 const { abs, atan2, cos, floor, hypot, max, min, sin, sqrt, PI } = Math;
 
 export const thresholds = {};
 
-const least = fs => p => { let d = Infinity; for (const f of fs) d = min(d, f(p)); return d; };
 // Water, or the ground, as broken rings lying round what stands on it
 const ripples = (y, rings) => [p => {
   let d = Infinity;
