@@ -2,7 +2,9 @@
 (function () {
   var canvas = document.getElementById('strata-canvas');
   if (!canvas || !canvas.getContext) return;
-  var ctx = canvas.getContext('2d');
+  // Keep canvas-to-canvas reads on the same backing as the sprite and
+  // crossing surfaces. Mixed backings can stall on a field full of trees.
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
   var SAVE_KEY = 'strata-save-v1';
   var VIEW_W = 480;
   var VIEW_H = 320;
@@ -57,7 +59,7 @@
       var off = document.createElement('canvas');
       off.width = VIEW_W;
       off.height = VIEW_H;
-      var octx = off.getContext('2d');
+      var octx = off.getContext('2d', { willReadFrequently: true });
       octx.imageSmoothingEnabled = false;
       octx.drawImage(canvas, 0, 0, VIEW_W, VIEW_H);
       return off;
@@ -66,79 +68,81 @@
     }
   }
 
-  function startDissolve(snapshot) {
+  // Coalesce adjacent cuts. A settled row costs at most one copy.
+  function partFrame(p, encounter) {
+    for (var y = 0; y < VIEW_H; y += 8) {
+      var start = -1;
+      for (var x = 0; x <= VIEW_W; x += 8) {
+        var rank = (bayer4[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] + 0.5) / 16;
+        // Clear the whole foe before the ridge drops. On foot the floor
+        // runs ahead of the standing rows, beginning at the back wall.
+        var dist = encounter ? Math.hypot(x + 4 - 240, y + 4 - 96) : 0;
+        var cut = encounter ? 0.28 * rank + 0.72 * Math.max(0, (dist - 72) / 260)
+                            : 0.34 * rank + 0.38 * y / VIEW_H;
+        if (x < VIEW_W && p < cut) {
+          if (start < 0) start = x;
+        } else if (start >= 0) {
+          ctx.drawImage(prevFrame, start, y, x - start, 8, start, y, x - start, 8);
+          start = -1;
+        }
+      }
+    }
+  }
+
+  // Cut the finished band once. Clipping every stroke of a tree against
+  // hundreds of small rectangles makes a shrine step prohibitively slow.
+  var layer;
+  function beginBand() {
+    if (!layer) {
+      layer = document.createElement('canvas');
+      layer.width = VIEW_W;
+      layer.height = VIEW_H;
+    }
+    ctx = layer.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  function finishBand(screen, fraction, first, last) {
+    if (fraction > 0 && fraction < 1) {
+      // Punch the holes on the small surface, then submit a single image.
+      for (var y = Math.max(0, first); y < Math.min(last, VIEW_H); y += 8) {
+        for (var x = 0; x < VIEW_W; x += 8) {
+          if (bayer4[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] + 0.5 > fraction * 16) ctx.clearRect(x, y, 8, 8);
+        }
+      }
+    }
+    ctx = screen;
+    if (fraction > 0) ctx.drawImage(layer, 0, 0);
+  }
+
+  function startDissolve(snapshot, encounter) {
     stopDissolve();
     if (isReduced || !snapshot || document.hidden || !inViewport) return;
     prevFrame = snapshot;
     dissolveStart = performance.now();
     function tick(now) {
       dissolveRaf = 0;
-      if (isReduced || !prevFrame) {
+      var p = (now - dissolveStart) / (encounter ? ENCOUNTER_MS : DISSOLVE_MS);
+      if (p >= 1 || isReduced || !prevFrame || (encounter && view.mode !== 'battle')) {
         stopDissolve();
         render();
         return;
       }
-      var p = (now - dissolveStart) / DISSOLVE_MS;
-      if (p >= 1) {
-        stopDissolve();
-        render();
-        return;
-      }
-      renderScene();
-      // Overlay remaining old pixels in 8px Bayer blocks
-      var blk = 8;
-      var cols = VIEW_W / blk;
-      var rows = VIEW_H / blk;
-      for (var gy = 0; gy < rows; gy++) {
-        for (var gx = 0; gx < cols; gx++) {
-          var th = (bayer4[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
-          if (th > p) {
-            ctx.drawImage(prevFrame, gx * blk, gy * blk, blk, blk, gx * blk, gy * blk, blk, blk);
-          }
-        }
+      if (encounter) {
+        renderBattle(p);
+        partFrame(p, true);
+      } else if (view.mode === 'overworld') {
+        renderOverworld(p);
+      } else {
+        renderScene();
+        partFrame(p, false);
       }
       dissolveRaf = window.requestAnimationFrame(tick);
     }
     dissolveRaf = window.requestAnimationFrame(tick);
   }
 
-  function startEncounter(snapshot) {
-    stopDissolve();
-    if (isReduced || !snapshot || document.hidden || !inViewport) return;
-    prevFrame = snapshot;
-    dissolveStart = performance.now();
-    function tick(now) {
-      dissolveRaf = 0;
-      if (isReduced || !prevFrame || !view || view.mode !== 'battle') {
-        stopDissolve();
-        render();
-        return;
-      }
-      var p = (now - dissolveStart) / ENCOUNTER_MS;
-      if (p >= 1) {
-        stopDissolve();
-        render();
-        return;
-      }
-      renderBattle(p);
-      // Part the overworld from the center aperture outward so the entity arrives through the layers
-      var blk = 8;
-      var cols = VIEW_W / blk;
-      var rows = VIEW_H / blk;
-      for (var gy = 0; gy < rows; gy++) {
-        for (var gx = 0; gx < cols; gx++) {
-          var dist = Math.hypot((gx * blk + 4) - 240, (gy * blk + 4) - 96) / 280;
-          var th = (bayer4[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
-          var localP = Math.max(0, Math.min(1, (p - dist * 0.42) / 0.58));
-          if (th > localP) {
-            ctx.drawImage(prevFrame, gx * blk, gy * blk, blk, blk, gx * blk, gy * blk, blk, blk);
-          }
-        }
-      }
-      dissolveRaf = window.requestAnimationFrame(tick);
-    }
-    dissolveRaf = window.requestAnimationFrame(tick);
-  }
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (entries) {
       inViewport = entries[0].isIntersecting;
@@ -430,7 +434,7 @@
     var n = 42;
     var off = document.createElement('canvas');
     off.width = off.height = 128;
-    var octx = off.getContext('2d');
+    var octx = off.getContext('2d', { willReadFrequently: true });
     octx.imageSmoothingEnabled = false;
     octx.drawImage(whole, 0, 0, 128, 128);
     var from = octx.getImageData(0, 0, 128, 128).data;
@@ -842,7 +846,7 @@
     var was = view;
     var beforeMap = view ? view.map.id : '';
     var beforeMode = view ? view.mode : '';
-    var snapshot = !isReduced && view ? captureFrame() : null;
+    stopDissolve();
     var res = engine.step(cmd);
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
@@ -858,8 +862,10 @@
       battleSub = 'root';
     }
     var enteringBattle = beforeMode !== 'battle' && view.mode === 'battle';
-    var crossing =
-      view.map.id !== beforeMap ||
+    var shrineStep = view.mode === 'overworld' && was && beforeMap === view.map.id &&
+      (was.player_x !== view.player_x || was.player_y !== view.player_y) &&
+      tileAt(view.player_x, view.player_y) === 'H';
+    var crossing = shrineStep || view.map.id !== beforeMap ||
       (beforeMode !== view.mode && (beforeMode === 'battle' || view.mode === 'battle' || beforeMode === 'title' || view.mode === 'victory'));
     // Auto-save on map transition, story beat advance, or victory
     var evs = (res.events && res.events.events) || [];
@@ -875,8 +881,8 @@
       persistSave(true);
     }
     announce();
-    if (enteringBattle && snapshot) startEncounter(snapshot);
-    else if (crossing && snapshot) startDissolve(snapshot);
+    var snapshot = crossing && !isReduced && inViewport && !document.hidden && captureFrame();
+    if (snapshot) startDissolve(snapshot, enteringBattle);
     else render();
     syncUI();
   }
@@ -1556,7 +1562,7 @@
     grain = country;
   }
 
-  function renderOverworld() {
+  function renderOverworld(progress) {
     var map = view.map;
     var at = follow();
     var left = Math.floor(at[0] / TILE);
@@ -1572,6 +1578,11 @@
     for (my = top; my <= top + ROWS; my++) {
       each(my, function (ch, sx, sy, mx, my) { drawTile(ch, sx, sy, mx, my, map.region); });
     }
+
+    var crossing = progress !== undefined;
+    if (crossing) partFrame(progress, false);
+    var settled = !crossing || progress >= 0.9;
+    var screen = ctx, band = -1, first, fraction;
 
     // Then all that stands, from the far row to the near one
     var t = breathTime();
@@ -1593,6 +1604,18 @@
       return Math.max(npcPart, heroPart);
     }
     for (my = top; my <= top + ROWS + 1; my++) {
+      if (crossing) {
+        var next = Math.max(0, Math.min(2, Math.floor((my * TILE - at[1] + 16) * 3 / VIEW_H)));
+        if (next !== band) {
+          // A crown can reach two rows above its foot.
+          var row = Math.floor((my * TILE - at[1]) / 8) * 8;
+          if (band >= 0) finishBand(screen, fraction, first, row + 16);
+          band = next;
+          first = row - 64;
+          fraction = (progress - 0.12 - 0.18 * band) / (0.5 - 0.04 * band);
+          beginBand();
+        }
+      }
       each(my, function (ch, sx, sy, mx, my) {
         if (ch === 'B' || ch === 'D') barrier(ch, sx, sy, mx, my);
         else if (ch === 'H' && tileAt(mx - 1, my) !== 'H') {
@@ -1619,7 +1642,7 @@
       });
       if (my === heroRow) {
         shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);
-        drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop);
+        if (settled) drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop);
       }
       each(my, function (ch, sx, sy, mx, my) {
         if (ch === 'T' && !map.interior) tree(sx, sy, mx, my);
@@ -1627,8 +1650,10 @@
       });
     }
 
+    if (crossing) finishBand(screen, fraction, first, VIEW_H);
+
     // Let the foreground take the legs, never the face or the scarf.
-    drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, true);
+    drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, settled);
 
     // Compact top HUD bar: place, route edge, micro-bars, 4 chime stones, lead sigil
     ctx.fillStyle = colors.bg;

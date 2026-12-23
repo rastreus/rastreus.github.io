@@ -110,6 +110,52 @@ test('normal motion breathes while idle on title and battle', async () => {
   assert.deepEqual(page.errors, []);
 });
 
+test('house, region and same-map shrine reveal from back to front without delaying a step', async () => {
+  for (const still of [false, true]) {
+    const page = await openGame({ width: 390, touch: true, still });
+    await page.run(() => document.querySelector('#strata-canvas').scrollIntoView({ block: 'center' }));
+    await page.pause(100);
+    const crossings = await page.run(() => {
+      const save = JSON.parse(StrataGame.save());
+      save.flags.push('threshold_crossed');
+      const ctx = document.querySelector('#strata-canvas').getContext('2d');
+      const draw = ctx.drawImage;
+      const raf = window.requestAnimationFrame;
+      // Sample the same instants even on a slow runner. Count the outgoing
+      // frame's remaining area above and below the middle of the field.
+      return [[13, 4], [28, 8], [4, 4]].map(([x, y]) => {
+        Object.assign(save.player, { x, y });
+        StrataGame.load(JSON.stringify(save));
+        let tick;
+        window.requestAnimationFrame = fn => {
+          if (fn.name === 'tick') tick = fn;
+          return 1;
+        };
+        const after = StrataGame.step({ Move: 'Up' });
+        const start = performance.now();
+        const saved = StrataGame.save();
+        const areas = [0, 0];
+        ctx.drawImage = function (image, ...args) {
+          if (image.width === 480 && args.length === 8 && args[3] === 8) {
+            areas[Number(args[1] >= 160)] += args[2];
+          }
+          draw.call(this, image, ...args);
+        };
+        if (tick) {
+          tick(start + 112);
+          tick(start + 320);
+        }
+        ctx.drawImage = draw;
+        window.requestAnimationFrame = raf;
+        return [after.map.id, after.player_y, !!tick, areas[0] < areas[1], saved === StrataGame.save()];
+      });
+    });
+    assert.deepEqual(crossings, [['cottage', 7], ['stone', 11], ['shallows', 3]]
+      .map(pos => [...pos, !still, !still, true]));
+    assert.deepEqual(page.errors, []);
+  }
+});
+
 test('Rim descends to a continuous span before the separate return opens', async () => {
   const page = await openGame({ still: true, width: 390, touch: true });
   const chart = flags => page.run(flags => {
