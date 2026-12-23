@@ -11,7 +11,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 
 - Preview: `python3 -m http.server 8000` from the repo root, then open
   `http://localhost:8000`. (Opening files directly breaks root-absolute paths.)
-- Test: `node --test game/tests/*.test.js` (Node only; the gallery and Bestiary tests
+- Test: `node --test game/tests/*.test.js` (Node only; the gallery, Bestiary, HUD, and sound tests
   drive headless Chrome, and are skipped without it), and `cargo test` in `game/`.
   There is no build or lint. Looking is still part of it: see "Definition of done".
 - Deploy: merging to `main` is deploying. Pages republishes within ~2 minutes.
@@ -28,7 +28,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
-  more controller for it to read; `strata-dex.js` is the Bestiary drawer, which only reads; `pad-*.svg` are the three controller drawings.
+  more controller for it to read; `strata-dex.js` is the Bestiary drawer, which only reads; `strata-score.js` is what is heard, as notes, and
+  `strata-audio.js` the instrument and when it may play (no audio files, ever); `pad-*.svg` are the three controller drawings.
 - `about.html` — the owner's statement, the "rastreus" stanza, then three bio
   lines. All are the owner's own words (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout

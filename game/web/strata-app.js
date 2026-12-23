@@ -24,6 +24,7 @@
   var cabinetEl = canvas.closest('.game-cabinet');
   var padPanel = window.StrataPadPanel;
   var dex = window.StrataDex;
+  var audio = window.StrataAudio;
   var dexBtn = document.getElementById('strata-dex-open');
 
   var reducedQuery = window.matchMedia
@@ -465,6 +466,7 @@
         if (!quiet && statusEl) {
           statusEl.textContent = 'Saved.';
         }
+        if (!quiet && audio) audio.cue('save');
         return true;
       }
     } catch (e) {
@@ -499,18 +501,14 @@
 
   function dispatch(cmd) {
     if (!engine) return;
-    if (window.StrataAudio) window.StrataAudio.unlock();
+    var was = view;
     var beforeMap = view ? view.map.id : '';
     var beforeMode = view ? view.mode : '';
     var snapshot = !isReduced && view ? captureFrame() : null;
     var res = engine.step(cmd);
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
-    if (window.StrataAudio && res.events && res.events.sounds) {
-      for (var i = 0; i < res.events.sounds.length; i++) {
-        window.StrataAudio.play(res.events.sounds[i]);
-      }
-    }
+    if (audio) audio.hear(was, view, res.events, cmd);
     if (view.mode !== 'battle') {
       battleSub = 'root';
     }
@@ -1310,7 +1308,11 @@
       return function () { dispatch(cmd); };
     }
     function turnTo(sub) {
-      return function () { battleSub = sub; syncUI(); };
+      return function () {
+        battleSub = sub;
+        if (audio) audio.cue(sub === 'root' ? 'back' : 'page');
+        syncUI();
+      };
     }
 
     if (view.mode === 'title') {
@@ -1429,6 +1431,7 @@
     var enteringWorld = view.mode === 'overworld' && view.mode !== lastMode;
     if (view.mode !== lastMode) settlePads();
     lastMode = view.mode;
+    if (audio) audio.follow(view);
     var curKind = activeDistinctive(view);
     cabinetEl.dataset.mode = view.mode;
     cabinetEl.dataset.region = slug(view.map.region);
@@ -1802,8 +1805,10 @@
     var at = padFocused(scope);
     if (at < 0) return focusFavoured();
     var next = window.StrataPad.nextBox(scope.map(function (el) { return el.getBoundingClientRect(); }), at, dir);
-    if (next >= 0) focusControl(scope[next]);
-    else if (dir === 'Up' || dir === 'Down') {
+    if (next >= 0) {
+      focusControl(scope[next]);
+      if (audio) audio.cue('move', { degree: next % 8 });
+    } else if (dir === 'Up' || dir === 'Down') {
       // Whichever of these is scrolling: the Bestiary, an open menu, or the page.
       var pane = dex && dex.isOpen() ? dex.body : getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : pagePane();
       pane.scrollBy(0, dir === 'Up' ? -120 : 120);
@@ -1828,6 +1833,7 @@
       else if (view.battle.outcome !== 'ongoing') dispatch('Cancel');
       else if (battleSub !== 'root') {
         battleSub = 'root';
+        if (audio) audio.cue('back');
         syncUI();
       } else {
         // Point at Flee, but leave the choice to Confirm.
@@ -1855,6 +1861,7 @@
     if (!news.pressed.length && !news.actions.length) return;
     if (!document.hasFocus() || !view) return;
     padShown = pad;
+    if (audio) audio.wake(); // in browsers where a controller's button counts as a touch
     cabinetEl.classList.add('is-pad');
     if (padPanel.isListening()) {
       if (news.pressed.length) {
@@ -2006,11 +2013,7 @@
       } else return;
       readDeck(performance.now());
     });
-    deckEl.addEventListener('pointerup', function (e) {
-      liftDeck(e);
-      // Phones allow sound from a finger lifting, not from one landing.
-      if (window.StrataAudio) window.StrataAudio.unlock();
-    });
+    deckEl.addEventListener('pointerup', liftDeck);
     deckEl.addEventListener('pointercancel', liftDeck);
     deckEl.addEventListener('lostpointercapture', liftDeck);
     // Keyboard and assistive clicks have no preceding pointerdown.
@@ -2151,20 +2154,20 @@
     });
   }
 
+  // The hush. It shows the sigil of whichever has the room, Sonus or Silentium, and
+  // its word is its state, so it is not also a pressed button.
   function syncMuteUI() {
-    if (!muteBtn || !window.StrataAudio) return;
-    var m = window.StrataAudio.isMuted();
-    muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
-    muteBtn.textContent = m ? 'Muted' : 'Sound';
+    var kind = audio.isMuted() ? 'Silentium' : 'Sonus';
+    muteBtn.textContent = '';
+    if (window.RastreusDex) muteBtn.appendChild(window.RastreusDex.sigil(kind, 7));
+    muteBtn.appendChild(document.createTextNode(audio.isMuted() ? 'Muted' : 'Sound'));
   }
-  if (muteBtn) {
-    muteBtn.addEventListener('click', function () {
-      if (!window.StrataAudio) return;
-      window.StrataAudio.setMuted(!window.StrataAudio.isMuted());
-      syncMuteUI();
-    });
+  if (muteBtn && audio) {
+    muteBtn.addEventListener('click', function () { audio.setMuted(!audio.isMuted()); });
+    // It can also be hushed from another tab.
+    document.addEventListener('strata:soundchange', syncMuteUI);
+    syncMuteUI();
   }
-  syncMuteUI();
 
   function refreshColors() {
     readColors();

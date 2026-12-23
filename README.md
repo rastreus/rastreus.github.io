@@ -26,7 +26,8 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── gallery.html        # Gallery — the 1-bit pixel pieces
 ├── game.html           # Game — Strata 1-bit Rust/WASM RPG
 ├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
-│   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-audio.js, strata-app.js,
+│   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-app.js,
+│                       # strata-score.js (what is heard, as notes), strata-audio.js (what plays it),
 │                       # strata-pad.js (controller mapping), strata-pad-panel.js (its settings), pad-*.svg,
 │                       # strata-touch.js (the on-screen buttons, read as a controller),
 │                       # strata-dex.js (the Bestiary drawer)
@@ -143,7 +144,7 @@ The set is eighty: the game's cast of sixty-four (`ALL_SPECIES`), then sixteen t
 
 `species.rs` is the only place a piece is described. Edit its row, then run `node pieces.mjs`, which writes `pieces.js`, the index in `gallery.html`, and the lists in `llms.txt` and `llms-full.txt`, and `sh game/build-wasm.sh`. `game/tests/pieces.test.js` fails if any of them, or the compiled game, is behind.
 
-`game/tests/gallery.test.js` and `bestiary.test.js` work the pages in headless Chrome, with no packages. They are skipped where Chrome is missing; set `CHROME` to its path if it is somewhere unusual.
+`game/tests/gallery.test.js`, `bestiary.test.js`, `strata-hud.test.js`, and `sound.test.js` work the pages in headless Chrome, with no packages. They are skipped where Chrome is missing; set `CHROME` to its path if it is somewhere unusual.
 
 ### Change the home page
 
@@ -182,6 +183,14 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - It only reads the game's view. Opening, looking, and closing must never send a game command: `game/tests/bestiary.test.js` compares the whole save before and after, over every scene.
 - The engine still has a Bestiary page of its own in the menu, since old traces step through it. The page shows it as the count and a button to the drawer.
 
+### Change what is heard
+
+- `game/web/strata-score.js` is the score: the chimes and how flat each begins, the signatures of the five distinctives, the accompaniment's phrases, and the notes for every effect. It takes the game's view and gives back notes, and never touches the page. `game/tests/audio.test.js` reads it in Node.
+- `game/web/strata-audio.js` is the instrument, seven voices and a tide made of sines and noise, and the rules for when it may be heard. `game/tests/sound.test.js` works it in headless Chrome, and measures some of it from an `OfflineAudioContext`.
+- The effects are read off the view before and after a command (`cues`), so the engine needs no change for a new one. Who strikes whom hard comes from `pieces.js`. Never write a match-up here.
+- The AudioContext is made only inside a real touch, click, or key, and stopped when the page is hidden or the sound is hushed. The hush is `localStorage["strata-muted"]`; it is never part of a save.
+- The tests describe an iPhone; they cannot be one. Check on a real one: the first tap with the silent switch off and then on, a call or Siri in the middle, locking and unlocking, headphones in and out, and music already playing in another app. Then listen, on its speaker and on headphones.
+
 ### Full screen
 
 - Full Screen in the game's toolbar puts `.is-theatre` on the cabinet, which fills the viewport, and then asks for the screen with the Fullscreen API. If that is missing (iPhone Safari) or refused, theatre mode simply stays.
@@ -210,6 +219,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
 - [ ] Gallery: the filter finds by name and number, a piece opens in the panel (a sheet on a phone), and Back closes the sheet
 - [ ] Gallery lightbox opens from the panel's picture, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the panel
+- [ ] Strata: silent until the first touch; Sound/Muted hushes it at once and is remembered after a reload
 - [ ] Strata: the Bestiary opens from the toolbar, B, and a controller, and closes to the same turn, upright and sideways
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links

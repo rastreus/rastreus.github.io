@@ -81,7 +81,13 @@
     all.hidden = side === 'list';
   }
 
+  // Each creature is heard as its card is turned to.
+  function sound(name, more) {
+    if (window.StrataAudio) window.StrataAudio.cue(name, more);
+  }
+
   function showCard(i) {
+    if (i !== chosen || card.el.hidden) sound('signature', { kind: pieces[i].distinctive });
     chosen = i;
     card.show(i, standing(i), owned && owned[pieces[i].id]);
     index.mark(i);
@@ -135,6 +141,7 @@
     tally.hidden = !known;
     tally.textContent = 'Seen ' + view.seen_count + '/' + view.bestiary.length + ' · Befriended ' + view.befriend_count + '/' + view.bestiary.length;
     var i = facing(view);
+    if (i < 0) sound('leaf');
     drawer.showModal();
     fromList = i < 0;
     if (i >= 0) showCard(i);
@@ -153,7 +160,10 @@
     else drawer.close();
   }
 
-  drawer.addEventListener('close', changed);
+  drawer.addEventListener('close', function () {
+    sound('back');
+    changed();
+  });
   drawer.addEventListener('click', function (e) { // beside the drawer
     if (e.target === drawer) drawer.close();
   });

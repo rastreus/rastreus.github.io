@@ -16,7 +16,8 @@ Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        (game/ compiled to static game/web/strata.wasm) with a seeded
        decision graph and five endings, playable by keyboard,
        on-screen buttons, or controller (Gamepad API, three original
-       1-bit controller drawings, game/web/pad-*.svg), Google Fonts
+       1-bit controller drawings, game/web/pad-*.svg), its soundtrack and
+       effects synthesised with WebAudio (no audio files), Google Fonts
        (Cormorant Garamond + Manrope), lightweight canvas Bayer
        dither animation (honors prefers-reduced-motion, pauses
        off-screen/hidden), WebMCP tools for AI agents (webmcp.js,

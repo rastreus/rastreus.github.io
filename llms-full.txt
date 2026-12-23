@@ -136,6 +136,14 @@ Controls: Begin, Seed (a number to type), Roll, Continue, Save, Sound/Muted, Bes
 
 The toolbar and canvas share one 1-bit HUD language: place name, quiet region, four chime stones (hollow when silent, solid terracotta when awakened), and 7×7 pixel sigils for the five distinctives across the map, battle, dialogue, party cards, Bestiary, and Gallery. Party cards include hairline HP and Bond bars and five lesson pips.
 
+#### Sound
+
+Every sound is synthesised in the browser as it is wanted; there are no audio files. Nothing is heard until the player first touches the game or presses a key in it. The button in the toolbar says “Sound”, with the sigil of Sonus, or “Muted”, with the sigil of Silentium. Muted stops all of it and is remembered in this browser, apart from the save.
+
+The accompaniment is made of the four chimes over a slow tide. They begin flat, each by a different amount, and are heard rarely and unevenly. Meeting a chime’s keeper draws it up until it is true. As more are true the phrases grow longer, closer, and even, and once Mola Strata wakes a fifth tone, hers, joins them. Silence is written in: some phrases are held and not played, the tide goes right out for about a quarter of every 53 seconds, and nothing begins while a choice is open. Each of the five endings has its own close. With reduced motion set, there are fewer notes and longer rests.
+
+Each distinctive has a signature, heard when a creature is met, in battle, and when its card is opened in the Bestiary: Sonus, a chime answered a fifth higher; Somnus, two slow low swells, falling a third; Gravitas, stone, settling down a fourth; Silentium, a breath, one stopped note, and a long rest; Vigilia, two high glass notes a step apart. In battle a hard hit is deep and rings, and a soft one is a muffled tap. Steps sound of the ground they fall on, each option has a tone of its own, which rings when it is chosen, and a lesson in A Spare Hour has as many notes as the creature has had lessons.
+
 #### Bestiary
 
 The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 080, which the game does not have), and “All 80” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
