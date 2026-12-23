@@ -37,11 +37,11 @@ export function cut(model, view) {
   const turn = (x, y, z) => { const y1 = y * ct - z * st, z1 = z * ct + y * st; return [x * ca + z1 * sa, y1, z1 * ca - x * sa]; };
   const lamp = turn(...LAMP), ahead = turn(0, 0, -1);
   const field = p => { let d = Infinity; for (const [f] of parts) d = min(d, f(p)); return d; };
-  const part = new Int8Array(n * n).fill(-1), depth = new Float64Array(n * n).fill(1e3), tone = new Float64Array(n * n);
+  const part = new Int8Array(n * n).fill(-1), depth = new Float64Array(n * n).fill(1e3), tone = new Float64Array(n * n), mark = new Uint8Array(n * n);
   const far = n * 0.75;
-  function look(px, py) {
+  function look(px, py, from = 0) {
     const o = turn(px - model.at[0], py - model.at[1], far);
-    for (let t = 0, i = 0; t < 2 * far && i < 160; i++) {
+    for (let t = from, i = 0; t < 2 * far && i < 160; i++) {
       const p = [o[0] + ahead[0] * t, o[1] + ahead[1] * t, o[2] + ahead[2] * t];
       const d = field(p);
       if (d < 0.02) {
@@ -61,29 +61,43 @@ export function cut(model, view) {
     const i = y * n + x, mid = look(x + 0.5, y + 0.5);
     if (!mid) continue;
     part[i] = mid[0]; depth[i] = mid[1];
-    if (mid[3]) { tone[i] = mid[2]; continue; } // a mark is a mark
+    if (mid[3]) { tone[i] = mid[2]; mark[i] = 1; continue; } // a mark is a mark
     let sum = 0, seen = 0;
     for (let v = 0; v < K; v++) for (let u = 0; u < K; u++) {
-      const s = look(x + (u + 0.5) / K, y + (v + 0.5) / K);
+      const s = look(x + (u + 0.5) / K, y + (v + 0.5) / K, model.calm ? max(0, mid[1] - 6) : 0); // the middle has found the way
       if (s && s[0] === mid[0] && !s[3]) { sum += s[2]; seen++; }
     }
     tone[i] = seen ? sum / seen : mid[2];
+  }
+  // Five tones, each a clean weave of the same screen
+  const level = tone.map(t => 4 * Math.round(t * 4));
+  // On a tight curve the lamp grazes and the tones fray. A calm solid takes the tone most of
+  // its neighbours have; marks are never touched
+  for (let k = 0; k < (model.calm || 0); k++) {
+    const before = level.slice();
+    for (let i = 0; i < n * n; i++) if (part[i] >= 0 && !mark[i]) {
+      const votes = [0, 0, 0, 0, 0], x = i % n, y = (i - x) / n;
+      for (let v = max(0, y - 2); v <= min(n - 1, y + 2); v++) for (let u = max(0, x - 2); u <= min(n - 1, x + 2); u++) {
+        const j = v * n + u;
+        if (part[j] === part[i] && !mark[j]) votes[before[j] / 4] += j === i ? 1.5 : 1;
+      }
+      level[i] = 4 * votes.indexOf(max(...votes));
+    }
   }
   const ink = new Uint8Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const i = y * n + x;
     if (part[i] < 0) continue;
     // An edge is drawn once: on the last pixel of a thing, or where it passes behind another.
-    // Only a break in the depth is an edge; a face that leans steadily away is not
+    // Only a break in the depth is an edge; a face that leans steadily away is not.
+    // A thread or a speck, the third word of its part, is too slight to be drawn round
     let edge = false;
     for (const [u, v] of model.pen || BROAD) {
       const j = (y + v) * n + x + u, k = (y - v) * n + x - u;
       if (x + u < 0 || y + v < 0 || x + u >= n || y + v >= n || part[j] < 0) edge = true;
-      else if (depth[i] - depth[j] > 2.5 && (part[k] < 0 || depth[i] - depth[j] - abs(depth[k] - depth[i]) > 2.5)) edge = true;
+      else if (!parts[part[j]]?.[2] && depth[i] - depth[j] > 2.5 && (part[k] < 0 || depth[i] - depth[j] - abs(depth[k] - depth[i]) > 2.5)) edge = true;
     }
-    // Five tones, each a clean weave of the same screen
-    const level = 4 * Math.round(tone[i] * 4);
-    ink[i] = edge || BAYER[(y & 3) * 4 + (x & 3)] < level ? 1 : 0;
+    ink[i] = edge || BAYER[(y & 3) * 4 + (x & 3)] < level[i] ? 1 : 0;
   }
   return ink;
 }
