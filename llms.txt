@@ -8,8 +8,8 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 - [Home](https://rastreus.com/): The way into Strata — its title, premise, and Play link above the generative Bayer ordered dither canvas, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its gallery plate
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- [Gallery](https://rastreus.com/gallery.html): The site's seventy-two 1-bit pixel pieces — Mola Strata, the Strata Roundel, and seventy more creatures — as a numbered index with a filter, and what is known of each: its description and its part in Strata (the last eight, on the Back Step, are only in the gallery)
-- [Game](https://rastreus.com/game.html): Strata — a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 72 creatures
+- [Gallery](https://rastreus.com/gallery.html): The site's eighty 1-bit pixel pieces — Mola Strata, the Strata Roundel, and seventy-eight more creatures — as a numbered index with a filter, and what is known of each: its description and its part in Strata (the last sixteen, on the Back Step and in the Spare Room, are only in the gallery)
+- [Game](https://rastreus.com/game.html): Strata — a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 80 creatures
 - [About](https://rastreus.com/about.html): Russell's statement, the "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -113,6 +113,14 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 - [Pagurus Kaolin](https://rastreus.com/creature-pagurus-kaolin.svg): 128×128; a hermit crab that has moved into a teapot, its lid worn for a hat, pouring itself a cup
 - [Milvus Aerinite](https://rastreus.com/creature-milvus-aerinite.svg): 128×128; a kite that is both kinds of kite, with a mouse on the string who had only meant to hold it
 - [Felis Bitumen](https://rastreus.com/creature-felis-bitumen.svg): 128×128; a black cat poured down a flight of stairs, wide awake at the bottom
+- [Helix Coquina](https://rastreus.com/creature-helix-coquina.svg): 128×128; a snail with a tape measure for a shell, one eye on the road and one on the flag it set off from
+- [Spheniscus Cryolite](https://rastreus.com/creature-spheniscus-cryolite.svg): 128×128; a penguin that is a refrigerator, holding its own door open and wondering what it came for
+- [Equus Wollastonite](https://rastreus.com/creature-equus-wollastonite.svg): 128×128; a zebra coming undone, half its stripes already wound into a ball of wool behind it
+- [Crocodilus Phonolite](https://rastreus.com/creature-crocodilus-phonolite.svg): 128×128; a crocodile that is a grand piano, its own keys for teeth and a small bird at the stool
+- [Lepus Mirabilite](https://rastreus.com/creature-lepus-mirabilite.svg): 128×128; a rabbit in a starry waistcoat pulling a magician out of a hat by the hair
+- [Cygnus Steatite](https://rastreus.com/creature-cygnus-steatite.svg): 128×128; a swan that is a bathtub, running itself, with a rubber duck aboard that is not impressed
+- [Anguis Electrum](https://rastreus.com/creature-anguis-electrum.svg): 128×128; a snake that is an extension lead, about to plug itself into itself
+- [Bradypus Pumice](https://rastreus.com/creature-bradypus-pumice.svg): 128×128; a sloth pegged out on the washing line between a pair of socks, dripping and content
 <!-- /pieces -->
 
 ## Game
@@ -128,7 +136,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 In a browser with WebMCP (a draft standard: Chrome, behind `chrome://flags/#enable-webmcp-testing`), each page registers tools on `document.modelContext`. Call them instead of reading the page or a screenshot. Answers are text or JSON. One that begins `Error:` changed nothing unless it says otherwise, and tells you what to do next.
 
 - Every page: `get_current_page` (which page this is, its purpose, and the pages there are) and `go_to_page` (`page`: home, writings, links, gallery, game, or about)
-- Gallery: `get_gallery_piece` (`number`, 1 to 72: its name, description, layer, temperament, skill, base numbers, address, and artwork; without a number, all the names)
+- Gallery: `get_gallery_piece` (`number`, 1 to 80: its name, description, layer, temperament, skill, base numbers, address, and artwork; without a number, all the names)
 - Game: `strata_state` (scene, place, health, party, words, the map in view, and the choices open now), `strata_choose` (`id` of an open choice; `steps`, 1 to 20, to walk), `strata_new_game` (optional `seed`; replaces the journey in progress, so ask the player first), and `strata_save`
 
 ## Repository docs

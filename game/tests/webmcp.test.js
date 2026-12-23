@@ -127,7 +127,7 @@ test('schemas and hints', async () => {
   const shape = {
     get_current_page: [none, { readOnlyHint: true }],
     go_to_page: [{ type: 'object', properties: { page: { type: 'string', enum: Object.keys(PAGES) } }, required: ['page'] }, {}],
-    get_gallery_piece: [{ type: 'object', properties: { number: { type: 'integer', minimum: 1, maximum: 72 } } }, { readOnlyHint: true }],
+    get_gallery_piece: [{ type: 'object', properties: { number: { type: 'integer', minimum: 1, maximum: 80 } } }, { readOnlyHint: true }],
     strata_state: [none, { readOnlyHint: true }],
     strata_choose: [{
       type: 'object', required: ['id'],
@@ -207,16 +207,18 @@ test('get_gallery_piece reads the data the gallery page loads', async () => {
     url: SITE + 'gallery.html#nautilus-cairn', art: SITE + 'creature-nautilus-cairn.svg'
   });
   const list = (await call('get_gallery_piece', {})).split('; ');
-  assert.equal(list.length, 72);
+  assert.equal(list.length, 80);
   assert.equal(list[63], '64 Nidus Lonsdaleite');
   assert.equal(list[71], '72 Felis Bitumen');
-  for (let number = 1; number <= 72; number++) {
+  assert.equal(list[79], '80 Bradypus Pumice');
+  for (let number = 1; number <= 80; number++) {
     const piece = await call('get_gallery_piece', { number });
-    assert.equal(piece.name, RastreusPieces[number - 1].name);
+    const { name, description, layer, temperament } = RastreusPieces[number - 1];
+    assert.deepEqual([piece.name, piece.description, piece.layer, piece.temperament], [name, description, layer, temperament]);
     assert.ok(fs.existsSync(path.join(ROOT, new URL(piece.art).pathname)), piece.art);
   }
-  for (const number of [0, 73, 1.5, '1', null, NaN]) {
-    isError(await call('get_gallery_piece', { number }), /from 1 to 72/);
+  for (const number of [0, 81, 1.5, '1', null, NaN]) {
+    isError(await call('get_gallery_piece', { number }), /from 1 to 80/);
   }
   isError(await (await open('gallery.html')).call('get_gallery_piece', { number: 1 }), /not ready/);
 });

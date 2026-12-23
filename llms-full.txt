@@ -37,7 +37,7 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 ## Gallery (`https://rastreus.com/gallery.html`)
 
-Seventy-two pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 72”), or says “Nothing found.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Skill, and Base. Pressing the picture opens it at full size, to zoom. Strata’s creatures are 001 to 064; the last eight, on the Back Step, are only in the gallery.
+Eighty pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 80”), or says “Nothing found.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Skill, and Base. Pressing the picture opens it at full size, to zoom. Strata’s creatures are 001 to 064; the last sixteen, on the Back Step and in the Spare Room, are only in the gallery.
 
 <!-- pieces: written by pieces.mjs -->
 - 001 Mola Strata — https://rastreus.com/avatar.svg — a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel. Layer: Shallows. Temperament: Ancient. Skill: Tide Breath, heals you and lifts Trust. Base: HP 96, attack 13, defence 7.
@@ -112,13 +112,21 @@ Seventy-two pieces, numbered, each with its picture and name. A filter, “Name 
 - 070 Pagurus Kaolin — https://rastreus.com/creature-pagurus-kaolin.svg — a hermit crab that has moved into a teapot with a house painted on it, the lid worn for a hat, one claw holding a cup under its own spout. Layer: The Back Step. Temperament: Shy. Skill: Pour for One, heals you and lifts Trust. Base: HP 48, attack 8, defence 9.
 - 071 Milvus Aerinite — https://rastreus.com/creature-milvus-aerinite.svg — a kite that is both kinds of kite, a hooked beak and fingered wings on four patched panels, a tail of bows, and on the end of the string a mouse who had only meant to hold it. Layer: The Back Step. Temperament: Proud. Skill: Borrowed Wind, reveals what a creature likes and lifts Trust. Base: HP 42, attack 11, defence 5.
 - 072 Felis Bitumen — https://rastreus.com/creature-felis-bitumen.svg — a black cat poured down a flight of stairs, filling every step on the way, its tail still at the top and its face wide awake at the bottom, two more eyes in the cupboard underneath. Layer: The Back Step. Temperament: Dreamy. Skill: Slow Pour, softens attacks and lifts Trust. Base: HP 54, attack 10, defence 8.
+- 073 Helix Coquina — https://rastreus.com/creature-helix-coquina.svg — a snail with a tape measure for a shell, the end of the tape hooked to the flag it set off from, one eye on the road ahead and one looking back to see how far that is. Layer: The Spare Room. Temperament: Curious. Skill: Hard Yards, reveals what a creature likes and lifts Trust. Base: HP 38, attack 7, defence 8.
+- 074 Spheniscus Cryolite — https://rastreus.com/creature-spheniscus-cryolite.svg — a penguin that is a refrigerator, holding its own door open in the dark with the light on and a fish on the middle shelf, trying to remember what it came for. Layer: The Spare Room. Temperament: Dreamy. Skill: Midnight Light, heals you and lifts Trust. Base: HP 50, attack 8, defence 9.
+- 075 Equus Wollastonite — https://rastreus.com/creature-equus-wollastonite.svg — a zebra coming undone, its stripes pulled out in one long thread and wound into a ball of wool at its heels, blank from the middle back and only now turning round to look. Layer: The Spare Room. Temperament: Shy. Skill: Loose End, softens attacks and lifts Trust. Base: HP 44, attack 9, defence 5.
+- 076 Crocodilus Phonolite — https://rastreus.com/creature-crocodilus-phonolite.svg — a crocodile that is a grand piano, its jaw propped open for a lid and the keys for lower teeth, watching the small bird on the stool who has come to play it. Layer: The Spare Room. Temperament: Proud. Skill: Closing Chord, strikes for damage. Base: HP 56, attack 12, defence 7.
+- 077 Lepus Mirabilite — https://rastreus.com/creature-lepus-mirabilite.svg — a rabbit in a starry waistcoat, one ear down, pulling a magician out of a top hat by the hair, wand and moustache and all, and looking to see how you took it. Layer: The Spare Room. Temperament: Proud. Skill: Nothing Up My Sleeve, reveals what a creature likes and lifts Trust. Base: HP 42, attack 11, defence 5.
+- 078 Cygnus Steatite — https://rastreus.com/creature-cygnus-steatite.svg — a swan that is a bathtub on two clawed feet, a tap handle on its crown and the water running from its own beak, looked at by a rubber duck across the foam. Layer: The Spare Room. Temperament: Ancient. Skill: Long Soak, heals you and lifts Trust. Base: HP 54, attack 8, defence 8.
+- 079 Anguis Electrum — https://rastreus.com/creature-anguis-electrum.svg — a snake that is an extension lead, coiled up in a heap, a plug for a tail and a socket for a mouth, at the moment it finds out that the one fits the other. Layer: The Spare Room. Temperament: Restless. Skill: Closed Circuit, strikes for damage. Base: HP 40, attack 12, defence 4.
+- 080 Bradypus Pumice — https://rastreus.com/creature-bradypus-pumice.svg — a sloth pegged out by the hands on a washing line, between two striped socks that went up the same morning, still dripping, and in no hurry to be dry. Layer: The Spare Room. Temperament: Dreamy. Skill: Drip Dry, softens attacks and lifts Trust. Base: HP 52, attack 7, defence 8.
 <!-- /pieces -->
 
 ## Game (`https://rastreus.com/game.html`)
 
 ### Strata
 
-Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 72 creatures. It has 12 Hero’s Journey beats and 5 endings.
+Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 80 creatures. It has 12 Hero’s Journey beats and 5 endings.
 
 Arrow keys or WASD to move, Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world.
 
@@ -128,7 +136,7 @@ Controls: New Journey, Seed (a number to type), Another Seed, Continue, Save, So
 
 #### Bestiary
 
-The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 072, which the game does not have), and “All 72” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
+The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 080, which the game does not have), and “All 80” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
 
 #### Controller
 
@@ -194,7 +202,7 @@ Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, be
 |---|---|---|---|
 | Every page | `get_current_page` | none | The page’s name, title, address, and purpose, and the name and purpose of each page |
 | Every page | `go_to_page` | `page`: home, writings, links, gallery, game, or about | Opens that page in this tab |
-| Gallery | `get_gallery_piece` | `number`, 1 to 72 (optional) | The piece’s name, description, `layer`, `temperament`, `skill`, `base` (HP, attack, defence), address, and artwork file. Without a number, every name with its number |
+| Gallery | `get_gallery_piece` | `number`, 1 to 80 (optional) | The piece’s name, description, `layer`, `temperament`, `skill`, `base` (HP, attack, defence), address, and artwork file. Without a number, every name with its number |
 | Game | `strata_state` | none | The game’s state, as below |
 | Game | `strata_choose` | `id` of an open choice; `steps`, 1 to 20 (optional, for walking) | Takes the choice and gives the state that follows |
 | Game | `strata_new_game` | `seed`, 0 to 999999999 (optional) | Starts a new journey and gives its state. Marked consequential: it replaces the journey in progress, and its first autosave replaces the saved one |

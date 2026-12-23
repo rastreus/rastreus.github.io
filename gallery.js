@@ -1,4 +1,4 @@
-/* rastreus.com — the gallery: an index of seventy-two pieces, a panel that says what is
+/* rastreus.com — the gallery: an index of eighty pieces, a panel that says what is
    known of the one you choose (both from dex.js), and, for a closer look, a lightbox:
    one piece at a time, at whole-pixel scale. In the lightbox every piece is drawn on the same 128-pixel square (Mola Strata, a 64-pixel
    sprite, doubled) and the canvas is stretched with image-rendering: pixelated,
@@ -66,12 +66,12 @@
     set.setAttribute('data-view', level === KIN ? 'kin' : 'board');
     set.setAttribute('aria-label', level === KIN
       ? 'Mola Strata, drawn with the first sixty-four pieces — one piece to each pixel'
-      : 'All seventy-two pieces, eight across and nine down');
+      : 'All eighty pieces, eight across and ten down');
     var scaleText = level === KIN ? '1/64×' : level < 0 ? '1/8×' : ZOOMS[level] + '×';
     var nextLabel = level > 0
       ? 'Scale ' + scaleText + ', fit piece to screen'
       : level === 0
-        ? 'Scale 1×, step back to all seventy-two'
+        ? 'Scale 1×, step back to all eighty'
         : level === BOARD
           ? 'Scale 1/8×, step back to Mola Strata'
           : 'Scale 1/64×, open highlighted piece';
@@ -107,7 +107,7 @@
   }
 
   /* ---------- The set ----------
-     Seventy-two pieces make nine rows of eight. Step back from any one of them and
+     Eighty pieces make ten rows of eight. Step back from any one of them and
      it takes its place in the board; choose another and it comes forward. */
   var drawn = '';
 

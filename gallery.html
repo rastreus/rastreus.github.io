@@ -111,7 +111,7 @@
         <header class="page-head">
           <h1 id="content" tabindex="-1">Gallery</h1>
           <!-- gallery.js reveals it: without scripts there is no board to open -->
-          <button type="button" class="all-pieces" id="all-pieces" aria-label="All seventy-two at once" aria-haspopup="dialog" hidden>
+          <button type="button" class="all-pieces" id="all-pieces" aria-label="All eighty at once" aria-haspopup="dialog" hidden>
             <svg class="pixel-glyph" width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1z" /></svg>
           </button>
         </header>
@@ -200,6 +200,14 @@
           <li id="pagurus-kaolin"><a class="dex-entry" href="creature-pagurus-kaolin.svg"><span class="dex-no">070</span><span class="piece-frame"><img class="piece-art" src="creature-pagurus-kaolin.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Pagurus Kaolin</span></a></li>
           <li id="milvus-aerinite"><a class="dex-entry" href="creature-milvus-aerinite.svg"><span class="dex-no">071</span><span class="piece-frame"><img class="piece-art" src="creature-milvus-aerinite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Milvus Aerinite</span></a></li>
           <li id="felis-bitumen"><a class="dex-entry" href="creature-felis-bitumen.svg"><span class="dex-no">072</span><span class="piece-frame"><img class="piece-art" src="creature-felis-bitumen.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Felis Bitumen</span></a></li>
+          <li id="helix-coquina"><a class="dex-entry" href="creature-helix-coquina.svg"><span class="dex-no">073</span><span class="piece-frame"><img class="piece-art" src="creature-helix-coquina.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Helix Coquina</span></a></li>
+          <li id="spheniscus-cryolite"><a class="dex-entry" href="creature-spheniscus-cryolite.svg"><span class="dex-no">074</span><span class="piece-frame"><img class="piece-art" src="creature-spheniscus-cryolite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Spheniscus Cryolite</span></a></li>
+          <li id="equus-wollastonite"><a class="dex-entry" href="creature-equus-wollastonite.svg"><span class="dex-no">075</span><span class="piece-frame"><img class="piece-art" src="creature-equus-wollastonite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Equus Wollastonite</span></a></li>
+          <li id="crocodilus-phonolite"><a class="dex-entry" href="creature-crocodilus-phonolite.svg"><span class="dex-no">076</span><span class="piece-frame"><img class="piece-art" src="creature-crocodilus-phonolite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Crocodilus Phonolite</span></a></li>
+          <li id="lepus-mirabilite"><a class="dex-entry" href="creature-lepus-mirabilite.svg"><span class="dex-no">077</span><span class="piece-frame"><img class="piece-art" src="creature-lepus-mirabilite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Lepus Mirabilite</span></a></li>
+          <li id="cygnus-steatite"><a class="dex-entry" href="creature-cygnus-steatite.svg"><span class="dex-no">078</span><span class="piece-frame"><img class="piece-art" src="creature-cygnus-steatite.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Cygnus Steatite</span></a></li>
+          <li id="anguis-electrum"><a class="dex-entry" href="creature-anguis-electrum.svg"><span class="dex-no">079</span><span class="piece-frame"><img class="piece-art" src="creature-anguis-electrum.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Anguis Electrum</span></a></li>
+          <li id="bradypus-pumice"><a class="dex-entry" href="creature-bradypus-pumice.svg"><span class="dex-no">080</span><span class="piece-frame"><img class="piece-art" src="creature-bradypus-pumice.svg" alt="" width="128" height="128" loading="lazy" decoding="async" /></span><span class="piece-name">Bradypus Pumice</span></a></li>
           <!-- /pieces -->
             </ul>
             <p class="dex-none" id="dex-none" hidden>Nothing found.</p>
@@ -280,7 +288,7 @@
 
     <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-name" aria-describedby="lightbox-keys">
       <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0" autofocus>
-        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All seventy-two pieces, eight across and nine down" hidden></canvas><canvas class="lightbox-constellation" id="lightbox-constellation" aria-hidden="true" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
+        <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All eighty pieces, eight across and ten down" hidden></canvas><canvas class="lightbox-constellation" id="lightbox-constellation" aria-hidden="true" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
         <button type="button" class="lightbox-loupe-btn" id="lightbox-loupe-btn" aria-label="Open highlighted piece" hidden>
           <canvas class="lightbox-loupe" id="lightbox-loupe" width="128" height="128" aria-hidden="true"></canvas>
         </button>
@@ -304,7 +312,7 @@
           <button type="button" data-act="out" aria-label="Zoom out">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5z" /></svg>
           </button>
-          <button type="button" class="lightbox-zoom" id="lightbox-zoom" data-act="scale" aria-label="Scale 1×, step back to all seventy-two">1×</button>
+          <button type="button" class="lightbox-zoom" id="lightbox-zoom" data-act="scale" aria-label="Scale 1×, step back to all eighty">1×</button>
           <button type="button" data-act="in" aria-label="Zoom in">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5zM3 1h1v5h-1z" /></svg>
           </button>
@@ -313,7 +321,7 @@
           </button>
         </div>
       </div>
-      <p id="lightbox-keys" hidden>Plus and minus zoom; zero fits the screen. Arrow keys pan a zoomed piece, or step between pieces; Home and End, first and last. I for the note, B for all seventy-two, where the arrow keys choose and Enter opens. Escape closes.</p>
+      <p id="lightbox-keys" hidden>Plus and minus zoom; zero fits the screen. Arrow keys pan a zoomed piece, or step between pieces; Home and End, first and last. I for the note, B for all eighty, where the arrow keys choose and Enter opens. Escape closes.</p>
     </dialog>
 
     <script src="theme.js" defer></script>

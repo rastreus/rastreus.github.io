@@ -35,8 +35,8 @@ pub enum SkillKind {
 }
 
 /// What each `stratum` is called, for the gallery and the Bestiary. The game is set in
-/// the first eight; the ninth is the gallery's alone.
-pub const STRATA: [&str; 9] = [
+/// the first eight; the last two are the gallery's alone.
+pub const STRATA: [&str; 10] = [
     "Shallows",
     "Stone Country",
     "The Deep",
@@ -46,6 +46,7 @@ pub const STRATA: [&str; 9] = [
     "Thresholds",
     "The Quiet Rim",
     "The Back Step",
+    "The Spare Room",
 ];
 
 /// One creature, and one gallery piece. This file is the only place either is described:
@@ -887,6 +888,95 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
         attack_line: "It gets one claw out, three steps up from where you were looking.",
         happy_line: "The purr starts at the top stair and works its way down.",
         befriend_line: "It settles, very slowly, around your feet.",
+    },
+    // Stratum 9 — The Spare Room / Strays let in (8)
+    SpeciesDef {
+        id: 72, slug: "helix-coquina", name: "Helix Coquina", svg_file: "creature-helix-coquina.svg", stratum: 9,
+        temperament: Curious, preferred_acts: [Listen, Mirror],
+        base_hp: 38, base_atk: 7, base_def: 8, skill_name: "Hard Yards", skill_kind: RevealTrust,
+        field_note: "A snail with a tape measure for a shell, one eye on the road and one on the flag it set off from.",
+        description: "a snail with a tape measure for a shell, the end of the tape hooked to the flag it set off from, one eye on the road ahead and one looking back to see how far that is",
+        inspect_hint: "It is going somewhere, and keeping count. Listen to the tape tick out, or mirror its pace.",
+        attack_line: "It lets go of the catch, and the whole journey comes back at once.",
+        happy_line: "It checks the tape. Further than yesterday.",
+        befriend_line: "It unhooks the flag and says that this will do.",
+    },
+    SpeciesDef {
+        id: 73, slug: "spheniscus-cryolite", name: "Spheniscus Cryolite", svg_file: "creature-spheniscus-cryolite.svg", stratum: 9,
+        temperament: Dreamy, preferred_acts: [Offer, Listen],
+        base_hp: 50, base_atk: 8, base_def: 9, skill_name: "Midnight Light", skill_kind: HealTrust,
+        field_note: "A penguin that is a refrigerator, holding its own door open and wondering what it came for.",
+        description: "a penguin that is a refrigerator, holding its own door open in the dark with the light on and a fish on the middle shelf, trying to remember what it came for",
+        inspect_hint: "It has been standing like this for some time. Offer it something for the top shelf, or listen to it hum.",
+        attack_line: "It shuts the door. Now it is very dark, and somewhat colder.",
+        happy_line: "It remembers. It was the fish.",
+        befriend_line: "It moves the milk along to make room for you.",
+    },
+    SpeciesDef {
+        id: 74, slug: "equus-wollastonite", name: "Equus Wollastonite", svg_file: "creature-equus-wollastonite.svg", stratum: 9,
+        temperament: Shy, preferred_acts: [Soothe, Offer],
+        base_hp: 44, base_atk: 9, base_def: 5, skill_name: "Loose End", skill_kind: Soften,
+        field_note: "A zebra coming undone, half its stripes already wound into a ball of wool behind it.",
+        description: "a zebra coming undone, its stripes pulled out in one long thread and wound into a ball of wool at its heels, blank from the middle back and only now turning round to look",
+        inspect_hint: "Do not pull anything. Soothe it, or offer to hold the wool.",
+        attack_line: "It bolts, and you are three times round the legs before you see how.",
+        happy_line: "It finds that it can knit.",
+        befriend_line: "It winds one stripe round your wrist, and ties it off.",
+    },
+    SpeciesDef {
+        id: 75, slug: "crocodilus-phonolite", name: "Crocodilus Phonolite", svg_file: "creature-crocodilus-phonolite.svg", stratum: 9,
+        temperament: Proud, preferred_acts: [Listen, Mirror],
+        base_hp: 56, base_atk: 12, base_def: 7, skill_name: "Closing Chord", skill_kind: Strike,
+        field_note: "A crocodile that is a grand piano, its own keys for teeth and a small bird at the stool.",
+        description: "a crocodile that is a grand piano, its jaw propped open for a lid and the keys for lower teeth, watching the small bird on the stool who has come to play it",
+        inspect_hint: "It has perfect pitch and a great many teeth. Listen to the end, or mirror its posture.",
+        attack_line: "The prop slips. The last chord is a loud one.",
+        happy_line: "It hums along, an octave under the bird.",
+        befriend_line: "The bird moves over, and there is room for two on the stool.",
+    },
+    SpeciesDef {
+        id: 76, slug: "lepus-mirabilite", name: "Lepus Mirabilite", svg_file: "creature-lepus-mirabilite.svg", stratum: 9,
+        temperament: Proud, preferred_acts: [Mirror, Offer],
+        base_hp: 42, base_atk: 11, base_def: 5, skill_name: "Nothing Up My Sleeve", skill_kind: RevealTrust,
+        field_note: "A rabbit in a starry waistcoat pulling a magician out of a hat by the hair.",
+        description: "a rabbit in a starry waistcoat, one ear down, pulling a magician out of a top hat by the hair, wand and moustache and all, and looking to see how you took it",
+        inspect_hint: "It is waiting for the applause. Mirror its bow, or offer it a coin to lose behind your ear.",
+        attack_line: "It asks you to pick a card, and it is not that card.",
+        happy_line: "It does the one with the handkerchiefs, and they do not stop.",
+        befriend_line: "It shows you how it is done. The magician asks it not to.",
+    },
+    SpeciesDef {
+        id: 77, slug: "cygnus-steatite", name: "Cygnus Steatite", svg_file: "creature-cygnus-steatite.svg", stratum: 9,
+        temperament: Ancient, preferred_acts: [Soothe, Offer],
+        base_hp: 54, base_atk: 8, base_def: 8, skill_name: "Long Soak", skill_kind: HealTrust,
+        field_note: "A swan that is a bathtub, running itself, with a rubber duck aboard that is not impressed.",
+        description: "a swan that is a bathtub on two clawed feet, a tap handle on its crown and the water running from its own beak, looked at by a rubber duck across the foam",
+        inspect_hint: "It has been running since before there was a floor. Soothe the water to the right warmth, or offer it a sponge.",
+        attack_line: "It pulls its own plug, and everything near it goes round once and away.",
+        happy_line: "The foam rises, and it pretends not to be hiding in it.",
+        befriend_line: "It lets you have the end without the tap.",
+    },
+    SpeciesDef {
+        id: 78, slug: "anguis-electrum", name: "Anguis Electrum", svg_file: "creature-anguis-electrum.svg", stratum: 9,
+        temperament: Restless, preferred_acts: [Soothe, Mirror],
+        base_hp: 40, base_atk: 12, base_def: 4, skill_name: "Closed Circuit", skill_kind: Strike,
+        field_note: "A snake that is an extension lead, about to plug itself into itself.",
+        description: "a snake that is an extension lead, coiled up in a heap, a plug for a tail and a socket for a mouth, at the moment it finds out that the one fits the other",
+        inspect_hint: "It is about to have an idea, or the same one again. Soothe it to a low hum, or mirror it from well back.",
+        attack_line: "It connects. Every light on this layer comes on, including yours.",
+        happy_line: "It hums a single note, and the kettle somewhere starts to boil.",
+        befriend_line: "It leaves one socket free, for you.",
+    },
+    SpeciesDef {
+        id: 79, slug: "bradypus-pumice", name: "Bradypus Pumice", svg_file: "creature-bradypus-pumice.svg", stratum: 9,
+        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        base_hp: 52, base_atk: 7, base_def: 8, skill_name: "Drip Dry", skill_kind: Soften,
+        field_note: "A sloth pegged out on the washing line between a pair of socks, dripping and content.",
+        description: "a sloth pegged out by the hands on a washing line, between two striped socks that went up the same morning, still dripping, and in no hurry to be dry",
+        inspect_hint: "It has been out here since the last fine day. Listen to it drip, or soothe it as you would a cardigan.",
+        attack_line: "It swings, slowly. You have time to step aside, and somehow do not.",
+        happy_line: "The wind gets up, and it lets out one long creak of joy.",
+        befriend_line: "It asks if there is another peg.",
     },
 ];
 

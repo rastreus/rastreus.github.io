@@ -216,9 +216,9 @@ a startup landing page, it does not belong here.
   small framed plate in the footer with the caption "Strata Roundel". It is a
   featured artefact, not the logo; keep it small everywhere but the gallery.
 - **Gallery** — a reference, not a wall (the owner's direction, 2026-12-22: "more like an
-  informational Pokédex"). An index of all seventy-two, each a number (001–072), the piece
+  informational Pokédex"). An index of all eighty, each a number (001–080), the piece
   at 64px or the nearest whole size in a hairline frame, and its name in the italic serif:
-  eight across from 720px, so a row is a layer (eight of the game's, and the Back Step), and
+  eight across from 720px, so a row is a layer (eight of the game's, then the Back Step and the Spare Room), and
   four across a phone. The
   chosen one has a terracotta frame. A filter above it, held at the top while scrolling,
   finds by name or number. The art is sized by `round()` to `--art-step`, so every source
@@ -236,9 +236,9 @@ a startup landing page, it does not belong here.
   at every width. A small square after a number says how the player stands with a creature:
   hollow in ink for seen, solid terracotta for befriended. The card says it in words, in
   terracotta only when befriended. Over a battle or a conversation it opens at the card of
-  the creature there. All seventy-two can be read from the start, as they can in the
-  gallery. The last eight are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
-- **Creatures** — `creature-*.svg`, seventy 128-grid 1-bit pieces. Six cross an
+  the creature there. All eighty can be read from the start, as they can in the
+  gallery. The last sixteen are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
+- **Creatures** — `creature-*.svg`, seventy-eight 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight
   are stranger, crossing an idea with a stone: Nodus Gneiss (a knot), Lacuna Chert
@@ -265,20 +265,25 @@ a startup landing page, it does not belong here.
   (four ages), Scissio Breccia (a splitting), Vesica Borax (a gasbag), Auris Troilite (an
   ear), Lingua Suevite (a tongue), Reticulum Perovskite (a net), Nidus Lonsdaleite (a
   nest). With Mola Strata and the Roundel those make sixty-four, the cast of the game. The
-  last eight are strays, on a layer of their own, the Back Step, and only in the gallery (the
+  last sixteen are strays, only in the gallery. Eight are on the Back Step (the
   owner's direction, 2026-12-22: "unique and distinct and whimsical"). Each crosses an animal
   with something from around the house, and each is one joke: Giraffa Septaria (a giraffe
   bent to fit its picture), Canis Vermiculite (a dachshund and a concertina), Bufo Hiddenite
   (a toad with somebody in), Erinaceus Ozokerite (a hedgehog and birthday candles), Cuculus
   Quartz (a clock running late), Pagurus Kaolin (a hermit crab in a teapot), Milvus Aerinite
-  (a kite that is a kite), Felis Bitumen (a cat poured down the stairs).
+  (a kite that is a kite), Felis Bitumen (a cat poured down the stairs). Eight have been let
+  in, to the layer beside it, the Spare Room, on the same terms: Helix Coquina (a snail and a
+  tape measure), Spheniscus Cryolite (a penguin and a refrigerator), Equus Wollastonite (a
+  zebra and a ball of wool), Crocodilus Phonolite (a crocodile and a grand piano), Lepus
+  Mirabilite (a rabbit with a magician in its hat), Cygnus Steatite (a swan and a bathtub),
+  Anguis Electrum (a snake and an extension lead), Bradypus Pumice (a sloth on the washing line).
   All are named the same way: the being, then the material. Pure black on white, 2px
   outlines, Bayer and checker shading, solid black masses, a telling eye, no text. They
   invert via `--plate-filter` like the rest.
   Measure a new piece against every other before it goes in: never within 2 points of
   ink coverage, 0.1 of aspect, and 0.1 of mirror symmetry all at once. Ink is a share of the
   whole square; aspect is width over height of what is drawn; symmetry is ink on ink over all
-  ink when that box is mirrored. `game/tests/art.test.js` measures all seventy-two. Then look:
+  ink when that box is mirrored. `game/tests/art.test.js` measures all eighty. Then look:
   a piece that passes and still reads as another's sibling is redrawn.
   One accepted exception (the owner, 2026-12-21): Nautilus Cairn and Corvus Flint sit
   within all three of each other and stay; the measures are a guardrail, the pieces unmistakable.
@@ -294,7 +299,7 @@ a startup landing page, it does not belong here.
   pinch stops at whole-piece scale). On phones the bar is two rows: the name, note,
   and close, then previous and next in the bottom corners with zoom between them. An
   open piece has an address (`gallery.html#nautilus-cairn`), and Back closes it.
-- **The board** — seventy-two pieces are nine rows of eight. Zooming out past `1×`
+- **The board** — eighty pieces are ten rows of eight. Zooming out past `1×`
   steps back to the whole set as one plate, `1/8×`, with a terracotta frame on the
   piece you came from; moving over or scrubbing across it says each name, choosing
   one brings it forward.

@@ -23,7 +23,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `writing.html` — Writings index (no posts yet).
 - `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
   Jpad "Coming later").
-- `gallery.html` — the seventy-two 1-bit pieces as a numbered index with a filter, and a
+- `gallery.html` — the eighty 1-bit pieces as a numbered index with a filter, and a
   panel with the card of the one chosen. Without scripts each links to its SVG.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
@@ -50,7 +50,7 @@ human-facing maintainer guide. Read both before changing anything visual.
   card's picture: zoom, pan, swipe, pinch detent, specimen notes, keyboard shortcuts, and the two steps
   back (the 8×8 board, then Mola Strata made of the set with XOR constellations and
   a specimen loupe). Gallery only.
-- `creature-*.svg` — seventy 128×128 1-bit creatures, kin to Mola Strata. The SVG is
+- `creature-*.svg` — seventy-eight 128×128 1-bit creatures, kin to Mola Strata. The SVG is
   the master: one path line per pixel row.
 - `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and
   avatar (header, favicon, manifest, social metadata).

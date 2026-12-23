@@ -18,7 +18,7 @@
     { name: 'home', file: '', purpose: 'The way into Strata, a 1-bit RPG, and its four chimes.' },
     { name: 'writings', file: 'writing.html', purpose: 'Occasional posts.' },
     { name: 'links', file: 'links.html', purpose: 'Russell Dillin’s profiles and projects.' },
-    { name: 'gallery', file: 'gallery.html', purpose: 'Seventy-two 1-bit pixel pieces, the creatures of Strata among them.' },
+    { name: 'gallery', file: 'gallery.html', purpose: 'Eighty 1-bit pixel pieces, the creatures of Strata among them.' },
     { name: 'game', file: 'game.html', purpose: 'Play Strata in the browser.' },
     { name: 'about', file: 'about.html', purpose: 'Who Russell Dillin is.' }
   ];
@@ -93,7 +93,7 @@
       inputSchema: {
         type: 'object',
         properties: {
-          number: { type: 'integer', minimum: 1, maximum: 72, description: 'The piece’s number, in gallery order. Leave out to list them all.' }
+          number: { type: 'integer', minimum: 1, maximum: 80, description: 'The piece’s number, in gallery order. Leave out to list them all.' }
         }
       },
       annotations: { readOnlyHint: true },

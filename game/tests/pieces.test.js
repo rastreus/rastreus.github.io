@@ -25,11 +25,11 @@ test('what pieces.mjs writes is up to date with the species table', async () => 
   }
 });
 
-test('there are seventy-two, each whole, each with its artwork', () => {
+test('there are eighty, each whole, each with its artwork', () => {
   const pieces = plain(load('pieces.js').RastreusPieces);
-  assert.equal(pieces.length, 72);
+  assert.equal(pieces.length, 80);
   for (const key of ['id', 'name', 'art', 'description']) {
-    assert.equal(new Set(pieces.map(p => p[key])).size, 72, key);
+    assert.equal(new Set(pieces.map(p => p[key])).size, 80, key);
   }
   const keys = ['id', 'name', 'art', 'description', 'layer', 'temperament', 'skill', 'effect', 'hp', 'attack', 'defence'];
   for (const piece of pieces) {
@@ -39,7 +39,7 @@ test('there are seventy-two, each whole, each with its artwork', () => {
     assert.ok(fs.existsSync(path.join(ROOT, piece.art)), piece.art);
   }
   const layers = pieces.map(p => p.layer);
-  assert.equal(new Set(layers).size, 9);
+  assert.equal(new Set(layers).size, 10);
   assert.ok(layers.every((layer, i) => layer === layers[i - i % 8]), 'eight to a layer, in order');
 });
 
@@ -60,8 +60,8 @@ test('the compiled game names and draws the first sixty-four, and knows of no ot
   const game = [path.join(ROOT, 'game/web/strata.wasm'), ...fs.readdirSync(assets, { recursive: true }).map(f => path.join(assets, f))]
     .filter(f => fs.statSync(f).isFile()).map(f => fs.readFileSync(f, 'latin1')).join('\n');
   assert.ok(game.includes('nidus-lonsdaleite'));
-  for (const piece of pieces.slice(64)) {
-    assert.equal(piece.layer, 'The Back Step', piece.name);
+  for (const [i, piece] of pieces.slice(64).entries()) {
+    assert.equal(piece.layer, i < 8 ? 'The Back Step' : 'The Spare Room', piece.name);
     assert.ok(!game.includes(piece.id) && !game.includes(piece.name), piece.name);
   }
 });
@@ -69,10 +69,10 @@ test('the compiled game names and draws the first sixty-four, and knows of no ot
 test('the gallery-only rows are as whole as the cast’s', () => {
   const rows = read('game/crates/strata-core/src/species.rs').split(/^    SpeciesDef \{$/m).slice(1).map(row => row.split(/^    \},$/m)[0]);
   const fields = row => [...row.matchAll(/\b([a-z_]+): (?:"([^"]+)"|\[(\w+), (\w+)\]|\w+)/g)].map(m => m[1]);
-  assert.equal(rows.length, 72);
+  assert.equal(rows.length, 80);
   for (const row of rows) assert.deepEqual(fields(row), fields(rows[0]));
   for (const line of ['description', 'field_note', 'inspect_hint', 'attack_line', 'happy_line', 'befriend_line', 'skill_name']) {
-    assert.equal(new Set(rows.map(row => row.match(new RegExp(`${line}: "([^"]+)"`))[1])).size, 72, line);
+    assert.equal(new Set(rows.map(row => row.match(new RegExp(`${line}: "([^"]+)"`))[1])).size, 80, line);
   }
 });
 
@@ -86,8 +86,8 @@ test('nothing else keeps a copy of a description', () => {
 test('a piece is found by any part of its name, or its number', () => {
   const { find, numberOf } = load('pieces.js', 'dex.js').RastreusDex;
   const names = query => plain(find(query)).map(i => i + 1);
-  assert.equal(names('').length, 72);
-  assert.equal(names('   ').length, 72);
+  assert.equal(names('').length, 80);
+  assert.equal(names('   ').length, 80);
   assert.deepEqual(names('nautilus'), [3]);
   assert.deepEqual(names('  NAUT cair '), [3]);
   assert.deepEqual(names('cairn nautilus'), [3]);
@@ -99,7 +99,8 @@ test('a piece is found by any part of its name, or its number', () => {
   assert.deepEqual(names('6'), [6, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]);
   assert.deepEqual(names('64'), [64]);
   assert.deepEqual(names('072'), [72]);
-  assert.deepEqual(names('73'), []);
+  assert.deepEqual(names('080'), [80]);
+  assert.deepEqual(names('81'), []);
   assert.deepEqual(names('nautilus 4'), []);
-  assert.deepEqual([0, 9, 71].map(numberOf), ['001', '010', '072']);
+  assert.deepEqual([0, 9, 79].map(numberOf), ['001', '010', '080']);
 });

@@ -9,8 +9,8 @@ Six static HTML pages and a 404. Minimal text, no build step, no framework, no t
 - **Home** (`index.html`) — the way into *Strata*: title, premise, and Play above the Bayer ordered dither canvas, then the four chimes and their keepers
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- **Gallery** (`gallery.html`) — the 72 1-bit pixel pieces as a numbered index with a filter, a card for each, and a zoomable lightbox
-- **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring 64 of the gallery's 72 creatures
+- **Gallery** (`gallery.html`) — the 80 1-bit pixel pieces as a numbered index with a filter, a card for each, and a zoomable lightbox
+- **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring 64 of the gallery's 80 creatures
 - **About** (`about.html`) — Russell's statement, the "rastreus" stanza and a brief plain biography
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 
@@ -38,10 +38,10 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
 ├── pieces.mjs          # Writes the pieces' data and lists from Strata's species table: `node pieces.mjs`
-├── pieces.js           # The seventy-two pieces as data (written by pieces.mjs; read by the pages and the agent tools)
+├── pieces.js           # The eighty pieces as data (written by pieces.mjs; read by the pages and the agent tools)
 ├── dex.js              # The reference: index, filter, and card, for the gallery and the game
 ├── gallery.js          # Gallery: the panel, and the lightbox (whole-pixel zoom, pan, swipe, notes, the board and kin)
-├── creature-*.svg      # Seventy gallery creatures (128x128 1-bit SVG masters)
+├── creature-*.svg      # Seventy-eight gallery creatures (128x128 1-bit SVG masters)
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
 ├── avatar-512.png      # Mola Strata PNG (512x512, favicon fallback)
@@ -137,7 +137,7 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 3. If it has open eyes, add their boxes to `EYES` in `blink.js`, or it will never blink.
 4. Run `node --test game/tests/*.test.js`. `art.test.js` measures it against every other piece; if it is too close to one, redraw it.
 
-The set is seventy-two: the game's cast of sixty-four (`ALL_SPECIES`), then eight the game has not met (`GALLERY_ONLY`). The tests, the tool in `webmcp.js`, and the words on the pages count on that number, and the board on whole rows of eight. The kin is made of the first sixty-four and stays so. Moving a piece into the cast changes the game: its maps, its tests, and the seeded walkthrough.
+The set is eighty: the game's cast of sixty-four (`ALL_SPECIES`), then sixteen the game has not met (`GALLERY_ONLY`). The tests, the tool in `webmcp.js`, and the words on the pages count on that number, and the board on whole rows of eight. The kin is made of the first sixty-four and stays so. Moving a piece into the cast changes the game: its maps, its tests, and the seeded walkthrough.
 
 ### Change what is said of a piece
 

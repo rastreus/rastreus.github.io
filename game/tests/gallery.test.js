@@ -43,7 +43,7 @@ describe('gallery', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
 test('the index is compact, and the first piece stands beside it', async () => {
   const page = await chrome.open('gallery.html');
   await subset(page, {
-    listed: 72, first: '001 Mola Strata', count: '', open: true, sheet: false,
+    listed: 80, first: '001 Mola Strata', count: '', open: true, sheet: false,
     name: 'Mola Strata', marked: ['mola-strata'], hash: ''
   });
   const seen = await page.run(() => {
@@ -61,14 +61,14 @@ test('the filter works as it is typed, and Enter opens the first found', async (
   await page.click('#dex-filter');
   await page.type('ca');
   const some = await page.run(look);
-  assert.ok(some.listed > 1 && some.listed < 72);
-  assert.equal(some.count, `${some.listed} of 72`);
+  assert.ok(some.listed > 1 && some.listed < 80);
+  assert.equal(some.count, `${some.listed} of 80`);
   await page.type('irn');
-  await subset(page, { listed: 1, first: '003 Nautilus Cairn', count: '1 of 72', name: 'Mola Strata' });
+  await subset(page, { listed: 1, first: '003 Nautilus Cairn', count: '1 of 80', name: 'Mola Strata' });
   await page.press('Enter');
   await subset(page, { name: 'Nautilus Cairn', number: '003', art: 'creature-nautilus-cairn.svg', marked: ['nautilus-cairn'], hash: '#nautilus-cairn', focus: 'dex-filter' });
   await page.type('zz');
-  await subset(page, { listed: 0, count: '0 of 72', none: true, name: 'Nautilus Cairn' });
+  await subset(page, { listed: 0, count: '0 of 80', none: true, name: 'Nautilus Cairn' });
   await page.run(() => {
     const filter = document.querySelector('#dex-filter');
     filter.value = '02';
@@ -110,9 +110,9 @@ test('the index is worked by keyboard alone', async () => {
   await page.press('Enter');
   await subset(page, { focus: 'lacuna-chert', name: 'Lacuna Chert', hash: '#lacuna-chert' });
   await page.press('End');
-  await subset(page, { focus: 'felis-bitumen' });
+  await subset(page, { focus: 'bradypus-pumice' });
   await page.press('ArrowDown');
-  await subset(page, { focus: 'felis-bitumen' });
+  await subset(page, { focus: 'bradypus-pumice' });
   await page.press('Home');
   await page.press('ArrowUp');
   await subset(page, { focus: 'dex-filter' });
@@ -120,7 +120,7 @@ test('the index is worked by keyboard alone', async () => {
 
 test('on a phone the panel is a sheet, and Esc, Back, and a tap beside it close it', async () => {
   const page = await chrome.open('gallery.html', PHONE);
-  await subset(page, { open: false, listed: 72, marked: [] });
+  await subset(page, { open: false, listed: 80, marked: [] });
   const closers = {
     esc: () => page.press('Escape'),
     back: () => page.run('history.back()'),
@@ -184,18 +184,18 @@ test('the whole set still opens as one board', async () => {
   await subset(page, { focus: 'all-pieces' });
 });
 
-test('the board holds all seventy-two, in cells of whole pixels', async () => {
+test('the board holds all eighty, in cells of whole pixels', async () => {
   for (const size of [{}, { width: 1440, height: 900, scale: 2 }, PHONE, { width: 844, height: 390, scale: 3, touch: true }]) {
     const page = await chrome.open('gallery.html#all', { still: true, ...size });
     const board = await page.run(() => {
       const set = document.querySelector('#lightbox-set');
       const box = set.getBoundingClientRect();
       const stage = document.querySelector('#lightbox-stage').getBoundingClientRect();
-      return { cell: Math.round(box.width / 8 * devicePixelRatio * 100) / 100, down: box.height / (box.width / 8), sheet: [set.width / 8, set.height / 9],
+      return { cell: Math.round(box.width / 8 * devicePixelRatio * 100) / 100, down: box.height / (box.width / 8), sheet: [set.width / 8, set.height / 10],
         fits: box.top >= stage.top && box.bottom <= stage.bottom && box.left >= stage.left && box.right <= stage.right };
     });
     assert.ok([32, 64].includes(board.cell) || board.cell % 128 === 0, JSON.stringify([size, board]));
-    assert.ok(Math.abs(board.down - 9) < 0.01, JSON.stringify([size, board]));
+    assert.ok(Math.abs(board.down - 10) < 0.01, JSON.stringify([size, board]));
     assert.equal(board.sheet[0], board.sheet[1]);
     assert.equal(board.fits, true, JSON.stringify([size, board]));
     // The last piece is under the last cell, and comes forward from it.
@@ -206,16 +206,16 @@ test('the board holds all seventy-two, in cells of whole pixels', async () => {
       const box = document.querySelector('#lightbox-set').getBoundingClientRect();
       return [document.querySelector('#lightbox-name').textContent, Math.max(Math.abs(mark.right - box.right), Math.abs(mark.bottom - box.bottom))];
     });
-    assert.equal(name, 'Felis Bitumen');
+    assert.equal(name, 'Bradypus Pumice');
     assert.ok(off < 2, `the mark is ${off}px off the last cell`);
     await page.press('Enter');
-    assert.equal(await page.run('document.querySelector("#lightbox-art").getAttribute("data-piece") + location.hash'), 'felis-bitumen#felis-bitumen');
+    assert.equal(await page.run('document.querySelector("#lightbox-art").getAttribute("data-piece") + location.hash'), 'bradypus-pumice#bradypus-pumice');
     assert.deepEqual(page.errors, []);
   }
 });
 
 test('Mola is still made of the first sixty-four', async () => {
-  const page = await chrome.open('gallery.html#felis-bitumen', { still: true });
+  const page = await chrome.open('gallery.html#bradypus-pumice', { still: true });
   await page.click('.dex-plate');
   await page.press('-');
   await page.press('-');

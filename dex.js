@@ -1,4 +1,4 @@
-/* dex.js — the reference to the seventy-two pieces: an index to look down, a filter to
+/* dex.js — the reference to the eighty pieces: an index to look down, a filter to
    find one with, and a card that says what is known of it. The gallery (gallery.js)
    and the game's Bestiary (game/web/strata-dex.js) are both made of these parts, and
    both read pieces.js, so they cannot disagree. */

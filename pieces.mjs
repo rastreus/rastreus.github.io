@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* rastreus.com — the seventy-two pieces, written out from the one place they are described.
+/* rastreus.com — the eighty pieces, written out from the one place they are described.
 
    That place is Strata's species table, game/crates/strata-core/src/species.rs: the
    game's cast of sixty-four, then the pieces only the gallery has. This script reads
@@ -65,7 +65,7 @@ const numberOf = (i) => String(i + 1).padStart(3, '0');
 
 function script(pieces) {
   const rows = pieces.map(({ note, ...piece }) => '  ' + JSON.stringify(piece));
-  return `/* pieces.js — the seventy-two pieces, in order. Written by pieces.mjs from Strata's
+  return `/* pieces.js — the eighty pieces, in order. Written by pieces.mjs from Strata's
    species table (game/crates/strata-core/src/species.rs). Change that, not this. */
 window.RastreusPieces = [
 ${rows.join(',\n')}

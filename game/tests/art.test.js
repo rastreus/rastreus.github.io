@@ -79,7 +79,7 @@ test('the creatures are drawn alike: 128 square, black on white, a line to a row
   }
 });
 
-test('the last eight can blink, and every eye is on its piece', () => {
+test('the gallery-only pieces can blink, and every eye is on its piece', () => {
   const eyes = JSON.parse(JSON.stringify(vm.runInNewContext('(' + read('blink.js').match(/var EYES = (\{[\s\S]*?\n {2}\});/)[1] + ')')));
   for (const { id, art } of pieces.slice(64)) {
     assert.ok(eyes[id] && eyes[id].length, id);
