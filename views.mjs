@@ -148,7 +148,7 @@ export const MODELS = {
 
   // Salt: a head on every arm, all square to one another
   'hydra-halite': {
-    size: 128, at: [64, 72], tilt: 30, rest: 45,
+    size: 128, at: [64, 75], tilt: 30, rest: 45,
     parts: (() => {
       const G = 1.19, H = 10.5, heads = [[0, -31, 0], [-34, 4, 0], [0, 4, 34], [34, -33, 0], [0, -33, -34]];
       const small = f => p => f([p[0] / G, p[1] / G, p[2] / G]);
