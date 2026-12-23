@@ -386,14 +386,19 @@
     '................'
   ];
 
-  function drawHero(px, py, facing, bob) {
+  function drawHero(px, py, facing, bob, headOnly) {
     var rows = facing === 'up' ? HERO_UP : HERO_DOWN;
     ctx.save();
     ctx.translate(px, py + bob);
+    if (headOnly) {
+      ctx.beginPath();
+      ctx.rect(0, -2, TILE, 18);
+      ctx.clip();
+    }
     // A rim of paper, so that it reads over dark stone, and then the walker
     [[colors.bg, 2], [colors.ink, 0]].forEach(function (coat) {
       ctx.fillStyle = coat[0];
-      for (var y = 0; y < 16; y++) {
+      for (var y = 0; y < (headOnly ? 8 : 16); y++) {
         for (var x = 0; x < 16; x++) {
           if (rows[y][x] === '#') ctx.fillRect(x * 2 - coat[1], y * 2 - coat[1], 2 + 2 * coat[1], 2 + 2 * coat[1]);
         }
@@ -1036,6 +1041,8 @@
     var cam = camera();
     var now = performance.now();
     var want = [cam.x, cam.y, view.player_x, view.player_y].map(function (n) { return n * TILE; });
+    // Keep camera() in map coordinates for the tools. Only the picture has margins.
+    if (view.map.width < COLS) want[0] = (view.map.width - COLS) * TILE / 2;
     var off = function (w, i) { return Math.abs(w - eye.at[i]); };
     if (isReduced || !eye || eye.map !== view.map.id || Math.max.apply(null, want.map(off)) > 3 * TILE) {
       eye = { map: view.map.id, at: want, walking: false };
@@ -1078,6 +1085,7 @@
     // Then all that stands, from the far row to the near one
     var t = breathTime();
     var land = LAND[map.region] || LAND.Shallows;
+    var hop = eye.walking ? -2 * (Math.floor((at[2] + at[3]) / 16) & 1) : isReduced ? 0 : (Math.sin(t * 1.6) > 0 ? 1 : 0);
     var heroRow = Math.round(at[3] / TILE + 0.2);
     var nearPortal = null;
     var faces = [Math.round(at[2] / TILE) + ',' + heroRow];
@@ -1096,7 +1104,6 @@
         if (e.active && e.y === my && e.x >= left && e.x <= left + COLS) drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t);
       });
       if (my === heroRow) {
-        var hop = eye.walking ? -2 * (Math.floor((at[2] + at[3]) / 16) & 1) : isReduced ? 0 : (Math.sin(t * 1.6) > 0 ? 1 : 0);
         shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);
         drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop);
       }
@@ -1105,6 +1112,9 @@
         else if (ch === '"') growth(sx, sy + 32, mx, my, land, faces.indexOf(mx + ',' + my) >= 0);
       });
     }
+
+    // Let the foreground take the legs, never the face or the scarf.
+    drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, true);
 
     // Compact top HUD bar: place, route edge, micro-bars, 4 chime stones, lead sigil
     ctx.fillStyle = colors.bg;

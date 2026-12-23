@@ -201,3 +201,31 @@ test('the ground moves as one, what stands on it leans, and the picture walks af
   assert.ok(walk.frames > 2, `${walk.frames} pictures on the way`);
   assert.deepEqual([...page.errors, ...live.errors], []);
 });
+
+test('narrow rooms have equal margins and the scarf clears the vault wall', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html', { still: true });
+  await page.until('window.StrataGame');
+  const result = await page.run(() => {
+    StrataGame.begin(42);
+    const save = JSON.parse(StrataGame.save());
+    const c = document.querySelector('#strata-canvas'), scale = c.width / 480;
+    const pixel = (x, y) => c.getContext('2d').getImageData(x * scale, y * scale, 1, 1).data.join();
+    function place(map_id, x, y) {
+      StrataGame.load(JSON.stringify({ ...save, toast: '', player: { ...save.player, map_id, x, y } }));
+      const cam = StrataGame.camera();
+      const margin = Math.max(0, (cam.cols - StrataGame.view().map.width) * 16);
+      const left = margin + (x - cam.x) * 32, top = (y - cam.y) * 32;
+      return { scarf: pixel(left + 16, top + 15), hair: pixel(left + 16, top + 1), margin, origin: cam.x };
+    }
+    return [place('cottage', 5, 6), place('loom_vault', 11, 8), place('shallows', 9, 9)];
+  });
+  assert.ok(result[0].margin > 0);
+  assert.equal(result[0].origin, 0);
+  for (const room of result.slice(0, 2)) {
+    assert.equal(room.scarf, result[2].scarf);
+    assert.equal(room.hair, result[2].hair);
+    assert.notEqual(room.scarf, room.hair);
+  }
+});
