@@ -270,7 +270,10 @@
   function startRun() {
     var field = document.getElementById('strata-seed');
     if (field && !field.reportValidity()) return;
-    var seed = nextSeed;
+    beginRun(nextSeed);
+  }
+
+  function beginRun(seed) {
     nextSeed = randomSeed();
     dispatch({ NewRun: { seed: seed, echo: readEndings().last || null } });
   }
@@ -316,8 +319,9 @@
     }
   }
 
+  // True once the journey is stored.
   function persistSave(quiet) {
-    if (!engine || view.mode === 'title') return;
+    if (!engine || view.mode === 'title') return false;
     try {
       var json = engine.save();
       if (json) {
@@ -326,12 +330,14 @@
         if (!quiet && statusEl) {
           statusEl.textContent = 'Saved.';
         }
+        return true;
       }
     } catch (e) {
       if (statusEl) {
         statusEl.textContent = 'Save unavailable.';
       }
     }
+    return false;
   }
 
   function restore(raw) {
@@ -350,9 +356,10 @@
 
   function loadSavedGame() {
     try {
-      if (restore(localStorage.getItem(SAVE_KEY))) return;
+      if (restore(localStorage.getItem(SAVE_KEY))) return true;
     } catch (e) {}
     statusEl.textContent = 'Could not open this save.';
+    return false;
   }
 
   function dispatch(cmd) {
@@ -618,12 +625,24 @@
     ctx.fillRect(x + 18, y + 16, 2, 2);
   }
 
+  // The part of the map in the picture: its first column and row, and its size.
+  function camera() {
+    var map = view.map;
+    // A conversation leaves only five complete rows above the text.
+    var rows = view.dialogue ? 5 : ROWS;
+    return {
+      x: Math.max(0, Math.min(map.width - COLS, view.player_x - Math.floor(COLS / 2))),
+      y: Math.max(0, Math.min(map.height - rows, view.player_y - Math.floor(rows / 2))),
+      cols: COLS,
+      rows: rows
+    };
+  }
+
   function renderOverworld() {
     var map = view.map;
-    var camX = Math.max(0, Math.min(map.width - COLS, view.player_x - Math.floor(COLS / 2)));
-    // A conversation leaves only five complete rows above the text.
-    var visibleRows = view.dialogue ? 5 : ROWS;
-    var camY = Math.max(0, Math.min(map.height - visibleRows, view.player_y - Math.floor(visibleRows / 2)));
+    var cam = camera();
+    var camX = cam.x;
+    var camY = cam.y;
 
     ctx.imageSmoothingEnabled = false;
     for (var sy = 0; sy < ROWS; sy++) {
@@ -954,6 +973,116 @@
     return b;
   }
 
+  function slug(label) {
+    return label.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  // Everything the player can do on this screen, in one list. The action bar and
+  // the menu panel draw it as buttons, and an agent takes a choice by its id
+  // (webmcp.js), so all of them do the same thing. `aside` marks what the action
+  // bar leaves out: steps, which have their keys, and the menu panel's own buttons.
+  function choices() {
+    var list = [];
+    function add(id, label, run, opts) {
+      while (list.some(function (c) { return c.id === id; })) id += '-again';
+      list.push(Object.assign({ id: id, label: label, run: run }, opts));
+    }
+    function send(cmd) {
+      return function () { dispatch(cmd); };
+    }
+    function turnTo(sub) {
+      return function () { battleSub = sub; syncUI(); };
+    }
+
+    if (view.mode === 'title') {
+      if (hasSavedGame) add('continue', 'Continue', loadSavedGame);
+    } else if (view.mode === 'overworld') {
+      add('interact', 'Interact', send('Confirm'), { accent: true });
+      add('party', 'Party', send({ MenuTab: 0 }));
+      add('bag', 'Bag', send({ MenuTab: 1 }));
+      add('bestiary', 'Bestiary (' + view.seen_count + '/64)', send({ MenuTab: 2 }));
+      add('journal', 'Journal (' + view.beats_visited + '/12)', send({ MenuTab: 3 }));
+      ['Up', 'Down', 'Left', 'Right'].forEach(function (dir) {
+        add('move-' + dir.toLowerCase(), 'Move ' + dir.toLowerCase(), send({ Move: dir }), { aside: true });
+      });
+    } else if (view.mode === 'dialogue' && view.dialogue) {
+      view.dialogue.choices.forEach(function (label, idx) {
+        add(slug(label), label, send({ Select: idx }), { accent: idx === view.dialogue.choice_idx });
+      });
+      if (!list.length) add('next', view.dialogue.has_more ? 'Next' : 'OK', send('Confirm'), { accent: true });
+    } else if (view.mode === 'battle' && view.battle) {
+      var bt = view.battle;
+      if (bt.outcome !== 'ongoing') {
+        add('continue', 'Continue', send('Confirm'), { accent: true });
+      } else if (battleSub === 'act') {
+        ['Inspect', 'Listen', 'Offer', 'Mirror', 'Soothe'].forEach(function (act) {
+          var isPref = bt.preferred_acts.indexOf(act) >= 0;
+          add(act.toLowerCase(), act + (isPref ? ' *' : ''), function () {
+            battleSub = 'root';
+            dispatch({ BattleAction: { Act: act } });
+          }, { accent: isPref });
+        });
+        add('back', 'Back', turnTo('root'));
+      } else if (battleSub === 'item') {
+        view.items.forEach(function (it) {
+          if (it.qty > 0) {
+            add('use-' + slug(it.name), it.name + ' (' + it.qty + ')', function () {
+              battleSub = 'root';
+              dispatch({ BattleAction: { Item: it.id } });
+            }, { accent: it.id === 'Tidestone' });
+          }
+        });
+        add('back', 'Back', turnTo('root'));
+      } else {
+        var canBefriend = bt.trust >= bt.trust_needed;
+        if (bt.can_speak) add('speak', 'Speak', send({ BattleAction: 'Speak' }));
+        add('fight', 'Fight', send({ BattleAction: 'Fight' }));
+        add('act', 'Act', turnTo('act'), { accent: !canBefriend });
+        add('befriend', 'Befriend (' + bt.trust + '/' + bt.trust_needed + ')', send({ BattleAction: 'Befriend' }), { accent: canBefriend });
+        add('skill', 'Skill (4 SP)', send({ BattleAction: 'Skill' }), { disabled: view.sp < 4 });
+        add('item', 'Item', turnTo('item'));
+        if (bt.can_flee) add('flee', 'Flee', send({ BattleAction: 'Flee' }));
+      }
+    } else if (view.mode === 'menu') {
+      ['Party', 'Bag', 'Bestiary', 'Journal'].forEach(function (t, idx) {
+        add(t.toLowerCase(), t, send({ MenuTab: idx }), { active: view.menu_tab === idx });
+      });
+      add('close', 'Close', send('Cancel'), { accent: true });
+      if (view.menu_tab === 0) {
+        view.party.forEach(function (c, i) {
+          ['Feed', 'Train', 'Rest'].forEach(function (kind) {
+            add(kind.toLowerCase() + '-' + c.slug, kind + ' ' + c.name, send({ TendCompanion: { index: i, kind: kind } }), { aside: true });
+          });
+        });
+        view.sanctuary.forEach(function (c, i) {
+          add('swap-in-' + c.slug, 'Swap in ' + c.name, send({ SwapParty: { party_idx: 0, sanctuary_idx: i } }), { aside: true });
+        });
+      } else if (view.menu_tab === 1) {
+        view.items.forEach(function (it) {
+          if (it.qty > 0 && it.id !== 'Tidestone') add('use-' + slug(it.name), 'Use ' + it.name, send({ UseFieldItem: it.id }), { aside: true });
+        });
+      }
+    } else if (view.mode === 'victory') {
+      add('keep-exploring', 'Keep Exploring', send('ContinueAfterVictory'), { accent: true });
+    }
+    return list;
+  }
+
+  // The choices open to an agent now. The Controller settings lie over the game
+  // and hold its keys, so while they are open they come first.
+  function offered() {
+    if (padPanel && padPanel.isOpen()) {
+      return [{ id: 'close-controller', label: 'Close the Controller settings', run: padPanel.toggle }];
+    }
+    return choices().filter(function (c) { return !c.disabled; });
+  }
+
+  // False if the choice is not on this screen, or could not be carried out.
+  function choose(id) {
+    var found = offered().find(function (c) { return c.id === id; });
+    return Boolean(found) && found.run() !== false;
+  }
+
   var lastMode = null;
   function syncUI() {
     if (!view) return;
@@ -979,73 +1108,11 @@
     // Contextual action bar
     if (actionsEl) {
       actionsEl.innerHTML = '';
-      if (view.mode === 'title') {
-        appendSeedControls(true);
-        if (hasSavedGame) {
-          actionsEl.appendChild(makeBtn('Continue', function () { loadSavedGame(); }));
-        }
-      } else if (view.mode === 'overworld') {
-        actionsEl.appendChild(makeBtn('Interact', function () { dispatch('Confirm'); }, { accent: true }));
-        actionsEl.appendChild(makeBtn('Party', function () { dispatch({ MenuTab: 0 }); }));
-        actionsEl.appendChild(makeBtn('Bag', function () { dispatch({ MenuTab: 1 }); }));
-        actionsEl.appendChild(makeBtn('Bestiary (' + view.seen_count + '/64)', function () { dispatch({ MenuTab: 2 }); }));
-        actionsEl.appendChild(makeBtn('Journal (' + view.beats_visited + '/12)', function () { dispatch({ MenuTab: 3 }); }));
-      } else if (view.mode === 'dialogue' && view.dialogue) {
-        if (view.dialogue.choices && view.dialogue.choices.length > 0) {
-          view.dialogue.choices.forEach(function (label, idx) {
-            actionsEl.appendChild(makeBtn(label, function () { dispatch({ Select: idx }); }, { accent: idx === view.dialogue.choice_idx }));
-          });
-        } else {
-          actionsEl.appendChild(makeBtn(view.dialogue.has_more ? 'Next' : 'OK', function () { dispatch('Confirm'); }, { accent: true }));
-        }
-      } else if (view.mode === 'battle' && view.battle) {
-        var bt = view.battle;
-        if (bt.outcome !== 'ongoing') {
-          actionsEl.appendChild(makeBtn('Continue', function () { dispatch('Confirm'); }, { accent: true }));
-        } else if (battleSub === 'act') {
-          ['Inspect', 'Listen', 'Offer', 'Mirror', 'Soothe'].forEach(function (act) {
-            var isPref = bt.preferred_acts && bt.preferred_acts.indexOf(act) >= 0;
-            actionsEl.appendChild(makeBtn(act + (isPref ? ' *' : ''), function () {
-              battleSub = 'root';
-              dispatch({ BattleAction: { Act: act } });
-            }, { accent: isPref }));
-          });
-          actionsEl.appendChild(makeBtn('Back', function () { battleSub = 'root'; syncUI(); }));
-        } else if (battleSub === 'item') {
-          view.items.forEach(function (it) {
-            if (it.qty > 0) {
-              actionsEl.appendChild(makeBtn(it.name + ' (' + it.qty + ')', function () {
-                battleSub = 'root';
-                dispatch({ BattleAction: { Item: it.id } });
-              }, { accent: it.id === 'Tidestone' }));
-            }
-          });
-          actionsEl.appendChild(makeBtn('Back', function () { battleSub = 'root'; syncUI(); }));
-        } else {
-          var canBefriend = bt.trust >= bt.trust_needed;
-          if (bt.can_speak) {
-            actionsEl.appendChild(makeBtn('Speak', function () { dispatch({ BattleAction: 'Speak' }); }));
-          }
-          actionsEl.appendChild(makeBtn('Fight', function () { dispatch({ BattleAction: 'Fight' }); }));
-          actionsEl.appendChild(makeBtn('Act', function () { battleSub = 'act'; syncUI(); }, { accent: !canBefriend }));
-          actionsEl.appendChild(makeBtn('Befriend (' + bt.trust + '/' + bt.trust_needed + ')', function () {
-            dispatch({ BattleAction: 'Befriend' });
-          }, { accent: canBefriend }));
-          actionsEl.appendChild(makeBtn('Skill (4 SP)', function () { dispatch({ BattleAction: 'Skill' }); }, { disabled: view.sp < 4 }));
-          actionsEl.appendChild(makeBtn('Item', function () { battleSub = 'item'; syncUI(); }));
-          if (bt.can_flee) {
-            actionsEl.appendChild(makeBtn('Flee', function () { dispatch({ BattleAction: 'Flee' }); }));
-          }
-        }
-      } else if (view.mode === 'menu') {
-        ['Party', 'Bag', 'Bestiary', 'Journal'].forEach(function (t, idx) {
-          actionsEl.appendChild(makeBtn(t, function () { dispatch({ MenuTab: idx }); }, { active: view.menu_tab === idx }));
-        });
-        actionsEl.appendChild(makeBtn('Close', function () { dispatch('Cancel'); }, { accent: true }));
-      } else if (view.mode === 'victory') {
-        actionsEl.appendChild(makeBtn('Keep Exploring', function () { dispatch('ContinueAfterVictory'); }, { accent: true }));
-        appendSeedControls(false);
-      }
+      if (view.mode === 'title') appendSeedControls(true);
+      choices().forEach(function (c) {
+        if (!c.aside) actionsEl.appendChild(makeBtn(c.label, c.run, c));
+      });
+      if (view.mode === 'victory') appendSeedControls(false);
     }
 
     // Inline Menu Panel (only open in Menu mode)
@@ -1082,7 +1149,7 @@
         return '<p class="game-empty">No companions yet. Visit Nautilus Cairn in Tide Village or befriend creatures in battle.</p>';
       }
       var html = '<div class="game-party-grid">';
-      v.party.forEach(function (c, i) {
+      v.party.forEach(function (c) {
         html +=
           '<div class="game-card">' +
           '<img class="game-card-sprite" src="' + c.svg_file + '" alt="' + c.name + '" width="48" height="48" />' +
@@ -1091,16 +1158,16 @@
           '<span class="game-muted">Lv.' + c.level + ' · ' + c.mood + ' · ' + c.skill_name + '</span>' +
           '<div class="game-muted">HP ' + c.hp + '/' + c.max_hp + ' · Bond ' + c.bond_xp + '/' + c.bond_next + '</div>' +
           '<div class="game-card-acts">' +
-          '<button type="button" class="game-btn-sm" data-tend="Feed" data-idx="' + i + '">Feed</button>' +
-          '<button type="button" class="game-btn-sm" data-tend="Train" data-idx="' + i + '">Train</button>' +
-          '<button type="button" class="game-btn-sm" data-tend="Rest" data-idx="' + i + '">Rest</button>' +
+          '<button type="button" class="game-btn-sm" data-choice="feed-' + c.slug + '">Feed</button>' +
+          '<button type="button" class="game-btn-sm" data-choice="train-' + c.slug + '">Train</button>' +
+          '<button type="button" class="game-btn-sm" data-choice="rest-' + c.slug + '">Rest</button>' +
           '</div></div></div>';
       });
       html += '</div>';
       if (v.sanctuary.length > 0) {
         html += '<p class="game-subhead">Sanctuary (' + v.sanctuary.length + ')</p><div class="game-chip-row">';
-        v.sanctuary.forEach(function (s, si) {
-          html += '<button type="button" class="game-btn-sm" data-swap="' + si + '">Swap in ' + s.name + '</button>';
+        v.sanctuary.forEach(function (s) {
+          html += '<button type="button" class="game-btn-sm" data-choice="swap-in-' + s.slug + '">Swap in ' + s.name + '</button>';
         });
         html += '</div>';
       }
@@ -1113,7 +1180,7 @@
           '<div class="game-bag-row"><span><strong>' + it.name + '</strong> x' + it.qty +
           ' — <span class="game-muted">' + it.desc + '</span></span>' +
           (it.qty > 0 && it.id !== 'Tidestone'
-            ? '<button type="button" class="game-btn-sm" data-use="' + it.id + '">Use</button>'
+            ? '<button type="button" class="game-btn-sm" data-choice="use-' + slug(it.name) + '">Use</button>'
             : '') +
           '</div>';
       });
@@ -1171,20 +1238,8 @@
   }
 
   function wireMenuPanel(panel) {
-    panel.querySelectorAll('[data-tend]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        dispatch({ TendCompanion: { index: parseInt(btn.getAttribute('data-idx'), 10), kind: btn.getAttribute('data-tend') } });
-      });
-    });
-    panel.querySelectorAll('[data-swap]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        dispatch({ SwapParty: { party_idx: 0, sanctuary_idx: parseInt(btn.getAttribute('data-swap'), 10) } });
-      });
-    });
-    panel.querySelectorAll('[data-use]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        dispatch({ UseFieldItem: btn.getAttribute('data-use') });
-      });
+    panel.querySelectorAll('[data-choice]').forEach(function (btn) {
+      btn.addEventListener('click', function () { choose(btn.dataset.choice); });
     });
   }
 
@@ -1675,7 +1730,7 @@
   // Boot WASM
   readColors();
   checkSavedGame();
-  window.StrataWasm.load('game/web/strata.wasm')
+  window.StrataReady = window.StrataWasm.load('game/web/strata.wasm')
     .then(function (api) {
       engine = api;
       view = engine.init(nextSeed);
@@ -1690,11 +1745,20 @@
         view: function () { return view; },
         step: function (cmd) { dispatch(cmd); return view; },
         save: function () { return engine.save(); },
-        load: restore
+        load: restore,
+        // For webmcp.js: the same screen, choices, and saves the player has.
+        screen: screenName,
+        camera: camera,
+        choices: offered,
+        choose: choose,
+        begin: function (seed) { beginRun(seed === undefined ? nextSeed : seed); },
+        persist: function () { return persistSave(false); }
       };
+      return window.StrataGame;
     })
     .catch(function (err) {
       if (statusEl) statusEl.textContent = 'Could not load game module: ' + err.message;
       console.error(err);
+      return null;
     });
 })();
