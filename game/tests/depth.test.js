@@ -20,7 +20,7 @@ function views(id) {
 test('a strip is a whole revolution in one bit, within its allowance', () => {
   const window = {};
   require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
-  assert.deepEqual(ids, Array.from(window.RastreusPieces.slice(0, 48), p => p.id).sort());
+  assert.deepEqual(ids, Array.from(window.RastreusPieces.slice(0, 64), p => p.id).sort());
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
     const n = id === 'mola-strata' ? 64 : 128;
@@ -80,6 +80,25 @@ test('Lacuna is cut through, with an eye in the hollow on both faces', () => {
   }
 });
 
+test('Limen’s doorway goes in from the front and is walled up behind', () => {
+  const strip = views('limen-travertine');
+  const inked = v => { let sum = 0; for (let y = 84; y < 98; y++) for (let x = 48; x < 81; x++) sum += strip[v][128*y + x]; return sum / 14 / 33; };
+  assert.ok(inked(0) > 0.95);
+  assert.ok(inked(24) < 0.7);
+});
+
+test('Nidus is a comb with two sides: seven cells open, seven capped', () => {
+  const strip = views('nidus-lonsdaleite');
+  // The floor of a cell goes round behind its occupant; a cap has nobody on it
+  for (const [x, y] of [[45, 36], [79, 36], [28, 65], [62, 65], [96, 65], [45, 94], [79, 94]]) {
+    let sum = 0;
+    for (let v = -5; v < 6; v++) for (let u = -5; u < 6; u++) sum += strip[24][128*(y+v) + 124 - x - u];
+    // The sleeper in one has begun to eat its way out
+    assert.equal(sum < 60, x !== 96, `the cap at ${x},${y} is ${sum} of 121 ink`);
+  }
+  assert.equal(strip[0][128*66 + 62], 1);
+});
+
 // Where the eyes are drawn: [left, top, right, bottom], and none behind.
 // The outline cannot tell whether a creature kept its face
 const EYES = {
@@ -99,13 +118,24 @@ const EYES = {
   'furca-rutile': [[37,34,52,42],[59,34,74,42]], 'plica-talc': [[41,13,50,18]],
   'tessera-slate': [[106,14,117,24]], 'stella-galena': [[53,50,78,66]],
   'vortex-bismuth': [[56,60,62,64],[65,61,72,66]], 'libra-zircon': [[20,51,44,63],[90,53,111,65]],
-  'umbra-graphite': [[41,35,58,46],[65,37,82,48]]
+  'umbra-graphite': [[41,35,58,46],[65,37,82,48]],
+  'portitor-lignite': [[77,33,95,44],[34,80,46,88],[50,74,62,79],[63,87,75,91],[17,93,37,106]],
+  'textrix-chrysotile': [[56,26,74,33],[20,95,38,104],[43,95,62,104],[66,95,86,104],[85,118,93,125]],
+  'limen-travertine': [[44,25,59,34],[68,19,86,35],[53,70,76,81]],
+  'vigil-dolerite': [[56,10,73,21],[45,19,58,28],[71,19,84,28]], 'excubitor-porphyry': [[21,51,38,61]],
+  'cervus-fulgurite': [[50,56,60,65],[69,56,79,65]], 'baiulus-dunite': [[18,57,34,66]], 'claviger-hematite': [[50,20,77,35]],
+  'tripus-taenite': [[15,26,30,40],[99,22,115,38],[66,76,82,91]],
+  'instar-olivine': [[43,19,62,30],[67,19,86,30],[36,34,50,43],[79,34,93,43],[57,51,72,60],[39,65,51,74],[78,65,90,74],[55,70,63,79],[67,70,75,79],[58,87,71,95]],
+  'scissio-breccia': [[20,55,110,72]], 'vesica-borax': [[13,93,30,108]], 'auris-troilite': [[20,108,27,114]],
+  'lingua-suevite': [[95,41,112,57]],
+  'reticulum-perovskite': [[60,17,72,30],[12,42,26,57],[90,42,105,56],[34,66,45,78],[92,67,104,79],[54,103,68,115]],
+  'nidus-lonsdaleite': [[71,27,88,47],[53,57,72,71],[40,91,51,98],[88,59,104,72],[83,97,99,110]]
 };
-test('creatures 017–048 keep the eyes they were drawn with, and have none behind', async () => {
+test('creatures 017–064 keep the eyes they were drawn with, and have none behind', async () => {
   const { drawing } = await import('../../views.mjs');
   const window = {};
   require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
-  assert.deepEqual(Object.keys(EYES), Array.from(window.RastreusPieces.slice(16, 48), p => p.id));
+  assert.deepEqual(Object.keys(EYES), Array.from(window.RastreusPieces.slice(16, 64), p => p.id));
   for (const [id, boxes] of Object.entries(EYES)) {
     const strip = views(id), art = drawing(id);
     // How much of the drawn eye is there, seen from in front or through from behind
@@ -133,7 +163,7 @@ test('no creature turns out of its frame', () => {
   });
 });
 
-test('no back among 017–048 is the front seen through', () => {
+test('no back among 017–064 is the front seen through', () => {
   for (const id of Object.keys(EYES)) {
     const strip = views(id);
     let differ = 0, inked = 0;

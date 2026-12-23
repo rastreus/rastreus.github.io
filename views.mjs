@@ -19,7 +19,9 @@ import { chert } from './views/chert.mjs';
 import { deep } from './views/deep.mjs';
 import { vault } from './views/vault.mjs';
 import { grown } from './views/grown.mjs';
-export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky, ...grown, ...vault };
+import { thresholds } from './views/thresholds.mjs';
+import { rim } from './views/rim.mjs';
+export const MODELS = { ...reef, ...chert, ...shallows, ...stone, ...deep, ...sky, ...grown, ...vault, ...thresholds, ...rim };
 export const VIEWS = 48;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
