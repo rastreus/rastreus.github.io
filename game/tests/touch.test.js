@@ -116,3 +116,38 @@ test('the buttons show on touch devices, and elsewhere only when asked for', () 
   assert.equal(Touch.isShown('on', false), true);
   assert.equal(Touch.isShown('off', true), false);
 });
+
+test('rolling between A and B releases the old key and leaves the other thumb alone', () => {
+  const { deck, read } = setup();
+  deck.press(1, 'a');
+  deck.steer(2, 1, 0);
+  assert.deepEqual(read(1), ['right', 'confirm']);
+  deck.slide(1, null);
+  assert.ok(deck.tracks(1) && !deck.isDown('a'));
+  assert.deepEqual(read(2), []);
+  deck.slide(1, 'b');
+  assert.deepEqual(read(3), ['back']);
+  deck.slide(1, 'b');
+  assert.deepEqual(read(4), []);
+  deck.slide(1, 'start');
+  assert.deepEqual(read(5), []);
+  assert.ok(!deck.isDown('b') && deck.isDown('right'));
+  deck.slide(1, 'a');
+  assert.deepEqual(read(6), ['confirm']);
+  assert.deepEqual(read(191), ['right']);
+});
+
+test('a late move cannot revive a released or cancelled touch', () => {
+  const { deck, read } = setup();
+  deck.press(1, 'a');
+  deck.press(2, 'a');
+  assert.deepEqual(read(1), ['confirm']);
+  deck.release(1);
+  deck.slide(1, 'b');
+  assert.ok(!deck.tracks(1) && deck.isDown('a'));
+  assert.deepEqual(read(2), []);
+  deck.clear();
+  deck.slide(2, 'b');
+  assert.ok(!deck.isTouched());
+  assert.deepEqual(read(3), []);
+});

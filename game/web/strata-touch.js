@@ -22,33 +22,43 @@
   var ARM = 1.5;
 
   function createDeck() {
-    var fingers = {}; // pointer id -> the button under it, or null between arms
+    var fingers = new Map(); // pointer id -> button, or null between buttons
 
     return {
       press: function (id, button) {
-        if (BUTTONS.hasOwnProperty(button)) fingers[id] = button;
+        if (BUTTONS.hasOwnProperty(button)) fingers.set(id, button);
+      },
+
+      // A captured finger can roll between A and B. Sliding off releases the
+      // button, but must never open the menu or turn into a new touch.
+      slide: function (id, button) {
+        if (!fingers.has(id)) return;
+        fingers.set(id, button === 'a' || button === 'b' ? button : null);
       },
 
       // A finger on the D-pad, from its centre, where 1 is the edge. It may slide
       // from arm to arm, or past the edge, without lifting. Returns the arm.
       steer: function (id, x, y) {
-        fingers[id] = Pad.stickDir([x * ARM, y * ARM], fingers[id] || null);
-        return fingers[id];
+        var arm = Pad.stickDir([x * ARM, y * ARM], fingers.get(id));
+        fingers.set(id, arm);
+        return arm;
       },
 
-      release: function (id) { delete fingers[id]; },
-      clear: function () { fingers = {}; },
-      isTouched: function () { return Object.keys(fingers).length > 0; },
+      release: function (id) { fingers.delete(id); },
+      clear: function () { fingers.clear(); },
+      tracks: function (id) { return fingers.has(id); },
+      isTouched: function () { return fingers.size > 0; },
 
       isDown: function (button) {
-        return Object.keys(fingers).some(function (id) { return fingers[id] === button; });
+        for (var down of fingers.values()) if (down === button) return true;
+        return false;
       },
 
       pad: function () {
         var buttons = [];
         for (var i = 0; i < COUNT; i++) buttons.push({ pressed: false, value: 0 });
-        Object.keys(fingers).forEach(function (id) {
-          if (fingers[id]) buttons[MAP[BUTTONS[fingers[id]]]] = { pressed: true, value: 1 };
+        fingers.forEach(function (down) {
+          if (down) buttons[MAP[BUTTONS[down]]] = { pressed: true, value: 1 };
         });
         return { id: 'Touch controls', connected: true, mapping: 'standard', buttons: buttons, axes: [0, 0] };
       }

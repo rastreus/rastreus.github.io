@@ -249,6 +249,7 @@
     returnTo = document.activeElement;
     panel.hidden = false;
     cabinet.classList.add('is-mapping');
+    document.dispatchEvent(new Event('strata:padopen'));
     toggleBtn.setAttribute('aria-expanded', 'true');
     noteEl.textContent = '';
     sync();

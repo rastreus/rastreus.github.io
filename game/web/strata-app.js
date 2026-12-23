@@ -955,8 +955,13 @@
     return b;
   }
 
+  var lastMode = null;
   function syncUI() {
     if (!view) return;
+    // A key, a tap on the action bar or a restored save can change the
+    // screen under a held direction just as a controller button can.
+    if (view.mode !== lastMode) settlePads();
+    lastMode = view.mode;
     if (metaEl) {
       metaEl.textContent =
         view.mode === 'title'
@@ -1391,7 +1396,7 @@
   var deck = null;
   var deckReader = null;
   var deckFrame = 0;
-  var deckOnPad = {}; // the fingers that landed on the D-pad
+  var deckButtons = deckEl.querySelectorAll('[data-deck]');
   var coarseQuery = window.matchMedia('(pointer: coarse)');
   var isPlaced = false;
   var isAstray = false; // something other than these buttons was touched last
@@ -1405,7 +1410,7 @@
 
   function readDeck(now) {
     window.cancelAnimationFrame(deckFrame);
-    deckEl.querySelectorAll('[data-deck]').forEach(function (btn) {
+    deckButtons.forEach(function (btn) {
       btn.classList.toggle('is-down', deck.isDown(btn.dataset.deck));
     });
     var screen = screenName();
@@ -1429,13 +1434,12 @@
   }
 
   function liftDeck(e) {
-    delete deckOnPad[e.pointerId];
+    if (!deck.tracks(e.pointerId)) return;
     deck.release(e.pointerId);
     readDeck(performance.now());
   }
 
   function dropDeck() {
-    deckOnPad = {};
     deck.clear();
     readDeck(performance.now());
   }
@@ -1456,16 +1460,20 @@
       var onPad = dpadEl.contains(e.target);
       if ((!btn && !onPad) || e.button > 0) return;
       (onPad ? dpadEl : btn).setPointerCapture(e.pointerId);
-      if (onPad) {
-        deckOnPad[e.pointerId] = true;
-        steerDeck(e);
-      } else deck.press(e.pointerId, btn.dataset.deck);
+      if (onPad) steerDeck(e);
+      else deck.press(e.pointerId, btn.dataset.deck);
       readDeck(performance.now());
       bringIntoView();
     });
     deckEl.addEventListener('pointermove', function (e) {
-      if (!deckOnPad[e.pointerId]) return;
-      steerDeck(e);
+      if (!deck.tracks(e.pointerId)) return;
+      // Capture keeps the original target even while the thumb slides.
+      if (e.target === dpadEl) steerDeck(e);
+      else if (e.target.matches('.deck-a, .deck-b')) {
+        var under = document.elementFromPoint(e.clientX, e.clientY);
+        var btn = under && under.closest('[data-deck]');
+        deck.slide(e.pointerId, btn && btn.dataset.deck);
+      } else return;
       readDeck(performance.now());
     });
     deckEl.addEventListener('pointerup', function (e) {
@@ -1492,8 +1500,12 @@
     window.addEventListener('blur', dropDeck);
     document.addEventListener('visibilitychange', dropDeck);
     document.addEventListener('strata:touchchange', syncDeck);
+    document.addEventListener('strata:padopen', dropDeck);
     coarseQuery.addEventListener('change', syncDeck);
-    window.matchMedia('(orientation: landscape)').addEventListener('change', function () { isPlaced = false; });
+    window.matchMedia('(orientation: landscape)').addEventListener('change', function () {
+      isPlaced = false;
+      dropDeck();
+    });
     syncDeck();
   }
 

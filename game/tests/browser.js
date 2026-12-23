@@ -46,3 +46,42 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   check(end.turn === expectedTurns, 'Turn count diverged');
   return [end.ending.title, end.turn, ...seen];
 }
+
+// Run await checkHeldTouch() on a fresh title with Touch controls on.
+// Synthetic events have no native pointer to capture. Send them directly to
+// the capture target and restore its normal capture behaviour afterwards.
+async function checkHeldTouch() {
+  const game = window.StrataGame;
+  const pad = document.querySelector('#strata-dpad');
+  const right = pad.querySelector('.deck-right');
+  function check(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  function pointer(type) {
+    const box = right.getBoundingClientRect();
+    pad.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 17, pointerType: 'touch',
+      clientX: box.left + box.width / 2, clientY: box.top + box.height / 2
+    }));
+  }
+  check(right.offsetWidth && game.view().mode === 'title', 'Start with the buttons showing');
+  game.step({ NewRun: { seed: 42, echo: null } });
+  pad.setPointerCapture = () => {};
+  try {
+    pointer('pointerdown');
+    check(right.classList.contains('is-down') && game.view().turn === 1, 'Missed press');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+    check(game.view().mode === 'menu', 'Menu did not open');
+    const focus = document.activeElement;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    check(document.activeElement === focus, 'Held direction moved into the menu');
+    window.StrataPadPanel.toggle();
+    check(!right.classList.contains('is-down'), 'Hidden direction still held');
+    window.StrataPadPanel.toggle();
+    pointer('pointermove');
+    check(!right.classList.contains('is-down'), 'Stale pointer revived');
+  } finally {
+    pointer('pointerup');
+    delete pad.setPointerCapture;
+  }
+}
