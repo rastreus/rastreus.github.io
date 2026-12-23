@@ -1050,8 +1050,8 @@ h1:focus-visible {
   padding: 0;
   color: inherit;
 }
-#strata-dex .dex-plate .piece-art { grid-area: 1 / 1; }
-#strata-dex .dex-plate canvas.piece-art { z-index: 1; }
+.dex-plate .piece-art { grid-area: 1 / 1; }
+.dex-plate canvas.piece-art { z-index: 1; }
 #strata-dex .dex-plate.turns { cursor: pointer; }
 button.dex-plate { cursor: zoom-in; }
 button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink-faint); }
@@ -1060,9 +1060,13 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
 @supports (width: round(down, 100%, 64px)) {
   .dex-plate .piece-art { width: max(128px, round(down, min(100%, 46svh), var(--art-step))); }
 }
+.dex-turns {
+  display: flex;
+  margin-inline-start: auto;
+}
 .dex-line {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem;
   margin: 0.75rem 0 0;
 }

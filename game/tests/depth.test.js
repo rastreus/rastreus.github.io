@@ -20,7 +20,7 @@ function views(id) {
 test('a strip is a whole revolution in one bit, within its allowance', () => {
   const window = {};
   require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
-  assert.deepEqual(ids, Array.from(window.RastreusPieces.slice(0, 64), p => p.id).sort());
+  assert.deepEqual(ids, Array.from(window.RastreusPieces, p => p.id).sort());
   for (const id of ids) {
     const png = fs.readFileSync(path.join(dir, id + '.png'));
     const n = id === 'mola-strata' ? 64 : 128;
@@ -31,9 +31,9 @@ test('a strip is a whole revolution in one bit, within its allowance', () => {
 });
 
 test('the files for agents say how many turn', () => {
-  assert.equal(ids.length, 64);
+  assert.equal(ids.length, 80);
   for (const file of ['llms.txt', 'llms-full.txt']) {
-    assert.match(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), /All sixty-four creatures of the game turn all the way round\./, file);
+    assert.match(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), /All eighty pieces turn all the way round\./, file);
   }
 });
 
@@ -136,13 +136,29 @@ const EYES = {
   'scissio-breccia': [[20,55,110,72]], 'vesica-borax': [[13,93,30,108]], 'auris-troilite': [[20,108,27,114]],
   'lingua-suevite': [[95,41,112,57]],
   'reticulum-perovskite': [[60,17,72,30],[12,42,26,57],[90,42,105,56],[34,66,45,78],[92,67,104,79],[54,103,68,115]],
-  'nidus-lonsdaleite': [[71,27,88,47],[53,57,72,71],[40,91,51,98],[88,59,104,72],[83,97,99,110]]
+  'nidus-lonsdaleite': [[71,27,88,47],[53,57,72,71],[40,91,51,98],[88,59,104,72],[83,97,99,110]],
+  'giraffa-septaria': [[91, 76, 100, 84]],
+  'canis-vermiculite': [[17, 33, 24, 42]],
+  'bufo-hiddenite': [[24, 21, 43, 37], [84, 21, 103, 37]],
+  'erinaceus-ozokerite': [[22, 90, 32, 101]],
+  'cuculus-quartz': [[46, 57, 62, 68]],
+  'pagurus-kaolin': [[47, 26, 58, 37], [70, 26, 81, 37]],
+  'milvus-aerinite': [[38, 15, 46, 23]],
+  'felis-bitumen': [[92, 97, 102, 105], [108, 97, 117, 105]],
+  'helix-coquina': [[4, 30, 17, 43], [25, 24, 40, 39]],
+  'spheniscus-cryolite': [[34, 16, 45, 28], [50, 16, 61, 28]],
+  'equus-wollastonite': [[46, 19, 58, 31]],
+  'crocodilus-phonolite': [[81, 18, 94, 30]],
+  'lepus-mirabilite': [[28, 39, 38, 51], [47, 39, 57, 51]],
+  'cygnus-steatite': [[38, 27, 47, 36]],
+  'anguis-electrum': [[34, 17, 51, 34]],
+  'bradypus-pumice': [[49, 50, 58, 58], [70, 50, 79, 58]]
 };
-test('creatures 017–064 keep the eyes they were drawn with, and have none behind', async () => {
+test('creatures 017–080 keep the eyes they were drawn with, and have none behind', async () => {
   const { drawing } = await import('../../views.mjs');
   const window = {};
   require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../../pieces.js'), 'utf8'), { window });
-  assert.deepEqual(Object.keys(EYES), Array.from(window.RastreusPieces.slice(16, 64), p => p.id));
+  assert.deepEqual(Object.keys(EYES), Array.from(window.RastreusPieces.slice(16), p => p.id));
   for (const [id, boxes] of Object.entries(EYES)) {
     const strip = views(id), art = drawing(id);
     // How much of the drawn eye is there, seen from in front or through from behind
@@ -170,7 +186,7 @@ test('no creature turns out of its frame', () => {
   });
 });
 
-test('no back among 017–064 is the front seen through', () => {
+test('no back among 017–080 is the front seen through', () => {
   for (const id of Object.keys(EYES)) {
     const strip = views(id);
     let differ = 0, inked = 0;
@@ -330,6 +346,10 @@ test('left alone it leaves its drawing and turns; a creature met turns to face y
   const first = await card.run(s => document.querySelector(s).toDataURL(), turned);
   await card.until((s, before) => document.querySelector(s).toDataURL() !== before, turned, first);
 
+  const gallery = await chrome.open('gallery.html#bradypus-pumice');
+  await gallery.until('!!document.querySelector(".dex-plate canvas:not([hidden])")');
+  assert.deepEqual(gallery.errors, []);
+
   const met = await field.run(meet);
   assert.ok(met);
   const face = () => field.run(() => {
@@ -455,5 +475,47 @@ test('narrow rooms have equal margins and the scarf clears the vault wall', { sk
     assert.equal(room.scarf, result[2].scarf);
     assert.equal(room.hair, result[2].hair);
     assert.notEqual(room.scarf, room.hair);
+  }
+});
+
+test('Gallery and Bestiary cards turn all eighty alike under reduced motion', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  async function cards(url) {
+    const page = await chrome.open(url, { still: true });
+    if (url === 'game.html') {
+      await page.until('window.StrataGame');
+      await page.press('b');
+    }
+    await page.until('document.querySelectorAll(".dex-entry").length === 80');
+    const frames = await page.run(async () => {
+      const result = [];
+      for (const entry of document.querySelectorAll('.dex-entry')) {
+        entry.click();
+        const canvas = document.querySelector('.dex-plate canvas');
+        for (let tries = 0; canvas.width === 300 && tries < 200; tries++)
+          await new Promise(resolve => setTimeout(resolve, 10));
+        if (!canvas.hidden || document.querySelectorAll('.dex-plate canvas').length !== 1)
+          throw Error('Bad initial pose at ' + entry.textContent);
+        document.querySelector('[aria-label="Turn right"]').click();
+        if (canvas.hidden) throw Error('No turn at ' + entry.textContent);
+        result.push(canvas.toDataURL());
+        document.querySelector('[aria-label="Turn left"]').click();
+        if (!canvas.hidden) throw Error('Did not return home at ' + entry.textContent);
+      }
+      return result;
+    });
+    assert.equal(new Set(frames).size, 80);
+    assert.deepEqual(page.errors, []);
+    return frames;
+  }
+  assert.deepEqual(await cards('gallery.html'), await cards('game.html'));
+});
+
+test('Umbra and Arum keep their ink when seen from behind', () => {
+  for (const id of ['umbra-graphite', 'arum-onyx']) {
+    const strip = views(id);
+    const ink = v => strip[v].reduce((total, on) => total + on, 0);
+    assert.ok(ink(24) > ink(0) * .8, id);
   }
 });

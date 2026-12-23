@@ -456,6 +456,7 @@
   }
 
   function open(index) {
+    card.turning(false);
     box.showModal();
     cancelAnimationFrame(frame);
     if (index === ALL) {
@@ -514,6 +515,7 @@
     chosen = i;
     picked = true;
     card.show(i);
+    card.turning(true);
     dex.mark(i);
     body.scrollTop = 0;
     remember(i);
@@ -550,10 +552,14 @@
       if (picked && !box.open) panel.showModal();
     }
   }
-  wide.addEventListener('change', seat);
+  wide.addEventListener('change', function () {
+    seat();
+    card.turning(panel.open && !box.open);
+  });
 
   panel.addEventListener('close', function () {
     if (wide.matches) return;
+    card.turning(false);
     dex.focus(chosen);
     if (sheetEntered) history.back();
     else settle();
@@ -629,12 +635,16 @@
   // Return to the piece last seen, which may not be the one that was opened.
   box.addEventListener('close', function () {
     if (level < 0) {
+      card.turning(panel.open);
       if (panel.open && !wide.matches) card.plate.focus();
       else all.focus();
     } else {
       turnTo(current);
       if (panel.open) card.plate.focus();
-      else dex.focus(current);
+      else {
+        card.turning(false);
+        dex.focus(current);
+      }
     }
     if (entered) {
       returning = true;
@@ -880,7 +890,10 @@
   /* ---------- Beginning ---------- */
   var first = fromAddress();
   if (first >= 0 && first < ALL) turnTo(first);
-  else card.show(chosen);
+  else {
+    card.show(chosen);
+    card.turning(wide.matches);
+  }
   if (!picked && wide.matches) dex.mark(chosen);
   seat();
   if (first === ALL) open(ALL);

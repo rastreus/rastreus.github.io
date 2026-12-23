@@ -4,7 +4,6 @@
 // there a dissolve: between two views of the same solid there is nothing to hide.
 window.StrataViews = (function () {
   const DRAWINGS = Object.fromEntries(window.RastreusPieces
-    .slice(0, 64)
     .map(p => [p.id, p.art]));
   const ROUND = 48, EIGHTH = ROUND / 8;
   const REST = 3200, HOLD = 1800, GAZE = 1200, SLOW = 190, QUICK = 70; // milliseconds
@@ -117,7 +116,7 @@ window.StrataViews = (function () {
   }
 
   // Over the drawing on a card. The drawing itself shows while the creature rests.
-  function mount(plate, id) {
+  function mount(plate, id, controls) {
     if (!DRAWINGS[id]) return;
     const turn = viewer(id, () => {
       turn.paint();
@@ -133,7 +132,12 @@ window.StrataViews = (function () {
       const box = plate.getBoundingClientRect();
       turn.step(e.clientX < box.left + box.width / 2 ? -1 : 1);
     };
-    plate.addEventListener('click', push);
+    // A gallery picture already opens the lightbox. Both cards have the
+    // same two buttons, with a tap on the Bestiary plate as a shortcut.
+    if (plate.tagName !== 'BUTTON') plate.addEventListener('click', push);
+    const left = () => turn.step(-1), right = () => turn.step(1);
+    controls.firstChild.addEventListener('click', left);
+    controls.lastChild.addEventListener('click', right);
     still.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
     update();
@@ -141,6 +145,8 @@ window.StrataViews = (function () {
       turn.run(false);
       plate.classList.remove('turns');
       plate.removeEventListener('click', push);
+      controls.firstChild.removeEventListener('click', left);
+      controls.lastChild.removeEventListener('click', right);
       still.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', update);
       turn.canvas.remove();

@@ -41,6 +41,8 @@
 
   // The site's own 7×7 glyphs, as in the lightbox
   var GLYPHS = {
+    turnLeft: 'M2 0h1v1h-1zM1 1h1v1h-1zM0 2h6v1H0zM1 3h1v1H1zM2 4h1v1H2zM6 3h1v2H6zM5 5h1v1H5zM2 6h3v1H2z',
+    turnRight: 'M4 0h1v1H4zM5 1h1v1H5zM1 2h6v1H1zM5 3h1v1H5zM4 4h1v1H4zM0 3h1v2H0zM1 5h1v1H1zM2 6h3v1H2z',
     prev: 'M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1zM4 5h1v1h-1z',
     next: 'M2 1h1v1h-1zM3 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z',
     close: 'M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z'
@@ -123,7 +125,7 @@
     button.type = 'button';
     button.setAttribute('aria-label', label);
     button.innerHTML = '<svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="' + GLYPHS[glyph] + '" /></svg>';
-    button.addEventListener('click', run);
+    if (run) button.addEventListener('click', run);
     return button;
   }
 
@@ -333,7 +335,14 @@
       plate.type = 'button';
       plate.addEventListener('click', function () { closer(current); });
     }
-    line.append(number, state);
+    var turns = make('span', 'dex-turns');
+    turns.append(tool('turnLeft', 'Turn left'), tool('turnRight', 'Turn right'));
+    var unmount;
+    function turning(active) {
+      if (unmount) unmount();
+      unmount = active && StrataViews.mount(plate, pieces[current].id, turns);
+    }
+    line.append(number, state, turns);
     el.append(plate, line, name, text, facts);
 
     function moved(label, now, base) {
@@ -344,6 +353,7 @@
     return {
       el: el,
       plate: plate,
+      turning: turning,
       name: name,
       // `known`: where the player stands with it; `yours`: companion stats, in the game only
       show: function (i, known, yours) {
