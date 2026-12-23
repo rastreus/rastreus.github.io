@@ -205,11 +205,19 @@ with beings from a slightly adjacent dimension.
   surface (Tessera, Vortex, Lacuna, Stilla): those are thick tablets, cut in relief
   on both faces. Two are impossible (Trigon, Furca): build the broken object that
   closes only from where the drawing stands, and let the turn give it away. One
-  that is none of these does not turn. Lacuna is the first tablet. Its hollow goes
-  through both faces. Prove one impossible figure before making the other.
+  that is none of these does not turn. Lacuna's hollow goes through both faces.
+  Stilla's does not: its two beings stand in a niche on either side, with their
+  faces on one. Prove one impossible figure before making the other.
 - **Its anatomy is the drawing's.** As many eyes, on the same faces, and no more.
   A creature may turn its face away. But give the back something of its own: its
   outline should change as it turns, or there is nothing to see.
+- **A back is anatomy, not a pattern.** Ask what would be there: the hill a giant
+  sleeps under, a louse's belly plates, the bowl of a dish, the fire behind black
+  glass. Stripes run across a blank are wallpaper, and cheap only because a
+  strip packs level lines well. If there is nothing to say, leave it to the lamp.
+- **It turns inside its frame.** What stands far from the axis swings to one side
+  and then the other. Keep it near the middle in depth, and look at every view,
+  not only the first: the outline of the first cannot show a hand cut off later.
 - **The lamp stays, the creature moves through it.** High on the left, always.
   The shade sliding over the body is most of what makes it heavy.
 - **Forty-eight views, all the way round.** Between two views a mark should not
@@ -232,7 +240,9 @@ with beings from a slightly adjacent dimension.
 - **Five tones.** Paper, a quarter, a half, three quarters, ink, each a clean
   weave of the one screen. Marks (an eye, a seam) are ink or paper outright. An
   outline is a break in depth, never a slope, and as wide as the drawing's own:
-  the `pen` is `BROAD` unless the drawing is `FINE` or `RULED`.
+  the `pen` is `BROAD` unless the drawing is `FINE` or `RULED`. A thread or a
+  speck casts no outline on what is behind it. Where the lamp grazes a tight
+  curve the tones fray; `calm` settles them.
 - **Met from behind.** A wild creature with views has its back to you and turns
   to face you, once, and then rests as drawn. It never holds up a choice. If its
   views are late it has been seen already, and stays as it is drawn.
@@ -257,8 +267,9 @@ with beings from a slightly adjacent dimension.
 - **The bill.** At most 12 KiB for a strip on the 64 grid and 40 KiB on the 128,
   fetched when the creature is first looked at. The title pays for Mola alone.
   The strips are cut by `views.mjs` and never touched by hand. A 128 strip comes to
-  about 33 KB, so the whole cast is about 2.6 MB on the server, and a visitor pays
-  only for the creatures they look at.
+  about 35 KB, so the whole cast is about 2.8 MB on the server, and a visitor pays
+  only for the creatures they look at. A strip over its allowance has too many
+  small marks in it. Take marks away; do not grey them over.
 - **Why it is kept.** Four passes argued it out. Drawings slid over their own shadow
   did not turn; a horizon painted at the top of the picture put sky on ground that
   is walked; people sized by distance looked like other people. What held was one
