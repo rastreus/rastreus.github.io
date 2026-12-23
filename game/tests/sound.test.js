@@ -280,6 +280,19 @@ async function touch(page, selector) {
   await page.tell('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+test('as on an iPhone: scrolling past is not playing', async () => {
+  const page = await openGame(PHONE, iphone);
+  const at = (x, y) => ({ touchPoints: [{ x, y }] });
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchStart', ...at(200, 420) });
+  for (const y of [390, 340, 280]) await page.tell('Input.dispatchTouchEvent', { type: 'touchMove', ...at(200, y) });
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.pause(100);
+  assert.equal(await state(page), 'none');
+  await touch(page, '#strata-canvas');
+  await page.until('StrataAudio.state() === "running"');
+  assert.deepEqual(page.errors, []);
+});
+
 test('as on an iPhone: a finger lifting opens it, from the drawn buttons too', async () => {
   const page = await openGame(PHONE, iphone);
   assert.equal(await page.run('phone.made'), 0);

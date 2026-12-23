@@ -384,11 +384,18 @@
 
   // The first real touch of the game, and any after it while something has stopped the
   // sound. Not the site's header or footer, and not the hush itself. A finger counts
-  // when it lifts, on every phone.
+  // when it lifts, on every phone; but not one that was scrolling the page.
+  var landed = null;
+  document.addEventListener('touchstart', function (e) { landed = e.changedTouches[0]; }, { capture: true, passive: true });
+  function scrolled(e) {
+    var lifted = landed && (e.type === 'touchend' ? e.changedTouches[0] : e.pointerType === 'touch' && e.type === 'pointerup' && e);
+    return Boolean(lifted) && !e.target.closest('#strata-deck') &&
+      Math.hypot(lifted.clientX - landed.clientX, lifted.clientY - landed.clientY) > 12;
+  }
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       if (!e.isTrusted || hushed) return;
-      if (e.target.closest && e.target.closest('header.site-header, footer, #strata-mute')) return;
+      if (e.target.closest && (e.target.closest('header.site-header, footer, #strata-mute') || scrolled(e))) return;
       wake();
     }, { capture: true, passive: true });
   });
