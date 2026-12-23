@@ -215,6 +215,11 @@ with beings from a slightly adjacent dimension.
   sleeps under, a louse's belly plates, the bowl of a dish, the fire behind black
   glass. Stripes run across a blank are wallpaper, and cheap only because a
   strip packs level lines well. If there is nothing to say, leave it to the lamp.
+  A black creature is black behind. One that turns white there is another animal.
+- **Black on black is parted by white.** The drawings scratch a line out where one
+  dark thing passes in front of another, and a solid may ask for the same
+  (`scratch`): one pixel, and only between blacks. An outline against the paper is
+  always ink.
 - **It turns inside its frame.** What stands far from the axis swings to one side
   and then the other. Keep it near the middle in depth, and look at every view,
   not only the first: the outline of the first cannot show a hand cut off later.
@@ -242,7 +247,9 @@ with beings from a slightly adjacent dimension.
   outline is a break in depth, never a slope, and as wide as the drawing's own:
   the `pen` is `BROAD` unless the drawing is `FINE` or `RULED`. A thread or a
   speck casts no outline on what is behind it. Where the lamp grazes a tight
-  curve the tones fray; `calm` settles them.
+  curve the tones fray; `calm` settles them. A part may have a finer pen of its own,
+  or none, where a thing fades into light. Such a thing gives light and is not
+  shaded: Cervus's cloak keeps its own tones (2 to 3 in its paint).
 - **Met from behind.** A wild creature with views has its back to you and turns
   to face you, once, and then rests as drawn. It never holds up a choice. If its
   views are late it has been seen already, and stays as it is drawn.
