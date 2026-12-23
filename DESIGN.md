@@ -100,6 +100,44 @@ otherwise the owner's words or the game's. The mood is sophisticated but not cor
 cryptic — a front door, not a résumé. If a proposed addition could appear on
 a startup landing page, it does not belong here.
 
+## Soul & World
+
+Strata is not a taxonomy of monsters to collect and clear. It is an encounter
+with beings from a slightly adjacent dimension.
+
+- **Entities, set apart.** The creatures are alien, holy, and other — part
+  animal, part stone, part idea, never ordinary beasts. They are met more than
+  explained. A creature appears in silence before any name or number settles
+  around it.
+- **The distinctives are states of soul.** Beneath shape and mineral, every
+  creature carries a human, spiritual condition:
+  - **Sonus** (*sound*) — a note struck, and whatever in you answers it.
+  - **Somnus** (*sleep*) — tiredness, rest, and all that goes on underneath it.
+  - **Gravitas** (*weight*) — heaviness, and the dignity of what bears it.
+  - **Silentium** (*silence*) — not an absence, a thing that is kept, like a promise.
+  - **Vigilia** (*the watch*) — staying awake so that another need not.
+  Together they describe a soul moving between sound and silence, waking and
+  sleeping, fatigue and watchfulness. No distinctive is superior; each yields to
+  two and wakes or steadies two.
+- **Visible before named.** Each distinctive owns a 7×7 1-bit pixel sigil — wave
+  bars (*Sonus*), crescent (*Somnus*), three stacked strata slabs (*Gravitas*),
+  a hollow kept square (*Silentium*), and a watching eye (*Vigilia*) — plus its
+  own idle breathing posture. Across map, battle, party, Bestiary, and gallery,
+  what a creature is made of should be seen before it is read.
+- **Consequences for craft.**
+  - *Atmosphere over exposition.* The played surface shows and sounds rather
+    than tells. If position, a sigil, a border, a breath, or a tone can carry
+    a fact, the sentence goes.
+  - *Text is rationed.* Names, choices, and the game's poetic lines survive.
+    Directions stop being statements ("Go north to…") and become the shape of
+    the place, its landmarks, and its edges. (The machine-readable state layer
+    stays complete and explicit so agents can still choose deliberately.)
+  - *Silence and stillness are materials.* Empty paper, held quiet, and paused
+    frames carry weight rather than waiting to be filled.
+  - *Exploration as a living graph.* Nodes, edges, portals, and stone marks are
+    visible routes through the world. Choosing a route should feel like stepping
+    across an edge, not clicking through a spreadsheet.
+
 ## Colors
 
 - **Ground** is warm paper (`#fcfcfa`), never pure white; soft panels step
@@ -163,6 +201,53 @@ a startup landing page, it does not belong here.
   link, brand/nav links, and the "Coming later" badge (the theme toggle group
   is 2px; the swatches are square). Nothing else is rounded — roundness is a
   signal here, not a default.
+
+## Motion & Breath
+
+Motion here is tide, not bustle. The site and the game share one slow ebb and
+flow so the world feels inhabited even while it waits for a hand.
+
+- **Tide-paced breath.** The home dither's slow wave sets the rhythm (~600ms
+  steps, ~53s dominant period). Inside Strata, water drifts in Bayer order, wild
+  growth sways as a passing front, creatures breathe asynchronously at calm
+  intervals, shrines and stone marks pulse softly, and battle plates breathe
+  with the posture of their distinctive: ripples for *Sonus*, deep slow rest
+  for *Somnus*, grounded stillness for *Gravitas*, wide held margin for
+  *Silentium*, a quiet corner watch for *Vigilia*.
+- **Crossing edges.** Stepping between maps or entering and leaving an encounter
+  uses a brief 1-bit Bayer ordered dissolve so moving through the graph feels
+  like passing through a threshold.
+- **Restraint.** Few moving things, slow periods, nothing flashing, nothing
+  competing with reading a choice. Motion stays flat and 1-bit: pixel-grid
+  steps, ordered dithers, hairline accents, or compositor opacity only. Loops
+  pause when off-screen or when the tab is hidden.
+- **Reduced motion is stillness.** Under `prefers-reduced-motion: reduce`, every
+  ambient breath, sway, bob, blink, dissolve, and CSS transition stops and holds
+  one curated still frame.
+
+## Audio
+
+Sound belongs to the same world as paper, ink, and stone. *Sonus* and
+*Silentium* are central to Strata, so the soundscape is architecture, not
+decoration.
+
+- **Accompaniment from the world's materials.** Build music and ambience from
+  chimes, tide, breath, and hush — sparse, organic, acoustic-adjacent tones. No
+  generic arcade chiptune, no hurried or relentless loops.
+- **Silence as a composed element.** Quiet rests between phrases, rooms that
+  fall still, and held breath before a choice are written intentionally.
+  *Silentium* and *Somnus* are heard in what withdraws, never filled just to
+  prove audio is on.
+- **Tonal signatures for the five distinctives.**
+  - *Sonus* — clear resonant chime, open harmonic ring.
+  - *Somnus* — low, slow, warm pulse and lull.
+  - *Gravitas* — deep earthen weight, stone resonance.
+  - *Silentium* — hushed breath, damped harmonic, deliberate rest.
+  - *Vigilia* — high crystalline interval, patient watch-tone.
+- **Sound reinforces routes and choices.** Footsteps, crossing a portal edge,
+  pausing at a stone mark, selecting a branch, landing a hard or soft blow on
+  the matrix, and winning trust each carry restrained sonic cues unified with
+  their visual feedback. Every sound obeys the Sound/Muted control cleanly.
 
 ## Components
 
@@ -241,6 +326,20 @@ a startup landing page, it does not belong here.
   the creature there. All eighty can be read from the start, as they can in the
   gallery. The last sixteen are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
   A creature in the party or Sanctuary gains an eighth row, "Yours", showing its level, current stats with gains above base, and lessons taken.
+- **Strata HUD & World** — one quiet 1-bit language across the game's toolbar,
+  canvas, party cards, battle stage, Journal, and Bestiary. The toolbar holds
+  the place name, quiet region, four chime stones (hollow when silent, solid
+  terracotta when awakened), and the active distinctive's 7×7 sigil. Inside the
+  canvas, the top bar echoes place, nearby active portal edge (showing where a
+  step leads), hairline HP and SP bars, the four chime stones, and the lead
+  companion's sigil. Battles frame the encountered entity in its distinctive's
+  atmosphere and sigil, with hairline Trust and HP bars and a 1-bit chevron for
+  hard or soft matchups rather than prose. Dialogue cards show the speaker's
+  sigil and a 1-bit glyph in place of wordy prompts. Party cards pair sprites
+  with distinctive sigils, hairline HP and Bond bars, and five lesson pips. The
+  Journal draws the world as a 10-node 1-bit graph matching the real portals,
+  marking the current node in terracotta and awakened chime layers with solid
+  pips; locked edges stay dashed until opened.
 - **The chart** — the five distinctives in five rows and five columns, one step from the
   Bestiary's index or from a card's own distinctive, which it then marks in terracotta. It
   is a table with its numbers in it. A cell struck hard is solid ink and every other cell is
@@ -411,12 +510,18 @@ a startup landing page, it does not belong here.
 ## Do's and Don'ts
 
 - Do keep copy at the owner's volume: a line, not a paragraph. When in doubt,
-  delete — too much text is the failure mode of this design.
+  delete — too much text is the failure mode of this design. On the played game
+  surface, let sigils, bars, edges, stillness, and sound carry what words used
+  to explain.
 - Do sample every colour from the tokens, in both themes, and check the dark
   theme as a first-class citizen, not an afterthought.
-- Do respect motion preferences everywhere; calm is a feature. Where motion is
-  allowed, pages and chosen themes dissolve in over 320ms, in Bayer order, in whole 8px
-  blocks (a theme change that comes from the OS keeps the plain 180ms transition).
+- Do keep motion slow, tide-paced, and respectful of motion preferences; calm
+  and silence are features. Where motion is allowed, pages and chosen themes
+  dissolve in over 320ms, in Bayer order, in whole 8px blocks (a theme change
+  that comes from the OS keeps the plain 180ms transition), and crossings inside
+  Strata dissolve briefly the same way.
+- Don't fill silence or idle moments with noise, chatter, or busy loops; don't
+  introduce arcade chiptune or frantic animations.
 - Don't add shadows, gradients, blur, or glow — flat is the aesthetic.
 - Don't add emoji, icon fonts, or stock imagery. The only imagery is the
   site's own 1-bit art and the dither.
