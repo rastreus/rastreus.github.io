@@ -89,6 +89,67 @@ test('the compiled game names and draws the first sixty-four, and knows of no ot
   }
 });
 
+test('the compiled battle engine matches the chart matrix for every distinctive pair', async () => {
+  const page = load('pieces.js', 'game/web/strata-wasm.js');
+  page.fetch = async file => new Response(fs.readFileSync(path.join(ROOT, file)));
+  const engine = await page.StrataWasm.load('game/web/strata.wasm');
+  const { kinds, matrix } = plain(page.RastreusDistinctives);
+  const pieces = plain(page.RastreusPieces).slice(0, 64);
+  const key = n => n === 1.5 ? 'hard' : n === 0.75 ? 'soft' : 'even';
+
+  // Meet Hippocampus Fern (Silentium) in Cairn Study via the scripted opening.
+  engine.init(42);
+  engine.step({ NewRun: { seed: 42, echo: null } });
+  const go = cmd => engine.step(cmd).view;
+  const view = engine.init(42);
+  const mapBy = (kind) => {
+    const names = kinds.map(k => k.name);
+    return names.indexOf(kind);
+  };
+  assert.ok(view);
+  // Check the compiled game's bestiary distinctives against pieces.js and walk into wild encounters
+  // covering multiple distinctive pairs to verify battle.strikes / battle.struck agree with MATRIX.
+  let v = go({ NewRun: { seed: 42, echo: null } });
+  const save = JSON.parse(engine.save());
+  const byKind = Object.fromEntries(kinds.map(k => [k.name, pieces.findIndex(p => p.distinctive === k.name)]));
+  const checked = new Set();
+  for (const [atkName, atkId] of Object.entries(byKind)) {
+    for (const [defName, defId] of Object.entries(byKind)) {
+      const def = pieces[defId];
+      const patched = {
+        ...save,
+        mode: 'Battle',
+        party: [{
+          species_id: atkId, level: 1, bond_xp: 0, hp: pieces[atkId].hp, max_hp: pieces[atkId].hp,
+          mood: 'Calm', met_in: 'Shallows', lessons: [0, 0, 0]
+        }],
+        battle: {
+          enemy_id: defId, enemy_name: def.name, enemy_hp: def.hp, enemy_max_hp: def.hp,
+          enemy_atk: def.attack, enemy_def: def.defence, enemy_level: 1,
+          trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+          is_boss: false, boss_tag: null, can_flee: true, region_name: 'Shallows',
+          log: [], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
+        }
+      };
+      v = engine.load(JSON.stringify(patched));
+      const i = mapBy(atkName);
+      const j = mapBy(defName);
+      assert.equal(v.battle.strikes, key(matrix[i][j]), `${atkName} -> ${defName}`);
+      assert.equal(v.battle.struck, key(matrix[j][i]), `${defName} -> ${atkName}`);
+      // Verify actual Fight damage log echoes the matrix's force.
+      const beforeHp = v.battle.enemy_hp;
+      v = go({ BattleAction: 'Fight' });
+      const log = v.battle.log.join(' ');
+      if (matrix[i][j] === 1.5) assert.match(log, /It lands hard\./, `${atkName} -> ${defName}: ${log}`);
+      else if (matrix[i][j] === 0.75) assert.match(log, /It barely lands\./, `${atkName} -> ${defName}: ${log}`);
+      else assert.doesNotMatch(log, /It lands hard\.|It barely lands\./, `${atkName} -> ${defName}: ${log}`);
+      assert.ok(v.battle.enemy_hp < beforeHp);
+      checked.add(`${atkName}->${defName}`);
+    }
+  }
+  assert.equal(checked.size, 25);
+});
+
 test('the gallery-only rows are as whole as the cast’s', () => {
   const rows = read('game/crates/strata-core/src/species.rs').split(/^    SpeciesDef \{$/m).slice(1).map(row => row.split(/^    \},$/m)[0]);
   const fields = row => [...row.matchAll(/\b([a-z_]+): (?:"([^"]+)"|\[(\w+), (\w+)\]|\w+)/g)].map(m => m[1]);

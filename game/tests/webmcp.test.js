@@ -202,7 +202,7 @@ test('get_gallery_piece reads the data the gallery page loads', async () => {
   assert.deepEqual(await call('get_gallery_piece', { number: 3 }), {
     number: 3, name: 'Nautilus Cairn',
     description: 'a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones',
-    layer: 'Shallows', temperament: 'Ancient', skill: 'Stone Ledger, reveals what a creature likes and lifts Trust',
+    layer: 'Shallows', temperament: 'Ancient', distinctive: 'Gravitas', skill: 'Stone Ledger, reveals what a creature likes and lifts Trust',
     base: { hp: 40, attack: 7, defence: 5 },
     url: SITE + 'gallery.html#nautilus-cairn', art: SITE + 'creature-nautilus-cairn.svg'
   });
@@ -233,7 +233,10 @@ function scriptGame({ mode = 'overworld', stored = true } = {}) {
   let toast = null;
   let talk = null;
   let seed = 7;
-  const companion = { name: 'Hippocampus Fern', level: 2, hp: 9, max_hp: 20, mood: 'Eager', skill_name: 'Fern Veil' };
+  const companion = {
+    name: 'Hippocampus Fern', distinctive: 'Silentium', level: 2, hp: 9, max_hp: 20,
+    attack: 7, defence: 5, lessons: 1, lessons_max: 5, mood: 'Eager', skill_name: 'Fern Veil'
+  };
   const view = () => ({
     mode, turn: log.length, seed, toast,
     map: {
@@ -288,7 +291,10 @@ test('strata_state tells what the player sees, and no more', async () => {
   assert.deepEqual(state, {
     scene: 'overworld', place: 'Shallows, Tide Village', beat: '2/12 Call to Adventure', seed: 7, turn: 0,
     you: { hp: '30/42', sp: '3/18', level: 3 },
-    party: [{ name: 'Hippocampus Fern', level: 2, hp: '9/20', mood: 'Eager', skill: 'Fern Veil' }],
+    party: [{
+      name: 'Hippocampus Fern', distinctive: 'Silentium', level: 2, hp: '9/20',
+      attack: 7, defence: 5, lessons: '1/5', mood: 'Eager', skill: 'Fern Veil'
+    }],
     map: {
       position: [1, 1], facing: 'right', rows: ['#######', '#@,"_d#', '#######'],
       legend: {
@@ -302,6 +308,27 @@ test('strata_state tells what the player sees, and no more', async () => {
     choices: { 'move-left': 'MOVE-LEFT', 'move-right': 'MOVE-RIGHT' }
   });
   assert.doesNotMatch(JSON.stringify(state), /secret|not yet seen/);
+});
+
+test('strata_state exposes distinctive matchups and enemy level in battle', async () => {
+  const game = scriptGame({ mode: 'battle' });
+  const baseView = game.view;
+  game.view = () => ({
+    ...baseView(),
+    battle: {
+      enemy_name: 'Cetus Marl', enemy_level: 4, enemy_hp: 60, enemy_max_hp: 96,
+      temperament: 'Ancient', distinctive: 'Somnus', strikes: 'soft', struck: 'hard',
+      trust: 20, trust_needed: 100, outcome: 'ongoing', preferred_acts: ['Listen'], log: ['Cetus Marl appears!']
+    }
+  });
+  game.choices = () => [{ id: 'fight', label: 'Fight' }];
+  const call = await play(game);
+  const state = await call('strata_state');
+  assert.deepEqual(state.battle, {
+    enemy: 'Cetus Marl', level: 4, hp: '60/96', temperament: 'Ancient',
+    distinctive: 'Somnus', strikes: 'soft', struck: 'hard',
+    trust: '20/100', outcome: 'ongoing', likes: ['Listen']
+  });
 });
 
 test('strata_choose takes one choice through the game and returns what follows', async () => {

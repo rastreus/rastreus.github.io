@@ -240,6 +240,7 @@ a startup landing page, it does not belong here.
   terracotta only when befriended. Over a battle or a conversation it opens at the card of
   the creature there. All eighty can be read from the start, as they can in the
   gallery. The last sixteen are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
+  A creature in the party or Sanctuary gains an eighth row, "Yours", showing its level, current stats with gains above base, and lessons taken.
 - **The chart** — the five distinctives in five rows and five columns, one step from the
   Bestiary's index or from a card's own distinctive, which it then marks in terracotta. It
   is a table with its numbers in it. A cell struck hard is solid ink and every other cell is

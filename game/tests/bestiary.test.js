@@ -182,6 +182,35 @@ test('its cards are the gallery’s cards', async () => {
   assert.deepEqual(game, gallery);
 });
 
+test('a raised and trained companion shows its Yours row, and unowned creatures do not', async () => {
+  const page = await start();
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    const fern = RastreusPieces.findIndex(p => p.id === 'hippocampus-fern');
+    save.bestiary[fern] = { seen: true, befriended: true, defeated: false };
+    save.party = [{
+      species_id: fern, level: 5, bond_xp: 10, hp: 40, max_hp: 40,
+      mood: 'Calm', met_in: 'Cairn Study', lessons: [1, 2, 0]
+    }];
+    StrataGame.load(JSON.stringify(save));
+  });
+  await page.press('b');
+  await page.click('#strata-dex li:nth-child(5) .dex-entry'); // Hippocampus Fern
+  const fernCard = await page.run(() => {
+    const rows = [...document.querySelectorAll('#strata-dex .dex-facts div')];
+    return rows.map(r => [r.querySelector('dt').textContent, r.querySelector('dd').textContent]);
+  });
+  assert.equal(fernCard.length, 8);
+  assert.equal(fernCard[7][0], 'Yours');
+  assert.match(fernCard[7][1], /^Lv\. 5 · HP \d+ \(\+\d+\) · Attack \d+ \(\+\d+\) · Defence \d+ \(\+\d+\) · 3\/5 lessons$/);
+
+  await page.press('ArrowRight'); // Saturnia Shale (unowned)
+  const shaleRows = await page.run(() => [...document.querySelectorAll('#strata-dex .dex-facts dt')].map(dt => dt.textContent));
+  assert.equal(shaleRows.length, 7);
+  assert.ok(!shaleRows.includes('Yours'));
+  assert.deepEqual(page.errors, []);
+});
+
 test('the chart of the five is the matrix, cell for cell, at every size and in both themes', async () => {
   await Promise.all([[1440, 900, false], [390, 844, true], [320, 568, true], [568, 320, false]].map(async ([width, height, dark]) => {
     const page = await start({ width, height, dark, scale: 2, touch: width < 1000, still: true });
