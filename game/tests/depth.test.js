@@ -141,6 +141,18 @@ test('creatures rest as they were drawn, and turn by hand', { skip: missing }, a
   assert.deepEqual(page.errors, []);
 });
 
+// Into the grass of Stone Country until one of its turning creatures comes
+function meet() {
+  StrataGame.begin(42);
+  const save = JSON.parse(StrataGame.save());
+  for (let k = 1; k < 60; k++) {
+    StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'stone', x: 7, y: 18 }, rng: { state: 1e15 + k * 7919e9 } }));
+    for (let i = 0; i < 40 && StrataGame.view().mode === 'overworld'; i++) StrataGame.step({ Move: i % 2 ? 'Left' : 'Right' });
+    const { battle } = StrataGame.view();
+    if (battle && StrataViews.has(battle.enemy_svg.slice(9, -4))) return battle.enemy_svg;
+  }
+}
+
 test('left alone it leaves its drawing and turns; a creature met turns to face you once', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
@@ -153,17 +165,7 @@ test('left alone it leaves its drawing and turns; a creature met turns to face y
   const first = await card.run(s => document.querySelector(s).toDataURL(), turned);
   await card.until((s, before) => document.querySelector(s).toDataURL() !== before, turned, first);
 
-  // Into the grass of Stone Country until one of its turning creatures comes
-  const met = await field.run(() => {
-    StrataGame.begin(42);
-    const save = JSON.parse(StrataGame.save());
-    for (let k = 1; k < 60; k++) {
-      StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'stone', x: 7, y: 18 }, rng: { state: 1e15 + k * 7919e9 } }));
-      for (let i = 0; i < 40 && StrataGame.view().mode === 'overworld'; i++) StrataGame.step({ Move: i % 2 ? 'Left' : 'Right' });
-      const { battle } = StrataGame.view();
-      if (battle && StrataViews.has(battle.enemy_svg.slice(9, -4))) return battle.enemy_svg;
-    }
-  });
+  const met = await field.run(meet);
   assert.ok(met);
   const face = () => field.run(() => {
     const c = document.querySelector('#strata-canvas'), s = c.width / 480;
@@ -182,6 +184,32 @@ test('left alone it leaves its drawing and turns; a creature met turns to face y
   await field.pause(2500); // Nodus and Persona are held still, but for a breath
   assert.equal(await field.run('StrataGame.save()'), save, 'a turn is not a turn of the game');
   assert.deepEqual([...card.errors, ...field.errors], []);
+});
+
+test('one whose views come late has already been seen, and does not turn its back', { skip: missing }, async t => {
+  const chrome = await launch();
+  t.after(() => chrome.close());
+  const page = await chrome.open('game.html');
+  await page.until('window.StrataGame');
+  await page.run(() => {
+    const { viewer } = StrataViews;
+    window.turned = 0;
+    StrataViews.viewer = (...of) => {
+      const made = viewer(...of), { paint } = made;
+      made.paint = colors => {
+        const picture = paint(colors);
+        if (picture) window.turned++;
+        return picture;
+      };
+      return made;
+    };
+  });
+  await page.tell('Network.enable');
+  await page.tell('Network.emulateNetworkConditions', { offline: false, latency: 1500, downloadThroughput: -1, uploadThroughput: -1 });
+  assert.ok(await page.run(meet));
+  await page.pause(2600);
+  assert.equal(await page.run('turned'), 0);
+  assert.deepEqual(page.errors, []);
 });
 
 test('the ground moves as one, what stands on it leans, and the picture walks after the step', { skip: missing }, async t => {

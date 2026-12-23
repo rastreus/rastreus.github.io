@@ -1420,8 +1420,16 @@
     ctx.strokeStyle = b.trust >= b.trust_needed ? colors.accent : colors.ink;
     ctx.lineWidth = b.trust >= b.trust_needed ? 2 : 1;
     ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-    // Until its views have come the plate is empty, but not for long.
-    if (arrival) sprite = arrival.paint(colors) || (Date.now() - arrivedAt < 800 ? null : sprite);
+    // Until its views have come the plate is empty, but not for long. One whose views are
+    // late has been seen as it is drawn, and does not turn its back after that.
+    if (arrival) {
+      var turning = arrival.paint(colors);
+      if (turning || Date.now() - arrivedAt < 800) sprite = turning;
+      else {
+        arrival.run(false);
+        arrival = null;
+      }
+    }
     if (sprite) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(sprite, px, py, pw, ph);
