@@ -319,6 +319,27 @@ the five weaves, and `least`, `ground`, `worn`, and `cutout` in `views/build.mjs
 country keeps its own lens. A creature is lit and turned; ground is neither. Do not
 turn a building because a creature can, and spend no more strips at the title.
 
+### Where the creature stands
+
+- **One lamp, one screen.** High left lights the crown, the lintel and the
+  creature beneath it. On a slope choose the nearest of the same five weaves
+  in the same 4×4 Bayer order. A field sample is two game pixels square.
+  Anchor it to the country. Ink and paper draw the edges, and the warm marks
+  still mean what they meant on the flat.
+- **A step is a cut too.** Sample the same upright from the new place.
+  The books belong to the exposed face of the shelf, the cap to the post,
+  the bank to the cut below the path. A pair of shrine stones shares a span.
+  Follow the edges through a step in both directions. A side can come into
+  sight, but a hidden shelf must never show through its neighbour. No sliding
+  planes, distant band or change of scale for a living thing.
+- **Test the overlap.** Walk behind the wall and into the bed of growth.
+  The feet disappear first. Leave the face and scarf clear and give a field
+  creature the same courtesy before drawing the next walker. Look at Mola
+  behind the Crown Basin arch, and check the short spans under the room bar.
+- **One stillness.** With reduced motion the drawing rests, the stems and
+  water hold, and a step or a turn by hand reaches its final cut at once.
+  Returning to the same spot must give the same picture.
+
 ## Shapes
 
 - Corners are nearly square: 1–3px radii on plates and controls. Circles
