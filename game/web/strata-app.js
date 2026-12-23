@@ -370,7 +370,6 @@
   var engine = null;
   var view = null;
   var battleSub = 'root'; // 'root' | 'act' | 'item' | 'swap'
-  var animTick = 0;
   var animTimer = 0;
   var hasSavedGame = false;
   var ENDINGS_KEY = 'strata-endings-v1';
@@ -477,6 +476,7 @@
     var loaded = raw && engine.load(raw);
     if (!loaded) return null;
     view = loaded;
+    startLoop();
     statusEl.textContent = '';
     battleSub = 'root';
     lastBeatCount = view.beats_visited;
@@ -504,6 +504,7 @@
     var res = engine.step(cmd);
     if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
     view = res.view;
+    if ((beforeMode === 'title') !== (view.mode === 'title')) startLoop();
     if (audio) audio.hear(was, view, res.events, cmd);
     if (view.mode !== 'battle') {
       battleSub = 'root';
@@ -2287,9 +2288,8 @@
     if (!isReduced && inViewport && !document.hidden) {
       animTimer = window.setInterval(function () {
         if (document.hidden || !inViewport) return;
-        animTick++;
         render();
-      }, 320);
+      }, view && view.mode === 'title' ? 100 : 320);
     }
   }
 
