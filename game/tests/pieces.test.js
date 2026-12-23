@@ -31,7 +31,7 @@ test('there are eighty, each whole, each with its artwork', () => {
   for (const key of ['id', 'name', 'art', 'description']) {
     assert.equal(new Set(pieces.map(p => p[key])).size, 80, key);
   }
-  const keys = ['id', 'name', 'art', 'description', 'layer', 'temperament', 'skill', 'effect', 'hp', 'attack', 'defence'];
+  const keys = ['id', 'name', 'art', 'description', 'layer', 'temperament', 'distinctive', 'skill', 'effect', 'hp', 'attack', 'defence'];
   for (const piece of pieces) {
     assert.deepEqual(Object.keys(piece), keys, piece.name);
     assert.ok(Object.values(piece).every(Boolean), piece.name);
@@ -43,6 +43,29 @@ test('there are eighty, each whole, each with its artwork', () => {
   assert.ok(layers.every((layer, i) => layer === layers[i - i % 8]), 'eight to a layer, in order');
 });
 
+test('every one of the eighty has one of the five distinctives, and they are shared out evenly', () => {
+  const page = load('pieces.js');
+  const { kinds, matrix, reasons } = plain(page.RastreusDistinctives);
+  const names = kinds.map(k => k.name);
+  assert.deepEqual(names, ['Sonus', 'Somnus', 'Gravitas', 'Silentium', 'Vigilia']);
+  assert.ok(kinds.every(k => k.english && k.gloss));
+  const pieces = plain(page.RastreusPieces);
+  for (const piece of pieces) assert.ok(names.includes(piece.distinctive), piece.name);
+  for (const name of names) assert.equal(pieces.filter(p => p.distinctive === name).length, 16, name);
+  // Three forces, no immunity, and no best one: each strikes two hard and is struck hard by two.
+  assert.deepEqual([...new Set(matrix.flat())].sort(), [0.75, 1, 1.5]);
+  matrix.forEach((row, i) => {
+    assert.equal(row[i], 1);
+    assert.equal(row.filter(x => x === 1.5).length, 2, names[i]);
+    assert.equal(matrix.filter(other => other[i] === 1.5).length, 2, names[i]);
+    // A clause for every cell that is not even; one clause serves both ways round.
+    row.forEach((x, j) => {
+      const said = reasons.filter(([over, under, why]) => why && (x > 1 ? over === names[i] && under === names[j] : over === names[j] && under === names[i]));
+      assert.equal(said.length, i === j ? 0 : 1, names[i] + ' and ' + names[j]);
+    });
+  });
+});
+
 test('the compiled game names and draws the first sixty-four, and knows of no others', async () => {
   const page = load('pieces.js', 'game/web/strata-wasm.js');
   page.fetch = async file => new Response(fs.readFileSync(path.join(ROOT, file)));
@@ -51,8 +74,8 @@ test('the compiled game names and draws the first sixty-four, and knows of no ot
   const pieces = plain(page.RastreusPieces);
   assert.equal(bestiary.length, 64);
   assert.deepEqual(
-    bestiary.map(b => [b.slug, b.name, b.svg_file, b.temperament]),
-    pieces.slice(0, 64).map(p => [p.id, p.name, p.art, p.temperament])
+    bestiary.map(b => [b.slug, b.name, b.svg_file, b.temperament, b.distinctive]),
+    pieces.slice(0, 64).map(p => [p.id, p.name, p.art, p.temperament, p.distinctive])
   );
   assert.ok(bestiary.every((b, i) => b.id === i && b.stratum === Math.floor(i / 8)));
   // The rest are the gallery's alone: not in the binary, a map, or a conversation.

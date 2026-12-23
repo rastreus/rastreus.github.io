@@ -1,5 +1,6 @@
 pub mod battle;
 pub mod dialogue;
+pub mod distinctive;
 pub mod graph;
 pub mod pilot;
 pub mod rng;
@@ -11,6 +12,7 @@ pub mod view;
 pub mod world;
 
 pub use battle::BattleAction;
+pub use distinctive::{Distinctive, Force};
 pub use species::{species_by_id, species_by_slug, ALL_SPECIES};
 pub use state::{
     Ability, ActKind, BattleOutcome, Chime, Dir, GameState, ItemKind, KeyItem, Mode, Mood,

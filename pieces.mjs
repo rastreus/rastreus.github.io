@@ -2,8 +2,9 @@
 /* rastreus.com — the eighty pieces, written out from the one place they are described.
 
    That place is Strata's species table, game/crates/strata-core/src/species.rs: the
-   game's cast of sixty-four, then the pieces only the gallery has. This script reads
-   both and writes what the pages need:
+   game's cast of sixty-four, then the pieces only the gallery has. The distinctives,
+   and the matrix battles strike by, are beside it in distinctive.rs. This script reads
+   all of it and writes what the pages need:
 
      node pieces.mjs
 
@@ -51,6 +52,7 @@ export function readPieces(rust = read('game/crates/strata-core/src/species.rs')
       description: text('description'),
       layer: strata[number('stratum')],
       temperament: pick('temperament', '(\\w+)'),
+      distinctive: pick('distinctive', '(\\w+)'),
       skill: text('skill_name'),
       effect: EFFECTS[pick('skill_kind', '(\\w+)')],
       hp: number('base_hp'),
@@ -61,15 +63,47 @@ export function readPieces(rust = read('game/crates/strata-core/src/species.rs')
   });
 }
 
+// The five distinctives, and what each blow is multiplied by: the game's own matrix, a
+// row for whoever strikes and a column for whoever is struck.
+export function readDistinctives(rust = read('game/crates/strata-core/src/distinctive.rs')) {
+  const body = (open) => {
+    const from = rust.indexOf(open);
+    if (from < 0) throw new Error(`distinctive.rs: no ${open}`);
+    return rust.slice(from, rust.indexOf('\n    }\n', from));
+  };
+  const said = (fn) => Object.fromEntries([...body(`pub fn ${fn}(`).matchAll(/(\w+) => "([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  const [english, gloss] = [said('english'), said('gloss')];
+  const times = Object.fromEntries([...body('fn quarters(').matchAll(/(\w+) => (\d+)/g)].map((m) => [m[1], m[2] / 4]));
+  const names = rust.match(/ALL: \[Distinctive; 5\] = \[(.*?)\]/)[1].split(', ');
+  const matrix = rust.match(/MATRIX: .*? = \[\n(.*?)\n\];/s)[1].split('\n').filter((row) => row.includes('*/'))
+    .map((row) => row.match(/\*\/ \[(.*?)\]/)[1].split(', ').map((force) => times[force]));
+  const reasons = [...rust.match(/REASONS: .*? = \[\n(.*?)\n\];/s)[1].matchAll(/\((\w+), (\w+), "([^"]+)"\)/g)].map((m) => m.slice(1));
+  if (matrix.length !== 5 || matrix.flat().some((n) => !(n > 0)) || reasons.length !== 10) throw new Error('distinctive.rs: the matrix does not read');
+  return { kinds: names.map((name) => ({ name, english: english[name], gloss: gloss[name] })), matrix, reasons };
+}
+
 const numberOf = (i) => String(i + 1).padStart(3, '0');
 
-function script(pieces) {
+function script(pieces, distinctives) {
   const rows = pieces.map(({ note, ...piece }) => '  ' + JSON.stringify(piece));
-  return `/* pieces.js — the eighty pieces, in order. Written by pieces.mjs from Strata's
-   species table (game/crates/strata-core/src/species.rs). Change that, not this. */
+  const line = (list) => list.map((item) => '    ' + JSON.stringify(item)).join(',\n');
+  return `/* pieces.js — the eighty pieces, in order, and the five distinctives they have
+   between them. Written by pieces.mjs from Strata's species table and its matrix
+   (species.rs and distinctive.rs in game/crates/strata-core/src). Change those, not this. */
 window.RastreusPieces = [
 ${rows.join(',\n')}
 ];
+window.RastreusDistinctives = {
+  "kinds": [
+${line(distinctives.kinds)}
+  ],
+  "matrix": [
+${line(distinctives.matrix)}
+  ],
+  "reasons": [
+${line(distinctives.reasons)}
+  ]
+};
 `;
 }
 
@@ -87,25 +121,39 @@ function short(pieces) {
 
 function full(pieces) {
   return pieces.map((p, i) => `- ${numberOf(i)} ${p.name} — ${SITE}${p.art} — ${p.description}. ` +
-    `Layer: ${p.layer}. Temperament: ${p.temperament}. Skill: ${p.skill}, ${p.effect}. ` +
+    `Layer: ${p.layer}. Temperament: ${p.temperament}. Distinctive: ${p.distinctive}. Skill: ${p.skill}, ${p.effect}. ` +
     `Base: HP ${p.hp}, attack ${p.attack}, defence ${p.defence}.`).join('\n');
 }
 
-function between(file, open, body, close) {
-  const text = read(file);
+// The Bestiary's page of distinctives, in words.
+function glossary({ kinds, matrix, reasons }) {
+  const row = (cells) => `| ${cells.join(' | ')} |`;
+  return [
+    row(['Strikes', ...kinds.map((kind) => kind.name)]),
+    row(['---', ...kinds.map(() => '---')]),
+    ...kinds.map((kind, i) => row([kind.name, ...matrix[i].map((n) => '×' + n)])),
+    '',
+    ...kinds.map((kind) => `- ${kind.name}, ${kind.english}. ${kind.gloss} ` +
+      reasons.filter(([over]) => over === kind.name).map(([, under, why]) => `Over ${under}: ${why}`).join(' '))
+  ].join('\n');
+}
+
+function between(text, open, body, close) {
   const from = text.indexOf(open);
   const to = text.indexOf(close);
-  if (from < 0 || to < from) throw new Error(`${file}: the pieces marks are missing`);
+  if (from < 0 || to < from) throw new Error(`the marks are missing: ${open}`);
   return text.slice(0, from + open.length) + '\n' + body + '\n' + text.slice(to);
 }
 
 // Every file this script keeps, as it ought to be.
-export function render(pieces = readPieces()) {
+export function render(pieces = readPieces(), distinctives = readDistinctives()) {
   return {
-    'pieces.js': script(pieces),
-    'gallery.html': between('gallery.html', '<!-- pieces: written by pieces.mjs -->', index(pieces), '          <!-- /pieces -->'),
-    'llms.txt': between('llms.txt', '<!-- pieces: written by pieces.mjs -->', short(pieces), '<!-- /pieces -->'),
-    'llms-full.txt': between('llms-full.txt', '<!-- pieces: written by pieces.mjs -->', full(pieces), '<!-- /pieces -->')
+    'pieces.js': script(pieces, distinctives),
+    'gallery.html': between(read('gallery.html'), '<!-- pieces: written by pieces.mjs -->', index(pieces), '          <!-- /pieces -->'),
+    'llms.txt': between(read('llms.txt'), '<!-- pieces: written by pieces.mjs -->', short(pieces), '<!-- /pieces -->'),
+    'llms-full.txt': between(
+      between(read('llms-full.txt'), '<!-- pieces: written by pieces.mjs -->', full(pieces), '<!-- /pieces -->'),
+      '<!-- distinctives: written by pieces.mjs -->', glossary(distinctives), '<!-- /distinctives -->')
   };
 }
 

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::distinctive::Distinctive;
 use crate::state::ActKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,6 +60,7 @@ pub struct SpeciesDef {
     pub svg_file: &'static str,
     pub stratum: u8,
     pub temperament: Temperament,
+    pub distinctive: Distinctive,
     pub preferred_acts: [ActKind; 2],
     pub base_hp: i32,
     pub base_atk: i32,
@@ -76,6 +78,7 @@ pub struct SpeciesDef {
 }
 
 use ActKind::{Listen, Mirror, Offer, Soothe};
+use Distinctive::{Gravitas, Silentium, Somnus, Sonus, Vigilia};
 use SkillKind::{HealTrust, RevealTrust, Soften, Strike, Ward};
 use Temperament::{Ancient, Curious, Dreamy, Proud, Restless, Shy};
 
@@ -84,7 +87,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 0 — Shallows & Entity (8)
     SpeciesDef {
         id: 0, slug: "mola-strata", name: "Mola Strata", svg_file: "avatar.svg", stratum: 0,
-        temperament: Ancient, preferred_acts: [Listen, Soothe],
+        temperament: Ancient, distinctive: Somnus, preferred_acts: [Listen, Soothe],
         base_hp: 96, base_atk: 13, base_def: 7, skill_name: "Tide Breath", skill_kind: HealTrust,
         field_note: "A sunfish spirit with a serrated sail crest, chanterelle horns, and a basalt keel.",
         description: "a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel",
@@ -95,7 +98,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 1, slug: "strata-roundel", name: "Strata Roundel", svg_file: "roundel.svg", stratum: 0,
-        temperament: Ancient, preferred_acts: [Mirror, Listen],
+        temperament: Ancient, distinctive: Sonus, preferred_acts: [Mirror, Listen],
         base_hp: 60, base_atk: 8, base_def: 6, skill_name: "Seal Echo", skill_kind: Ward,
         field_note: "A battened sail, an ocean sunfish, stepped basalt, and twin chanterelles composed as one emblem.",
         description: "a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles, composed as one emblem",
@@ -106,7 +109,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 2, slug: "nautilus-cairn", name: "Nautilus Cairn", svg_file: "creature-nautilus-cairn.svg", stratum: 0,
-        temperament: Ancient, preferred_acts: [Listen, Mirror],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Listen, Mirror],
         base_hp: 40, base_atk: 7, base_def: 5, skill_name: "Stone Ledger", skill_kind: RevealTrust,
         field_note: "A chambered nautilus balanced on three river stones.",
         description: "a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones",
@@ -117,7 +120,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 3, slug: "lophius-geode", name: "Lophius Geode", svg_file: "creature-lophius-geode.svg", stratum: 0,
-        temperament: Shy, preferred_acts: [Offer, Soothe],
+        temperament: Shy, distinctive: Vigilia, preferred_acts: [Offer, Soothe],
         base_hp: 30, base_atk: 8, base_def: 4, skill_name: "Crystal Lure", skill_kind: RevealTrust,
         field_note: "An anglerfish with needle teeth, a crystal lure, and a geode in its flank.",
         description: "a round anglerfish with needle teeth and a crystal for a lure, its flank broken open on a hollow lined with crystals",
@@ -128,7 +131,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 4, slug: "hippocampus-fern", name: "Hippocampus Fern", svg_file: "creature-hippocampus-fern.svg", stratum: 0,
-        temperament: Curious, preferred_acts: [Soothe, Mirror],
+        temperament: Curious, distinctive: Silentium, preferred_acts: [Soothe, Mirror],
         base_hp: 26, base_atk: 6, base_def: 4, skill_name: "Frond Curl", skill_kind: HealTrust,
         field_note: "A seahorse with fern fins and a fiddlehead tail.",
         description: "a ring-plated seahorse with a crest of curled young fronds, fern fins, and a tail wound like a fiddlehead",
@@ -139,7 +142,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 5, slug: "saturnia-shale", name: "Saturnia Shale", svg_file: "creature-saturnia-shale.svg", stratum: 0,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Listen, Soothe],
         base_hp: 28, base_atk: 6, base_def: 4, skill_name: "Fault Dust", skill_kind: Soften,
         field_note: "A moth with bedded shale wings, one slipped along a fault.",
         description: "a moth with comb antennae and four eyespots, its wings bedded like shale and slipped along a fault on one side",
@@ -150,7 +153,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 6, slug: "corvus-flint", name: "Corvus Flint", svg_file: "creature-corvus-flint.svg", stratum: 0,
-        temperament: Proud, preferred_acts: [Offer, Mirror],
+        temperament: Proud, distinctive: Sonus, preferred_acts: [Offer, Mirror],
         base_hp: 29, base_atk: 8, base_def: 4, skill_name: "Spark Peck", skill_kind: Strike,
         field_note: "A raven knapped from flint among chips of struck stone.",
         description: "a raven knapped from flint in flat rippled facets, standing on a struck stone among the chips",
@@ -161,7 +164,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 7, slug: "strix-burl", name: "Strix Burl", svg_file: "creature-strix-burl.svg", stratum: 0,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Vigilia, preferred_acts: [Listen, Soothe],
         base_hp: 34, base_atk: 7, base_def: 5, skill_name: "Ring Gaze", skill_kind: Ward,
         field_note: "An owl of bark and tree rings, one eye half shut.",
         description: "an owl with tree-ring eyes, one half shut, bark-plated wings, and bracket-fungus ears, perched on a log",
@@ -173,7 +176,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 1 — Stone Country (8)
     SpeciesDef {
         id: 8, slug: "nodus-gneiss", name: "Nodus Gneiss", svg_file: "creature-nodus-gneiss.svg", stratum: 1,
-        temperament: Restless, preferred_acts: [Mirror, Listen],
+        temperament: Restless, distinctive: Silentium, preferred_acts: [Mirror, Listen],
         base_hp: 34, base_atk: 8, base_def: 6, skill_name: "Grain Twist", skill_kind: Soften,
         field_note: "A banded stone body tied into a knot with no head and no tail.",
         description: "a banded stone body tied into a knot with no head and no tail, one heavy-lidded eye open in the grain",
@@ -184,7 +187,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 9, slug: "lacuna-chert", name: "Lacuna Chert", svg_file: "creature-lacuna-chert.svg", stratum: 1,
-        temperament: Shy, preferred_acts: [Offer, Listen],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Offer, Listen],
         base_hp: 32, base_atk: 9, base_def: 5, skill_name: "Edge Reach", skill_kind: Strike,
         field_note: "A hollow in the rock with an eye and one arm reaching out through the edge.",
         description: "a being that is only a hollow in the rock, long-headed and three-legged, the bands bending around it and one arm reaching out through the edge",
@@ -195,7 +198,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 10, slug: "rota-pyrite", name: "Rota Pyrite", svg_file: "creature-rota-pyrite.svg", stratum: 1,
-        temperament: Restless, preferred_acts: [Mirror, Offer],
+        temperament: Restless, distinctive: Sonus, preferred_acts: [Mirror, Offer],
         base_hp: 38, base_atk: 9, base_def: 6, skill_name: "Brass Orbit", skill_kind: Strike,
         field_note: "Two interlocked wheels rimmed with eyes turning around a watching cube.",
         description: "two interlocked wheels rimmed with eyes, turning around a striated cube with an eye of its own",
@@ -206,7 +209,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 11, slug: "arcus-karst", name: "Arcus Karst", svg_file: "creature-arcus-karst.svg", stratum: 1,
-        temperament: Ancient, preferred_acts: [Soothe, Listen],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Soothe, Listen],
         base_hp: 46, base_atk: 9, base_def: 7, skill_name: "Limestone Step", skill_kind: Ward,
         field_note: "A limestone table walking on eight thin legs, towers on its back.",
         description: "a table of limestone walking on eight thin legs, stone towers on its back and an eye among the stalactites below",
@@ -217,7 +220,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 12, slug: "medusa-obsidian", name: "Medusa Obsidian", svg_file: "creature-medusa-obsidian.svg", stratum: 1,
-        temperament: Dreamy, preferred_acts: [Soothe, Mirror],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Soothe, Mirror],
         base_hp: 35, base_atk: 10, base_def: 5, skill_name: "Night Bell", skill_kind: RevealTrust,
         field_note: "A drifting bell of black glass holding a night sky.",
         description: "a drifting bell of black glass holding a night sky, a crescent where the eye would be, trailing ruffled arms and beaded threads",
@@ -228,7 +231,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 13, slug: "persona-mica", name: "Persona Mica", svg_file: "creature-persona-mica.svg", stratum: 1,
-        temperament: Curious, preferred_acts: [Mirror, Soothe],
+        temperament: Curious, distinctive: Vigilia, preferred_acts: [Mirror, Soothe],
         base_hp: 33, base_atk: 8, base_def: 4, skill_name: "Sheet Slide", skill_kind: Soften,
         field_note: "A mask split into thin sheets that have slid out of line.",
         description: "a mask split into thin sheets that have slid out of line, one eye open and one shut",
@@ -239,7 +242,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 14, slug: "chorus-tufa", name: "Chorus Tufa", svg_file: "creature-chorus-tufa.svg", stratum: 1,
-        temperament: Proud, preferred_acts: [Listen, Mirror],
+        temperament: Proud, distinctive: Sonus, preferred_acts: [Listen, Mirror],
         base_hp: 62, base_atk: 11, base_def: 7, skill_name: "Ten-Pipe Chord", skill_kind: HealTrust,
         field_note: "Ten stone pipes grown from one crust, every mouth open.",
         description: "ten stone pipes grown from one crust, every mouth open, something looking out of the tallest",
@@ -250,7 +253,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 15, slug: "hydra-halite", name: "Hydra Halite", svg_file: "creature-hydra-halite.svg", stratum: 1,
-        temperament: Restless, preferred_acts: [Offer, Soothe],
+        temperament: Restless, distinctive: Sonus, preferred_acts: [Offer, Soothe],
         base_hp: 39, base_atk: 9, base_def: 6, skill_name: "Salt Chorus", skill_kind: Strike,
         field_note: "A stepped salt crystal with five necks of small cubes.",
         description: "a stepped salt crystal with five necks of small cubes, each ending in a cube with one eye",
@@ -262,7 +265,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 2 — The Deep (8)
     SpeciesDef {
         id: 16, slug: "talpa-anthracite", name: "Talpa Anthracite", svg_file: "creature-talpa-anthracite.svg", stratum: 2,
-        temperament: Dreamy, preferred_acts: [Soothe, Listen],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Soothe, Listen],
         base_hp: 40, base_atk: 8, base_def: 7, skill_name: "Rubble Nap", skill_kind: Ward,
         field_note: "A coal mole with shut eyes, a star for a nose, and two pale hands.",
         description: "a mole of broken coal, eyes shut, a many-fingered star for a nose and two great pale hands held up out of the rubble",
@@ -273,7 +276,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 17, slug: "cetus-marl", name: "Cetus Marl", svg_file: "creature-cetus-marl.svg", stratum: 2,
-        temperament: Ancient, preferred_acts: [Listen, Soothe],
+        temperament: Ancient, distinctive: Somnus, preferred_acts: [Listen, Soothe],
         base_hp: 74, base_atk: 12, base_def: 8, skill_name: "Seabed Song", skill_kind: HealTrust,
         field_note: "A whale of bedded seafloor with fossils in its side and sea lilies on its back.",
         description: "a whale bedded like the seabed, fossils in its side and sea lilies grown up on its back, one heavy-lidded eye open",
@@ -284,7 +287,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 18, slug: "stilla-calcite", name: "Stilla Calcite", svg_file: "creature-stilla-calcite.svg", stratum: 2,
-        temperament: Shy, preferred_acts: [Mirror, Soothe],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Mirror, Soothe],
         base_hp: 36, base_atk: 8, base_def: 6, skill_name: "Drop Hold", skill_kind: HealTrust,
         field_note: "Two cave beings cradling a single falling drop between four hands.",
         description: "two cave beings, one hanging asleep and one risen and watching, their four hands held around a single falling drop",
@@ -295,7 +298,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 19, slug: "oniscus-basalt", name: "Oniscus Basalt", svg_file: "creature-oniscus-basalt.svg", stratum: 2,
-        temperament: Proud, preferred_acts: [Offer, Mirror],
+        temperament: Proud, distinctive: Gravitas, preferred_acts: [Offer, Mirror],
         base_hp: 44, base_atk: 9, base_def: 8, skill_name: "Hex Armor", skill_kind: Ward,
         field_note: "A giant sea louse paved in six-sided basalt columns.",
         description: "a giant sea louse seen from above, its back a pavement of six-sided basalt columns",
@@ -306,7 +309,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 20, slug: "catena-opal", name: "Catena Opal", svg_file: "creature-catena-opal.svg", stratum: 2,
-        temperament: Curious, preferred_acts: [Mirror, Listen],
+        temperament: Curious, distinctive: Sonus, preferred_acts: [Mirror, Listen],
         base_hp: 35, base_atk: 9, base_def: 5, skill_name: "Bead Spiral", skill_kind: RevealTrust,
         field_note: "A one-eyed bell leading a long spiral of opal beads.",
         description: "a drifting colony strung in one long spiral, a bell with a single eye leading a chain of opal beads and trailing threads",
@@ -317,7 +320,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 21, slug: "sopor-granite", name: "Sopor Granite", svg_file: "creature-sopor-granite.svg", stratum: 2,
-        temperament: Dreamy, preferred_acts: [Soothe, Listen],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Soothe, Listen],
         base_hp: 58, base_atk: 9, base_def: 8, skill_name: "Hill Slumber", skill_kind: Ward,
         field_note: "A granite giant curled asleep under a hill with pines on its back.",
         description: "a granite giant curled asleep under a hill, its back the rise of the ground and pines growing along it",
@@ -328,7 +331,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 22, slug: "polypus-agate", name: "Polypus Agate", svg_file: "creature-polypus-agate.svg", stratum: 2,
-        temperament: Curious, preferred_acts: [Offer, Mirror],
+        temperament: Curious, distinctive: Somnus, preferred_acts: [Offer, Mirror],
         base_hp: 40, base_atk: 10, base_def: 6, skill_name: "Band Reach", skill_kind: Soften,
         field_note: "Eight banded arms curling out from one heavy-lidded eye.",
         description: "eight banded arms curling out from one heavy-lidded eye, ringed like a cut stone",
@@ -339,7 +342,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 23, slug: "fumus-barite", name: "Fumus Barite", svg_file: "creature-fumus-barite.svg", stratum: 2,
-        temperament: Restless, preferred_acts: [Soothe, Offer],
+        temperament: Restless, distinctive: Silentium, preferred_acts: [Soothe, Offer],
         base_hp: 38, base_atk: 10, base_def: 5, skill_name: "Vent Puff", skill_kind: Soften,
         field_note: "A being of black smoke leaning out of a vent among tube worms.",
         description: "a being of black smoke leaning out of a vent on the sea floor, half-lidded, tube worms standing on either side",
@@ -351,7 +354,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 3 — The Sky (8)
     SpeciesDef {
         id: 24, slug: "ala-selenite", name: "Ala Selenite", svg_file: "creature-ala-selenite.svg", stratum: 3,
-        temperament: Proud, preferred_acts: [Mirror, Listen],
+        temperament: Proud, distinctive: Sonus, preferred_acts: [Mirror, Listen],
         base_hp: 44, base_atk: 11, base_def: 6, skill_name: "Blade Wing", skill_kind: Strike,
         field_note: "Six clear crystal wings framing a calm face and hanging blade.",
         description: "a six-winged being of clear crystal, narrow face calm inside a ring, its body a hanging blade",
@@ -362,7 +365,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 25, slug: "cometes-rime", name: "Cometes Rime", svg_file: "creature-cometes-rime.svg", stratum: 3,
-        temperament: Restless, preferred_acts: [Offer, Mirror],
+        temperament: Restless, distinctive: Gravitas, preferred_acts: [Offer, Mirror],
         base_hp: 42, base_atk: 12, base_def: 5, skill_name: "Tail Streak", skill_kind: Strike,
         field_note: "A hound of faceted ice falling nose-first, mane streaming behind.",
         description: "a hound of faceted ice, nose down into its fall, one long ear laid back and its mane streaming out as a tail",
@@ -373,7 +376,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 26, slug: "ovum-regolith", name: "Ovum Regolith", svg_file: "creature-ovum-regolith.svg", stratum: 3,
-        temperament: Shy, preferred_acts: [Soothe, Offer],
+        temperament: Shy, distinctive: Somnus, preferred_acts: [Soothe, Offer],
         base_hp: 46, base_atk: 9, base_def: 7, skill_name: "Shell Peek", skill_kind: Ward,
         field_note: "A cratered moon cracked like an egg, eyes peering from the dark inside.",
         description: "a cratered moon broken open like an egg, two eyes in the dark inside and three clawed fingers over the edge",
@@ -384,7 +387,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 27, slug: "eclipsis-tektite", name: "Eclipsis Tektite", svg_file: "creature-eclipsis-tektite.svg", stratum: 3,
-        temperament: Proud, preferred_acts: [Listen, Soothe],
+        temperament: Proud, distinctive: Silentium, preferred_acts: [Listen, Soothe],
         base_hp: 48, base_atk: 12, base_def: 6, skill_name: "Corona Glare", skill_kind: Strike,
         field_note: "A black glass disc standing in front of its own fire.",
         description: "a disc of black glass standing in front of its own fire, two eyes half shut",
@@ -395,7 +398,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 28, slug: "anulus-chondrite", name: "Anulus Chondrite", svg_file: "creature-anulus-chondrite.svg", stratum: 3,
-        temperament: Curious, preferred_acts: [Mirror, Offer],
+        temperament: Curious, distinctive: Gravitas, preferred_acts: [Mirror, Offer],
         base_hp: 41, base_atk: 10, base_def: 6, skill_name: "Ring Tilt", skill_kind: RevealTrust,
         field_note: "A small round world looking sideways over its ring of rubble.",
         description: "a small round world of packed stone grains, looking sideways over a tilted ring of rubble",
@@ -406,7 +409,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 29, slug: "grus-iolite", name: "Grus Iolite", svg_file: "creature-grus-iolite.svg", stratum: 3,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Sonus, preferred_acts: [Listen, Soothe],
         base_hp: 40, base_atk: 10, base_def: 5, skill_name: "Wing Chart", skill_kind: HealTrust,
         field_note: "A crane in flight holding a constellation inside its raised wing.",
         description: "a crane in flight, legs trailing, a constellation held in the dark of its raised wing",
@@ -417,7 +420,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 30, slug: "satelles-kamacite", name: "Satelles Kamacite", svg_file: "creature-satelles-kamacite.svg", stratum: 3,
-        temperament: Curious, preferred_acts: [Mirror, Listen],
+        temperament: Curious, distinctive: Sonus, preferred_acts: [Mirror, Listen],
         base_hp: 43, base_atk: 10, base_def: 7, skill_name: "Dish Ping", skill_kind: RevealTrust,
         field_note: "An iron satellite with etched panel wings and an eye in its dish.",
         description: "an iron being adrift, one eye in the dish of its head, two etched panels for wings and four thin legs folded under",
@@ -428,7 +431,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 31, slug: "custos-pallasite", name: "Custos Pallasite", svg_file: "creature-custos-pallasite.svg", stratum: 3,
-        temperament: Ancient, preferred_acts: [Offer, Listen],
+        temperament: Ancient, distinctive: Vigilia, preferred_acts: [Offer, Listen],
         base_hp: 80, base_atk: 13, base_def: 8, skill_name: "Thread Sun", skill_kind: Ward,
         field_note: "A crescent-headed keeper robed in iron and crystal, holding a dark sun.",
         description: "a tall keeper with a crescent moon for a head, robed in iron set with crystals, holding a small dark sun on a thread",
@@ -440,7 +443,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 4 — The Grown Country (8)
     SpeciesDef {
         id: 32, slug: "agaricus-jasper", name: "Agaricus Jasper", svg_file: "creature-agaricus-jasper.svg", stratum: 4,
-        temperament: Ancient, preferred_acts: [Offer, Soothe],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Offer, Soothe],
         base_hp: 36, base_atk: 7, base_def: 6, skill_name: "Spore Tea", skill_kind: HealTrust,
         field_note: "An old mushroom under a banded jasper cap with its young around it.",
         description: "an old mushroom under a banded jasper cap, half-lidded in the shade of its gills, a ruff at its neck and its young standing round it",
@@ -451,7 +454,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 33, slug: "filix-malachite", name: "Filix Malachite", svg_file: "creature-filix-malachite.svg", stratum: 4,
-        temperament: Shy, preferred_acts: [Soothe, Listen],
+        temperament: Shy, distinctive: Somnus, preferred_acts: [Soothe, Listen],
         base_hp: 28, base_atk: 7, base_def: 5, skill_name: "Spiral Peek", skill_kind: HealTrust,
         field_note: "A coiled fern frond with one eye awake at the center.",
         description: "a fern frond still coiled, banded like malachite along its length, one eye awake at the centre of the spiral",
@@ -462,7 +465,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 34, slug: "radix-peat", name: "Radix Peat", svg_file: "creature-radix-peat.svg", stratum: 4,
-        temperament: Ancient, preferred_acts: [Listen, Soothe],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Listen, Soothe],
         base_hp: 56, base_atk: 10, base_def: 6, skill_name: "Root Pulse", skill_kind: Ward,
         field_note: "A root-mind buried in black peat, folded around one open eye.",
         description: "a root-mind buried in black peat, folded like a brain around one open eye, roots reaching out past the soil and two small leaves above it",
@@ -473,7 +476,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 35, slug: "drosera-amber", name: "Drosera Amber", svg_file: "creature-drosera-amber.svg", stratum: 4,
-        temperament: Curious, preferred_acts: [Offer, Mirror],
+        temperament: Curious, distinctive: Vigilia, preferred_acts: [Offer, Mirror],
         base_hp: 32, base_atk: 9, base_def: 4, skill_name: "Bead Snap", skill_kind: Soften,
         field_note: "A sundew with amber beads on every lash and two curled arms.",
         description: "a sundew with one eye, every lash a stalk with a bead of amber on it, two sticky arms curled and waiting",
@@ -484,7 +487,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 36, slug: "physarum-ochre", name: "Physarum Ochre", svg_file: "creature-physarum-ochre.svg", stratum: 4,
-        temperament: Curious, preferred_acts: [Mirror, Offer],
+        temperament: Curious, distinctive: Vigilia, preferred_acts: [Mirror, Offer],
         base_hp: 34, base_atk: 8, base_def: 5, skill_name: "Six-Lobe Spread", skill_kind: RevealTrust,
         field_note: "A slime mould spreading in six lobes, an eye in each.",
         description: "a slime mould spreading in six lobes from one corner, an eye in each and one of them shut, its fruit standing on stalks behind it",
@@ -495,7 +498,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 37, slug: "lycoperdon-chalk", name: "Lycoperdon Chalk", svg_file: "creature-lycoperdon-chalk.svg", stratum: 4,
-        temperament: Dreamy, preferred_acts: [Soothe, Offer],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Soothe, Offer],
         base_hp: 30, base_atk: 7, base_def: 4, skill_name: "Chalk Breath", skill_kind: Soften,
         field_note: "A chalk-white puffball asleep and breathing out watching spores.",
         description: "a chalk-white puffball asleep and breathing out, some of the spores in its breath already looking around",
@@ -506,7 +509,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 38, slug: "clathrus-cinnabar", name: "Clathrus Cinnabar", svg_file: "creature-clathrus-cinnabar.svg", stratum: 4,
-        temperament: Shy, preferred_acts: [Listen, Soothe],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Listen, Soothe],
         base_hp: 33, base_atk: 8, base_def: 5, skill_name: "Lattice Hold", skill_kind: Ward,
         field_note: "A cage fungus risen from its egg with something small gripping the bars.",
         description: "a cage fungus risen out of its torn egg, something small and dark inside with its fingers on the bars",
@@ -517,7 +520,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 39, slug: "arum-onyx", name: "Arum Onyx", svg_file: "creature-arum-onyx.svg", stratum: 4,
-        temperament: Proud, preferred_acts: [Mirror, Listen],
+        temperament: Proud, distinctive: Silentium, preferred_acts: [Mirror, Listen],
         base_hp: 35, base_atk: 9, base_def: 5, skill_name: "Hood Shade", skill_kind: Soften,
         field_note: "A striped hood of banded onyx with two level eyes inside.",
         description: "a striped hood of banded onyx grown from a corm, two level eyes and a long pale nose in the dark of it",
@@ -529,7 +532,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 5 — Folded Vault / Geometry (8)
     SpeciesDef {
         id: 40, slug: "trigon-beryl", name: "Trigon Beryl", svg_file: "creature-trigon-beryl.svg", stratum: 5,
-        temperament: Curious, preferred_acts: [Mirror, Listen],
+        temperament: Curious, distinctive: Vigilia, preferred_acts: [Mirror, Listen],
         base_hp: 38, base_atk: 9, base_def: 6, skill_name: "Beam Turn", skill_kind: RevealTrust,
         field_note: "An impossible triangle of three straight beams, an eye on each.",
         description: "an impossible triangle of three straight beams, an eye on each looking along it to the next",
@@ -540,7 +543,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 41, slug: "furca-rutile", name: "Furca Rutile", svg_file: "creature-furca-rutile.svg", stratum: 5,
-        temperament: Proud, preferred_acts: [Offer, Mirror],
+        temperament: Proud, distinctive: Sonus, preferred_acts: [Offer, Mirror],
         base_hp: 40, base_atk: 10, base_def: 6, skill_name: "Three-Boot March", skill_kind: Strike,
         field_note: "A block with a calm face, two shoulders, and three booted legs.",
         description: "a block with a calm face and two shoulders, standing on three legs, a boot on every one",
@@ -551,7 +554,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 42, slug: "plica-talc", name: "Plica Talc", svg_file: "creature-plica-talc.svg", stratum: 5,
-        temperament: Shy, preferred_acts: [Soothe, Mirror],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Soothe, Mirror],
         base_hp: 34, base_atk: 8, base_def: 5, skill_name: "Paper Fold", skill_kind: Soften,
         field_note: "One long strip folded back and forth until the last fold looked down.",
         description: "one long strip folded back and forth until it stood up, the last fold a beaked head looking down",
@@ -562,7 +565,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 43, slug: "tessera-slate", name: "Tessera Slate", svg_file: "creature-tessera-slate.svg", stratum: 5,
-        temperament: Restless, preferred_acts: [Listen, Offer],
+        temperament: Restless, distinctive: Vigilia, preferred_acts: [Listen, Offer],
         base_hp: 36, base_atk: 9, base_def: 6, skill_name: "Loose Fit", skill_kind: RevealTrust,
         field_note: "A pavement of sleeping faces, one come loose and wide awake.",
         description: "a pavement of sleeping faces, black and white cut to fit each other, one come loose and wide awake",
@@ -573,7 +576,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 44, slug: "stella-galena", name: "Stella Galena", svg_file: "creature-stella-galena.svg", stratum: 5,
-        temperament: Proud, preferred_acts: [Mirror, Offer],
+        temperament: Proud, distinctive: Gravitas, preferred_acts: [Mirror, Offer],
         base_hp: 42, base_atk: 11, base_def: 6, skill_name: "Point Pivot", skill_kind: Strike,
         field_note: "A many-pointed solid balanced on its two longest points.",
         description: "a many-pointed solid standing on its two longest points, a slit eye in its one flat face",
@@ -584,7 +587,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 45, slug: "vortex-bismuth", name: "Vortex Bismuth", svg_file: "creature-vortex-bismuth.svg", stratum: 5,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Sonus, preferred_acts: [Listen, Soothe],
         base_hp: 41, base_atk: 10, base_def: 6, skill_name: "Stair Spiral", skill_kind: Soften,
         field_note: "A square stair turning down inside itself with two small eyes at the bottom.",
         description: "a square stair turning down inside itself, two small eyes at the bottom",
@@ -595,7 +598,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 46, slug: "libra-zircon", name: "Libra Zircon", svg_file: "creature-libra-zircon.svg", stratum: 5,
-        temperament: Ancient, preferred_acts: [Mirror, Offer],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Mirror, Offer],
         base_hp: 50, base_atk: 10, base_def: 7, skill_name: "Even Beam", skill_kind: Ward,
         field_note: "A circle and a square balanced on one beam, watching each other.",
         description: "a circle and a square balanced on one beam, each with an eye on the other",
@@ -606,7 +609,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 47, slug: "umbra-graphite", name: "Umbra Graphite", svg_file: "creature-umbra-graphite.svg", stratum: 5,
-        temperament: Shy, preferred_acts: [Listen, Mirror],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Listen, Mirror],
         base_hp: 36, base_atk: 9, base_def: 5, skill_name: "Shade Lean", skill_kind: Soften,
         field_note: "A small plain cube and the cube-headed shadow bending to inspect it.",
         description: "a small plain cube and the shadow it throws, a cube-headed figure bending over to look at it",
@@ -618,7 +621,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 6 — Thresholds (8)
     SpeciesDef {
         id: 48, slug: "portitor-lignite", name: "Portitor Lignite", svg_file: "creature-portitor-lignite.svg", stratum: 6,
-        temperament: Ancient, preferred_acts: [Offer, Listen],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Offer, Listen],
         base_hp: 44, base_atk: 9, base_def: 6, skill_name: "Oar Swing", skill_kind: Ward,
         field_note: "A one-eyed ferryman poling three small passengers in a watching boat.",
         description: "a hooded ferryman with one eye, poling three small passengers over in a boat that watches the water",
@@ -629,7 +632,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 49, slug: "textrix-chrysotile", name: "Textrix Chrysotile", svg_file: "creature-textrix-chrysotile.svg", stratum: 6,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Listen, Soothe],
         base_hp: 42, base_atk: 8, base_def: 6, skill_name: "Stone Warp", skill_kind: HealTrust,
         field_note: "A weaver who is her own loom, her eyes shut and the cloth's eyes open.",
         description: "a weaver who is her own loom, arms for the beam and a warp of stone thread, her eyes shut and the cloth’s eyes open",
@@ -640,7 +643,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 50, slug: "limen-travertine", name: "Limen Travertine", svg_file: "creature-limen-travertine.svg", stratum: 6,
-        temperament: Ancient, preferred_acts: [Listen, Mirror],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Listen, Mirror],
         base_hp: 58, base_atk: 11, base_def: 8, skill_name: "Threshold Knock", skill_kind: Ward,
         field_note: "A seated colossus of banded stone with a doorway for a chest.",
         description: "a seated colossus of banded stone with a doorway for a chest, one eye shut, and another eye looking out of the dark inside",
@@ -651,7 +654,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 51, slug: "vigil-dolerite", name: "Vigil Dolerite", svg_file: "creature-vigil-dolerite.svg", stratum: 6,
-        temperament: Proud, preferred_acts: [Mirror, Listen],
+        temperament: Proud, distinctive: Vigilia, preferred_acts: [Mirror, Listen],
         base_hp: 46, base_atk: 10, base_def: 7, skill_name: "Three-Horizon Watch", skill_kind: RevealTrust,
         field_note: "A caped watcher folded on a stone post, three eyes on three horizons.",
         description: "a caped watcher folded up on top of a stone post, its long arms let down the sides, three eyes on three horizons",
@@ -662,7 +665,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 52, slug: "excubitor-porphyry", name: "Excubitor Porphyry", svg_file: "creature-excubitor-porphyry.svg", stratum: 6,
-        temperament: Ancient, preferred_acts: [Offer, Listen],
+        temperament: Ancient, distinctive: Vigilia, preferred_acts: [Offer, Listen],
         base_hp: 68, base_atk: 12, base_def: 8, skill_name: "Stair Gate", skill_kind: Ward,
         field_note: "A horned guardian beast with a small door ajar in its side.",
         description: "a great horned guardian beast, black and set with pale crystals, a small door ajar in its side with a stair going up",
@@ -673,7 +676,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 53, slug: "cervus-fulgurite", name: "Cervus Fulgurite", svg_file: "creature-cervus-fulgurite.svg", stratum: 6,
-        temperament: Proud, preferred_acts: [Soothe, Mirror],
+        temperament: Proud, distinctive: Vigilia, preferred_acts: [Soothe, Mirror],
         base_hp: 54, base_atk: 11, base_def: 6, skill_name: "Glass Antler", skill_kind: RevealTrust,
         field_note: "A stag guide with antlers of forked lightning glass, a flame at every tip.",
         description: "a stag guide with antlers of forked lightning glass, a flame at every tip, its cloak fading out into light",
@@ -684,7 +687,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 54, slug: "baiulus-dunite", name: "Baiulus Dunite", svg_file: "creature-baiulus-dunite.svg", stratum: 6,
-        temperament: Ancient, preferred_acts: [Soothe, Offer],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Soothe, Offer],
         base_hp: 60, base_atk: 9, base_def: 8, skill_name: "Hill Shift", skill_kind: HealTrust,
         field_note: "A bent giant carrying a hill and a village by a strap across its brow.",
         description: "a bent, bearded giant with a staff, carrying a hill on a strap across its brow and a village on the hill",
@@ -695,7 +698,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 55, slug: "claviger-hematite", name: "Claviger Hematite", svg_file: "creature-claviger-hematite.svg", stratum: 6,
-        temperament: Curious, preferred_acts: [Offer, Mirror],
+        temperament: Curious, distinctive: Sonus, preferred_acts: [Offer, Mirror],
         base_hp: 45, base_atk: 10, base_def: 7, skill_name: "Key Ring", skill_kind: RevealTrust,
         field_note: "A keeper of keys that is itself a key, a keyhole for a pupil.",
         description: "a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised and a ring of small keys in the other",
@@ -707,7 +710,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     // Stratum 7 — Quiet Rim / Alien (8)
     SpeciesDef {
         id: 56, slug: "tripus-taenite", name: "Tripus Taenite", svg_file: "creature-tripus-taenite.svg", stratum: 7,
-        temperament: Curious, preferred_acts: [Mirror, Offer],
+        temperament: Curious, distinctive: Vigilia, preferred_acts: [Mirror, Offer],
         base_hp: 48, base_atk: 12, base_def: 6, skill_name: "Knee Blink", skill_kind: Strike,
         field_note: "Three etched iron legs with eyes for knees and a young one beneath.",
         description: "three etched iron legs and no body above them, an eye for every knee and a round mouth where they meet, a young one standing underneath",
@@ -718,7 +721,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 57, slug: "instar-olivine", name: "Instar Olivine", svg_file: "creature-instar-olivine.svg", stratum: 7,
-        temperament: Ancient, preferred_acts: [Listen, Soothe],
+        temperament: Ancient, distinctive: Gravitas, preferred_acts: [Listen, Soothe],
         base_hp: 52, base_atk: 11, base_def: 7, skill_name: "Four Ages", skill_kind: HealTrust,
         field_note: "One being at four ages nested inside each other, four eyes down to one.",
         description: "one being at four ages, each carried inside the last, the eldest with four eyes, then three, then two, and an egg with one",
@@ -729,7 +732,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 58, slug: "scissio-breccia", name: "Scissio Breccia", svg_file: "creature-scissio-breccia.svg", stratum: 7,
-        temperament: Restless, preferred_acts: [Soothe, Mirror],
+        temperament: Restless, distinctive: Vigilia, preferred_acts: [Soothe, Mirror],
         base_hp: 50, base_atk: 12, base_def: 6, skill_name: "Shared Gaze", skill_kind: Soften,
         field_note: "A stone being becoming two, one long eye still stretched between them.",
         description: "a being of broken stone becoming two, its halves walking away from each other, one long eye still shared between them",
@@ -740,7 +743,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 59, slug: "vesica-borax", name: "Vesica Borax", svg_file: "creature-vesica-borax.svg", stratum: 7,
-        temperament: Dreamy, preferred_acts: [Offer, Soothe],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Offer, Soothe],
         base_hp: 46, base_atk: 10, base_def: 6, skill_name: "String Drift", skill_kind: Soften,
         field_note: "A striped gasbag whose senses hang down on five neat strings.",
         description: "a striped gasbag with no face, its senses let down on strings: an eye, an ear, a nose, a hand, and a mouth",
@@ -751,7 +754,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 60, slug: "auris-troilite", name: "Auris Troilite", svg_file: "creature-auris-troilite.svg", stratum: 7,
-        temperament: Shy, preferred_acts: [Listen, Soothe],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Listen, Soothe],
         base_hp: 48, base_atk: 10, base_def: 7, skill_name: "Horn Echo", skill_kind: RevealTrust,
         field_note: "Five horns to hear by, a tiny one-eyed creature whispering into the largest.",
         description: "a black stem on seven toes with five horns to hear by and no face, a small one-eyed thing speaking into the largest",
@@ -762,7 +765,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 61, slug: "lingua-suevite", name: "Lingua Suevite", svg_file: "creature-lingua-suevite.svg", stratum: 7,
-        temperament: Restless, preferred_acts: [Mirror, Offer],
+        temperament: Restless, distinctive: Sonus, preferred_acts: [Mirror, Offer],
         base_hp: 50, base_atk: 12, base_def: 6, skill_name: "Tongue Peek", skill_kind: Soften,
         field_note: "A round dark thing of five open mouths, an eye at the tip of its tongue.",
         description: "a round dark thing with five open mouths and two shut, a long tongue out of the topmost with an eye at its tip, looking back",
@@ -773,7 +776,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 62, slug: "reticulum-perovskite", name: "Reticulum Perovskite", svg_file: "creature-reticulum-perovskite.svg", stratum: 7,
-        temperament: Ancient, preferred_acts: [Listen, Soothe],
+        temperament: Ancient, distinctive: Silentium, preferred_acts: [Listen, Soothe],
         base_hp: 86, base_atk: 13, base_def: 8, skill_name: "Twelve-Bone Knot", skill_kind: Ward,
         field_note: "Six eyes joined by twelve bones around nothing but a small dark heart.",
         description: "six eyes joined by twelve bones into an open frame, with nothing inside it but a small dark heart",
@@ -784,7 +787,7 @@ pub const ALL_SPECIES: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 63, slug: "nidus-lonsdaleite", name: "Nidus Lonsdaleite", svg_file: "creature-nidus-lonsdaleite.svg", stratum: 7,
-        temperament: Ancient, preferred_acts: [Soothe, Offer],
+        temperament: Ancient, distinctive: Somnus, preferred_acts: [Soothe, Offer],
         base_hp: 58, base_atk: 12, base_def: 7, skill_name: "Seven-Cell Hum", skill_kind: HealTrust,
         field_note: "A black comb of seven cells holding every age of its brood at once.",
         description: "a black comb of seven cells with every age of the brood in it at once, egg, grub, and wrapped sleeper, the eldest climbing out on three arms",
@@ -803,7 +806,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     // Stratum 8 — The Back Step / Strays (8)
     SpeciesDef {
         id: 64, slug: "giraffa-septaria", name: "Giraffa Septaria", svg_file: "creature-giraffa-septaria.svg", stratum: 8,
-        temperament: Curious, preferred_acts: [Mirror, Soothe],
+        temperament: Curious, distinctive: Gravitas, preferred_acts: [Mirror, Soothe],
         base_hp: 44, base_atk: 9, base_def: 6, skill_name: "Long Way Round", skill_kind: RevealTrust,
         field_note: "A giraffe too tall for its picture, its neck bent along the top edge and down again to look itself in the knees.",
         description: "a giraffe of cracked stone too tall for its own picture, the neck bent flat along the top edge and down the far side, until it is looking itself in the knees",
@@ -814,7 +817,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 65, slug: "canis-vermiculite", name: "Canis Vermiculite", svg_file: "creature-canis-vermiculite.svg", stratum: 8,
-        temperament: Restless, preferred_acts: [Offer, Soothe],
+        temperament: Restless, distinctive: Sonus, preferred_acts: [Offer, Soothe],
         base_hp: 42, base_atk: 9, base_def: 6, skill_name: "Slow Squeeze", skill_kind: Soften,
         field_note: "A dachshund with a concertina for a middle, the front half setting off, the back half still lying down.",
         description: "a dachshund with a concertina for a middle, the front half already setting off with one paw up, the back half still lying down",
@@ -825,7 +828,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 66, slug: "bufo-hiddenite", name: "Bufo Hiddenite", svg_file: "creature-bufo-hiddenite.svg", stratum: 8,
-        temperament: Ancient, preferred_acts: [Listen, Offer],
+        temperament: Ancient, distinctive: Silentium, preferred_acts: [Listen, Offer],
         base_hp: 58, base_atk: 9, base_def: 8, skill_name: "Open House", skill_kind: HealTrust,
         field_note: "A wide toad with its mouth open and somebody at home in it, reading by a lamp.",
         description: "a wide toad with its mouth open and somebody at home in it, reading in an armchair by a lit lamp, the tongue let down to the floor for a stair carpet",
@@ -836,7 +839,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 67, slug: "erinaceus-ozokerite", name: "Erinaceus Ozokerite", svg_file: "creature-erinaceus-ozokerite.svg", stratum: 8,
-        temperament: Shy, preferred_acts: [Soothe, Offer],
+        temperament: Shy, distinctive: Vigilia, preferred_acts: [Soothe, Offer],
         base_hp: 36, base_atk: 8, base_def: 7, skill_name: "Small Birthday", skill_kind: Ward,
         field_note: "A hedgehog with seven striped candles for spines, looking up at the one that has gone out.",
         description: "a hedgehog with seven striped candles for spines and wax running down its back, looking up at the one that has gone out",
@@ -847,7 +850,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 68, slug: "cuculus-quartz", name: "Cuculus Quartz", svg_file: "creature-cuculus-quartz.svg", stratum: 8,
-        temperament: Restless, preferred_acts: [Listen, Soothe],
+        temperament: Restless, distinctive: Sonus, preferred_acts: [Listen, Soothe],
         base_hp: 40, base_atk: 12, base_def: 5, skill_name: "Quarter Past", skill_kind: Strike,
         field_note: "A cuckoo clock running late on two bird legs, its cuckoo calling back for it to hurry.",
         description: "a cuckoo clock running late on two bird legs, one eye in the middle of its dial, a weight flying out behind and the cuckoo sprung out ahead, calling back for it to hurry",
@@ -858,7 +861,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 69, slug: "pagurus-kaolin", name: "Pagurus Kaolin", svg_file: "creature-pagurus-kaolin.svg", stratum: 8,
-        temperament: Shy, preferred_acts: [Offer, Mirror],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Offer, Mirror],
         base_hp: 48, base_atk: 8, base_def: 9, skill_name: "Pour for One", skill_kind: HealTrust,
         field_note: "A hermit crab that has moved into a teapot, its lid worn for a hat, pouring itself a cup.",
         description: "a hermit crab that has moved into a teapot with a house painted on it, the lid worn for a hat, one claw holding a cup under its own spout",
@@ -869,7 +872,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 70, slug: "milvus-aerinite", name: "Milvus Aerinite", svg_file: "creature-milvus-aerinite.svg", stratum: 8,
-        temperament: Proud, preferred_acts: [Mirror, Listen],
+        temperament: Proud, distinctive: Gravitas, preferred_acts: [Mirror, Listen],
         base_hp: 42, base_atk: 11, base_def: 5, skill_name: "Borrowed Wind", skill_kind: RevealTrust,
         field_note: "A kite that is both kinds of kite, with a mouse on the string who had only meant to hold it.",
         description: "a kite that is both kinds of kite, a hooked beak and fingered wings on four patched panels, a tail of bows, and on the end of the string a mouse who had only meant to hold it",
@@ -880,7 +883,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 71, slug: "felis-bitumen", name: "Felis Bitumen", svg_file: "creature-felis-bitumen.svg", stratum: 8,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Gravitas, preferred_acts: [Listen, Soothe],
         base_hp: 54, base_atk: 10, base_def: 8, skill_name: "Slow Pour", skill_kind: Soften,
         field_note: "A black cat poured down a flight of stairs, wide awake at the bottom.",
         description: "a black cat poured down a flight of stairs, filling every step on the way, its tail still at the top and its face wide awake at the bottom, two more eyes in the cupboard underneath",
@@ -892,7 +895,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     // Stratum 9 — The Spare Room / Strays let in (8)
     SpeciesDef {
         id: 72, slug: "helix-coquina", name: "Helix Coquina", svg_file: "creature-helix-coquina.svg", stratum: 9,
-        temperament: Curious, preferred_acts: [Listen, Mirror],
+        temperament: Curious, distinctive: Vigilia, preferred_acts: [Listen, Mirror],
         base_hp: 38, base_atk: 7, base_def: 8, skill_name: "Hard Yards", skill_kind: RevealTrust,
         field_note: "A snail with a tape measure for a shell, one eye on the road and one on the flag it set off from.",
         description: "a snail with a tape measure for a shell, the end of the tape hooked to the flag it set off from, one eye on the road ahead and one looking back to see how far that is",
@@ -903,7 +906,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 73, slug: "spheniscus-cryolite", name: "Spheniscus Cryolite", svg_file: "creature-spheniscus-cryolite.svg", stratum: 9,
-        temperament: Dreamy, preferred_acts: [Offer, Listen],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Offer, Listen],
         base_hp: 50, base_atk: 8, base_def: 9, skill_name: "Midnight Light", skill_kind: HealTrust,
         field_note: "A penguin that is a refrigerator, holding its own door open and wondering what it came for.",
         description: "a penguin that is a refrigerator, holding its own door open in the dark with the light on and a fish on the middle shelf, trying to remember what it came for",
@@ -914,7 +917,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 74, slug: "equus-wollastonite", name: "Equus Wollastonite", svg_file: "creature-equus-wollastonite.svg", stratum: 9,
-        temperament: Shy, preferred_acts: [Soothe, Offer],
+        temperament: Shy, distinctive: Silentium, preferred_acts: [Soothe, Offer],
         base_hp: 44, base_atk: 9, base_def: 5, skill_name: "Loose End", skill_kind: Soften,
         field_note: "A zebra coming undone, half its stripes already wound into a ball of wool behind it.",
         description: "a zebra coming undone, its stripes pulled out in one long thread and wound into a ball of wool at its heels, blank from the middle back and only now turning round to look",
@@ -925,7 +928,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 75, slug: "crocodilus-phonolite", name: "Crocodilus Phonolite", svg_file: "creature-crocodilus-phonolite.svg", stratum: 9,
-        temperament: Proud, preferred_acts: [Listen, Mirror],
+        temperament: Proud, distinctive: Sonus, preferred_acts: [Listen, Mirror],
         base_hp: 56, base_atk: 12, base_def: 7, skill_name: "Closing Chord", skill_kind: Strike,
         field_note: "A crocodile that is a grand piano, its own keys for teeth and a small bird at the stool.",
         description: "a crocodile that is a grand piano, its jaw propped open for a lid and the keys for lower teeth, watching the small bird on the stool who has come to play it",
@@ -936,7 +939,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 76, slug: "lepus-mirabilite", name: "Lepus Mirabilite", svg_file: "creature-lepus-mirabilite.svg", stratum: 9,
-        temperament: Proud, preferred_acts: [Mirror, Offer],
+        temperament: Proud, distinctive: Silentium, preferred_acts: [Mirror, Offer],
         base_hp: 42, base_atk: 11, base_def: 5, skill_name: "Nothing Up My Sleeve", skill_kind: RevealTrust,
         field_note: "A rabbit in a starry waistcoat pulling a magician out of a hat by the hair.",
         description: "a rabbit in a starry waistcoat, one ear down, pulling a magician out of a top hat by the hair, wand and moustache and all, and looking to see how you took it",
@@ -947,7 +950,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 77, slug: "cygnus-steatite", name: "Cygnus Steatite", svg_file: "creature-cygnus-steatite.svg", stratum: 9,
-        temperament: Ancient, preferred_acts: [Soothe, Offer],
+        temperament: Ancient, distinctive: Somnus, preferred_acts: [Soothe, Offer],
         base_hp: 54, base_atk: 8, base_def: 8, skill_name: "Long Soak", skill_kind: HealTrust,
         field_note: "A swan that is a bathtub, running itself, with a rubber duck aboard that is not impressed.",
         description: "a swan that is a bathtub on two clawed feet, a tap handle on its crown and the water running from its own beak, looked at by a rubber duck across the foam",
@@ -958,7 +961,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 78, slug: "anguis-electrum", name: "Anguis Electrum", svg_file: "creature-anguis-electrum.svg", stratum: 9,
-        temperament: Restless, preferred_acts: [Soothe, Mirror],
+        temperament: Restless, distinctive: Vigilia, preferred_acts: [Soothe, Mirror],
         base_hp: 40, base_atk: 12, base_def: 4, skill_name: "Closed Circuit", skill_kind: Strike,
         field_note: "A snake that is an extension lead, about to plug itself into itself.",
         description: "a snake that is an extension lead, coiled up in a heap, a plug for a tail and a socket for a mouth, at the moment it finds out that the one fits the other",
@@ -969,7 +972,7 @@ pub const GALLERY_ONLY: &[SpeciesDef] = &[
     },
     SpeciesDef {
         id: 79, slug: "bradypus-pumice", name: "Bradypus Pumice", svg_file: "creature-bradypus-pumice.svg", stratum: 9,
-        temperament: Dreamy, preferred_acts: [Listen, Soothe],
+        temperament: Dreamy, distinctive: Somnus, preferred_acts: [Listen, Soothe],
         base_hp: 52, base_atk: 7, base_def: 8, skill_name: "Drip Dry", skill_kind: Soften,
         field_note: "A sloth pegged out on the washing line between a pair of socks, dripping and content.",
         description: "a sloth pegged out by the hands on a washing line, between two striped socks that went up the same morning, still dripping, and in no hurry to be dry",

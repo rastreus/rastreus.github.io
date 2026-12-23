@@ -178,6 +178,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 ### Change the Bestiary
 
 - `game/web/strata-dex.js` puts the gallery's index and cards (`dex.js`, `pieces.js`) in a drawer over the game. Change either of those and both places follow.
+- Its chart, and what each card says of who strikes whom, come from the matrix in `game/crates/strata-core/src/distinctive.rs`, by way of `node pieces.mjs`. Change it there and nowhere else.
 - It only reads the game's view. Opening, looking, and closing must never send a game command: `game/tests/bestiary.test.js` compares the whole save before and after, over every scene.
 - The engine still has a Bestiary page of its own in the menu, since old traces step through it. The page shows it as the count and a button to the drawer.
 

@@ -224,8 +224,10 @@ a startup landing page, it does not belong here.
   finds by name or number. The art is sized by `round()` to `--art-step`, so every source
   pixel covers the same whole number of device pixels at any width.
 - **The card** — one piece and what is known of it: the picture at the largest whole size
-  its column holds, then number, name, description, and four hairline-ruled facts: layer,
-  temperament, skill, base. Beside the index from 1000px, always there and held in view.
+  its column holds, then number, name, description, and seven hairline-ruled facts: layer,
+  temperament, distinctive, what it strikes hard, what strikes it hard, skill, base. The
+  two about striking are read off the matrix, never written for a creature. Beside the
+  index from 1000px, always there and held in view.
   Below that it is a drawer: a sheet from the foot of a phone, a panel from the right of
   anything wider, edged with one ink line, the page still in sight behind it. It slides in
   over 220ms only when motion is allowed. What a creature likes is not on it: in Strata,
@@ -238,6 +240,12 @@ a startup landing page, it does not belong here.
   terracotta only when befriended. Over a battle or a conversation it opens at the card of
   the creature there. All eighty can be read from the start, as they can in the
   gallery. The last sixteen are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
+- **The chart** — the five distinctives in five rows and five columns, one step from the
+  Bestiary's index or from a card's own distinctive, which it then marks in terracotta. It
+  is a table with its numbers in it. A cell struck hard is solid ink and every other cell is
+  paper, so the pattern reads before the numbers do, in either theme and without colour.
+  Under it each distinctive has its Latin name, plain English, one line, and why it
+  overcomes the two it does.
 - **Creatures** — `creature-*.svg`, seventy-eight 128-grid 1-bit pieces. Six cross an
   animal with something from the ground, as Mola Strata does: Nautilus Cairn,
   Lophius Geode, Hippocampus Fern, Saturnia Shale, Corvus Flint, Strix Burl. Eight

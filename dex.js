@@ -1,10 +1,12 @@
 /* dex.js — the reference to the eighty pieces: an index to look down, a filter to
-   find one with, and a card that says what is known of it. The gallery (gallery.js)
+   find one with, a card that says what is known of it, and a chart of the five
+   distinctives. The gallery (gallery.js)
    and the game's Bestiary (game/web/strata-dex.js) are both made of these parts, and
    both read pieces.js, so they cannot disagree. */
 (function () {
   var pieces = window.RastreusPieces;
-  if (!pieces) return;
+  var five = window.RastreusDistinctives; // the matrix the game's battles strike by
+  if (!pieces || !five) return;
 
   function numberOf(i) {
     return String(i + 1).padStart(3, '0');
@@ -163,9 +165,69 @@
     };
   }
 
+  /* ---------- The distinctives ----------
+     Everything said of who strikes whom is read off the matrix, here and on the card. */
+  function kindAt(name) {
+    return five.kinds.findIndex(function (kind) { return kind.name === name; });
+  }
+
+  function hard(force) { // the names of those between whom a blow lands hard
+    return five.kinds.filter(function (_, i) { return force(i) > 1; }).map(function (kind) { return kind.name; }).join(', ');
+  }
+
+  // A row for each that strikes, a column for each that is struck.
+  function chart() {
+    var el = make('section', 'dex-chart');
+    var table = make('table');
+    var caption = make('caption', '', 'Each row strikes each column.');
+    var head = make('tr');
+    head.appendChild(make('td'));
+    var rows = five.kinds.map(function (kind, i) {
+      var across = make('th', '', kind.name);
+      across.scope = 'col';
+      head.appendChild(across);
+      var row = make('tr');
+      var down = make('th', '', kind.name);
+      down.scope = 'row';
+      row.appendChild(down);
+      five.matrix[i].forEach(function (times) {
+        row.appendChild(make('td', times > 1 ? 'is-hard' : times < 1 ? 'is-soft' : '', '×' + times));
+      });
+      return row;
+    });
+    var top = make('thead'), body = make('tbody');
+    top.appendChild(head);
+    rows.forEach(function (row) { body.appendChild(row); });
+    table.append(caption, top, body);
+
+    var words = make('dl', 'dex-words');
+    five.kinds.forEach(function (kind) {
+      var name = make('dt', '', kind.name);
+      name.append(' ', make('span', '', kind.english));
+      var gloss = make('dd', '', kind.gloss);
+      var entry = make('div');
+      entry.append(name, gloss);
+      five.reasons.forEach(function (reason) {
+        if (reason[0] !== kind.name) return;
+        var why = make('dd', 'dex-why');
+        why.append(make('span', '', 'Over ' + reason[1]), ' ' + reason[2]);
+        entry.appendChild(why);
+      });
+      words.appendChild(entry);
+    });
+    el.append(make('h2', 'dex-name', 'Distinctives'), table, words);
+    return {
+      el: el,
+      mark: function (name) { // the row and column of the creature it was opened from
+        el.querySelectorAll('th').forEach(function (th) { th.classList.toggle('is-its', th.textContent === name); });
+      }
+    };
+  }
+
   /* ---------- The card ----------
-     `closer`, if given, is called when the picture is pressed. */
-  function card(closer) {
+     `closer`, if given, is called when the picture is pressed, and `explain` when the
+     distinctive is. */
+  function card(closer, explain) {
     var el = make('article', 'dex-card');
     var plate = make(closer ? 'button' : 'div', 'piece-frame dex-plate');
     var img = picture(pieces[0]);
@@ -175,7 +237,7 @@
     var text = make('p', 'dex-text');
     var facts = make('dl', 'dex-facts');
     var line = make('p', 'dex-line');
-    var values = ['Layer', 'Temperament', 'Skill', 'Base'].map(function (label) {
+    var values = ['Layer', 'Temperament', 'Distinctive', 'Strikes hard', 'Struck hard', 'Skill', 'Base'].map(function (label) {
       var row = make('div');
       var value = make('dd');
       row.append(make('dt', '', label), value);
@@ -183,6 +245,13 @@
       return value;
     });
     var current = 0;
+    var kind = values[2];
+    if (explain) {
+      kind = make('button', 'dex-kind');
+      kind.type = 'button';
+      kind.addEventListener('click', function () { explain(pieces[current].distinctive); });
+      values[2].appendChild(kind);
+    }
     plate.appendChild(img);
     if (closer) {
       plate.type = 'button';
@@ -208,12 +277,16 @@
         text.textContent = piece.description.charAt(0).toUpperCase() + piece.description.slice(1) + '.';
         values[0].textContent = piece.layer;
         values[1].textContent = piece.temperament;
-        values[2].textContent = piece.skill + ', ' + piece.effect;
-        values[3].textContent = 'HP ' + piece.hp + ' · Attack ' + piece.attack + ' · Defence ' + piece.defence;
+        var its = kindAt(piece.distinctive);
+        kind.textContent = piece.distinctive + ', ' + five.kinds[its].english;
+        values[3].textContent = hard(function (i) { return five.matrix[its][i]; });
+        values[4].textContent = 'by ' + hard(function (i) { return five.matrix[i][its]; });
+        values[5].textContent = piece.skill + ', ' + piece.effect;
+        values[6].textContent = 'HP ' + piece.hp + ' · Attack ' + piece.attack + ' · Defence ' + piece.defence;
         document.dispatchEvent(new Event('rastreus:piece')); // for blink.js
       }
     };
   }
 
-  window.RastreusDex = { numberOf: numberOf, find: find, make: make, tool: tool, index: index, card: card };
+  window.RastreusDex = { numberOf: numberOf, find: find, make: make, tool: tool, index: index, card: card, chart: chart };
 })();

@@ -44,7 +44,10 @@ human-facing maintainer guide. Read both before changing anything visual.
   `ALL_SPECIES`, the game's cast of sixty-four, then `GALLERY_ONLY`, which the game never reads.
   `pieces.mjs` (`node pieces.mjs`, by hand) writes `pieces.js`, the index in
   `gallery.html`, and the lists in both llms files from it. Never edit those by hand.
-- `dex.js` — the reference: index, filter, and card, read from `pieces.js`. The gallery
+- `game/crates/strata-core/src/distinctive.rs` — the five distinctives and the one matrix of
+  who strikes whom hard. Battles read it, and `pieces.mjs` writes it into `pieces.js` for
+  the chart and the cards. Never write a match-up anywhere else.
+- `dex.js` — the reference: index, filter, card, and chart, read from `pieces.js`. The gallery
   and the game's Bestiary are both made of it.
 - `gallery.js` — the gallery's panel and piece addresses, and the lightbox behind the
   card's picture: zoom, pan, swipe, pinch detent, specimen notes, keyboard shortcuts, and the two steps

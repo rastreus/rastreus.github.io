@@ -86,11 +86,15 @@ test('the card says what the data says', async () => {
   const page = await chrome.open('gallery.html');
   const wrong = await page.run(() => {
     const said = sel => [...document.querySelectorAll(sel)].map(el => el.textContent);
+    const { kinds, matrix } = RastreusDistinctives;
     return RastreusPieces.filter((piece, i) => {
       document.querySelectorAll('.dex-entry')[i].click();
+      const its = kinds.findIndex(k => k.name === piece.distinctive);
+      const hard = is => kinds.filter((k, j) => is(j) === 1.5).map(k => k.name).join(', ');
       const text = piece.description[0].toUpperCase() + piece.description.slice(1) + '.';
       return JSON.stringify([said('.dex-text'), said('.dex-facts dd')]) !== JSON.stringify([[text], [
-        piece.layer, piece.temperament, piece.skill + ', ' + piece.effect,
+        piece.layer, piece.temperament, `${piece.distinctive}, ${kinds[its].english}`,
+        hard(j => matrix[its][j]), 'by ' + hard(j => matrix[j][its]), piece.skill + ', ' + piece.effect,
         `HP ${piece.hp} · Attack ${piece.attack} · Defence ${piece.defence}`
       ]]) || document.querySelector('.dex-name').textContent !== piece.name;
     }).map(piece => piece.id);

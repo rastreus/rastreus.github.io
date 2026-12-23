@@ -182,6 +182,54 @@ test('its cards are the gallery’s cards', async () => {
   assert.deepEqual(game, gallery);
 });
 
+test('the chart of the five is the matrix, cell for cell, at every size and in both themes', async () => {
+  await Promise.all([[1440, 900, false], [390, 844, true], [320, 568, true], [568, 320, false]].map(async ([width, height, dark]) => {
+    const page = await start({ width, height, dark, scale: 2, touch: width < 1000, still: true });
+    await page.click('#strata-dex-open');
+    await page.run(() => [...document.querySelectorAll('.dex-bar button')].find(b => b.textContent === 'Distinctives').click());
+    const seen = await page.run(() => {
+      const chart = document.querySelector('.dex-chart');
+      const rows = [...chart.querySelectorAll('tbody tr')];
+      const ink = el => getComputedStyle(el).backgroundColor;
+      return {
+        across: [...chart.querySelectorAll('thead th')].map(th => th.textContent),
+        down: rows.map(r => r.querySelector('th').textContent),
+        cells: rows.map(r => [...r.querySelectorAll('td')].map(td => Number(td.textContent.replace('×', '')))),
+        // What is dark at a glance is what is struck hard.
+        dark: rows.map(r => [...r.querySelectorAll('td')].map(td => ink(td) === getComputedStyle(document.body).color)),
+        matrix: RastreusDistinctives.matrix, names: RastreusDistinctives.kinds.map(k => k.name),
+        broken: [...chart.querySelectorAll('th')].filter(th => th.scrollWidth > th.clientWidth || th.offsetHeight > 50).map(th => th.textContent),
+        over: document.querySelector('.dex-body').scrollWidth - document.querySelector('.dex-body').clientWidth,
+        words: chart.querySelector('.dex-words').textContent
+      };
+    });
+    assert.deepEqual(seen.across, seen.names);
+    assert.deepEqual(seen.down, seen.names);
+    assert.deepEqual(seen.cells, seen.matrix);
+    assert.deepEqual(seen.dark, seen.matrix.map(row => row.map(x => x === 1.5)));
+    assert.deepEqual([seen.broken, seen.over], [[], 0], width + 'x' + height);
+    assert.ok(await page.run(() => RastreusDistinctives.kinds.every(k => document.querySelector('.dex-words').textContent.includes(k.gloss)) &&
+      RastreusDistinctives.reasons.every(r => document.querySelector('.dex-words').textContent.includes(r[2]))));
+    assert.deepEqual(page.errors, []);
+  }));
+});
+
+test('a card opens the chart at its own distinctive, and Esc steps back to it', async () => {
+  const page = await start();
+  await page.press('b');
+  await page.click('#strata-dex li:nth-child(5) .dex-entry');
+  await page.click('#strata-dex .dex-kind');
+  const its = () => [...document.querySelectorAll('.dex-chart th.is-its')].map(th => th.textContent);
+  assert.deepEqual(await page.run(its), ['Silentium', 'Silentium']);
+  assert.equal((await look(page)).card, null);
+  await page.press('Escape');
+  const seen = await look(page);
+  assert.deepEqual([seen.card, seen.focus], ['Hippocampus Fern', 'Silentium, silence']);
+  await page.press('Escape');
+  assert.equal((await look(page)).listed, 80);
+  assert.equal(await page.run('sent'), 0);
+});
+
 test('the menu’s own Bestiary page leads to it', async () => {
   const page = await start();
   await page.press('m');
