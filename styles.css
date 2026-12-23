@@ -1474,9 +1474,8 @@ footer details::details-content {
   contain: layout;
 }
 footer details:not([open])::details-content { block-size: 0; }
-footer details p { max-width: 40em; margin: 0.25rem 0 0; line-height: 1.6; text-wrap: pretty; }
 footer details a { color: var(--ink-soft); }
-.machine-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.machine-list { list-style: none; margin: 0.25rem 0 0; padding: 0; }
 .machine-list li { padding: 0.2rem 0; }
 .machine-list a { font-weight: 600; text-decoration: none; }
 .machine-list a:hover, .machine-list a:focus-visible { color: var(--accent); text-decoration: underline; }
