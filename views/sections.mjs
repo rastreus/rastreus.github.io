@@ -7,7 +7,7 @@ import { clamp, FINE } from './shapes.mjs';
 const { abs, cos, sin, sqrt, max, min, hypot } = Math;
 export const dome = (x, y, a, b, w, h, r) => r * sqrt(max(0, 1 - ((x-a)/w)**2 - ((y-b)/h)**2));
 
-export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, sample } = {}) {
+export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, scratch = false, sample } = {}) {
   let rows;
   function measure() {
     const ink = drawing(id), body = new Uint8Array(128*128).fill(1);
@@ -38,7 +38,7 @@ export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, sample } =
           const i = y*128+u;
           let dark = 0;
           for (let j=-1; j<=1; j++) for (let k=-1; k<=1; k++) dark += ink[i+j*128+k] || 0;
-          const sample = profile(u+.5, y+.5, sqrt((u+.5-left)*(x-u-.5)), dark/9, (left+x)/2);
+          const sample = profile(u+.5, y+.5, sqrt((u+.5-left)*(x-u-.5)), dark/9, (left+x)/2, ink[i]);
           const sections = typeof sample[0] === 'number' ? [sample] : sample;
           sections.forEach((section, layer) => {
             if (!section) return;
@@ -100,5 +100,5 @@ export function carved(id, profile, { seal = 0, pen = FINE, calm = 0, sample } =
       tone[i]=clamp(.55-.9*lit+tone[i],0,1);
     }
   }
-  return { size:128, tilt:0, sections, pen, calm, sample };
+  return { size:128, tilt:0, sections, pen, calm, scratch, sample };
 }

@@ -200,6 +200,6 @@ export const grown = {
     const nose=dome(x,y,72,48,6,20,9);
     const stalk=dome(x,y,63,74,22,42,18);
     const radius=max(3,h,stalk);
-    return [0,radius,-.11,true,-min(radius,fold)+2*nose];
+    return [0,radius,abs(x-70+.13*(y-45)) < 2 ? .12 : .81,true,-min(radius,fold)+2*nose];
   }, {seal:1,calm:3}),
 };

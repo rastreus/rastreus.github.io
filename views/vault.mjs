@@ -91,13 +91,15 @@ export const vault = {
 
   // A narrow hand reaches past the cube. The other arm and its
   // spread fingers trail behind the stooping torso.
-  'umbra-graphite': carved('umbra-graphite', (x,y,r) => {
+  'umbra-graphite': carved('umbra-graphite', (x,y,r,d,mid,on) => {
+    if (!on && (x>96 || y>98 && x>57)) return [];
+    if (x>98 && y>65) return [-14,min(4,r),INK,INK];
     if (y>69 && y<89 && x>26-.36*(y-70) && x<78) return [];
     if (x<57 && y>92 && x>=22) return [19, max(1,17-abs(x-39)), -.3, true];
-    if (y<59 && x<88) return [1, max(3,24-abs(x-62)*.6), -.16, true];
+    if (y<59 && x<88) return [1, max(3,24-abs(x-62)*.6), INK, true];
     if (y>89 && y<92 && x>21 && x<77) return [0,3,INK,INK];
-    if (x<76 && y<96) return [min(13, y-54),min(5,r),.16,true];
-    if (x>108 || y>116) return [-16,min(r,4),.16,INK];
-    return [-3,min(17,r),-.08,INK];
-  }, {seal:1, calm:2}),
+    if (x<76 && y<96) return [min(13, y-54),min(5,r),INK,true];
+    if (x>108 || y>116) return [-16,min(r,4),INK,INK];
+    return [-3,min(17,r),INK,INK];
+  }, {seal:1, calm:2, scratch:true}),
 };
