@@ -250,6 +250,10 @@ with beings from a slightly adjacent dimension.
   curve the tones fray; `calm` settles them. A part may have a finer pen of its own,
   or none, where a thing fades into light. Such a thing gives light and is not
   shaded: Cervus's cloak keeps its own tones (2 to 3 in its paint).
+- **One turn in both dictionaries.** The curved arrows below the picture turn it
+  an eighth to either side. The straight ones above change the piece. In the
+  Gallery the picture opens the lightbox. In the Bestiary either half of it can
+  turn the creature too. With reduced motion a step lands at once and holds.
 - **Met from behind.** A wild creature with views has its back to you and turns
   to face you, once, and then rests as drawn. It never holds up a choice. If its
   views are late it has been seen already, and stays as it is drawn.
