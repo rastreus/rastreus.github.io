@@ -11,7 +11,7 @@ window.StrataViews = (function () {
     'anulus-chondrite': 'creature-anulus-chondrite.svg'
   };
   const ROUND = 48, EIGHTH = ROUND / 8;
-  const REST = 3200, HOLD = 1800, SLOW = 190, QUICK = 70; // milliseconds
+  const REST = 3200, HOLD = 1800, GAZE = 1200, SLOW = 190, QUICK = 70; // milliseconds
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -50,10 +50,11 @@ window.StrataViews = (function () {
     // How long the picture there is now should stand, and then what follows it
     function wait() {
       if (cover % 16) return 45;
-      // Mola looks straight out of the picture for one breath.
-      if (!quick && id === 'mola-strata' && turned() === ROUND / 4) return 600;
-      // It is heavy: slow to leave its rest and slow to come back to it
-      if (at !== to) return quick ? QUICK : SLOW + 40 * Math.max(0, 4 - Math.min(turned(), ROUND - turned()));
+      // Mola slows as she comes to face you, and looks out of the picture for two breaths
+      const face = !quick && id === 'mola-strata' ? Math.abs(turned() - ROUND / 4) : ROUND;
+      if (!face) return GAZE;
+      // It is heavy: slow to leave a pose and slow to come to it
+      if (at !== to) return quick ? QUICK : SLOW + 40 * Math.max(0, 4 - Math.min(face, turned(), ROUND - turned()));
       return home() ? cover ? REST : 45 : HOLD;
     }
     function advance() {
