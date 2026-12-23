@@ -43,6 +43,7 @@ export function carved(id, profile, { seal = 0, pen = FINE, sample } = {}) {
           sections.forEach((section, layer) => {
             if (!section) return;
             const [z, radius, back = 0, mark = false, relief = 0] = section;
+            if (radius <= 0 || 2*radius + relief <= 0) throw Error(id + ' inverted section at ' + u + ',' + y);
             const x = u-63.5;
             if (layers[layer]?.at(-1)?.x !== x-1) {
               layers[layer] = [];

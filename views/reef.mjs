@@ -1,6 +1,6 @@
 import { carved, dome } from './sections.mjs';
 import { BROAD, smooth } from './shapes.mjs';
-const { abs, hypot, sin, cos, max, min, PI } = Math;
+const { abs, hypot, sin, cos, max, min } = Math;
 
 const bands = dark => dark>.55 ? 9 : -.32;
 
@@ -30,7 +30,7 @@ export const reef = {
     const t = Math.atan2(y-45,x-78), d = hypot(x-78,y-45);
     if (shell && (x>70 || y<48)) {
       const chamber = sin(7*t-d*.25);
-      return [0, shell+2*chamber, chamber>.54 ? .45 : -.2, false, 1.5*chamber];
+      return [0, max(2,shell+2*chamber), chamber>.54 ? .45 : -.2, false, 1.5*chamber];
     }
     if (x>47 && y>=89) {
       const h = y<100 ? 94 : y<111 ? 106 : 117;
