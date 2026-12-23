@@ -170,6 +170,34 @@ Bible & Religion alongside it.
 
 Occasional posts, when there’s something worth saying.
 
+## Agent tools (WebMCP)
+
+Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, behind `chrome://flags/#enable-webmcp-testing`), each page registers these tools on `document.modelContext`. Elsewhere nothing is loaded. Answers are text, or JSON as text. A tool never throws: a problem comes back as a line beginning `Error:` that says what to do.
+
+| Page | Tool | Input | Answer |
+|---|---|---|---|
+| Every page | `get_current_page` | none | The page’s name, title, address, and purpose, and the name and purpose of each page |
+| Every page | `go_to_page` | `page`: home, writings, links, gallery, game, or about | Opens that page in this tab |
+| Gallery | `get_gallery_piece` | `number`, 1 to 64 (optional) | The piece’s name, description, address, and artwork file. Without a number, every name with its number |
+| Game | `strata_state` | none | The game’s state, as below |
+| Game | `strata_choose` | `id` of an open choice; `steps`, 1 to 20 (optional, for walking) | Takes the choice and gives the state that follows |
+| Game | `strata_new_game` | `seed`, 0 to 999999999 (optional) | Starts a new journey and gives its state. Marked consequential: it replaces the journey in progress, and its first autosave replaces the saved one |
+| Game | `strata_save` | none | Saves the journey in this browser, replacing the last save |
+
+`get_current_page`, `get_gallery_piece`, and `strata_state` only read.
+
+#### The state of Strata
+
+- `scene`: title, overworld, dialogue, battle, menu, victory, or settings (the Controller settings are open; take `close-controller`)
+- `place`, `beat`, `seed`, `turn`, `you` (HP, SP, level), and `party`
+- `text`: what is being said, or what just happened
+- `map`, in the overworld: the part in the picture, a letter to a tile with a legend, `@` for you, and what is `near`, as steps from you. `beckons` marks a creature with more to say
+- `battle`: the enemy, its HP, temperament, and trust, what it likes once inspected, and the outcome
+- `menu`: the page of the menu that is open
+- `choices`: what can be done now, as id and label. They are the same choices the buttons show, plus `move-up`, `move-down`, `move-left`, and `move-right`. An id lasts only while its choice is open
+
+To play: call `strata_new_game`, or take `continue` if there is a saved journey. Then read `text`, take a choice, and repeat. Walk into a creature to talk, or into a cache to open it. Stand on a stack of stones and take `interact`. A walk stops early if something happens or the way is blocked. Everything is played on the screen, where a person can watch or take over at any time.
+
 ## Licensing
 
 The code for this site is licensed under the MIT License — use it, fork it, learn from it. The written content — posts and prose — is licensed under Creative Commons Attribution 4.0 (CC BY 4.0): share and adapt it with credit to Russell Dillin.

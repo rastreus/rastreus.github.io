@@ -187,3 +187,49 @@ function checkHandheld(bottomInset = 0) {
   check(stage().top >= 0 && stage().bottom <= innerHeight, 'Picture lost after closing Journal');
   check(document.documentElement.scrollWidth <= innerWidth, 'Horizontal overflow');
 }
+
+// Run await replayByTools(trace, title, turns) on a fresh title in Chrome with
+// chrome://flags/#enable-webmcp-testing on. It plays the same trace as
+// replayJourney, but only as an agent can: by the ids strata_state offers.
+// Returns the ending and the longest answer, in characters.
+async function replayByTools(trace, expectedTitle, expectedTurns) {
+  const context = document.modelContext;
+  const tools = Object.fromEntries((await context.getTools()).map(tool => [tool.name, tool]));
+  let longest = 0;
+  function check(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  async function call(name, input = {}) {
+    const answer = await context.executeTool(tools[name], input);
+    check(!answer.startsWith('Error:'), name + ' ' + JSON.stringify(input) + ' gave ' + answer);
+    longest = Math.max(longest, answer.length);
+    return JSON.parse(answer);
+  }
+  function idFor(cmd, state) {
+    const view = window.StrataGame.view();
+    const ids = Object.keys(state.choices);
+    if (cmd.Move) return 'move-' + cmd.Move.toLowerCase();
+    if (cmd.Select !== undefined) return ids[cmd.Select];
+    if (cmd === 'Confirm') {
+      if (state.scene === 'overworld') return 'interact';
+      return ids[view.dialogue && view.dialogue.choices.length ? view.dialogue.choice_idx : 0];
+    }
+    const action = cmd.BattleAction;
+    if (action.Act) return ['act', action.Act.toLowerCase()];
+    if (action.Item) return ['item', 'use-' + action.Item.toLowerCase()];
+    return action.toLowerCase();
+  }
+  check((await call('strata_state')).scene === 'title', 'Start at the title');
+  let state = await call('strata_new_game', { seed: trace[0].NewRun.seed });
+  for (const cmd of trace.slice(1)) {
+    for (const id of [idFor(cmd, state)].flat()) state = await call('strata_choose', { id });
+    // Whatever the buttons say, the agent was told.
+    const told = Object.values(state.choices);
+    for (const button of document.querySelectorAll('#strata-actions .game-btn:enabled')) {
+      check(told.includes(button.textContent) || state.scene === 'victory', 'Untold button: ' + button.textContent);
+    }
+  }
+  check(state.scene === 'victory' && state.text.startsWith(expectedTitle), 'Wrong ending: ' + state.text);
+  check(state.turn === expectedTurns, 'Turn count diverged: ' + state.turn);
+  return [expectedTitle, state.turn, longest];
+}

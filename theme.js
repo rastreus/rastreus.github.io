@@ -1,4 +1,5 @@
-/* rastreus.com — shared footer year and three-way color-scheme control */
+/* rastreus.com — shared footer year and three-way color-scheme control, and the
+   one check for a browser whose agent can call this site's tools (webmcp.js) */
 (function () {
   var y = document.getElementById('year');
   if (y) y.textContent = String(new Date().getFullYear());
@@ -162,4 +163,18 @@
       }
     });
   }
+})();
+
+// WebMCP is a draft that few browsers have. Only those that do fetch the tools.
+(function () {
+  try {
+    var context = document.modelContext;
+    if (!context || typeof context.registerTool !== 'function') return;
+    var tools = document.createElement('script');
+    tools.src = new URL('webmcp.js', document.currentScript.src).href;
+    if (typeof context.waitForToolsUntil === 'function') {
+      context.waitForToolsUntil(new Promise(function (done) { tools.onload = tools.onerror = done; }));
+    }
+    document.head.appendChild(tools);
+  } catch (e) {} // The draft may change; the page must not notice.
 })();

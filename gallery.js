@@ -507,6 +507,14 @@
     }
   });
 
+  // For webmcp.js: what the lightbox says about a piece, without opening it.
+  window.RastreusGallery = {
+    count: links.length,
+    piece: function (index) {
+      return { id: idOf(index), name: name(index), note: noteText(index), art: links[index].href };
+    }
+  };
+
   links.forEach(function (link, i) {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', function (e) {

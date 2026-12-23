@@ -113,6 +113,14 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 - [Writings — Russell Dillin](https://rastreus.com/writing.html): Occasional posts, when there's something worth saying. No posts published yet.
 
+## Agent tools (WebMCP)
+
+In a browser with WebMCP (a draft standard: Chrome, behind `chrome://flags/#enable-webmcp-testing`), each page registers tools on `document.modelContext`. Call them instead of reading the page or a screenshot. Answers are text or JSON. One that begins `Error:` changed nothing unless it says otherwise, and tells you what to do next.
+
+- Every page: `get_current_page` (which page this is, its purpose, and the pages there are) and `go_to_page` (`page`: home, writings, links, gallery, game, or about)
+- Gallery: `get_gallery_piece` (`number`, 1 to 64: its name, description, address, and artwork; without a number, all the names)
+- Game: `strata_state` (scene, place, health, party, words, the map in view, and the choices open now), `strata_choose` (`id` of an open choice; `steps`, 1 to 20, to walk), `strata_new_game` (optional `seed`; replaces the journey in progress, so ask the player first), and `strata_save`
+
 ## Repository docs
 
 - [README](https://rastreus.com/README.md): Maintainer guide — site structure, local preview (no build), how to update pages, and the pre-commit checklist.
@@ -122,6 +130,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 ## For agents maintaining this site
 
 - Read the README first. Six static HTML pages (`index.html`, `links.html`, `gallery.html`, `game.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, `blink.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (continuous wall-clock phase, honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden, supports tap ripples and press-and-hold swells, and lets Mola Strata or the last gallery creature visited in the tab session swim through scaled whole). `blink.js` makes the creatures blink (off under reduced motion). `gallery.js` drives the gallery strata thumb ruler and lightbox (whole-pixel zoom, tappable scale readout, specimen field notes with ink coverage, swipe/pinch/pull gestures, keyboard shortcuts); without it each piece links to its SVG. Each piece has an address: `gallery.html#` and its name, hyphenated (`#nautilus-cairn`); `gallery.html#all` is the whole set as one eight-by-eight board, and zooming out once more draws Mola Strata (64×64 pixels) with one of the sixty-four pieces for each pixel, lighting up the selected piece's `x XOR y` constellation with a corner specimen loupe.
+- `webmcp.js` holds the agent tools above. `theme.js` fetches it only where the browser has WebMCP. If a tool changes, change its description here and in `llms-full.txt` in the same commit.
 - Machine-readable companions live at the root: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
 - To add a link or project: copy an `<li>` inside the appropriate `<ul class="links">` in `links.html`, and mirror the change in `llms.txt` and `llms-full.txt`.
 - To publish Jpad: replace its `<div class="row is-soon">` placeholder in `links.html` with an `<a>` row, remove the "Coming later" pill, and update `llms.txt` / `llms-full.txt`.
