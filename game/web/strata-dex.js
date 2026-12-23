@@ -74,7 +74,10 @@
     return known[i].befriended ? 'Befriended' : known[i].seen ? 'Seen' : 'Not yet seen';
   }
 
+  var unmount;
   function showSides(side) {
+    if (unmount) unmount();
+    unmount = side === 'card' && StrataViews.mount(card.el.querySelector('.dex-plate'), pieces[chosen].id);
     list.hidden = title.hidden = five.hidden = side !== 'list';
     card.el.hidden = prev.hidden = next.hidden = side !== 'card';
     chart.el.hidden = side !== 'chart';
@@ -161,6 +164,7 @@
   }
 
   drawer.addEventListener('close', function () {
+    if (unmount) unmount();
     sound('back');
     changed();
   });

@@ -150,12 +150,8 @@
     });
   }
 
-  var bayer4 = [
-    0, 8, 2, 10,
-    12, 4, 14, 6,
-    3, 11, 1, 9,
-    15, 7, 13, 5
-  ];
+  var bayer4 = StrataViews.bayer;
+  var titleTurn = StrataViews.viewer('mola-strata', render);
 
   // Theme token sampling (matches dither.js)
   var colors = {};
@@ -733,25 +729,14 @@
       }
     }
 
-    // Mola Strata emblem frame breathing gently on the tide
-    var mola = getSprite('avatar.svg', true);
+    var mola = titleTurn.paint(colors) || getSprite('avatar.svg', true);
     var mBob = isReduced ? 0 : Math.round(Math.sin(t * 0.9));
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(178, 22 + mBob, 124, 124);
     ctx.strokeStyle = colors.line;
     ctx.lineWidth = 1;
-    ctx.strokeRect(178.5, 22.5 + mBob, 123, 123);
+    ctx.strokeRect(173.5, 17.5 + mBob, 133, 133);
     if (mola) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(mola, 180, 24 + mBob, 120, 120);
-      // Occasional calm blink over Mola's real eye (64x64: [16, 28, 23, 32])
-      if (!isReduced && (t % 6.6) > 6.35) {
-        var px = 120 / 64;
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(Math.round(180 + 16 * px), Math.round(24 + mBob + 28 * px), Math.round(8 * px), Math.round(5 * px));
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(Math.round(180 + 16 * px), Math.round(24 + mBob + 30 * px), Math.round(8 * px), 2);
-      }
+      ctx.drawImage(mola, 176, 20 + mBob, 128, 128);
     }
 
     ctx.textAlign = 'center';
@@ -1727,7 +1712,14 @@
     else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
 
     if (cmd) {
-      if (view.mode === 'title' && cmd !== 'Confirm') return;
+      if (view.mode === 'title' && cmd !== 'Confirm') {
+        if (cmd.Move === 'Left' || cmd.Move === 'Right') {
+          e.preventDefault();
+          titleTurn.step(cmd.Move === 'Left' ? -1 : 1);
+          render();
+        }
+        return;
+      }
       e.preventDefault();
       if (view.mode === 'title' && cmd === 'Confirm') startRun();
       else dispatch(cmd);
@@ -1875,6 +1867,10 @@
 
   function runPadActions(actions, screen) {
     for (var i = 0; i < actions.length; i++) {
+      if (screen === 'title' && (actions[i] === 'left' || actions[i] === 'right')) {
+        titleTurn.step(actions[i] === 'left' ? -1 : 1);
+        render();
+      }
       var cmd = window.StrataPad.commandFor(actions[i], screen);
       if (cmd) runPadCommand(cmd);
       if (screenName() !== screen) {

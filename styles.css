@@ -1050,6 +1050,8 @@ h1:focus-visible {
   padding: 0;
   color: inherit;
 }
+#strata-dex .dex-plate .piece-art { grid-area: 1 / 1; }
+#strata-dex .dex-plate canvas.piece-art { cursor: pointer; z-index: 1; }
 button.dex-plate { cursor: zoom-in; }
 button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink-faint); }
 /* Never so tall that the words under it are out of sight */
