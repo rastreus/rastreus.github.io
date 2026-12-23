@@ -37,6 +37,17 @@ test('every strip is still what its model gives', async () => {
   }
 });
 
+// The dissolve is only as good as this: the solid has to begin where the drawing stands
+test('a creature leaves its drawing in the same outline', async () => {
+  const { agreement } = await import('../../views.mjs');
+  for (const id of ids) {
+    const strip = views(id), least = strip[0].length === 64 * 64 ? 0.85 : 0.9;
+    const kept = agreement(id, strip[0]);
+    assert.ok(kept >= least, `${id} keeps ${kept.toFixed(3)} of its outline`);
+    assert.ok(agreement(id, strip[12]) < kept, `${id} looks more like its drawing a quarter turn on`);
+  }
+});
+
 test('the knot sweeps less than half a band pitch per cut', async () => {
   const { MODELS, VIEWS, knot } = await import('../../views.mjs');
   const { sample } = MODELS['nodus-gneiss'];

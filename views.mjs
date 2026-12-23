@@ -3,7 +3,7 @@
 //   node views.mjs [id …]      by hand; no packages. Writes game/web/views/<id>.png:
 // one bit a pixel, the views stacked from the resting pose round, a whole revolution.
 import { deflateSync } from 'node:zlib';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const VIEWS = 48;
@@ -48,6 +48,11 @@ const slab = (flat, z, half) => max(flat, abs(z) - half);
 // with, 0 to 1, added to the shade; INK and PAPER are drawn marks no lamp can change.
 const INK = 9, PAPER = -9;
 
+// The pen. A line is as wide as the drawing has it: one pixel, two, or, where the drawing
+// is ruled in thin leaves, two at the sides and one between them
+const FINE = [[1, 0], [-1, 0], [0, 1], [0, -1]], RULED = [...FINE, [2, 0], [-2, 0]];
+const BROAD = [...RULED, [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [0, -2]];
+
 const EYE = [
   '....#####',
   '#####.#..',
@@ -59,17 +64,19 @@ const EYE = [
 const SAIL = [[-7, -8], [-5, -17], [1, -23], [7, -26], [5, -20], [12, -23], [10, -16], [17, -18], [14, -11],
   [21, -11], [17, -6], [21, -4], [15, 2], [6, -4]];
 
+// The line of the drawing itself, traced and kept as waves: a mean, then a cosine and a
+// sine for each turn of t. The three crossings fall where the depth is greatest.
+const wind = (c, t) => { let v = c[0]; for (let k = 1; 2 * k < c.length; k++) v += c[2 * k - 1] * cos(k * t) + c[2 * k] * sin(k * t); return v; };
 export const knot = {
   radius: 9.4, bands: 4,
-  spine(t) {
-    const r = 15.5 * (2 + cos(3 * t));
-    return [-1.2 * r * sin(2 * t), -r * cos(2 * t), -12.5 * sin(3 * t)];
-  }
+  x: [-0.7, 5.5, -9.1, 29.5, -17.4, 0, 0.1, 1, 0.5, -5, -8.9, -0.6, 0.3],
+  y: [4.3, 10.9, 5.8, -13.4, -23.3, 1.6, -2.7, 0.7, -5.6, -8.3, 5.3, -1.1, 0.7],
+  spine: t => [wind(knot.x, t), wind(knot.y, t), -12.5 * cos(3 * t)]
 };
 
 export const MODELS = {
   'mola-strata': {
-    size: 64, at: [30, 31], tilt: 13, rest: 12, looks: 3,
+    size: 64, at: [30, 31], tilt: 13, rest: 12, looks: 3, pen: FINE,
     // She rests twelve degrees off profile. Let the two end views be
     // square to the eye without changing the drawing she leaves from.
     sample: (a, rest) => a - rest * PI / 180 * sin(a) ** 2,
@@ -115,7 +122,7 @@ export const MODELS = {
 
   // A trefoil of banded stone. The tube is found by walking the knot
   'nodus-gneiss': {
-    size: 128, at: [64, 65], tilt: 7,
+    size: 128, at: [64, 63], tilt: 7,
     // A flat knot sweeps fastest across the picture edge-on. Spend more
     // of the same 48 cuts there, keeping the quarter turns exact.
     sample: a => a + 0.13 * sin(2 * a),
@@ -135,9 +142,9 @@ export const MODELS = {
         }
         return [sqrt(best), t];
       };
-      const eye = 0.29;
+      const eye = [-24.3, -31.5, -8.6];
       return [[p => near(p)[0] - R, p => {
-        const t = near(p)[1], c = on(t), e = on(eye);
+        const t = near(p)[1], c = on(t), e = eye;
         // The eye looks out of both faces of the knot
         const d = hypot(p[0] - e[0], p[1] - e[1]);
         if (hypot(c[0] - e[0], c[1] - e[1], c[2] - e[2]) < 14) {
@@ -152,53 +159,53 @@ export const MODELS = {
         const side = [T[1] / k, -T[0] / k, 0], m = hypot(side[0], side[1]) || 1;
         const across = (o[0] * side[0] + o[1] * side[1]) / m, lens = 0.5 + 0.5 * cos(7 * t + 0.6);
         const band = Math.atan2(across, o[2]) * (knot.bands / 2) + 0.35 * sin(9 * t);
-        if (lens > 0.93 && abs(cos(band)) > 0.55) return PAPER;
+        if (abs(cos(band)) > 0.55 + 6.4 * (1 - lens)) return PAPER;
         const wave = sin(band * 2);
         return wave > 0.3 ? INK : 0.2;
       }]];
     })()
   },
 
-  // Salt: a head on every arm, all square to one another
+  // Salt: five heads on bent arms. Each has one eye, and turns it away with the rest
   'hydra-halite': {
-    size: 128, at: [64, 75], tilt: 30, rest: 45,
+    size: 128, at: [64.5, 88.7], tilt: 30, rest: 45,
     parts: (() => {
-      const G = 1.19, H = 10.5, heads = [[0, -31, 0], [-34, 4, 0], [0, 4, 34], [34, -33, 0], [0, -33, -34]];
-      const small = f => p => f([p[0] / G, p[1] / G, p[2] / G]);
+      const W = 11.9, H = 11.3, L = [-1, 0], R = [0, 1]; // the eye looks out along x, or along z
+      const heads = [[[0, -39.7, 0], L], [[-45.1, -18.1, -8.3], L], [[1.8, -54, -35], L], [[8.8, -13.5, 45.6], R], [[37.1, -49.7, 8.8], R]];
       return [
-        [p => block(p, [0, 4, 0], [16.5, 16.5, 16.5], 0), p => {
-          const [x, y, z] = [abs(p[0]), abs(p[1] - 4), abs(p[2])];
-          const ring = max(min(x, y), min(y, z), min(x, z));
-          return ring % 6.4 < 3.1 ? PAPER : INK;
+        [p => block(p, [0, 0, 0], [18.6, 17.9, 18.6], 0), p => {
+          const [x, y, z] = p.map(abs), ring = max(min(x, y), min(y, z), min(x, z));
+          return ring < 3.2 ? INK : ring < 7 ? PAPER : ring < 10.5 ? INK : ring < 14.5 ? 0 : ring < 17 ? PAPER : INK;
         }],
-        [p => min(limb(p, [0, -12, 0], [0, -26, 0], 5, 5), block(p, [-22, 6, 0], [6, 4.5, 4.5], 0), block(p, [0, 6, 22], [4.5, 4.5, 6], 0),
-          block(p, [24, 4, 0], [10, 4.5, 4.5], 0), block(p, [34, -9, 0], [4.5, 17, 4.5], 0),
-          block(p, [0, 4, -24], [4.5, 4.5, 10], 0), block(p, [0, -9, -34], [4.5, 17, 4.5], 0)),
-          p => (p[0] + p[1] + p[2] + 200) % 7 < 1.1 ? INK : 0.2],
-        ...heads.map(c => [p => block(p, c, [H, H, H], 0), p => {
+        [p => min(limb(p, [0, -16, 0], [0, -30, 0], 5, 5),
+          block(p, [-33, 5.2, -8.3], [16.5, 4.3, 4.3], 0), block(p, [-45.1, -2, -8.3], [4.3, 9, 4.3], 0),
+          block(p, [8.8, 8.5, 33], [4.3, 4.3, 16.5], 0), block(p, [8.8, 2, 45.6], [4.3, 9, 4.3], 0),
+          block(p, [1.8, 5, -26], [4.8, 4.8, 13], 0), block(p, [1.8, -22, -35], [4.8, 28, 4.8], 0),
+          block(p, [27, 5, 8.8], [13, 4.8, 4.8], 0), block(p, [37.1, -20, 8.8], [4.8, 28, 4.8], 0)),
+          p => (abs(p[1]) + 1) % 8 < 1.2 && abs(p[1]) > 9 ? PAPER : 0],
+        ...heads.map(([c, [ex, ez]]) => [p => block(p, c, [W, H, W], 0), p => {
           const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2];
-          const top = abs(y) > H - 0.3, u = abs(x) > abs(z) ? z : x;
-          if (top) return -0.3;
-          // An eye on each upright face: none of them is the back of its head
-          const lid = hypot(u, abs(y) * 1.15 + 3.6);
-          if (hypot(u - 0.9, y + 0.9) < 0.9) return PAPER;
-          if (hypot(u, y) < 3.3) return INK;
-          if (lid < 8) return PAPER;
-          if (lid < 9.2) return INK;
-          return -0.1;
+          // Drawn along its edges, as salt is
+          if ((abs(x) > W - 1) + (abs(y) > H - 1) + (abs(z) > W - 1) > 1) return INK;
+          if (x * ex + z * ez < W - 0.3) return abs(y) > H - 0.3 ? -0.4 : 0;
+          // The face it looks out of is always lit: a thick lid, and the glint high in the eye
+          const u = ez ? x : z, v = y - 1, lid = hypot(u, abs(v) * 1.15 + 3.6);
+          if (hypot(u + 0.8, v + 1.6) < 1.1) return PAPER;
+          if (hypot(u, v) < 4) return INK;
+          return lid < 9 ? PAPER : lid < (v < 0 ? 12.5 : 10.4) ? INK : PAPER;
         }])
-      ].map(([f, paint]) => [p => small(f)(p) * G, small(paint)]);
+      ];
     })()
   },
 
   // A small heavy world, and the stones that keep to it
   'anulus-chondrite': {
-    size: 128, at: [64, 63], tilt: 20,
+    size: 128, at: [64, 62], tilt: 17, pen: FINE,
     parts: (() => {
-      const lean = -20 * PI / 180, cl = cos(lean), sl = sin(lean);
+      const lean = -14 * PI / 180, cl = cos(lean), sl = sin(lean);
       const toss = (i, k) => { const h = sin(i * 127.1 + k * 311.7) * 43758.5; return h - Math.floor(h); };
       const COUNT = 66, stones = Array.from({ length: COUNT }, (_, i) => {
-        const a = (i + 0.7 * toss(i, 1)) / COUNT * 2 * PI, r = [44, 51, 57][i % 3] + 3 * (toss(i, 2) - 0.5);
+        const a = (i + 0.7 * toss(i, 1)) / COUNT * 2 * PI, r = [42, 50, 57][i % 3] + 3 * (toss(i, 2) - 0.5);
         return { c: [r * cos(a), 3 * (toss(i, 3) - 0.5), r * sin(a)], r: 2.4 + 2 * toss(i, 4), dark: toss(i, 5) < 0.28 };
       });
       const flat = p => [p[0] * cl + p[1] * sl, p[1] * cl - p[0] * sl, p[2]];
@@ -212,29 +219,35 @@ export const MODELS = {
         }
         return [best, which];
       };
-      const craters = Array.from({ length: 26 }, (_, i) => {
+      // From where a mark is in the drawing to where it is on the world
+      const ct = cos(17 * PI / 180), st = sin(17 * PI / 180);
+      const seen = (x, y) => { const z = sqrt(max(0, 32 * 32 - x * x - y * y)); return [x, y * ct - z * st, z * ct + y * st]; };
+      const lids = [seen(-12, -2.5), seen(11, -7.3)];
+      const craters = [[-16.5, -21.7, 4.3, 1], [7.3, -24.5, 5, 1], [20.5, -16.7, 4.3, 1], [16.8, 24.7, 4.3, 1], [-5.7, -27.5, 3.3], [-0.7, -18.7, 2.4],
+        [-25.7, -10.7, 3.4], [-26.5, 0.5, 2.6], [26.5, -3.7, 3.3], [-7.3, 27.5, 2.8], [3.2, 27.5, 3.5]
+      ].map(([x, y, r, dark]) => ({ c: seen(x, y), r, dark })).concat(Array.from({ length: 26 }, (_, i) => {
         const y = 1 - 2 * (i + 0.5) / 26, a = i * 2.399 + 0.4, r = sqrt(1 - y * y);
-        return { c: [32 * r * cos(a), 32 * y, 32 * r * sin(a)], r: 2.4 + 3 * toss(i, 9) };
-      });
+        return { c: [32 * r * cos(a), 32 * y, 32 * r * sin(a)], r: 2.4 + 3 * toss(i, 9), dark: i % 3 === 0 };
+      }).filter(({ c }) => c[2] < -4));
       return [
-        [p => hypot(...p) - 32, p => {
-          const a = Math.atan2(p[0], p[2]) * 30;
-          for (const c of [-15, 8]) {
-            const u = a - c, v = p[1] + 11;
-            if (hypot(u, v * 1.05) < 9.5) {
-              if (v < -1.8) return INK; // the heavy lid
-              if (hypot(u + 1.2, v - 1) < 1.2) return PAPER;
-              if (hypot(u - 0.5, v - 1.4) < 4.4) return INK;
-              return hypot(u, v * 1.05) > 8.4 ? INK : PAPER;
+        [p => hypot(...p) - 32.6, p => {
+          for (const c of lids) {
+            // Along the world from the middle of the eye
+            const u = 32 * Math.atan2(p[0] * c[2] - p[2] * c[0], p[0] * c[0] + p[2] * c[2]), v = p[1] - c[1];
+            const rim = hypot(u * 0.95, v * 1.25);
+            if (p[2] > 0 && rim < 9.2) {
+              if (v < -0.8) return INK; // the heavy lid
+              if (hypot(u + 2.4, v - 0.6) < 1.2) return PAPER;
+              if (hypot(u + 1.6, v - 0.6) < 4.6) return INK;
+              return rim > 8.2 ? INK : PAPER;
             }
           }
           for (const c of craters) {
             const d = hypot(p[0] - c.c[0], p[1] - c.c[1], p[2] - c.c[2]);
-            if (hypot(Math.atan2(c.c[0], c.c[2]) * 30, c.c[1] + 11) < 25 && c.c[2] > 0) continue;
-            if (abs(d - c.r) < 0.6) return INK;
+            if (abs(d - c.r) < 0.6 || (c.dark && d < c.r - 2.2)) return INK;
             if (d < c.r) return -0.4;
           }
-          return -0.05;
+          return -0.12;
         }],
         [p => {
           const q = flat(p), h = hypot(q[0], q[2]);
@@ -242,16 +255,16 @@ export const MODELS = {
           const rough = hypot(max(abs(h - 51) - 12, 0), max(abs(q[1]) - 6, 0));
           return rough > 3 ? rough : nearest(p)[0] * 0.9;
         }, p => stones[nearest(p)[1]].dark ? 0.6 : -0.15],
-        [p => min(ball(p, [42, 38, 12], [5, 5, 5]), ball(p, [-40, -34, -10], [3, 3, 3]), ball(p, [26, -45, 14], [2.6, 2.6, 2.6])), () => 0]
+        [p => min(ball(p, [46.5, 38, 0], [5.2, 5.2, 5.2]), ball(p, [-45.5, -33, 0], [3.3, 3.3, 3.3]), ball(p, [34.5, -45.7, 0], [2.5, 2.5, 2.5]), ball(p, [-33.5, 42, 0], [2.5, 2.5, 2.5])), () => 0]
       ];
     })()
   },
 
   // Leaves of mica that were one face, and are again when it comes round
   'persona-mica': {
-    size: 128, at: [65, 63], tilt: 9,
-    parts: a => [[8.5, 3.7, 27, 1], [18, 4.2, 35, -3], [27.7, 3.8, 36, 2], [38, 5.3, 38, -1.5], [53.5, 8.7, 38.5, 5],
-      [66.5, 2.8, 38, -5.5], [75.2, 4.2, 37, 0], [84, 3.3, 35, -8], [95.7, 6.7, 33, 2.5], [107.7, 3.9, 27.5, -3.5], [117, 4.3, 21, 1]
+    size: 128, at: [65, 63], tilt: 3, pen: RULED,
+    parts: a => [[9, 4, 27, 1], [18.5, 4.5, 35, -3], [28, 4, 37.5, 3], [38.5, 5.4, 39, -2], [54, 8.8, 39, 6],
+      [67, 2.9, 38, -7], [75.5, 4.4, 38, 0], [84.5, 3.4, 36, -12], [96, 6.8, 34, 3], [108, 3.9, 28, -4], [117.5, 4.4, 22, 1]
     ].map(([cy, h, r, off], i) => {
       const slip = 0.6 * (sin(a + i * 1.1) - sin(i * 1.1)), cs = cos(slip), sn = sin(slip), y0 = cy - 63;
       const wide = y => r - (y0 < -30 ? 0.8 * max(0, h - (y - y0)) : y0 > 30 ? 0.45 * max(0, h + (y - y0)) : 0);
@@ -263,30 +276,30 @@ export const MODELS = {
       }, p => {
         const q = own(p), y = q[1], u = Math.atan2(q[0], q[2]) * 36;
         if (abs(y - y0) > h - 0.35) return y < y0 ? -0.2 : 1;  // the cut faces
-        if (y > y0 + h - 1.6) return INK;
+        if (y > y0 + h - 1.6 || y < y0 - h + 1.4) return INK;
         const back = abs(u) > 62;
         if (i < 3) return sin(u * (0.85 - 0.1 * i)) > 0.45 ? INK : -0.1;
-        if (i === 10) return sin(u * 1.1) > 0.3 ? INK : 0.05;
-        if (back) return sin(u * 0.85) > 0.6 ? INK : 0.05;
+        if (i === 10) return sin(u * 1.1) > 0.3 ? INK : -0.2;
+        if (back) return sin(u * 0.85) > 0.6 ? INK : i > 7 ? -0.15 : 0.05;
         if (i === 3) return abs(hypot(abs(u) - 19, (y + 17) * 1.5) - 11) < 3.6 && y < -17 ? INK : -0.05;
         if (i === 4) {
-          const e = u + 18, w = u - 21, v = y + 9.5;
+          const e = u + 20.5, w = u - 21, v = y + 9.5;
           if (hypot(e + 0.5, v + 1) < 1.2) return PAPER;
-          if (hypot(e, v) < 5.2) return INK;
+          if (hypot(e, v) < 5.8) return INK;
           if (hypot(e * 0.85, v) < 8.2) return PAPER;
           if (hypot(e * 0.85, v) < 9.8) return INK;
           if (abs(u) < 5 && u > -4) return INK;
           const arc = hypot(w * 0.75, v + 6) - 9.5;
           if (abs(arc) < 1.1 && v > -4) return INK;
           if (arc > 0 && arc < 4 && v > 0 && sin(w * 0.8) > 0.6) return INK;
-          return -0.1;
+          return u > 2 ? -0.35 : -0.1;
         }
         if (i > 4 && i < 8 && u > -3 && u < (i === 6 ? 7 : 4)) return INK;
         if (i === 8) {
-          const m = hypot(u * 0.62, (y - 37) * 1.3);
-          if (m < 8.5) return y > 33.5 && abs(u) < 10 && y < 36 ? (sin(u * 1.4) > 0.8 ? INK : PAPER) : INK;
+          const m = hypot(u * 0.6, (y - 34) * 1.9);
+          if (m < 8.5) return y > 33.2 && abs(u) < 10 && y < 36 ? (sin(u * 1.4) > 0.8 ? INK : PAPER) : INK;
         }
-        return 0;
+        return i > 7 ? -0.2 : 0;
       }];
     })
   }
@@ -294,9 +307,6 @@ export const MODELS = {
 
 // ---- The one lamp, the one lens ----
 const LAMP = (v => v.map(n => n / hypot(...v)))([-0.6, -0.7, 0.42]);
-
-// A line is one pixel on the small creature and two on the others, as they were drawn
-const FINE = [[1, 0], [-1, 0], [0, 1], [0, -1]], BROAD = [...FINE, [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]];
 
 export function cut(model, view) {
   const n = model.size, K = model.looks || 2; // two by two looks a pixel, three by three for the small one
@@ -348,7 +358,7 @@ export function cut(model, view) {
     // An edge is drawn once: on the last pixel of a thing, or where it passes behind another.
     // Only a break in the depth is an edge; a face that leans steadily away is not
     let edge = false;
-    for (const [u, v] of n > 64 ? BROAD : FINE) {
+    for (const [u, v] of model.pen || BROAD) {
       const j = (y + v) * n + x + u, k = (y - v) * n + x - u;
       if (x + u < 0 || y + v < 0 || x + u >= n || y + v >= n || part[j] < 0) edge = true;
       else if (depth[i] - depth[j] > 2.5 && (part[k] < 0 || depth[i] - depth[j] - abs(depth[k] - depth[i]) > 2.5)) edge = true;
@@ -358,6 +368,41 @@ export function cut(model, view) {
     ink[i] = edge || BAYER[(y & 3) * 4 + (x & 3)] < level ? 1 : 0;
   }
   return ink;
+}
+
+// ---- The seam ----
+// How much of the outline a creature rests in is still its outline when it leaves its
+// drawing: 1 is all of it. Lines a pixel or two apart count as closed.
+export function drawing(id) {
+  const svg = readFileSync(new URL(id === 'mola-strata' ? 'avatar.svg' : `creature-${id}.svg`, import.meta.url), 'utf8');
+  const n = +svg.match(/viewBox="0 0 (\d+)/)[1], ink = new Uint8Array(n * n);
+  for (const box of [...svg.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-\3z/g), ...svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)]) {
+    const [x, y, w, h] = box.slice(1, 5).map(Number);
+    for (let j = y; j < y + h; j++) ink.fill(1, j * n + x, j * n + x + w);
+  }
+  return ink;
+}
+function filled(ink) {
+  const n = sqrt(ink.length), m = n + 8, near = [];
+  for (let v = -2; v <= 2; v++) for (let u = abs(v) - 2; u <= 2 - abs(v); u++) near.push(v * m + u);
+  const closed = new Uint8Array(m * m), paper = new Uint8Array(m * m), body = new Uint8Array(m * m).fill(1);
+  ink.forEach((on, i) => { if (on) for (const k of near) closed[(Math.floor(i / n) + 4) * m + i % n + 4 + k] = 1; });
+  for (const queue = [0]; queue.length;) {
+    const i = queue.pop();
+    if (i < 0 || i >= m * m || paper[i] || closed[i]) continue;
+    paper[i] = 1;
+    for (const k of near) if (body[i + k]) body[i + k] = 0;
+    queue.push(i - m, i + m);
+    if (i % m) queue.push(i - 1);
+    if (i % m < m - 1) queue.push(i + 1);
+  }
+  return body;
+}
+export function agreement(id, view = cut(MODELS[id], 0)) {
+  const a = filled(drawing(id)), b = filled(view);
+  let both = 0, either = 0;
+  a.forEach((on, i) => { both += on & b[i]; either += on | b[i]; });
+  return both / either;
 }
 
 // ---- A one-bit PNG ----
@@ -385,8 +430,8 @@ if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(out, { recursive: true });
   for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(MODELS)) {
     const model = MODELS[id];
-    const file = png(Array.from({ length: VIEWS }, (_, v) => cut(model, v)), model.size);
+    const cuts = Array.from({ length: VIEWS }, (_, v) => cut(model, v)), file = png(cuts, model.size);
     writeFileSync(new URL(id + '.png', out), file);
-    console.log(id, file.length, 'bytes');
+    console.log(id, file.length, 'bytes,', Math.round(agreement(id, cuts[0]) * 100) + '% of its outline kept');
   }
 }
