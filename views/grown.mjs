@@ -1,6 +1,6 @@
-import { drawn, worn, cutout, line, within } from './build.mjs';
+import { chain, drawn, worn, cutout, line, within } from './build.mjs';
 import { carved, dome } from './sections.mjs';
-import { ball, limb, INK, PAPER, FINE, BROAD } from './shapes.mjs';
+import { ball, limb, outline, INK, PAPER, FINE, BROAD } from './shapes.mjs';
 const { abs, min, max, hypot, sin, cos, atan2, sqrt } = Math;
 const model = { at:[64,64], calm:3, pen:FINE };
 
@@ -46,26 +46,115 @@ function puff() {
   return drawn(model,parts);
 }
 
+// A tapering tube through many points, passed over quickly from far off
+const tube = points => { const f = chain(points), mid = points[points.length >> 1], reach = max(...points.map(q => hypot(q[0]-mid[0], q[1]-mid[1], q[2]-mid[2]) + q[3])); return within(mid, reach, f); };
+const least = fs => p => { let d = Infinity; for (const f of fs) d = min(d, f(p)); return d; };
+
+// One stem, wound forward as it winds in, so the eye it closes on is the nearest thing
+function filix() {
+  const id = 'filix-malachite', own = { ...model, pen: BROAD }, eye = worn(id, [[51, 30, 71, 50]], own);
+  const wide = line([[0, 29.4], [1, 26], [2, 23], [3, 21.2], [4, 18.4], [5, 13.4], [6, 11]]);
+  const coil = Array.from({ length: 31 }, (_, i) => {
+    const q = i / 5, r = wide(q), a = q * Math.PI / 2;
+    return [60 + r * cos(a), 40.4 - r * sin(a), -9 + 4 * q, 5.4 - .42 * q];
+  });
+  const stem = [[54, 121, 0, 4.4], [54, 113, 1, 4.6], [58, 104, 2, 4.8], [66.4, 93.6, 1, 5], [76, 83, -3, 5.2], [85, 72.6, -7, 5.4], [89, 62, -9, 5.4], [89.6, 50, -9, 5.4], coil[0]];
+  const curls = [[59, 75, 9, 5.8, 66, 92], [93.4, 88.6, -9, 5.4, 78, 82], [40.6, 105.6, -8, 4.8, 54, 114], [73.4, 109, 10, 4.9, 58, 104]];
+  // The leaflets still shut, one to each step of the outer turn
+  const buds = [[99.4, 40], [97, 29], [92, 19.6], [84, 12], [74.6, 7], [64, 5.6], [54, 6.6], [44, 11.6], [36, 18.6], [31, 28.6], [29, 38.6], [32, 49]].map(([x, y], i) => [x, y, -9 + 4 * i * .2 + (i % 2 ? 4 : -4), 2.7]);
+  const blades = [[41, 116.6, 5], [38, 122, -4], [61, 113, 9], [67, 117, -6], [71, 122, 4], [52, 115, -13], [47, 119, 13], [59, 119, 15], [60, 118, -15]];
+  return drawn(own, [
+    [least([tube(stem), tube(coil.slice(0, 11)), tube(coil.slice(10, 21)), tube(coil.slice(20))]), p => p[1] > 66 && abs((p[1] + .7 * p[0]) % 13) < 1.2 ? INK : -.08],
+    [p => ball(p, [60.4, 40.4, 15], [10.4, 10.4, 9]), p => p[2] > 15 && eye(p) || -.24],
+    [least(curls.map(([x, y, z, r]) => p => ball(p, [x, y, z], [r, r, r * .8]))), p => {
+      const [x, y] = curls.reduce((a, b) => hypot(p[0]-a[0], p[1]-a[1]) < hypot(p[0]-b[0], p[1]-b[1]) ? a : b);
+      const r = hypot(p[0]-x, p[1]-y), turn = r / 2.7 - atan2(p[1]-y, p[0]-x) / (2 * Math.PI);
+      return r < 4.4 && turn - Math.floor(turn) < .36 ? PAPER : INK;
+    }],
+    [least(curls.map(([x, y, z, , u, v]) => p => limb(p, [x, y, z], [u, v, 0], 1.1, 1.3)).concat(buds.map(([x, y, z]) => { const k = 27 / hypot(x-60, y-40.4); return p => limb(p, [x, y, z], [60 + (x-60)*k, 40.4 + (y-40.4)*k, z * .6], .8, 1); }))), () => INK, true],
+    [least(buds.map(([x, y, z, r]) => p => hypot(p[0]-x, p[1]-y, p[2]-z) - r)), p => buds.some(([x, y]) => hypot(p[0]-x, p[1]-y) < 1.1) ? INK : -.24, false, FINE],
+    [least(blades.map(([x, y, z]) => p => limb(p, [54, 125, 0], [x, y, z], 1, .5))), () => INK, true],
+    [p => max(hypot(p[0]-55, p[2]) - 18, abs(p[1]-125.6) - .7), () => INK, true]
+  ]);
+}
+
+// Two arms and a neck out of one foot. One arm curls towards you and the other away, and every
+// drop is out on a hair of its own
+function drosera() {
+  const id = 'drosera-amber', own = { ...model, pen: BROAD }, eye = worn(id, [[43, 41, 72, 58]], own);
+  const neck = [[66, 118, 0, 4], [67.4, 104, 0, 3.6], [62.6, 90, 3, 3.6], [58, 76, 7, 3.6], [57, 63, 9, 3.6]];
+  const left = [[62, 118, 1, 4], [50, 107.4, 5, 3.9], [36, 106, 9, 3.8], [22, 105, 12, 3.8], [11.4, 97.4, 13, 3.8], [6.9, 86, 12, 3.6], [10.4, 75.4, 12, 3.4], [20, 69.8, 13, 3.2], [30, 71.6, 15, 3], [36.4, 79, 18, 2.8], [34.6, 87.4, 21, 2.4], [27, 89.6, 23, 1.8], [22, 85, 24, 1]];
+  const right = [[70, 118, -1, 4], [84, 109, -6, 3.9], [98, 103, -10, 3.8], [110, 94, -13, 3.8], [117, 81, -14, 3.8], [117.2, 66, -13, 3.6], [110.6, 54.6, -13, 3.4], [100, 51.8, -15, 3.2], [92.4, 57.4, -18, 3], [90, 67, -21, 2.8], [94, 74, -23, 2.4], [101, 73.6, -24, 1.8], [105, 70, -24, 1]];
+  // From each drop, the hair runs to whatever part of the arm is nearest
+  const root = (points, x, y) => {
+    let best = Infinity, at;
+    points.forEach((b, i) => { if (!i) return; const a = points[i-1], u = b[0]-a[0], v = b[1]-a[1], t = min(1, max(0, ((x-a[0])*u + (y-a[1])*v) / (u*u + v*v))), q = [a[0]+t*u, a[1]+t*v, a[2]+t*(b[2]-a[2])], d = hypot(x-q[0], y-q[1]); if (d < best) { best = d; at = q; } });
+    return at;
+  };
+  // The face of the leaf is pale and the back of it dark
+  const leaf = points => p => p[2] < root(points, p[0], p[1])[2] - .6 ? .46 : -.1;
+  const hairs = (points, drops) => drops.map(([x, y], i) => { const a = root(points, x, y); return [a, [x, y, a[2] + [4, -4, 1, -2][i % 4]], 1.9]; });
+  const lashes = [[38.4, 27, 2.8], [51, 22, 2.8], [65.4, 22, 2.8], [78, 29, 2.8], [85, 40.4, 2.8], [30, 38.6, 2.8], [28, 51.6, 2.8], [71, 75, 2.8], [47.6, 29, 1.8], [58, 27, 1.8], [69, 30, 1.8], [38, 36.4, 1.8], [34, 45, 1.8], [34.6, 56, 1.8], [78, 38, 1.8], [72, 66, 1.8]]
+    .map(([x, y, r], i) => { const k = 15 / hypot(x-58, y-49.6), z = 8 + (i < 8 ? [7, -7][i & 1] : [-9, 9][i & 1]); return [[58 + (x-58)*k, 49.6 + (y-49.6)*k, 8], [x, y, z], r]; });
+  const groups = [
+    lashes,
+    hairs(left, [[8.6, 66.6], [13.6, 61.6], [19.6, 61.6], [26.6, 59.4], [32.6, 62.6], [38.4, 63.6], [41.4, 69], [46.6, 73.6], [46, 80.6], [46.6, 86.6], [20, 82], [28, 80.6], [19, 91]]),
+    hairs(left, [[42.4, 91], [48.6, 93], [55, 97.6], [37.4, 94.6], [30.4, 95], [20, 97], [9, 109], [18, 113], [25.6, 115.4], [35.6, 116], [44.6, 116]]),
+    hairs(right, [[84.6, 51], [90.6, 48.6], [96, 43.6], [102.6, 44], [110.4, 43], [115.4, 48.6], [121, 55.6], [83.6, 58.6], [80.6, 63.6], [82, 71], [84.6, 77.4], [89.6, 80.6], [99, 67.6]]),
+    hairs(right, [[101.6, 78.6], [103, 85], [97.4, 87.6], [90.6, 92.6], [84.6, 93.4], [79.6, 100], [121, 92.6], [115.4, 101], [109.6, 107], [102.6, 112.4], [95, 116], [88.6, 118.6]])
+  ].map(g => {
+    const c = [0, 1, 2].map(i => g.reduce((sum, h) => sum + h[1][i], 0) / g.length), r = max(...g.flatMap(h => [hypot(...h[0].map((v, i) => v-c[i])), hypot(...h[1].map((v, i) => v-c[i])) + h[2]]));
+    return within(c, r, p => { let d = Infinity; for (const [a, b, k] of g) d = min(d, limb(p, a, b, .75, .6), hypot(p[0]-b[0], p[1]-b[1], p[2]-b[2]) - k); return d; });
+  });
+  return drawn(own, [
+    [tube(neck), () => -.12], [tube(left), leaf(left)], [tube(right), leaf(right)],
+    [p => ball(p, [58, 49.6, 8], [17, 15.4, 14]), p => {
+      if (p[2] > 8) return eye(p) || -.2;
+      // The cup it opened out of still holds it behind, in dark points
+      const u = (p[0]-58) / 7 + .5, tip = abs(u - Math.floor(u) - .5) * 2;
+      const cup = p[1] - 41 - 11 * tip;
+      return cup > 1.6 ? INK : cup > .2 ? PAPER : -.24;
+    }],
+    [least(groups), () => INK, true],
+    [p => ball(p, [64, 121.6, 0], [15, 3.6, 15]), () => INK],
+    [p => max(abs(hypot(p[0]-64, p[2]) - 25) - 4, abs(p[1]-122.6) - .6, 7 - abs((atan2(p[2], p[0]-64) * 8 + 30) % 16.7 - 8.3)), () => INK, true]
+  ]);
+}
+
+// A cage is a shell with the windows out of it: four in front, four behind, one to a side, and none the same.
+// Whoever is in it has hold of the bars
+function clathrus() {
+  const id = 'clathrus-cinnabar', own = { ...model, pen: BROAD, calm: 5 }, eyes = worn(id, [[49, 72, 78, 82]], own);
+  const shape = [[49, 5.6], [60, 8], [82, 15], [102, 22], [111, 30], [118, 50], [118, 60], [108, 78], [98, 90], [30, 90], [19, 80], [10, 62], [7.4, 50], [8, 41], [22, 29], [34, 16]];
+  const front = [[[34, 39], [46, 26], [56, 21.6], [62, 22.6], [81, 32], [81.4, 52], [66, 55], [44, 55.6]], [[13.6, 50], [16, 43], [26, 41.6], [35.6, 62], [31, 80], [27, 84], [20.4, 78], [13.6, 62]],
+    [[90.6, 37], [105, 35.6], [109.4, 42], [109.4, 60], [104, 68], [100, 72], [90.6, 55]], [[43.4, 66], [66, 64], [82, 61.6], [85, 70], [84, 96], [43, 96], [43, 73]]];
+  const back = [[[38, 32], [48, 40.6], [74, 40.6], [77, 29], [66, 16], [46, 16]], [[47, 47], [76, 47], [83, 58], [76, 82], [47, 82], [40, 60]], [[33, 37], [40, 50], [32, 72], [21, 73], [14, 52], [20, 38]], [[84, 34], [99, 29], [110, 48], [102, 72], [90, 74], [82, 50]]];
+  const sides = [[[-13, 34], [0, 22], [11, 32], [13, 56], [2, 72], [-13, 58]], [[-12, 40], [2, 28], [12, 40], [12, 62], [0, 78], [-13, 66]]];
+  const windows = p => { let d = Infinity; for (const w of p[2] > 0 ? front : back) d = min(d, outline(p[0], p[1], w)); return min(d, outline(p[2], p[1], p[0] < 63 ? sides[0] : sides[1])); };
+  const tooth = p => { const t = atan2(p[0]-64, p[2]) / (2 * Math.PI) * 12; return 98 - 8 * 2 * abs(t - Math.floor(t + .5)); };
+  const roots = [[40, 121, 8, 27, 123.4, 14], [52, 122, 14, 41, 125.4, 26], [84, 122, 10, 97, 125, 18], [38, 120, -4, 22, 122.6, -8]];
+  return drawn(own, [
+    [p => {
+      const hull = max(ball(p, [63, 50, 0], [57, 47, 44]), outline(p[0], p[1], shape));
+      if (hull > 4) return hull * .9;
+      return max(hull, -ball(p, [63, 50, 0], [51, 41, 38]), -windows(p), p[1] - 96) * .85;
+    }, p => ball(p, [63, 50, 0], [52.4, 42.4, 39.4]) < 0 ? INK : -.42],
+    [p => max(ball(p, [64, 103, 0], [42, 20, 34]), tooth(p) - p[1], p[1] - 121.6, -ball(p, [64, 101, 0], [38, 17, 30])) * .8, p => {
+      if (ball(p, [64, 101, 0], [39, 18, 31]) < 0) return INK;
+      const t = atan2(p[0]-64, p[2]) / (2 * Math.PI) * 6;
+      return p[1] > 98 && p[1] < 118 && abs(t - Math.round(t)) < .026 ? INK : -.4;
+    }],
+    [p => ball(p, [64, 112, 0], [34, 9.4, 27]), () => INK],
+    [p => min(ball(p, [63.4, 84, 6], [21, 15, 15]), ball(p, [63, 70, 5], [8, 5.6, 7])), p => p[2] > 6 && eyes(p) || INK],
+    [p => { const x = abs(p[0] - 63.6); let d = Infinity; for (const y of [78.4, 82.6, 86.8]) d = min(d, ball([x, p[1], p[2]], [24.6, y, 31], [3, 1.3, 3])); return d; }, () => INK],
+    [least(roots.map(([a, b, c, u, v, w]) => p => limb(p, [a, b, c], [u, v, w], 1.5, .6))), () => INK, true]
+  ]);
+}
+
 export const grown = {
   'agaricus-jasper': agaricus(),
   'lycoperdon-chalk': puff(),
-  // A fiddlehead winding forward from the stem. The nearest coil
-  // owns the section and the spores sit out from it on short stems.
-  'filix-malachite': carved('filix-malachite', (x,y,r) => {
-    if (y>123) return [0,3,INK,INK];
-    const d=hypot(x-60,y-39);
-    if (d<12) return [16, max(3,dome(x,y,60,39,12,12,10)), -.2, true];
-    if (y<64 || y<78 && x>70) {
-      const t=atan2(y-39,x-60);
-      const pitch=d-3.4*t;
-      const z=16-.78*(d-12);
-      const band=abs((pitch+14)%21-10);
-      return [z, min(7, r+1), -.1, band<3 ? INK : -.2];
-    }
-    const stalk=x>45 && x<85 && (y>83 || x>63);
-    return [stalk ? -10*cos((y-72)*.055) : (x-60)*.38, min(r,stalk ? 6 : 4), -.2, true];
-  }, {calm:3}),
-
+  'filix-malachite': filix(),
   // The root ball carries an exposed brain in front. The leaf tips
   // lean in opposite directions and the fissure continues round the back.
   'radix-peat': carved('radix-peat', (x,y,r,dark) => {
@@ -81,18 +170,7 @@ export const grown = {
     return [base,brain ? [25,brain+lobe*.42,.17,true] : null];
   }, {calm:3}),
 
-  // Amber beads carried round two bent arms. The eye stands proud
-  // of its cup, with the lashes spreading away behind it.
-  'drosera-amber': carved('drosera-amber', (x,y,r) => {
-    if (hypot(x-23,y-87)<11 && hypot(x-26,y-80)>9 || hypot(x-103,y-71)<8 && hypot(x-100,y-65)>6) return [];
-    const d=hypot(x-57,y-50);
-    if (d<17) return [8,max(3,dome(x,y,57,50,18,16,14)),.04,true];
-    if (d<35 && y<66) return [8+(x-57)*.31,min(r,2),INK,true];
-    if (y>119) return [0,4,INK,INK];
-    const z=sin((y-62)*.058)*min(13,(64-abs(x-64))*.6);
-    return [x<49 ? -z : z,min(3,r),-.08,true];
-  }, {calm:2}),
-
+  'drosera-amber': drosera(),
   // Each lobe runs from the same foot to its own depth, swelling
   // at the end. The last of the six is asleep.
   'physarum-ochre': carved('physarum-ochre', (x,y,r) => {
@@ -112,24 +190,7 @@ export const grown = {
     });
   }, {pen:BROAD,calm:5}),
 
-  // The shell sits below the captive. The cage forks into a near
-  // and a far arc, with open air between the bars.
-  'clathrus-cinnabar': carved('clathrus-cinnabar', (x,y,r) => {
-    const u=x-63;
-    if (y>120) return [0,min(5,r),.2,true];
-    if (y>88 && abs(u)<43) return [0,max(3,dome(x,y,63,101,43,22,32)), -.1,true];
-    const h=dome(x,y,63,51,57,49,24);
-    const head=dome(x,y,63,83,21,18,16);
-    const fingers=y>76 && y<91 && abs(abs(u)-31)<6;
-    const window=y<87 && (
-      hypot((x-55)/19,(y-31)/10)<1 ||
-      hypot((x-23)/10,(y-60)/18)<1 ||
-      hypot((x-99)/10,(y-52)/17)<1 ||
-      y>60 && abs(u)<19+.4*(y-60));
-    return [window ? null : [h,4,-.32,-.52],window ? null : [-h,4,.65,.4],
-      head ? [0,head,INK,true] : null, fingers ? [h+4,4,.3,true] : null];
-  }, {seal:1,pen:BROAD,calm:4}),
-
+  'clathrus-cinnabar': clathrus(),
   // The hood curls round the spadix. The recessed face sits
   // between the two edges and the pale nose projects from it.
   'arum-onyx': carved('arum-onyx', (x,y,r) => {
