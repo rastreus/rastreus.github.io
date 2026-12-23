@@ -224,9 +224,11 @@ with beings from a slightly adjacent dimension.
 - **One lens for the country.** The ground is flat and moves as one. What stands
   on it has a height: its top is drawn that much higher and leans from the
   middle of the picture. Parallax comes from height and from nothing else.
-  Never paint a distance over ground that can be walked.
+  Never paint a distance over ground that can be walked. Keep a walkable
+  landmark's floor level. Lift the shrine arch and pier posts above it.
+  Centre narrow rooms within the picture.
 - **Far rows first.** A wall may cover the legs of whoever stands behind it, not
-  the face, and growth parts round a face. Nothing changes size by how
+  the face or scarf, and growth parts round a face. Nothing changes size by how
   far off it is, because in this view nothing is far off.
 - **A country is known by what it is built of and what grows there.** One entry
   each in `LAND`: the roof, the face, the growth, and how far wind can move it.

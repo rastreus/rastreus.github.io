@@ -188,6 +188,21 @@ test('the ground moves as one, what stands on it leans, and the picture walks af
   await page.run(() => StrataGame.step({ Move: 'Left' }));
   assert.equal(await patch(4, 6.5, 2, 1), roof, 'the same place is the same picture');
 
+  const stand = (x, y) => page.run((x, y) => {
+    const s = JSON.parse(StrataGame.save());
+    StrataGame.load(JSON.stringify({ ...s, player: { ...s.player, x, y } }));
+  }, x, y);
+  await stand(8, 5);
+  const arch = await patch(3.5, 2, 1.5, 1), rushes = await patch(13, 7, 1, 2);
+  await stand(11, 5);
+  assert.notEqual(await patch(3.5, 2, 1.5, 1), arch);
+  assert.notEqual(await patch(13, 7, 1, 2), rushes);
+  await stand(10, 16);
+  const pile = await patch(13.5, 17, 0.9, 1), deck = await patch(14.5, 17, 1, 1);
+  await stand(13, 16);
+  assert.notEqual(await patch(13.5, 17, 0.9, 1), pile);
+  assert.equal(await patch(14.5, 17, 1, 1), deck);
+
   const walk = await live.run(async () => {
     const c = document.querySelector('#strata-canvas'), seen = new Set();
     const x = StrataGame.step({ Move: 'Right' }).player_x;

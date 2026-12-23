@@ -646,9 +646,9 @@
   function wave(n, period) { return Math.abs((n % period) / period * 2 - 1); }
   var LAND = {
     'Shallows': { roof: 2, face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; },
-      tall: function (n) { return n % 3 ? 9 + 7 * toss(n) : 19; }, root: 10, sway: 1.6 },
+      plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, sway: 1.6 },
     'Grown Country': { roof: 9, face: function (u, v) { return 14 - ((u * 7 + v * 11) % 13) * 0.8; },
-      tall: function (n) { return n % 4 ? 13 + 8 * toss(n) : 25; }, root: 12, sway: 2.4 },
+      plant: fern, tall: function (n) { return 16 + 10 * toss(n); }, sway: 2.4 },
     'Stone Country': { roof: 1, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
       tall: function (n) { return 4 + 17 * wave(n, 7); }, root: 9, sway: 0 },
     'The Deep': { roof: 13, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
@@ -739,11 +739,40 @@
     }
   }
 
+  // Two clumps per half row. Keep paper between the stems so the next
+  // row can be seen moving through it. The seed belongs to the ground.
+  function rush(x, y, j, h, seed) {
+    ctx.fillRect(x, y, 2, 2);
+    if (j >= h - 6 && seed % 3 === 0) ctx.fillRect(x - 2, y, 4, 2);
+    if (j < 8) ctx.fillRect(x - 2 - even(j / 2), y, 2, 2);
+    if (j < 6) ctx.fillRect(x + j + 2, y, 2, 2);
+  }
+  function fern(x, y, j, h) {
+    ctx.fillRect(x, y, 2, 2);
+    var reach = Math.min(4, h - j - 2);
+    if (j && reach) ctx.fillRect(j % 4 ? x + 2 : x - reach, y, reach, 2);
+  }
+  function clumps(sx, base, mx, my, land, low, behind, sway) {
+    for (var i = 0; i < 2; i++) {
+      var seed = mx * 2 + my * 43 + i + (behind ? 17 : 0);
+      var x = sx + 6 + 16 * i + even(6 * toss(seed + 3)) - 2;
+      var y = base - even(4 * toss(seed + 7));
+      var h = low ? 8 : even(land.tall(seed));
+      var lean = topX(x, h) - x + sway + 6 * toss(seed + 1) - 3;
+      ctx.fillStyle = colors.ink;
+      toned(x - 6, y - 2, 14, 4, 6);
+      for (var j = 0; j < h; j += 2) {
+        land.plant(x + even(lean * j / h), y - j - 2, j, h, seed);
+      }
+    }
+  }
+
   // What grows, in two rows a tile: one behind whoever stands in it and one before. Each
   // row is a body, its tips drawn, light under them and dark at the root, and taller than
   // the way to the next, whose dark it breaks. It parts before a walker's face (`low`)
   function growth(sx, base, mx, my, land, low, behind) {
     var sway = isReduced ? 0 : land.sway * Math.sin(breathTime() * 1.3 + mx * 0.7 + my * 0.4);
+    if (land.plant) return clumps(sx, base, mx, my, land, low, behind, sway);
     for (var c = 0; c < TILE; c += 2) {
       var n = mx * 16 + c / 2 + my * 37 + (behind ? 5 : 0);
       var tall = Math.max(2, Math.min(low ? 10 : 32, even(land.tall(n))));
@@ -781,6 +810,47 @@
         stipple(cx + dx, y, 16 - Math.abs(dx + 6) / 2 - Math.abs(i - 3) * 1.5);
       }
     }
+  }
+
+  // The deck stays underfoot. Only the piles at its edges rise above it.
+  function piling(x, y) {
+    var cap = topY(y, 16), tip = topX(x, 16);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(tip - 8, cap - 6, 16, 12);
+    ctx.fillStyle = colors.ink;
+    for (var v = cap; v <= y; v += 2) {
+      var u = even(tip + (x - tip) * (v - cap) / (y - cap));
+      ctx.fillRect(u - 4, v, 8, 2);
+      ctx.fillStyle = colors.bg;
+      if (v < y - 2) ctx.fillRect(u - 2, v, 2, 2);
+      ctx.fillStyle = colors.ink;
+    }
+    ctx.fillRect(tip - 6, cap - 4, 12, 8);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(tip - 4, cap - 2, 8, 2);
+  }
+
+  // An open shrine. The cross on the floor stays visible through the arch.
+  function shrine(x, y) {
+    var lintel = topY(y, 26);
+    for (var side = -1; side <= 1; side += 2) {
+      var foot = x + side * 14, tip = topX(foot, 26);
+      for (var v = lintel; v <= y; v += 2) {
+        var u = even(tip + (foot - tip) * (v - lintel) / (y - lintel));
+        ctx.fillStyle = colors.ink;
+        ctx.fillRect(u - 4, v, 8, 2);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(u - 2, v, 2, 2);
+      }
+    }
+    var mid = topX(x, 26);
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(mid - 22, lintel - 6, 44, 8);
+    ctx.fillRect(mid - 16, lintel - 10, 32, 4);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(mid - 20, lintel - 4, 40, 2);
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(mid - 2, lintel, 4, 6);
   }
 
   // What stands leaves a shade to the lower right
@@ -844,10 +914,9 @@
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.ink;
-      ctx.fillRect(sx, sy + 2, TILE, 2);
-      ctx.fillRect(sx, sy + 28, TILE, 2);
-      for (var bx = 2; bx < TILE; bx += 6) {
-        ctx.fillRect(sx + bx, sy + 4, 2, 24);
+      for (var board = 0; board < TILE; board += 8) {
+        ctx.fillRect(sx, sy + board, TILE, 2);
+        ctx.fillRect(sx + (board % 16 ? 6 : 24), sy + board + 4, 2, 2);
       }
     } else if (ch === '_') {
       ctx.fillStyle = colors.bg;
@@ -1097,7 +1166,11 @@
     });
     for (my = top; my <= top + ROWS + 1; my++) {
       each(my, function (ch, sx, sy, mx, my) {
-        if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
+        if (ch === 'H') shrine(sx + 16, sy + 10);
+        else if (ch === '=') {
+          if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
+          if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
+        } else if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
         else if (ch === '"') growth(sx, sy + 16, mx, my, land, false, true);
       });
       map.entities.forEach(function (e, i) {
