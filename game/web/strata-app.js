@@ -1187,7 +1187,13 @@
   // Keyboard support (only captures game keys when not inside header/footer/inputs)
   window.addEventListener('keydown', function (e) {
     if (cabinetEl) cabinetEl.classList.remove('is-pad');
-    if (!engine || !view || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTheatre && e.key === 'Escape' && !(padPanel && padPanel.isOpen())) {
+      e.preventDefault();
+      leaveFull();
+      return;
+    }
+    if (!engine || !view) return;
     if (padPanel && padPanel.isOpen()) {
       if (e.key === 'Escape') padPanel.escape();
       return;
@@ -1513,45 +1519,88 @@
   // for the screen itself. An iPhone's Safari has no way to ask, and any browser may
   // refuse; the game then stays in theatre mode, which looks the same inside the page.
   var isTheatre = false;
+  var nativeFull = false;
+  var covered = [];
+  var locked = false;
 
   function fullElement() {
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
 
   function setTheatre(on) {
+    if (isTheatre === on) return;
+    if (deck) dropDeck();
     isTheatre = on;
     cabinetEl.classList.toggle('is-theatre', on);
     fullBtn.textContent = on ? 'Exit' : 'Full Screen';
-    // Nothing behind the game can be reached while it is covered.
-    for (var el = cabinetEl; el !== document.body; el = el.parentNode) {
-      Array.prototype.forEach.call(el.parentNode.children, function (other) {
-        if (other !== el) other.inert = on;
-      });
+    // Restore only the siblings we disabled ourselves.
+    if (on) {
+      for (var el = cabinetEl; el !== document.body; el = el.parentNode) {
+        Array.prototype.forEach.call(el.parentNode.children, function (other) {
+          if (other === el || other.inert) return;
+          covered.push(other);
+          other.inert = true;
+        });
+      }
+      if (!cabinetEl.contains(document.activeElement)) fullBtn.focus({ preventScroll: true });
+    } else {
+      covered.forEach(function (other) { other.inert = false; });
+      covered = [];
     }
     fitStage();
     if (!on) cabinetEl.scrollIntoView({ behavior: 'instant' });
   }
 
-  function enterFull() {
+  async function enterFull() {
     setTheatre(true);
     var ask = cabinetEl.requestFullscreen || cabinetEl.webkitRequestFullscreen;
-    if (!ask) return;
+    if (!ask || !(document.exitFullscreen || document.webkitExitFullscreen)) return;
     try {
-      Promise.resolve(ask.call(cabinetEl, { navigationUI: 'hide' })).catch(function () {});
+      await ask.call(cabinetEl, { navigationUI: 'hide' });
     } catch (e) {}
   }
 
-  function leaveFull() {
-    if (fullElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else setTheatre(false);
+  async function leaveFull() {
+    if (fullElement() !== cabinetEl) return setTheatre(false);
+    nativeFull = true; // The first change event may still be queued.
+    // A refused exit leaves the native screen up. Keep Exit available to retry.
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    try {
+      await exit.call(document);
+    } catch (e) {
+      if (fullElement() !== cabinetEl) fullChanged();
+    }
   }
 
-  // Only Android's browsers turn the phone; the rest say no, and the layout follows
-  // however it is held.
-  function lockLandscape() {
+  function unlockLandscape() {
+    if (!locked) return;
+    locked = false;
+    try { screen.orientation.unlock(); } catch (e) {}
+  }
+
+  async function lockLandscape() {
     try {
-      screen.orientation.lock('landscape').catch(function () {});
-    } catch (e) {}
+      await screen.orientation.lock('landscape');
+      locked = true;
+      if (!nativeFull) unlockLandscape(); // Exit won the race.
+    } catch (e) {} // Unsupported or refused: follow the device.
+  }
+
+  function fullChanged() {
+    var active = fullElement() === cabinetEl;
+    if (nativeFull === active) return; // Some browsers send both events.
+    nativeFull = active;
+    if (!active) {
+      unlockLandscape();
+      setTheatre(false);
+    } else if (isTheatre) {
+      lockLandscape();
+    } else {
+      // Exit was tapped before the request finished. Keep an exit control
+      // available even if the browser refuses to undo the late entry.
+      setTheatre(true);
+      leaveFull();
+    }
   }
 
   fullBtn.addEventListener('click', function () {
@@ -1560,10 +1609,7 @@
   });
   // Esc, a back gesture, and Exit all end here.
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (type) {
-    document.addEventListener(type, function () {
-      if (fullElement() === cabinetEl) lockLandscape();
-      else if (isTheatre) setTheatre(false);
-    });
+    document.addEventListener(type, fullChanged);
   });
 
   if (saveBtn) {

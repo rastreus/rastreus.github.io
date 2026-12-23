@@ -85,3 +85,61 @@ async function checkHeldTouch() {
     delete pad.setPointerCapture;
   }
 }
+
+// Run await checkFullScreen() in a disposable tab, outside native fullscreen.
+// Simulate the asynchronous browser events, including a delayed orientation lock.
+async function checkFullScreen() {
+  const cabinet = document.querySelector('.game-cabinet');
+  const button = document.querySelector('#strata-full');
+  const header = document.querySelector('.site-header');
+  const restore = [];
+  function stub(obj, key, value) {
+    const old = Object.getOwnPropertyDescriptor(obj, key);
+    Object.defineProperty(obj, key, { value, configurable: true });
+    restore.push(() => old ? Object.defineProperty(obj, key, old) : delete obj[key]);
+  }
+  function change(element) {
+    stub(document, 'fullscreenElement', element);
+    document.dispatchEvent(new Event('fullscreenchange'));
+    document.dispatchEvent(new Event('webkitfullscreenchange'));
+  }
+  function check(on) {
+    if (cabinet.classList.contains('is-theatre') !== on || header.inert !== on ||
+        button.textContent !== (on ? 'Exit' : 'Full Screen')) throw new Error('Wrong theatre state');
+  }
+  let finishLock, locks = 0, unlocks = 0;
+  try {
+    stub(cabinet, 'requestFullscreen', () => Promise.reject(new Error('denied')));
+    stub(document, 'exitFullscreen', () => change(null));
+    stub(screen, 'orientation', {
+      lock() { locks++; return new Promise(resolve => { finishLock = resolve; }); },
+      unlock() { unlocks++; }
+    });
+    button.click();
+    await Promise.resolve();
+    check(true);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    check(false);
+    if (locks) throw new Error('Tried to lock in theatre mode');
+
+    stub(cabinet, 'requestFullscreen', () => {});
+    button.click();
+    button.click();
+    change(cabinet);
+    check(false);
+    button.click();
+    change(cabinet);
+    check(true);
+    stub(document, 'exitFullscreen', () => Promise.reject(new Error('denied')));
+    button.click();
+    await Promise.resolve();
+    check(true);
+    change(null);
+    finishLock();
+    await Promise.resolve();
+    check(false);
+    if (locks !== 1 || unlocks !== 1) throw new Error('Unbalanced landscape lock');
+  } finally {
+    while (restore.length) restore.pop()();
+  }
+}
