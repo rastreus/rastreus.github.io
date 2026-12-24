@@ -1083,16 +1083,38 @@
   function topY(y, h) { return even(y - h + (y - MID_Y) * h / REACH); }
 
   // Two-pixel cuts of the one screen, from 0 (paper) to 16 (ink)
-  function stipple(x, y, density) {
+  function stippleBit(x, y, density) {
     density = 4 * Math.round(density / 4);
-    if (bayer4[(((y + grain[1]) >> 1) & 3) * 4 + (((x + grain[0]) >> 1) & 3)] < density) ctx.fillRect(x, y, 2, 2);
+    return bayer4[(((y + grain[1]) >> 1) & 3) * 4 + (((x + grain[0]) >> 1) & 3)] < density;
+  }
+  function stipple(x, y, density) {
+    if (stippleBit(x, y, density)) ctx.fillRect(x, y, 2, 2);
   }
   // The same cut with the screen slid along `phase` of its cells, for mist that moves in place
   function drift(x, y, phase, density, shift) {
     if (bayer4[(((y + grain[1]) >> 1) & 3) * 4 + ((((x + grain[0]) >> 1) + phase) & 3)] < density) ctx.fillRect(x + shift, y, 2, 2);
   }
   function toned(x, y, w, h, density) {
-    for (var v = 0; v < h; v += 2) for (var u = 0; u < w; u += 2) stipple(x + u, y + v, density);
+    density = 4 * Math.round(density / 4);
+    if (density <= 0 || w <= 0 || h <= 0) return;
+    if (density >= 16) {
+      ctx.fillRect(x, y, (w + 1) & ~1, (h + 1) & ~1);
+      return;
+    }
+    var gx = grain[0], gy = grain[1];
+    for (var v = 0; v < h; v += 2) {
+      var row = (((y + v + gy) >> 1) & 3) * 4;
+      var run = -1;
+      for (var u = 0; u < w; u += 2) {
+        if (bayer4[row + (((x + u + gx) >> 1) & 3)] < density) {
+          if (run < 0) run = x + u;
+        } else if (run >= 0) {
+          ctx.fillRect(run, y + v, x + u - run, 2);
+          run = -1;
+        }
+      }
+      if (run >= 0) ctx.fillRect(run, y + v, x + u - run, 2);
+    }
   }
 
   function toss(n) { return ((n * 7 + (n * n) % 11) % 13) / 12; }
@@ -1229,38 +1251,75 @@
       toned(x, y, 2, foot - y, x === x0 ? 16 : 6);
     }
     var shut = ch === 'd' && barred(mx, my);
-    if (south) for (y = Y1; y < y1; y += 2) {
-      i = (y - Y1) / (y1 - Y1);
-      var l = even(X0 + (x0 - X0) * i);
-      var r = even(X1 + (x1 - X1) * i);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(l, y, r - l, 2);
-      ctx.fillStyle = colors.ink;
-      for (x = l; x < r; x += 2) {
-        var u = along(x, l, r);
-        // Sample the fittings on the exposed face, including its lean.
-        var v = even(i * h);
-        if (ch === 'T' && u >= 4 && u < 28 && v % 10 >= 2 && v % 10 <= 6) {
-          if (u === 8 && v < 10) ctx.fillStyle = colors.accent;
-          if (u % 4 === 0 && v % 10 >= 2 + (u / 2 + mx + my) % 5) ctx.fillRect(x, y, 2, 2);
-          ctx.fillStyle = colors.ink;
-        } else if (ch === 'd' && v >= 4 && u >= 6 && u < 26) {
-          if (shut && v >= 8 && u >= 10 && u < 22) {
-            stipple(x, y, v === 16 ? 16 : 8);
-          } else if (v < 8 || u < 10 || u >= 22) {
-            ctx.fillStyle = colors.accent;
-            ctx.fillRect(x, y, 2, 2);
-            ctx.fillStyle = colors.ink;
+    if (south) {
+      if (ch !== 'T' && ch !== 'd') {
+        ctx.fillStyle = colors.bg;
+        for (y = Y1; y < y1; y += 2) {
+          i = (y - Y1) / (y1 - Y1);
+          var l0 = even(X0 + (x0 - X0) * i);
+          ctx.fillRect(l0, y, even(X1 + (x1 - X1) * i) - l0, 2);
+        }
+        ctx.fillStyle = colors.ink;
+        for (y = Y1; y < y1; y += 2) {
+          i = (y - Y1) / (y1 - Y1);
+          var l1 = even(X0 + (x0 - X0) * i);
+          var r1 = even(X1 + (x1 - X1) * i);
+          var run = -1;
+          for (x = l1; x < r1; x += 2) {
+            if (stippleBit(x, y, land.face(along(x, l1, r1) + mx * TILE, y - Y1))) {
+              if (run < 0) run = x;
+            } else if (run >= 0) {
+              ctx.fillRect(run, y, x - run, 2);
+              run = -1;
+            }
           }
-        } else stipple(x, y, land.face(u + mx * TILE, y - Y1));
+          if (run >= 0) ctx.fillRect(run, y, r1 - run, 2);
+        }
+      } else for (y = Y1; y < y1; y += 2) {
+        i = (y - Y1) / (y1 - Y1);
+        var l = even(X0 + (x0 - X0) * i);
+        var r = even(X1 + (x1 - X1) * i);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(l, y, r - l, 2);
+        ctx.fillStyle = colors.ink;
+        for (x = l; x < r; x += 2) {
+          var u = along(x, l, r);
+          // Sample the fittings on the exposed face, including its lean.
+          var v = even(i * h);
+          if (ch === 'T' && u >= 4 && u < 28 && v % 10 >= 2 && v % 10 <= 6) {
+            if (u === 8 && v < 10) ctx.fillStyle = colors.accent;
+            if (u % 4 === 0 && v % 10 >= 2 + (u / 2 + mx + my) % 5) ctx.fillRect(x, y, 2, 2);
+            ctx.fillStyle = colors.ink;
+          } else if (ch === 'd' && v >= 4 && u >= 6 && u < 26) {
+            if (shut && v >= 8 && u >= 10 && u < 22) {
+              stipple(x, y, v === 16 ? 16 : 8);
+            } else if (v < 8 || u < 10 || u >= 22) {
+              ctx.fillStyle = colors.accent;
+              ctx.fillRect(x, y, 2, 2);
+              ctx.fillStyle = colors.ink;
+            }
+          } else stipple(x, y, land.face(u + mx * TILE, y - Y1));
+        }
       }
     }
     ctx.fillStyle = colors.bg;
     ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
     ctx.fillStyle = colors.ink;
     // Fallen rock is bare, so that the way through it can be told from the rest
-    if (ch === '#' || ch === 'd') for (y = Y0; y < Y1; y += 2) for (x = X0; x < X1; x += 2) {
-      stipple(x, y, land.roof(mx * TILE + along(x, X0, X1), my * TILE + along(y, Y0, Y1)));
+    if (ch === '#' || ch === 'd') {
+      for (y = Y0; y < Y1; y += 2) {
+        var rStart = -1;
+        var ry = my * TILE + along(y, Y0, Y1);
+        for (x = X0; x < X1; x += 2) {
+          if (stippleBit(x, y, land.roof(mx * TILE + along(x, X0, X1), ry))) {
+            if (rStart < 0) rStart = x;
+          } else if (rStart >= 0) {
+            ctx.fillRect(rStart, y, x - rStart, 2);
+            rStart = -1;
+          }
+        }
+        if (rStart >= 0) ctx.fillRect(rStart, y, X1 - rStart, 2);
+      }
     }
     if (!joins(0, -1)) ctx.fillRect(X0, Y0, X1 - X0, 2);
     if (south) ctx.fillRect(X0, Y1 - 2, X1 - X0, 2);
@@ -1461,14 +1520,22 @@
     ctx.fillRect(x - 8, y, 16, 2);
     for (var i = 0; i < crown.length; i++) {
       var w = crown[i];
+      ctx.fillRect(cx - w, cy + 2 * i - 14, w * 2, 2);
+    }
+    ctx.fillStyle = colors.bg;
+    for (var i = 1; i < crown.length - 1; i++) {
+      var w = crown[i];
       v = cy + 2 * i - 14;
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(cx - w, v, w * 2, 2);
-      if (i === 0 || i === crown.length - 1) continue;
-      ctx.fillStyle = colors.bg;
+      var run = -1;
       for (var dx = 2 - w; dx < w - 2; dx += 2) {
-        stipple(cx + dx, v, 16 - Math.abs(dx + 6) / 2 - Math.abs(i - 3) * 1.5);
+        if (stippleBit(cx + dx, v, 16 - Math.abs(dx + 6) / 2 - Math.abs(i - 3) * 1.5)) {
+          if (run < 0) run = cx + dx;
+        } else if (run >= 0) {
+          ctx.fillRect(run, v, cx + dx - run, 2);
+          run = -1;
+        }
       }
+      if (run >= 0) ctx.fillRect(run, v, cx + w - 2 - run, 2);
     }
   }
 
@@ -3162,6 +3229,7 @@
   }
 
   var lastMode = null;
+  var lastMetaKey = '';
   function syncUI() {
     if (!view) return;
     // A key, a tap on the picture or a restored save can change the
@@ -3175,7 +3243,11 @@
     cabinetEl.dataset.region = slug(view.map.region);
     cabinetEl.dataset.distinctive = curKind ? curKind.toLowerCase() : '';
 
-    if (metaEl) {
+    var hasSigil = Boolean(curKind && window.RastreusDex && window.RastreusDex.sigil);
+    var metaKey = view.mode === 'title' ? 'title'
+      : view.map.name + '|' + (view.map.region || '') + '|' + (view.chimes ? view.chimes.join(',') : '') + '|' + (curKind || '') + '|' + (hasSigil ? '1' : '0');
+    if (metaEl && metaKey !== lastMetaKey) {
+      lastMetaKey = metaKey;
       metaEl.textContent = '';
       if (view.mode !== 'title') {
         var place = document.createElement('span');
