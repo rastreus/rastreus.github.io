@@ -147,7 +147,11 @@ test('house, region and same-map shrine reveal from back to front without delayi
         };
         if (tick) {
           tick(start + 112);
+          const layer = document.querySelector('#strata-text');
+          const opacity = Number(layer.style.opacity);
+          if (!(opacity > 0 && opacity < 1)) throw Error('incoming words skipped the dissolve');
           tick(start + 320);
+          if (layer.style.opacity) throw Error('settled words still fading');
         }
         ctx.drawImage = draw;
         window.requestAnimationFrame = raf;

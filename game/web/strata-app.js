@@ -36,7 +36,6 @@
   var dissolveRaf = 0;
   var prevFrame = null;
   var dissolveStart = 0;
-  var dissolveP = 1;
   var DISSOLVE_MS = 280;
   var ENCOUNTER_MS = 520;
 
@@ -64,6 +63,7 @@
       if (tctx) {
         // The leaving frame's words dissolve with its picture.
         octx.imageSmoothingEnabled = true;
+        octx.globalAlpha = Number(textCanvas.style.opacity || 1);
         octx.drawImage(textCanvas, 0, 0, VIEW_W, VIEW_H);
         octx.imageSmoothingEnabled = false;
       }
@@ -98,7 +98,9 @@
     return resized;
   }
 
-  function beginTextFrame() {
+  function beginTextFrame(progress) {
+    stripLayout = null;
+    dialogueChoiceRects = [];
     if (!tctx) return;
     syncTextLayer();
     tctx.save();
@@ -107,7 +109,7 @@
     tctx.restore();
     // While the picture dissolves, the incoming words fade in on the
     // same clock; the outgoing words leave inside the snapshot.
-    textCanvas.style.opacity = dissolveRaf ? String(Math.min(1, dissolveP * 1.5)) : '';
+    textCanvas.style.opacity = progress === undefined ? '' : String(Math.max(0, Math.min(1, progress)));
   }
 
   function drawText(str, x, y, maxW) {
@@ -169,25 +171,30 @@
   function startDissolve(snapshot, encounter) {
     stopDissolve();
     if (isReduced || !snapshot || document.hidden || !inViewport) return;
+    stripLayout = null;
+    dialogueChoiceRects = [];
     prevFrame = snapshot;
     dissolveStart = performance.now();
-    dissolveP = 0;
     function tick(now) {
       dissolveRaf = 0;
       var p = (now - dissolveStart) / (encounter ? ENCOUNTER_MS : DISSOLVE_MS);
-      dissolveP = p;
       if (p >= 1 || isReduced || !prevFrame || (encounter && view.mode !== 'battle')) {
         stopDissolve();
         render();
         return;
       }
+      // The callback has consumed its RAF handle. Pass the clock directly,
+      // matching the later reveal of the encounter's peripheral panels.
       if (encounter) {
+        beginTextFrame((p - 0.35) / 0.5);
         renderBattle(p);
+        if (p >= 0.85) renderStrip();
         partFrame(p, true);
       } else if (view.mode === 'overworld') {
+        beginTextFrame(p);
         renderOverworld(p);
       } else {
-        renderScene();
+        renderScene(p);
         partFrame(p, false);
       }
       dissolveRaf = window.requestAnimationFrame(tick);
@@ -199,7 +206,9 @@
     new IntersectionObserver(function (entries) {
       inViewport = entries[0].isIntersecting;
       if (!inViewport) {
+        var unfinished = prevFrame;
         stopDissolve();
+        if (unfinished) render();
         stopBattleMotion();
       }
       startLoop();
@@ -207,7 +216,9 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
+      var unfinished = prevFrame;
       stopDissolve();
+      if (unfinished) render();
       stopBattleMotion();
     }
     startLoop();
@@ -1684,7 +1695,6 @@
   }
 
   function renderOverworld(progress) {
-    beginTextFrame();
     var map = view.map;
     var at = follow();
     var left = Math.floor(at[0] / TILE);
@@ -1963,7 +1973,6 @@
   }
 
   function renderBattle(encP) {
-    beginTextFrame();
     var b = view.battle;
     if (!b) return;
     var enc = typeof encP === 'number' ? Math.max(0, Math.min(1, encP)) : 1;
@@ -2508,7 +2517,7 @@
       'MET ' + view.seen_count + '/64  ·  BEFRIENDED ' + view.befriend_count +
       '  ·  FOUGHT ' + view.battles_won_fight + '  ·  DECIDED ' + view.decisions.length +
       '  ·  SEED ' + view.seed,
-      VIEW_W / 2, 280
+      VIEW_W / 2, 280, VIEW_W - 32
     );
 
     // Calm slow Bayer tide band along the bottom (matching Title's wave)
@@ -2527,9 +2536,9 @@
     }
   }
 
-  function renderScene() {
+  function renderScene(progress) {
     if (!view) return;
-    beginTextFrame();
+    beginTextFrame(progress);
     if (view.mode === 'title') renderTitle();
     else if (view.mode === 'overworld' || view.mode === 'menu') renderOverworld();
     else if (view.mode === 'dialogue') renderDialogue();
@@ -2539,7 +2548,7 @@
   }
 
   function render() {
-    if (dissolveRaf) return;
+    if (prevFrame) return;
     renderScene();
   }
 
@@ -2684,7 +2693,7 @@
   // drawn on the picture itself as a row of chips on a seated plate, and the
   // keyboard, a controller, the touch deck and a finger on the glass all move
   // the same cursor over them. Nothing that plays the game is a page button.
-  var STRIP_FONT = '600 11px "Manrope", sans-serif';
+  var STRIP_FONT = '600 12px "Manrope", sans-serif';
   var hudRow = 0; // which strip row holds the cursor (menu: 0 tabs, 1 its actions)
   var hudSelMem = {}; // context key -> the choice id the cursor last rested on
   var stripLayout = null; // the chips as last drawn, for pointer hit-testing
