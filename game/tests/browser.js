@@ -9,19 +9,15 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   const button = selector => document.querySelector(selector);
   check(game.view().mode === 'title', 'Start at the title');
   checkCanvas();
-  check(button('#strata-save').disabled, 'Title must not overwrite a save');
-  const seed = button('#strata-seed');
-  seed.value = String(trace[0].NewRun.seed);
-  seed.dispatchEvent(new Event('input'));
-  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  check(game.view().seed === Number(seed.value), 'Keyboard ignored seed');
+  // The title offers no way to overwrite a save: Continue, or Begin.
+  check(game.choices().every(c => c.id === 'continue'), 'Title offered more than Continue');
+  game.begin(trace[0].NewRun.seed);
+  check(game.view().seed === trace[0].NewRun.seed, 'Begin ignored the seed');
   const initial = game.save();
   button('[data-deck="right"]').click();
   check(game.view().turn === 1, 'Pad activation must move exactly once');
-  const party = button('#strata-actions button:nth-child(2)');
-  party.focus();
-  party.click();
-  check(game.view().mode === 'menu' && document.activeElement.textContent === 'Party', 'Lost menu focus');
+  game.choose('party');
+  check(game.view().mode === 'menu' && game.view().menu_tab === 0, 'Party did not open its tab');
   check(!game.load('{}') && game.view().mode === 'menu', 'Bad load replaced game');
   check(game.load(initial).turn === 0, 'Failed to restore opening');
   // Previous endings can add pages to the journal. Replay the trace's
@@ -81,9 +77,9 @@ async function checkHeldTouch() {
     check(right.classList.contains('is-down') && game.view().turn === 1, 'Missed press');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
     check(game.view().mode === 'menu', 'Menu did not open');
-    const focus = document.activeElement;
+    const tab = game.view().menu_tab;
     await new Promise(resolve => setTimeout(resolve, 500));
-    check(document.activeElement === focus, 'Held direction moved into the menu');
+    check(game.view().mode === 'menu' && game.view().menu_tab === tab, 'Held direction wandered in the menu');
     window.StrataPadPanel.toggle();
     check(!right.classList.contains('is-down'), 'Hidden direction still held');
     window.StrataPadPanel.toggle();
@@ -174,13 +170,9 @@ function checkHandheld(bottomInset = 0) {
   if (docked) {
     check(rect('.deck-dpad').right <= stage().left && stage().right <= rect('.deck-keys').left,
       'Controls overlap picture');
-    check(Math.round(rect('#strata-actions').bottom) <= innerHeight - bottomInset, 'Actions clipped');
-  } else {
-    const last = get('#strata-actions').lastElementChild;
-    last.focus();
-    check(last.getBoundingClientRect().bottom <= rect('#strata-deck').top, 'Focus behind deck');
+    check(Math.round(stage().bottom) <= innerHeight - bottomInset, 'Picture clipped');
   }
-  get('#strata-actions').lastElementChild.click();
+  window.StrataGame.choose('journal');
   check(window.StrataGame.view().menu_tab === 3, 'Journal did not open');
   get('.game-journal').scrollIntoView({ behavior: 'instant' });
   get('.deck-b').click();
@@ -227,11 +219,10 @@ async function replayByTools(trace, expectedTitle, expectedTurns) {
   let state = await call('strata_new_game', { seed: trace[0].NewRun.seed });
   for (const cmd of trace.slice(1)) {
     for (const id of [idFor(cmd, state)].flat()) state = await call('strata_choose', { id });
-    // Whatever the buttons say, the agent was told.
-    const told = Object.values(state.choices);
-    for (const button of document.querySelectorAll('#strata-actions .game-btn:enabled')) {
-      check(told.includes(button.textContent) || state.scene === 'victory', 'Untold button: ' + button.textContent);
-    }
+    // The strip and the agent read the same list: what the game offers the
+    // player is exactly what the agent was told.
+    const offered = window.StrataGame.choices().map(c => c.id).sort();
+    check(JSON.stringify(offered) === JSON.stringify(Object.keys(state.choices).sort()), 'Agent and game disagree');
   }
   check(state.scene === 'victory' && state.text.startsWith(expectedTitle), 'Wrong ending: ' + state.text);
   check(state.turn === expectedTurns, 'Turn count diverged: ' + state.turn);

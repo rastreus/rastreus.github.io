@@ -46,7 +46,7 @@ test('each family’s default buttons give the right commands', () => {
     for (const dir of ['Up', 'Down', 'Left', 'Right']) {
       const button = named(family, 'D-pad ' + dir.toLowerCase());
       assert.deepEqual(press(button, map, 'overworld'), [{ game: { Move: dir } }]);
-      assert.deepEqual(press(button, map, 'battle'), [{ ui: 'Focus', dir }]);
+      assert.deepEqual(press(button, map, 'battle'), [{ ui: 'Choose', dir }]);
     }
     const [l, r] = { dualsense: ['L1', 'R1'], xbox: ['LB', 'RB'], switchpro: ['L', 'R'] }[family];
     assert.deepEqual(press(named(family, l), map, 'menu'), [{ game: { Move: 'Left' } }]);

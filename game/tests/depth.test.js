@@ -881,7 +881,7 @@ test('battle log sits on a cut edge, and endings stand Mola and Roundel on a pro
       return paper / total >= 0.85;
     };
 
-    // 1. Battle log ledge below y = 304
+    // 1. Battle log ledge below the log panel
     const foe = RastreusPieces[14];
     const bt = structuredClone(base);
     bt.mode = 'Battle';
@@ -893,7 +893,7 @@ test('battle log sits on a cut edge, and endings stand Mola and Roundel on a pro
       log: [foe.name + '.'], turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: []
     };
     StrataGame.load(JSON.stringify(bt));
-    const logLedgeInk = hasInk(24, 305, 432, 6);
+    const logLedgeInk = hasInk(24, 286, 432, 6);
 
     // 2. Victory plinth + open cutouts + stillness
     const vic = structuredClone(base);

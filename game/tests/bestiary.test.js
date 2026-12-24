@@ -29,8 +29,7 @@ async function start(size, seed = 42) {
 // All there is to the game: its save, what it shows, and how often it was told anything.
 const whole = page => page.run(() => ({
   save: StrataGame.save(), view: JSON.stringify(StrataGame.view()), sent,
-  stored: localStorage.getItem('strata-save-v1'), at: location.href, entries: history.length,
-  buttons: [...document.querySelectorAll('#strata-actions button')].map(b => b.textContent)
+  stored: localStorage.getItem('strata-save-v1'), at: location.href, entries: history.length
 }));
 
 const look = page => page.run(() => {
@@ -71,7 +70,7 @@ for (const [scene, reach] of Object.entries(SCENES)) {
     await page.run(reach);
     assert.equal(await page.run('StrataGame.view().mode'), scene);
     const before = await whole(page);
-    await page.click('#strata-dex-open');
+    await page.press('b');
     let seen = await look(page);
     assert.equal(seen.open, true);
     const facing = await page.run(() => {
@@ -87,7 +86,7 @@ for (const [scene, reach] of Object.entries(SCENES)) {
     await page.click('#strata-dex .dex-close');
     assert.equal(await page.run(OPEN), false);
     assert.deepEqual(await whole(page), before);
-    assert.equal((await look(page)).focus, 'strata-dex-open', 'focus returns to the button');
+    assert.equal(await page.run('!document.querySelector("#strata-dex").contains(document.activeElement)'), true, 'focus is not stranded in the closed drawer');
     // And the game goes on from there.
     if (scene === 'overworld') {
       await page.press('ArrowLeft');
@@ -166,7 +165,7 @@ test('its cards are the gallery’s cards', async () => {
     await page.until(ready);
     return page.run(sel => {
       const root = document.querySelector(sel);
-      if (sel === '#strata-dex') document.querySelector('#strata-dex-open').click();
+      if (sel === '#strata-dex') document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true }));
       const entries = [...document.querySelectorAll(sel === '#strata-dex' ? sel + ' .dex-entry' : '#dex-index .dex-entry')];
       return entries.map(entry => {
         entry.click();
@@ -214,7 +213,7 @@ test('a raised and trained companion shows its Yours row, and unowned creatures 
 test('the chart of the five is the matrix, cell for cell, at every size and in both themes', async () => {
   await Promise.all([[1440, 900, false], [390, 844, true], [320, 568, true], [568, 320, false]].map(async ([width, height, dark]) => {
     const page = await start({ width, height, dark, scale: 2, touch: width < 1000, still: true });
-    await page.click('#strata-dex-open');
+    await page.press('b');
     await page.run(() => [...document.querySelectorAll('.dex-bar button')].find(b => b.textContent === 'Distinctives').click());
     const seen = await page.run(() => {
       const chart = document.querySelector('.dex-chart');
@@ -314,7 +313,7 @@ test('a controller walks it, and a held direction does not walk on in the game',
 test('it works in full screen, where the rest of the page is out of reach', async () => {
   const page = await start(PHONE);
   await page.click('#strata-full');
-  await page.click('#strata-dex-open');
+  await page.press('b');
   await page.click('#strata-dex li:nth-child(3) .dex-entry');
   assert.equal((await look(page)).card, 'Nautilus Cairn');
   await page.press('Escape');
@@ -336,7 +335,7 @@ test('at every size it fits, opens by touch, and the tools stay in a row', async
     });
     if (width < height) assert.equal(tools.rows, 1, size + ' tools');
     assert.ok(tools.clear, size + ' tools over A');
-    await page.click('#strata-dex-open');
+    await page.press('b');
     const list = await page.run(() => {
       const drawer = document.querySelector('#strata-dex');
       const box = drawer.getBoundingClientRect();

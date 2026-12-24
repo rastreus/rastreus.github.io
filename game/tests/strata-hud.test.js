@@ -272,13 +272,13 @@ test('shortened labels still map cleanly to canonical choice IDs', async () => {
   const checkMatches = () => page.run(() => {
     const offered = StrataGame.choices();
     const ids = offered.map(c => c.id);
-    const labels = offered.map(c => c.label);
-    const buttons = [...document.querySelectorAll('#strata-actions .game-btn:enabled')].map(b => b.textContent);
-    return { ids, buttons, allTold: buttons.every(lbl => labels.includes(lbl)) };
+    // The strip's main row is the non-aside choices, in order — the same
+    // list an agent is told, so a label and its id can never drift apart.
+    const buttons = offered.filter(c => !c.aside).map(c => c.label);
+    return { ids, buttons };
   });
 
   const ow = await checkMatches();
-  assert.ok(ow.allTold);
   assert.deepEqual(ow.buttons, ['Interact', 'Party', 'Bag', 'Journal']);
   for (const id of ['interact', 'party', 'bag', 'bestiary', 'journal', 'move-up', 'move-down', 'move-left', 'move-right']) {
     assert.ok(ow.ids.includes(id), `missing overworld id ${id}`);
@@ -298,7 +298,6 @@ test('shortened labels still map cleanly to canonical choice IDs', async () => {
     StrataGame.load(JSON.stringify(save));
   });
   const bt = await checkMatches();
-  assert.ok(bt.allTold);
   assert.deepEqual(bt.buttons, ['Speak', 'Fight', 'Act', 'Befriend', 'Skill', 'Item', 'Flee']);
   for (const id of ['speak', 'fight', 'act', 'befriend', 'skill', 'item', 'flee']) {
     assert.ok(bt.ids.includes(id), `missing battle id ${id}`);
