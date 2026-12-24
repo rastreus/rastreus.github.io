@@ -138,6 +138,37 @@ with beings from a slightly adjacent dimension.
     visible routes through the world. Choosing a route should feel like stepping
     across an edge, not clicking through a spreadsheet.
 
+### The spine and the ribs
+
+The spine is gated, the ribs are not, and every gate is also a gift.
+Nothing that blocks the player fails to change how they move through
+what they have already seen.
+
+1. **The shore, beats 1–5.** From Ordinary World through Crossing the
+   Threshold. The Roundel calls, the quilt holds, the mentor gives.
+   Limen and Persona make one doorway of all four roads out of the village.
+   A plain face can still do what a fight does.
+2. **The four roads, beat 6.** Tests, Allies, Enemies lasts a whole act.
+   Hear the chimes in any order. Carry the Conservatory spore through
+   Corvus, Agaricus, Textrix, Portitor and Claviger. Every exchange asks
+   how you part with a thing. At Excubitor the four notes lift the latch
+   and Claviger's key turns. This is the one stair into the last act.
+3. **The stair, beats 7–12.** From Approach through Return with Elixir.
+   Untie the knot, carry the Chord past Cervus, wake Mola and come home.
+   The stair stays open behind you.
+
+Teach the lead to keep watch over a shoot (Vigilia, Grown), sound a seam
+(Sonus, Stone), sleep through mist (Somnus, Deep), bear the wind gaps
+(Gravitas, Sky) and keep the stair quiet (Silentium, Rim). Each threshold
+offers its own field lesson. Any companion can learn, even alone, with
+empty pockets and all five stat lessons spent. What it learns stays with
+it. At the cottage desk the same lead can trace a learned road and step
+straight onto it. Change the lead and the page reads differently.
+
+Give each act a branch close to the spine. Let a small errand leave a
+mark, a piece of local knowledge and a more loyal companion. Its answers
+can tip the Roundel toward an ending. No crossing ever counts them.
+
 ### The distance between places
 
 Give each road a destination beyond the first view. Keep the next bend,
