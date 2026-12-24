@@ -232,6 +232,7 @@ pub fn answer(state: &mut GameState, said: &str) -> Option<&'static str> {
     };
     let before = c.stat(focus);
     c.lessons[focus as usize] += 1;
+    c.roads.insert(sp.distinctive);
     c.refit();
     state.toast = Some(format!(
         "{}: {} {before}→{} ({}/{LESSONS}).",

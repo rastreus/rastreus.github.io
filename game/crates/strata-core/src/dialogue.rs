@@ -199,6 +199,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                         "\"Mola Strata dreams beneath all sixty-four shapes. When she sleeps too hard, the layers drift out of tune.\"",
                         "\"Take the Field Glass, some Tidestones, and Hippocampus Fern.\"",
                         "\"Four keepers hold the chimes: Radix Peat, Chorus Tufa, Cetus Marl, Custos Pallasite.\"",
+                        "\"A lesson at rest teaches a companion its own road. At the gates you can teach it others.\"",
                         "\"Strike if you must—or listen until they answer. Limen Travertine holds the gate.\"",
                     ],
                     vec![],
@@ -211,7 +212,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("nautilus-cairn"),
                     vec![
                         "\"Your ledger looks sharper already. Keep listening to the layers.\"",
-                        "\"Once all four Chimes ring, Excubitor Porphyry in the Sky will open its little stair door.\"",
+                        "\"Four chimes lift the latch. Claviger keeps the key. Begin with a spore in the Conservatory.\"",
                     ],
                     vec![],
                     Some("heal_all"),
@@ -223,7 +224,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("nautilus-cairn"),
                     vec![
                         "\"All four chimes! The middle river stone just vibrated off its mark.\"",
-                        "\"Excubitor Porphyry is listening.\"",
+                        "\"Take Claviger's key to Excubitor in the Sky.\"",
                     ],
                     vec![],
                     Some("heal_all"),
@@ -814,7 +815,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Excubitor Porphyry",
                     Some("excubitor-porphyry"),
                     vec![
-                        "Growth. Stone. Deep. Sky. The latch lifts. Claviger’s smallest key turns of its own accord.",
+                        "Growth. Stone. Deep. Sky. The latch lifts. Claviger's smallest key turns of its own accord.",
                         "The little door in Excubitor Porphyry's flank swings ajar, revealing a warm stone stair upward.",
                         "\"Beyond lies the Quiet Rim.\"",
                     ],

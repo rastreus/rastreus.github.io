@@ -75,6 +75,9 @@ impl Game {
         // Saves from before the graph existed get this run's marks on load.
         graph::seed::plant(&mut state, &world);
         for c in state.party.iter_mut().chain(&mut state.sanctuary) {
+            if c.lessons_taken() > 0 {
+                c.roads.insert(species_by_id(c.species_id).distinctive);
+            }
             c.refit();
         }
         Ok(Self { state, world })

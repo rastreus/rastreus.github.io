@@ -1,0 +1,187 @@
+use strata_core::{
+    dialogue::start_npc_dialogue, state::Companion, Chime, Command, Dir, Distinctive, Game, Mode,
+    StoryBeat,
+};
+
+fn fresh() -> Game {
+    let mut g = Game::new(42);
+    g.step(Command::NewGame);
+    g.state.party.push(Companion::new(1, 1, 0, "Shallows"));
+    g
+}
+
+fn choose(g: &mut Game, index: usize) {
+    while g.view().dialogue.unwrap().has_more {
+        g.step(Command::Confirm);
+    }
+    g.step(Command::Select(index));
+}
+
+#[test]
+fn each_road_belongs_to_its_lead_and_reappears_at_the_desk() {
+    use Distinctive::*;
+    for (from, to, gift) in [
+        ("shallows", "grown", Vigilia),
+        ("shallows", "stone", Sonus),
+        ("shallows", "deep", Somnus),
+        ("shallows", "sky", Gravitas),
+        ("sky", "quiet_rim", Silentium),
+    ] {
+        let mut g = fresh();
+        let portal = g
+            .world
+            .map(from)
+            .portals
+            .iter()
+            .find(|p| p.target_map == to)
+            .unwrap()
+            .clone();
+        let p = &mut g.state.player;
+        p.map_id = from.into();
+        p.x = portal.x;
+        let dir = if g.world.map(from).tile(p.x, portal.y + 1).is_walkable(p) {
+            Dir::Up
+        } else {
+            Dir::Down
+        };
+        p.y = portal.y - dir.delta().1;
+        if from == "sky" {
+            g.state.set_flag("threshold_crossed");
+        }
+        g.step(Command::Move(dir));
+        assert_eq!(g.state.player.map_id, from);
+        assert!(g.state.party[0].roads.is_empty());
+        g.step(Command::Cancel);
+        g.state.set_flag("threshold_crossed");
+        if from == "sky" {
+            g.state.set_flag("excubitor_open");
+        }
+        g.step(Command::Move(dir));
+        assert_eq!(g.state.dialogue.as_ref().unwrap().speaker, gift.name());
+        choose(&mut g, 1);
+        assert!(g.state.party[0].roads.is_empty());
+        g.step(Command::Move(dir));
+        choose(&mut g, 0);
+        assert!(g.state.party[0].roads.contains(&gift));
+        g = Game::from_save_json(&g.to_save_json()).unwrap();
+        g.step(Command::Move(dir));
+        assert_eq!(g.state.player.map_id, to);
+        g.state.player.map_id = "cottage".into();
+        g.state.party.push(Companion::new(2, 1, 0, "Shallows"));
+        g.step(Command::Lead(1));
+        start_npc_dialogue(&mut g.state, "cottage_desk");
+        assert!(g.state.dialogue.as_ref().unwrap().choices.is_empty());
+        g.step(Command::Cancel);
+        g.step(Command::Lead(1));
+        start_npc_dialogue(&mut g.state, "cottage_desk");
+        choose(&mut g, 1);
+        let p = &g.state.player;
+        assert_eq!(
+            (p.map_id.as_str(), p.x, p.y),
+            (to, portal.target_x, portal.target_y)
+        );
+    }
+}
+
+#[test]
+fn four_chimes_wait_for_the_final_exchange_and_cancel_keeps_the_fare() {
+    let mut g = fresh();
+    g.state
+        .player
+        .chimes
+        .extend([Chime::Growth, Chime::Stone, Chime::Deep, Chime::Sky]);
+    g.state.player.map_id = "sky".into();
+    g.state.add_key(strata_core::KeyItem::OpalPenny);
+    start_npc_dialogue(&mut g.state, "excubitor_npc");
+    assert!(!g.state.has_flag("excubitor_open"));
+    g.step(Command::Cancel);
+    start_npc_dialogue(&mut g.state, "claviger_npc");
+    g.step(Command::Cancel);
+    assert!(g.state.has_key(strata_core::KeyItem::OpalPenny));
+    start_npc_dialogue(&mut g.state, "claviger_npc");
+    choose(&mut g, 1);
+    assert_eq!(g.state.mode, Mode::Overworld);
+    assert_eq!(g.state.run.decisions.last().unwrap().hub, "carry_key");
+    assert!(!g.state.has_key(strata_core::KeyItem::OpalPenny));
+    start_npc_dialogue(&mut g.state, "excubitor_npc");
+    assert_eq!(g.state.current_beat, StoryBeat::ApproachInmostCave);
+    assert!(g.state.has_flag("excubitor_open"));
+}
+
+#[test]
+fn an_older_trained_party_keeps_its_decisions_and_position() {
+    let mut g = fresh();
+    g.state.party[0].lessons[0] = 1;
+    let gift = strata_core::species_by_id(g.state.party[0].species_id).distinctive;
+    start_npc_dialogue(&mut g.state, "baiulus_npc");
+    choose(&mut g, 1);
+    choose(&mut g, 0);
+    assert!(!g.state.run.decisions.is_empty());
+    let mut raw = serde_json::to_value(&g.state).unwrap();
+    raw["party"][0].as_object_mut().unwrap().remove("roads");
+    raw["run"]["marks"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|m| m["hub"] != "stray_name");
+    let loaded = Game::from_save_json(&raw.to_string()).unwrap();
+    assert!(loaded.state.party[0].roads.contains(&gift));
+    assert_eq!(loaded.state.run.marks.len(), g.state.run.marks.len());
+    let after = serde_json::to_value(loaded.state).unwrap();
+    assert_eq!(raw["run"]["decisions"], after["run"]["decisions"]);
+    assert_eq!(raw["player"], after["player"]);
+}
+
+#[test]
+fn each_errand_opens_a_local_mark_and_pays_bond_without_moving_the_spine() {
+    for (beat, map, npc, mark) in [
+        (
+            StoryBeat::Refusal,
+            "cairn_study",
+            "nautilus_mentor",
+            "stray_name",
+        ),
+        (
+            StoryBeat::TestsAlliesEnemies,
+            "conservatory",
+            "spore_pickup",
+            "seventh",
+        ),
+        (
+            StoryBeat::Reward,
+            "quiet_rim",
+            "reticulum_boss",
+            "spare_rib",
+        ),
+    ] {
+        let mut g = fresh();
+        g.state.advance_beat(beat);
+        g.state.player.map_id = map.into();
+        match beat {
+            StoryBeat::Refusal => {
+                g.state.set_flag("called_to_adventure");
+                g.state.set_flag("refusal_seen");
+            }
+            StoryBeat::TestsAlliesEnemies => g.state.set_flag("spore_taken"),
+            _ => g.state.set_flag("ordeal_won"),
+        }
+        let h = strata_core::graph::graph().hub(mark).unwrap();
+        assert!(!strata_core::graph::is_open(&g.state, h));
+        start_npc_dialogue(&mut g.state, npc);
+        choose(&mut g, 1);
+        choose(&mut g, 0);
+        assert!(strata_core::graph::is_open(&g.state, h));
+        let m = g.state.run.marks.iter().find(|m| m.hub == mark).unwrap();
+        g.state.player.map_id = m.map.clone();
+        g.state.player.x = m.x;
+        g.state.player.y = m.y;
+        let before = g.state.visited_beats.clone();
+        let bond = g.state.party[0].bond_xp;
+        g.step(Command::Confirm);
+        choose(&mut g, 0);
+        choose(&mut g, 0);
+        assert!(g.state.run.closed.contains(mark));
+        assert_eq!(g.state.party[0].bond_xp, bond + 14);
+        assert_eq!(g.state.visited_beats, before);
+        assert_eq!(g.state.current_beat.act(), beat.act());
+    }
+}

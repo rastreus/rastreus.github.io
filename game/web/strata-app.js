@@ -3289,7 +3289,7 @@
       // The strip's Bestiary chip opens the drawer; this page only counts.
       return '<p class="game-muted">' + v.seen_count + '/64 seen · ' + v.befriend_count + '/64 befriended</p>';
     }
-    var jh = worldGraphHtml(v);
+    var jh = worldGraphHtml(v) + '<p class="game-subhead">' + v.act + '</p>';
     var rail = '<div class="beat-rail" aria-label="' + v.beats_visited + ' of 12">';
     v.beats.forEach(function (b) {
       rail += '<span class="beat-pip' + (b.visited ? ' is-done' : '') + (b.current ? ' is-cur' : '') + '"></span>';

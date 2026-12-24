@@ -172,6 +172,7 @@ pub struct GameView {
     pub sanctuary: Vec<CompanionView>,
     pub items: Vec<ItemView>,
     pub key_items: Vec<KeyItemView>,
+    pub act: String,
     pub current_beat_index: u8,
     pub current_beat_label: String,
     pub beats_visited: usize,
@@ -237,7 +238,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
     for npc in &map.npcs {
         let sp = species_by_id(npc.species_id);
         let active = match npc.id.as_str() {
-            "spore_pickup" => !state.has_flag("spore_taken"),
+            "spore_pickup" => !state.has_flag("spore_taken") || beckons(state, &npc.id),
             _ => true,
         };
         entities.push(MapEntityView {
@@ -511,6 +512,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
         sanctuary,
         items,
         key_items,
+        act: state.current_beat.act().into(),
         current_beat_index: state.current_beat.index(),
         current_beat_label: state.current_beat.label().to_string(),
         beats_visited: state.visited_beats.len(),

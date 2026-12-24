@@ -160,10 +160,13 @@ fn setting(hub: &str) -> Option<TileKind> {
 
 /// Lays out this run's marks. Called once per run, and again for a save from older maps.
 pub fn plant(state: &mut GameState, world: &World) {
-    // The three errand marks were appended after the last change of terrain.
-    // Replant older layouts in place, without moving the walker.
+    // New marks can arrive without a change of terrain. Replant older
+    // layouts in place, without moving the walker or reopening decisions.
     if state.run.planted && state.run.map_revision == MAP_REVISION
-        && state.run.marks.iter().any(|m| m.hub == "spare_rib")
+        && graph().hubs.iter().all(|h| {
+            !matches!(h.anchor, Anchor::Mark { .. }) || !present(state.seed, h)
+                || state.run.marks.iter().any(|m| m.hub == h.id)
+        })
     {
         return;
     }

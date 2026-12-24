@@ -74,6 +74,15 @@ impl StoryBeat {
         StoryBeat::ReturnWithElixir,
     ];
 
+    pub fn act(&self) -> &'static str {
+        match self {
+            Self::OrdinaryWorld | Self::CallToAdventure | Self::Refusal
+            | Self::MeetingMentor | Self::CrossingThreshold => "I · The shore",
+            Self::TestsAlliesEnemies => "II · The four roads",
+            _ => "III · The stair",
+        }
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             StoryBeat::OrdinaryWorld => "Ordinary World",
