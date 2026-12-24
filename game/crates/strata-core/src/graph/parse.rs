@@ -13,7 +13,7 @@
 //! ```
 //!
 //! `@graft id on=<dialogue id> always|sometimes` adds answers to an existing
-//! conversation, and `@creature <slug>` is the short form for a wild species.
+//! conversation (or to each of several, with commas between), and `@creature <slug>` is the short form for a wild species.
 
 use super::model::*;
 use crate::species::species_by_slug;

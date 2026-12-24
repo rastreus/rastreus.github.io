@@ -207,7 +207,7 @@ pub fn graft(state: &GameState, d: &mut DialogueState) -> Option<(String, String
         let Anchor::Graft { dialogue, keep } = &hub.anchor else {
             continue;
         };
-        if *dialogue != d.id || !is_open(state, hub) {
+        if !dialogue.split(',').any(|id| id == d.id) || !is_open(state, hub) {
             continue;
         }
         let answers = available(state, hub.node("start")?);

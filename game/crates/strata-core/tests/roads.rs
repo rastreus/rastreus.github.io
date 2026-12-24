@@ -280,6 +280,28 @@ fn the_desk_traces_only_what_has_been_walked() {
     assert_eq!(desk(&mut old), ["leave", "trace:grown"]);
 }
 
+#[test]
+fn nautilus_asks_again_after_a_plain_goodbye() {
+    let mut g = fresh();
+    g.state.set_flag("called_to_adventure");
+    g.state.set_flag("refusal_seen");
+    let hub = |g: &Game| g.state.run.active.clone().map(|(hub, _)| hub);
+    start_npc_dialogue(&mut g.state, "nautilus_mentor");
+    assert_eq!(hub(&g).as_deref(), Some("lost_line"));
+    choose(&mut g, 0);
+    assert!(g.state.has_flag("mentor_met"));
+    // His own lesson comes first. Then the empty line is still empty.
+    start_npc_dialogue(&mut g.state, "nautilus_mentor");
+    assert_eq!(hub(&g).as_deref(), Some("mentor_lesson"));
+    choose(&mut g, 1);
+    choose(&mut g, 0);
+    start_npc_dialogue(&mut g.state, "nautilus_mentor");
+    assert_eq!(hub(&g).as_deref(), Some("lost_line"));
+    choose(&mut g, 1);
+    choose(&mut g, 0);
+    assert!(g.state.has_flag("g:ink_sent"));
+}
+
 /// Whoever is asked, at whatever point, sends the parcel to where it is wanted.
 #[test]
 fn directions_follow_the_parcel_in_hand() {

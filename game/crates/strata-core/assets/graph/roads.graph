@@ -49,12 +49,12 @@ keep -
 * Spin the penny on the ring -> end {strike+1}
 * Wait for the smallest key to answer -> end {listen+1}
 
-@graft lost_line on=mentor_first always
+@graft lost_line on=mentor_first,mentor_progress always
 title A Name Gone Walking
 who nautilus-cairn
-keep Take the Field Glass
+keep Thank it and go
 :start
-* Ask about the empty line -> errand
+* Ask about the empty line in the ledger -> errand
 :errand
 > "A name walked off the page last night. It has never been outdoors. Would you look among the marks in the Shallows?"
 * Take a little ink along -> end {flag:ink_sent}
