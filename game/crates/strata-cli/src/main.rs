@@ -464,6 +464,7 @@ fn run_walkthrough(seed: u64) -> u64 {
     warp(&mut g, "quiet_rim");
     talk(&mut g, "reticulum_boss", None);
     report(&g);
+    walk(&mut g, 13, 4, false);
     talk(&mut g, "cervus_npc", None);
     report(&g);
     walk(&mut g, 13, 4, false); // Rest at Crown Basin.
@@ -493,7 +494,7 @@ fn run_walkthrough(seed: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn seed_42_walkthrough_takes_726_turns() {
-        assert_eq!(super::run_walkthrough(42), 726);
+    fn seed_42_walkthrough_takes_764_turns() {
+        assert_eq!(super::run_walkthrough(42), 764);
     }
 }

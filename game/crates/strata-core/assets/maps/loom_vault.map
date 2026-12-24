@@ -23,7 +23,7 @@ spawn: 11,14
 #________,,d___________#
 ########################
 ---
-P 11,14 -> stone:15,3
+P 11,14 -> stone:29,3
 N 5,3 textrix_npc textrix-chrysotile
 N 17,3 tessera_npc tessera-slate
 N 11,6 libra_guard libra-zircon

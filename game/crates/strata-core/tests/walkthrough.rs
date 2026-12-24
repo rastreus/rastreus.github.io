@@ -359,6 +359,7 @@ fn full_walkthrough_befriend_path() {
     assert!(g.state.visited_beats.contains(&StoryBeat::Reward));
 
     // Beat 10: Road Back (Cervus Fulgurite + Eclipsis Tektite)
+    walk_to(&mut g, 13, 4, false, true);
     talk_npc(&mut g, "cervus_npc", None, true);
     assert!(g.state.visited_beats.contains(&StoryBeat::RoadBack));
 
