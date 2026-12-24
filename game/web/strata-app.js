@@ -208,7 +208,7 @@
       var p = (now - dissolveStart) / (encounter ? ENCOUNTER_MS : DISSOLVE_MS);
       if (p >= 1 || isReduced || !prevFrame || (encounter && view.mode !== 'battle')) {
         stopDissolve();
-        render();
+        renderScene(undefined, now);
         return;
       }
       // The callback has consumed its RAF handle. Pass the clock directly,
@@ -220,7 +220,7 @@
         partFrame(p, true);
       } else if (view.mode === 'overworld') {
         beginTextFrame(p);
-        renderOverworld(p);
+        renderOverworld(p, now);
       } else {
         renderScene(p);
         partFrame(p, false);
@@ -236,6 +236,7 @@
       if (!inViewport) {
         var unfinished = prevFrame;
         stopDissolve();
+        stopGlide();
         if (unfinished) render();
         stopBattleMotion();
       }
@@ -246,6 +247,7 @@
     if (document.hidden) {
       var unfinished = prevFrame;
       stopDissolve();
+      stopGlide();
       if (unfinished) render();
       stopBattleMotion();
     }
@@ -309,6 +311,7 @@
       isReduced = e.matches;
       if (isReduced) {
         stopDissolve();
+        stopGlide();
         stopBattleMotion();
       }
       startLoop();
@@ -828,7 +831,8 @@
     if (!loaded) return null;
     view = loaded;
     lookAfter();
-    eye = null;
+    stopGlide();
+    glide.reset();
     gazes = {};
     recallTrail();
     stopDissolve();
@@ -870,12 +874,20 @@
     var evs = res.events.events;
     if (beforeMode === 'title' || evs.includes('new_game')) say('');
     view = res.view;
-    lookAfter(cmd, was, evs.includes('new_game') || beforeMode === 'title');
+    var arrivedGate = lookAfter(cmd, was, evs.includes('new_game') || beforeMode === 'title');
     if (evs.includes('new_game')) trail = { seed: view.seed, seen: {} };
     if (view.map.id !== beforeMap || evs.includes('new_game')) {
       tread(view.map.id);
       // Stepped through a gate, and not carried off or traced at the desk
       if (cmd.Move && beforeMode === 'overworld') tread(way(beforeMap, view.map.id));
+    }
+    if (was && view.map.id !== beforeMap && beforeMode !== 'title' && !evs.includes('new_game')) {
+      settlePads();
+      var crossKind = view.mode === 'overworld' && Lens.crossingKind(was.map, view.map);
+      if (crossKind) {
+        glide.cross(view.map.id, [view.player_x, view.player_y, Lens.yawOf(heading), Lens.LEVEL],
+          crossKind, arrivedGate, heading, performance.now(), isReduced);
+      }
     }
     if ((beforeMode === 'title' || beforeMode === 'victory') !== (view.mode === 'title' || view.mode === 'victory')) startLoop();
     if (Boolean(was && was.battle) !== Boolean(view.battle)) {
@@ -910,6 +922,7 @@
     }
     var stopped = cmd.Move && beforeMode === 'overworld' && beforeMap === view.map.id &&
       was.player_x === view.player_x && was.player_y === view.player_y;
+    if (stopped && view.mode === 'overworld') glide.bump(cmd.Move, performance.now(), isReduced);
     announce(stopped && cmd.Move);
     var snapshot = crossing && !isReduced && inViewport && !document.hidden && captureFrame();
     if (snapshot) startDissolve(snapshot, enteringBattle);
@@ -1212,7 +1225,7 @@
     dispatch(ahead && !here && titled(view.facing) !== heading ? { Move: heading } : 'Confirm');
   }
 
-  // After the game has moved: which way that leaves her looking
+  // After the game has moved: which way that leaves her looking (and the gate beside her on a crossing)
   function lookAfter(cmd, was, begun) {
     if (begun || !was) {
       heading = titled(view.facing);
@@ -1220,6 +1233,7 @@
       var gate = view.map.entities.filter(function (e) { return e.kind === 'portal'; })
         .map(function (e) { return Lens.wayTo(e.x - view.player_x, e.y - view.player_y); }).find(Boolean);
       if (gate) heading = Lens.arriving(gate, function (dx, dy) { return going(view.player_x + dx, view.player_y + dy); });
+      return gate || null;
     } else if (was.mode === 'overworld') {
       var speaker = view.mode === 'dialogue' && view.dialogue && view.map.entities.find(function (e) {
         return e.kind === 'npc' && e.svg_file === view.dialogue.speaker_svg && Lens.wayTo(e.x - view.player_x, e.y - view.player_y);
@@ -1227,35 +1241,38 @@
       if (speaker) heading = Lens.wayTo(speaker.x - view.player_x, speaker.y - view.player_y);
       else if (cmd.Move && (!isBacking || view.mode === 'dialogue')) heading = cmd.Move;
     }
+    return null;
   }
 
-  // A step or a turn is taken at once; the picture goes after it.
-  var eye = null;
+  // A step, a turn, or a crossing is taken at once; the picture glides after it.
+  var glide = Lens.createGlide();
   var glideRaf = 0;
+  function stopGlide() {
+    if (glideRaf) {
+      window.cancelAnimationFrame(glideRaf);
+      glideRaf = 0;
+    }
+  }
   function nextFrame() {
-    if (!glideRaf) glideRaf = window.requestAnimationFrame(function () {
+    if (!glideRaf && !document.hidden && inViewport) glideRaf = window.requestAnimationFrame(function () {
       glideRaf = 0;
       render();
     });
   }
-  function follow() {
-    var now = performance.now();
-    var want = [view.player_x, view.player_y, Lens.yawOf(heading), view.mode === 'dialogue' ? TALK : Lens.LEVEL];
-    if (isReduced || !eye || eye.map !== view.map.id || Math.abs(want[0] - eye.at[0]) + Math.abs(want[1] - eye.at[1]) > 3) {
-      eye = { map: view.map.id, at: want, moving: false };
-    } else {
-      want[2] = Lens.nearest(eye.at[2], want[2]);
-      var dt = eye.moving ? Math.min(now - eye.then, 50) : 16;
-      // A tile in 140 ms, a quarter turn in 160, and faster the further behind it is
-      eye.at = [[1, 140], [1, 140], [Math.PI / 2, 160], [Lens.LEVEL - TALK, 140]].map(function (pace, i) {
-        var most = Math.max(pace[0], Math.abs(want[i] - eye.at[i])) * dt / pace[1];
-        return eye.at[i] + Math.max(-most, Math.min(most, want[i] - eye.at[i]));
-      });
-      eye.moving = eye.at.some(function (n, i) { return n !== want[i]; });
-      if (eye.moving) nextFrame();
-    }
-    eye.then = now;
-    return Lens.eyeAt(eye.at[0], eye.at[1], eye.at[2], eye.at[3]);
+  var glideWant = [0, 0, 0, Lens.LEVEL];
+  var glideOpts = { reduced: false, backing: false };
+  function follow(atTime) {
+    var now = atTime !== undefined ? atTime : performance.now();
+    glideWant[0] = view.player_x;
+    glideWant[1] = view.player_y;
+    glideWant[2] = Lens.yawOf(heading);
+    glideWant[3] = view.mode === 'dialogue' ? TALK : Lens.LEVEL;
+    glideOpts.reduced = isReduced;
+    glideOpts.backing = isBacking;
+    glide.moveTo(view.map.id, glideWant, now, glideOpts);
+    var sampled = glide.sample(now);
+    if (sampled.moving && !prevFrame) nextFrame();
+    return sampled.eye;
   }
 
   // Creatures are seen from where you stand: their own forty-eight views, and from the front the
@@ -1373,9 +1390,9 @@
     return extras;
   }
 
-  function renderOverworld(progress) {
+  function renderOverworld(progress, atTime) {
     var map = view.map;
-    var from = follow();
+    var from = follow(atTime);
     var t = breathTime();
     var now = performance.now(), dt = Math.min(60, now - gazedAt);
     gazedAt = now;
@@ -2117,11 +2134,11 @@
     tide(296, 0.24, 0.64);
   }
 
-  function renderScene(progress) {
+  function renderScene(progress, atTime) {
     if (!view) return;
     beginTextFrame(progress);
     if (view.mode === 'title') renderTitle();
-    else if (view.mode === 'overworld') renderOverworld();
+    else if (view.mode === 'overworld') renderOverworld(undefined, atTime);
     else if (view.mode === 'menu') {
       // Its page lies over the whole picture, but for the strip.
       ctx.fillStyle = colors.bg;
@@ -3366,6 +3383,7 @@
         // Which way the picture looks, and a turn of it: Up, Down, Left, or Right, north being Up
         heading: function () { return heading; },
         face: turn,
+        eye: function () { return glide.peek(); },
         choices: offered,
         choose: choose,
         // Press a chip of the strip, or one of the page's own, by its id
