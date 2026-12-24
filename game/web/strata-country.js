@@ -59,8 +59,25 @@
       rock: function (u, v) { var a = (u + v) % 32, b = (u - v + 128) % 32;
         return v % 34 < 2 ? PAPER : a < 3 || b < 3 ? 14 : 6; } }
   };
-  // Indoors, whatever the country: boarded walls, and shelves of books
-  function boards(u, v) { return v < 7 ? 12 : v < 9 || v > 74 && v < 77 ? INK : u % 32 < 2 ? 8 : 1; }
+  // The ceiling and walls meet on the same course. Height is in tiles, skins in 64ths.
+  var ROOMS = {
+    cottage: { high: 1.6, wall: boards },
+    cairn_study: { high: 1.8, wall: function (u, v) {
+      return v < 42 ? boards(u, v) : v < 47 || v > 106 ? 13 : shelves(u, v - 47);
+    } },
+    conservatory: { high: 1.96, wall: function (u, v) {
+      if (v < 18) return boards(u, v);
+      if (u % 64 < 5 || v % 48 < 4) return 14;
+      return (u + v) % 48 < 2 || (u - v + 144) % 48 < 2 ? 9 : (u + v) % 48 < 12 ? PAPER : 2;
+    } },
+    loom_vault: { high: 1.96, wall: function (u, v) {
+      var x = u % 64, y = v % 64;
+      if (v < 9 || v > 114 || x < 4) return 14;
+      var fold = Math.abs(x - 32) + Math.abs(y - 32);
+      return fold < 6 ? WARM : fold < 22 ? 3 : fold < 26 ? INK : fold < 34 ? 10 : 5;
+    } }
+  };
+  function boards(u, v) { return v < 7 ? 12 : v < 9 || v > 92 && v < 97 ? INK : u % 32 < 2 ? 8 : 1; }
   function shelves(u, v) {
     var shelf = v % 22, book = (u >> 2) + (v / 22 | 0) * 7;
     if (v < 4 || shelf < 3) return INK;
@@ -117,7 +134,7 @@
     var made = LANDS[land];
     var wall = made.house || made.rock;
     return (skins[key] = skin(
-      name === 'rock' ? made.rock : name === 'house' ? eaves(wall) : name === 'door' ? eaves(doorway(false)) :
+      ROOMS[name] ? ROOMS[name].wall : name === 'rock' ? made.rock : name === 'house' ? eaves(wall) : name === 'door' ? eaves(doorway(false)) :
       name === 'barred' ? eaves(doorway(true)) : name === 'boards' ? boards : name === 'shelves' ? shelves :
       name === 'wood' ? wood : name === 'bed' ? sheer(8) : sheer(5)));
   }
@@ -273,6 +290,27 @@
     fork: { wide: 1.1, high: 1.4, parts: [
       box(-0.33, -0.28, 0, 0.33, 0.28, 0.18, plus(5)), box(-0.22, -0.12, 0.18, -0.06, 0.12, 1.19, plus(2)),
       box(0.06, -0.12, 0.18, 0.22, 0.12, 1.19, plus(2)), box(-0.27, -0.16, 1.19, 0.27, 0.16, 1.29, plus(6))] },
+    jamb: { wide: 0.36, high: 1.2, parts: [
+      box(-0.06, -0.07, 0, 0.06, 0.07, 1.05, bark), box(-0.09, -0.1, 0, 0.09, 0.1, 0.16, plus(2)),
+      box(-0.1, -0.1, 0.96, 0.1, 0.1, 1.09, plus(3))] },
+    bedpost: { wide: 0.22, high: 0.58, parts: [
+      post(0, 0, 0, 0.44, 0.055, 0.04, bark), ball(0, 0, 0.47, 0.07, 0.07, 0.07, plus(2))] },
+    pillow: { wide: 0.86, high: 0.2, parts: [ball(0, 0, 0.03, 0.37, 0.14, 0.095, plus(-5))] },
+    desk: { wide: 1.28, high: 0.64, tilt: 0.08, parts: [
+      box(-0.48, -0.26, 0.34, 0.48, 0.26, 0.41, bark),
+      box(-0.41, -0.21, 0, -0.33, 0.21, 0.34, plus(4)), box(0.33, -0.21, 0, 0.41, 0.21, 0.34, plus(4)),
+      box(-0.34, -0.09, 0.41, 0.12, 0.18, 0.46, mark(WARM)),
+      box(-0.31, -0.1, 0.46, -0.12, 0.16, 0.5, mark(PAPER)), box(-0.1, -0.1, 0.46, 0.09, 0.16, 0.5, mark(PAPER)),
+      post(0.28, -0.08, 0.41, 0.54, 0.08, 0.05, bark)] },
+    notes: { wide: 0.72, high: 0.34, parts: [
+      box(-0.24, -0.17, 0, 0.24, 0.17, 0.12, plus(1)), box(-0.19, -0.2, 0.12, 0.23, 0.14, 0.23, plus(-2)),
+      box(-0.04, -0.21, 0, 0.01, 0.18, 0.24, bark)] },
+    jar: { wide: 0.44, high: 0.54, parts: [
+      post(0, 0, 0, 0.36, 0.16, 0.16, plus(-4)), post(0, 0, 0.36, 0.42, 0.16, 0.09, plus(-2)),
+      post(0, 0, 0.42, 0.48, 0.11, 0.11, bark)] },
+    urn: { wide: 0.68, high: 0.65, parts: [
+      post(0, 0, 0, 0.4, 0.16, 0.28, plus(4)), post(0, 0, 0.39, 0.48, 0.31, 0.31, plus(1)),
+      ball(0, 0, 0.47, 0.28, 0.28, 0.065, bark)] },
     pile: { wide: 0.3, high: 0.5, tilt: 0.2, parts: [post(0, 0, 0, 0.34, 0.07, 0.07, plus(4)), post(0, 0, 0.34, 0.42, 0.1, 0.1, plus(6))] },
     gatepost: { wide: 0.4, high: 1.4, parts: [post(0, 0, 0, 1.16, 0.075, 0.065, plus(5)), post(0, 0, 0, 0.09, 0.13, 0.11, plus(5)), post(0, 0, 1.16, 1.28, 0.11, 0.09, mark(WARM))] },
     stele: { wide: 0.4, high: 1.4, parts: [box(-0.07, -0.07, 0, 0.07, 0.07, 1.2, plus(1)), box(-0.11, -0.11, 0, 0.11, 0.11, 0.1, plus(4))] },
@@ -471,6 +509,8 @@
   function survey(map, abilities) {
     var tiles = map.tiles, inside = map.interior, rows = tiles.length, cols = tiles[0].length;
     var world = { land: LANDS[map.region] ? map.region : 'Shallows', inside: inside, cols: cols + 2 * PAD, rows: rows + 2 * PAD, top: 0 };
+    world.room = inside && ROOMS[map.id];
+    world.ceiling = world.room ? world.room.high : WALL;
     world.at = function (x, y) {
       if (inside) return (tiles[y] || '')[x] || ' ';
       return tiles[y < 0 ? 0 : y >= rows ? rows - 1 : y][x < 0 ? 0 : x >= cols ? cols - 1 : x];
@@ -508,8 +548,8 @@
       var i = world.index(x, y), ch = world.at(x, y), own = hashOf(x, y), n;
       if (ch === '#' || ch === ' ') {
         var home = house.has(x + ',' + y);
-        block[i] = inside ? WALL : home ? HOUSE : land.high + (own % 5 - 2) * 0.07;
-        skins[i] = skinOf(inside ? 'boards' : home ? 'house' : 'rock', world.land);
+        block[i] = inside ? world.ceiling : home ? HOUSE : land.high + (own % 5 - 2) * 0.07;
+        skins[i] = skinOf(inside ? (world.room ? map.id : 'boards') : home ? 'house' : 'rock', world.land);
         if (!inside && !home && ch === '#') {
           if (world.land === 'The Deep' && own % 3) {
             stand(i, 'vent', x + 0.5, y + 0.5, { lift: block[i] - 0.1, side: own & 15, size: 0.52 + toss(own & 31) });
@@ -541,6 +581,9 @@
       } else if (ch === 'Z') {
         block[i] = BED;
         skins[i] = skinOf('bed', world.land);
+        stand(i, 'pillow', x + 0.5, y + 0.19, { lift: BED });
+        for (n = 0; n < 4; n++) stand(i, 'bedpost', x + (n & 1 ? 0.97 : 0.03), y + (n & 2 ? 0.97 : 0.03));
+        span(i, x, y + 0.98, x + 1, y + 0.98, 0.2, 0.39, function (u, v) { return v < 0.8 ? 8 : 2; });
       } else if (ch === 'R') { // fallen rock: low, once the lead can knock it aside
         var rubble = { side: own & 15, size: 0.9 + 0.21 * toss(own >>> 5 & 15), shade: 0.42 };
         stand(i, 'scree', x + 0.5, y + 0.5, rubble);
@@ -548,6 +591,18 @@
       } else if (ch === 'T' && inside) {
         block[i] = SHELF;
         skins[i] = skinOf('shelves', world.land);
+        if (map.id === 'cottage' && x === 10 && y === 2) {
+          block[i] = 0.36; // the low shelf carrying the cache
+        } else if (map.id === 'conservatory') {
+          block[i] = 0.57;
+          stand(i, 'urn', x + 0.5, y + 0.5, { lift: block[i] });
+          stand(i, 'fern' + own % 3, x + 0.5, y + 0.5, { lift: block[i] + 0.47, size: 1.36, side: own & 15 });
+        } else if (map.id === 'loom_vault') {
+          skins[i] = skinOf(map.id, world.land);
+          stand(i, 'fork', x + 0.5, y + 0.5, { lift: block[i], size: 0.67 });
+        } else if (map.id === 'cairn_study' && y === 6) {
+          stand(i, x < cols / 2 ? 'notes' : 'jar', x + 0.5, y + 0.5, { lift: block[i] });
+        }
       } else if (ch === 'T') {
         var deepIn = true;
         for (n = 0; n < 9; n++) if (world.at(x + n % 3 - 1, y + (n / 3 | 0) - 1) !== 'T') deepIn = false;
@@ -593,6 +648,10 @@
         [[0, 1], [0, -1], [1, 0], [-1, 0]].some(function (d) {
           if (world.at(x + d[0], y + d[1]) !== '#') return false;
           var mx = x + 0.5 + d[0] * 0.49, my = y + 0.5 + d[1] * 0.49;
+          for (var k = -1; k <= 1; k += 2) stand(i, 'jamb',
+            mx + k * d[1] * 0.37 - d[0] * 0.08, my - k * d[0] * 0.37 - d[1] * 0.08);
+          span(i, mx - d[1] * 0.47, my + d[0] * 0.47, mx + d[1] * 0.47, my - d[0] * 0.47, 1, 1.12,
+            function (u, v) { return v < 0.25 ? INK : 6; });
           span(i, mx - d[1] * 0.34, my + d[0] * 0.34, mx + d[1] * 0.34, my - d[0] * 0.34, 0, 1, function (u, v) {
             return u < 0.09 || u > 0.91 || v > 0.93 ? WARM : u < 0.14 || u > 0.86 || v > 0.89 ? PAPER : 16 - 9 * v;
           });
@@ -603,6 +662,8 @@
         stand(i, 'gatepost', x + 1, y + 0.5, { shade: 0.12 });
         span(i, x - 0.16, y + 0.5, x + 1.16, y + 0.5, 1.0, 1.14, function (u, v) { return v > 0.7 ? PAPER : v < 0.12 ? INK : 13; });
       }
+      // The desk sits against the bookcase behind its reader, leaving the rug clear.
+      if (map.id === 'cottage' && x === 9 && y === 3) stand(i, 'desk', x + 0.5, y + 0.22, { shade: 0.36 });
       world.top = Math.max(world.top, block[i]);
     }
     return world;
@@ -663,13 +724,18 @@
     tone.fill(sky, 0, level * WIDE);
     deep.fill(1e9, 0, level * WIDE);
     if (world.inside) for (y = 0; y < level; y++) {
-      var up = REACH * (WALL - EYE) / (eye.level - y - 0.5);
+      var up = REACH * (world.ceiling - EYE) / (eye.level - y - 0.5);
       if (up > FAR) break;
+      var glass = world.room === ROOMS.conservatory, vault = world.room === ROOMS.loom_vault;
+      var band = Lens.bandOf(up) * 32;
       var bx = eye.x + eye.fx * up, by = eye.y + eye.fy * up, step = up / REACH, half = WIDE / 2 - 0.5;
       bx -= eye.rx * half * step; by -= eye.ry * half * step;
       for (x = 0, i = y * WIDE; x < WIDE; x++, i++, bx += eye.rx * step, by += eye.ry * step) {
         deep[i] = up;
-        if (by - Math.floor(by) < 0.14) tone[i] = 12;
+        var rib = by - Math.floor(by), joint = bx - Math.floor(bx);
+        var beam = glass ? rib < 0.05 || joint < 0.05 : vault ? Math.abs(rib - joint) < 0.09 || Math.abs(1 - rib - joint) < 0.09 :
+          rib < 0.12 || bx - 3 * Math.floor(bx / 3) < 0.14;
+        tone[i] = thin[band + (beam ? 14 : vault ? 6 : glass ? 0 : 2)];
       }
     }
     var tide = land.tide, clock = time * tide[2];
@@ -850,6 +916,10 @@
     }
     extras.forEach(function (thing) {
       if (thing.shade) shade(eye, thing.x, thing.y, thing.shade);
+      if (thing.name === 'chest' && world.inside) {
+        var shelf = world.block[world.index(Math.floor(thing.x), Math.floor(thing.y))];
+        if (shelf) thing = Object.assign({}, thing, { lift: shelf });
+      }
       if (thing.name || thing.span) place(eye, thing, time);
     });
   }
