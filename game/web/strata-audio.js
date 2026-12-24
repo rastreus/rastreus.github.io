@@ -395,7 +395,7 @@
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       if (!e.isTrusted || hushed) return;
-      if (e.target.closest && (e.target.closest('header.site-header, footer, #strata-mute') || scrolled(e))) return;
+      if (e.target.closest && (e.target.closest('header.site-header, footer') || scrolled(e))) return;
       wake();
     }, { capture: true, passive: true });
   });

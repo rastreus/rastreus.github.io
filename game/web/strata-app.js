@@ -16,10 +16,7 @@
 
   var statusEl = document.getElementById('strata-status');
   var metaEl = document.getElementById('strata-meta');
-  var actionsEl = document.getElementById('strata-actions');
   var menuPanelEl = document.getElementById('strata-menu-panel');
-  var saveBtn = document.getElementById('strata-save');
-  var muteBtn = document.getElementById('strata-mute');
   var fullBtn = document.getElementById('strata-full');
   var liveEl = document.getElementById('strata-live');
   var deckEl = document.getElementById('strata-deck');
@@ -29,7 +26,6 @@
   var padPanel = window.StrataPadPanel;
   var dex = window.StrataDex;
   var audio = window.StrataAudio;
-  var dexBtn = document.getElementById('strata-dex-open');
 
   var reducedQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -776,6 +772,15 @@
     return 1 + Math.floor(Math.random() * 999999);
   }
 
+  // A world can be carried in the link itself (?seed=461906). Nothing on the
+  // page mentions it and nothing in the game asks for it: the seed is not an
+  // input. It is received — printed quietly on the endings screen — and only
+  // the determined carry one back in this way.
+  try {
+    var carried = new URLSearchParams(window.location.search).get('seed');
+    if (carried && /^[0-9]{1,9}$/.test(carried)) nextSeed = parseInt(carried, 10);
+  } catch (e) {}
+
   // Which endings this browser has seen, and the last one. The last one is
   // passed to the next run, where it changes a single page of the Tide Journal.
   function readEndings() {
@@ -796,8 +801,6 @@
   }
 
   function startRun() {
-    var field = document.getElementById('strata-seed');
-    if (field && !field.reportValidity()) return;
     beginRun(nextSeed);
   }
 
@@ -806,36 +809,6 @@
     dispatch({ NewRun: { seed: seed, echo: readEndings().last || null } });
   }
 
-  // The seed is shown, can be typed over, and can be drawn again.
-  function appendSeedControls(first) {
-    var field = document.createElement('label');
-    field.className = 'game-seed';
-    var name = document.createElement('span');
-    name.textContent = 'Seed';
-    var input = document.createElement('input');
-    input.type = 'text';
-    input.inputMode = 'numeric';
-    input.autocomplete = 'off';
-    input.maxLength = 9;
-    input.required = true;
-    input.id = 'strata-seed';
-    input.value = String(nextSeed);
-    input.addEventListener('input', function () {
-      input.value = input.value.replace(/[^0-9]/g, '');
-      if (input.value) nextSeed = parseInt(input.value, 10);
-    });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') startRun();
-    });
-    field.appendChild(name);
-    field.appendChild(input);
-    actionsEl.appendChild(makeBtn('Begin', startRun, { accent: first }));
-    actionsEl.appendChild(field);
-    actionsEl.appendChild(makeBtn('Roll', function () {
-      nextSeed = randomSeed();
-      input.value = String(nextSeed);
-    }));
-  }
   var lastBeatCount = 0;
   var lastMapId = '';
 
@@ -951,6 +924,13 @@
     stageEl.classList.toggle('has-transcript', view.mode === 'dialogue' || view.mode === 'battle');
     if (view.mode === 'dialogue' && view.dialogue) {
       liveEl.textContent = view.dialogue.speaker + ': ' + view.dialogue.text;
+      // On a small screen the transcript stands in for the lower picture, so
+      // it carries the choices too, with the cursor's place marked.
+      if (view.dialogue.choices.length) {
+        liveEl.textContent += ' ' + view.dialogue.choices.map(function (c, i) {
+          return (i === view.dialogue.choice_idx ? '› ' : '') + c;
+        }).join(' · ');
+      }
       if (view.dialogue.speaker_svg && !view.battle) {
         var portrait = new Image(64, 64);
         portrait.alt = '';
@@ -962,6 +942,11 @@
       var enemy = view.battle.enemy_name;
       liveEl.textContent = (log.startsWith(enemy) ? log : enemy + ' — ' + log) +
         ' HP ' + view.hp + '/' + view.max_hp + '. Trust ' + view.battle.trust + '/' + view.battle.trust_needed + '.';
+      // The command strip sits in the part of the picture a small screen
+      // gives to this transcript, so the transcript names the chosen move.
+      var rows = stripRows();
+      var sel = rows.length ? stripSelection(rows) : null;
+      if (sel && sel.idx >= 0) liveEl.textContent += ' Your move: ' + sel.items[sel.idx].label + '.';
     } else if (view.mode === 'victory') {
       liveEl.textContent = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
     } else {
@@ -1830,17 +1815,46 @@
       drawText(lines[i], tx, by + 44 + i * 16);
     }
 
+    // The choices themselves, drawn in the box with the cursor the engine
+    // keeps: arrows move it, Confirm answers. (They used to live only in a
+    // row of page buttons, so a keyboard player cycled them blind.)
+    dialogueChoiceRects = [];
+    if (d.choices && d.choices.length > 0) {
+      var cy = by + bh - 12;
+      ctx.textAlign = 'left';
+      var rows = [[]];
+      var rx = tx;
+      d.choices.forEach(function (label, idx) {
+        ctx.font = (idx === d.choice_idx ? '600' : '400') + ' 12px "Manrope", sans-serif';
+        var w = Math.ceil(ctx.measureText(label).width) + 11;
+        if (rx + w > bx + bw - 34 && rows[rows.length - 1].length) {
+          rows.push([]);
+          rx = tx;
+        }
+        rows[rows.length - 1].push({ label: label, idx: idx, x: rx, w: w });
+        rx += w + 14;
+      });
+      rows.forEach(function (row, ri) {
+        var ry = cy - (rows.length - 1 - ri) * 16;
+        row.forEach(function (cell) {
+          var on = cell.idx === d.choice_idx;
+          if (on) {
+            ctx.fillStyle = colors.accent;
+            ctx.fillRect(cell.x, ry - 9, 5, 5);
+          }
+          ctx.font = (on ? '600' : '400') + ' 12px "Manrope", sans-serif';
+          ctx.fillStyle = on ? colors.accent : colors.ink;
+          drawText(cell.label, cell.x + 11, ry);
+          dialogueChoiceRects.push({ x: cell.x, y: ry - 12, w: cell.w, h: 15, idx: cell.idx });
+        });
+      });
+    }
+
     // Quiet 1-bit pixel indicators instead of wordy prompts
     var ix = bx + bw - 22;
     var iy = by + bh - 16;
     if (d.choices && d.choices.length > 0) {
-      // Three-node fork glyph
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(ix, iy + 3, 2, 2);
-      ctx.fillRect(ix + 2, iy + 3, 2, 1);
-      ctx.fillRect(ix + 4, iy + 1, 2, 5);
-      ctx.fillRect(ix + 6, iy + 1, 2, 2);
-      ctx.fillRect(ix + 6, iy + 5, 2, 2);
+      // The drawn choices are the prompt now; no fork glyph.
     } else if (d.has_more) {
       // Breathing chevron
       var nud = isReduced ? 0 : (Math.sin(breathTime() * 2.4) > 0 ? 1 : 0);
@@ -2257,13 +2271,13 @@
 
     // A conversation is drawn over the log, so leave its place empty.
     if (!view.dialogue) {
-      // Battle log panel
-      ledge(14, 304, VIEW_W - 28, 10);
+      // Battle log panel (its foot leaves room for the command strip)
+      ledge(14, 284, VIEW_W - 28, 8);
       ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(14, 186, VIEW_W - 28, 118);
+      ctx.fillRect(14, 186, VIEW_W - 28, 98);
       ctx.strokeStyle = colors.ink;
       ctx.lineWidth = 1;
-      ctx.strokeRect(14.5, 186.5, VIEW_W - 29, 117);
+      ctx.strokeRect(14.5, 186.5, VIEW_W - 29, 97);
 
       ctx.textAlign = 'left';
       ctx.font = '400 12px "Manrope", sans-serif';
@@ -2272,7 +2286,7 @@
       for (var i = 0; i < b.log.length; i++) {
         var wlines = wrapText(b.log[i], VIEW_W - 56);
         for (var j = 0; j < wlines.length; j++) {
-          if (y < 292) {
+          if (y < 272) {
             drawText(wlines[j], 26, y);
             y += 17;
           }
@@ -2403,14 +2417,17 @@
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.accent;
     drawText(
-      'SEED ' + view.seed + '  ·  ' + view.turn + ' TURNS' +
+      view.turn + ' TURNS' +
       (end ? '  ·  ENDINGS FOUND ' + Math.max(1, readEndings().seen.length) + ' OF ' + end.total : ''),
       VIEW_W / 2, 264
     );
+    // The seed is received here, not entered anywhere: one quiet line among
+    // the run's statistics, kept for whoever wants to carry the world back.
     ctx.fillStyle = colors.inkFaint;
     drawText(
       'MET ' + view.seen_count + '/64  ·  BEFRIENDED ' + view.befriend_count +
-      '  ·  FOUGHT ' + view.battles_won_fight + '  ·  DECIDED ' + view.decisions.length,
+      '  ·  FOUGHT ' + view.battles_won_fight + '  ·  DECIDED ' + view.decisions.length +
+      '  ·  SEED ' + view.seed,
       VIEW_W / 2, 280
     );
 
@@ -2438,6 +2455,7 @@
     else if (view.mode === 'dialogue') renderDialogue();
     else if (view.mode === 'battle') renderBattle();
     else if (view.mode === 'victory') renderVictory();
+    if (view.mode !== 'overworld' && view.mode !== 'dialogue') renderStrip();
   }
 
   function render() {
@@ -2445,28 +2463,15 @@
     renderScene();
   }
 
-  function makeBtn(label, onClick, opts) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'game-btn' + (opts && opts.accent ? ' is-accent' : '') + (opts && opts.active ? ' is-active' : '');
-    if (opts && opts.sigil && window.RastreusDex && window.RastreusDex.sigil) {
-      b.appendChild(window.RastreusDex.sigil(opts.sigil, 12));
-    }
-    b.appendChild(document.createTextNode(label));
-    if (opts && opts.disabled) b.disabled = true;
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
   function slug(label) {
     return label.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
-  // Everything the player can do on this screen, in one list. The action bar and
-  // the menu panel draw it as buttons, and an agent takes a choice by its id
-  // (webmcp.js), so all of them do the same thing. `aside` marks what the action
-  // bar leaves out: steps, which have their keys, the Bestiary, which has its button
-  // above the picture, and the menu panel's own buttons.
+  // Everything the player can do on this screen, in one list. The command
+  // strip draws it on the picture, and an agent takes a choice by its id
+  // (webmcp.js), so both of them do the same thing. `aside` marks what the
+  // strip's main row leaves to the second row or another surface: steps,
+  // which have their keys, and the menu's per-card actions.
   function choices() {
     var list = [];
     function add(id, label, run, opts) {
@@ -2592,10 +2597,298 @@
     return Boolean(found) && found.run() !== false;
   }
 
+  // ——— The command strip ———
+  // The game's controls live in the game: the choices for this screen are
+  // drawn on the picture itself as a row of chips on a seated plate, and the
+  // keyboard, a controller, the touch deck and a finger on the glass all move
+  // the same cursor over them. Nothing that plays the game is a page button.
+  var STRIP_FONT = '600 11px "Manrope", sans-serif';
+  var hudRow = 0; // which strip row holds the cursor (menu: 0 tabs, 1 its actions)
+  var hudSelMem = {}; // context key -> the choice id the cursor last rested on
+  var stripLayout = null; // the chips as last drawn, for pointer hit-testing
+  var dialogueChoiceRects = []; // the dialogue choices as last drawn, likewise
+
+  function stripContext() {
+    if (!view) return '';
+    var key = view.mode;
+    if (view.mode === 'battle') key += '|' + battleSub + '|' + (view.battle ? view.battle.outcome : '');
+    if (view.mode === 'menu') key += '|' + view.menu_tab;
+    return key;
+  }
+
+  // The rows of chips for this screen. Row 0 is the lowest on the picture.
+  function stripRows() {
+    if (!view) return [];
+    var list = choices();
+    var main = list.filter(function (c) { return !c.aside; });
+    if (view.mode === 'title') {
+      main.push({ id: 'begin', label: 'Begin', run: startRun, accent: !hasSavedGame });
+      return [main];
+    }
+    if (view.mode === 'victory') {
+      main.push({ id: 'begin', label: 'Begin', run: startRun });
+      return [main];
+    }
+    if (view.mode === 'battle') return [main];
+    if (view.mode === 'menu') {
+      main.push({ id: 'save', label: 'Save', run: function () { persistSave(false); } });
+      main.push({ id: 'sound', label: audio && audio.isMuted() ? 'Muted' : 'Sound', run: toggleMute });
+      var acts = list.filter(function (c) { return c.aside; });
+      return acts.length ? [main, acts] : [main];
+    }
+    return [];
+  }
+
+  function stripSelection(rows) {
+    if (hudRow >= rows.length) hudRow = rows.length - 1;
+    if (hudRow < 0) hudRow = 0;
+    var items = rows[hudRow] || [];
+    var remembered = hudSelMem[stripContext() + '|' + hudRow];
+    var idx = items.findIndex(function (c) { return c.id === remembered && !c.disabled; });
+    if (idx < 0) idx = items.findIndex(function (c) { return c.accent && !c.disabled; });
+    if (idx < 0) idx = items.findIndex(function (c) { return !c.disabled; });
+    return { items: items, idx: idx };
+  }
+
+  function stripMove(dir) {
+    var rows = stripRows();
+    if (!rows.length) return;
+    if (dir === 'Up' || dir === 'Down') {
+      if (rows.length < 2) return;
+      var next = dir === 'Up' ? Math.min(rows.length - 1, hudRow + 1) : Math.max(0, hudRow - 1);
+      if (next === hudRow) return;
+      hudRow = next;
+    } else {
+      var sel = stripSelection(rows);
+      if (sel.idx < 0) return;
+      var step = dir === 'Left' ? -1 : 1;
+      var idx = sel.idx;
+      for (var n = 0; n < sel.items.length; n++) {
+        idx = (idx + step + sel.items.length) % sel.items.length;
+        if (!sel.items[idx].disabled) break;
+      }
+      if (idx === sel.idx) return;
+      hudSelMem[stripContext() + '|' + hudRow] = sel.items[idx].id;
+    }
+    if (audio) audio.cue('move', { degree: 2 });
+    announce();
+    render();
+  }
+
+  function stripActivate() {
+    var rows = stripRows();
+    if (!rows.length) return false;
+    var sel = stripSelection(rows);
+    if (sel.idx < 0) return false;
+    hudSelMem[stripContext() + '|' + hudRow] = sel.items[sel.idx].id;
+    sel.items[sel.idx].run();
+    render();
+    return true;
+  }
+
+  function toggleMute() {
+    if (audio) audio.setMuted(!audio.isMuted());
+    render();
+  }
+
+  // Back, as the strip understands it: out of a battle submenu, or out of
+  // the menu. Anything deeper belongs to the engine's own Cancel.
+  function stripBack() {
+    if (!view) return false;
+    if (view.mode === 'battle' && battleSub !== 'root') {
+      battleSub = 'root';
+      if (audio) audio.cue('back');
+      syncUI();
+      render();
+      return true;
+    }
+    if (view.mode === 'menu') {
+      dispatch('Cancel');
+      return true;
+    }
+    return false;
+  }
+
+  function chipWidth(item) {
+    ctx.font = STRIP_FONT;
+    return Math.ceil(ctx.measureText(item.label).width) + (item.sigil ? 26 : 16);
+  }
+
+  // Lay one row of chips at height y (chip height 20). When the row is wider
+  // than the picture it windows around the selected chip; `more` says which
+  // edges hide further chips.
+  function layoutRow(items, selIdx, y) {
+    var widths = items.map(chipWidth);
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + 8 * Math.max(0, items.length - 1);
+    var placed = [];
+    var more = { left: false, right: false };
+    if (total <= VIEW_W - 16) {
+      var x = Math.round((VIEW_W - total) / 2);
+      items.forEach(function (c, i) {
+        placed.push({ item: c, x: x, y: y, w: widths[i] });
+        x += widths[i] + 8;
+      });
+    } else {
+      var focus = Math.max(0, selIdx);
+      var selCenter = 0;
+      for (var i = 0; i <= focus && i < items.length; i++) selCenter += widths[i] + 8;
+      selCenter -= 8 + widths[Math.min(focus, items.length - 1)] / 2;
+      var offset = Math.max(0, Math.min(total - (VIEW_W - 16), Math.round(selCenter - VIEW_W / 2)));
+      var px = 8 - offset;
+      items.forEach(function (c, j) {
+        if (px + widths[j] > 0 && px < VIEW_W) placed.push({ item: c, x: px, y: y, w: widths[j] });
+        px += widths[j] + 8;
+      });
+      more.left = offset > 0;
+      more.right = offset < total - (VIEW_W - 16);
+    }
+    return { placed: placed, more: more };
+  }
+
+  function drawChip(p, selected) {
+    var c = p.item;
+    if (selected) {
+      ctx.fillStyle = c.accent ? colors.accent : colors.ink;
+      ctx.fillRect(p.x, p.y, p.w, 20);
+    } else if (c.active) {
+      // The page already open (a menu tab): a rule under its name.
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(p.x + 6, p.y + 17, p.w - 12, 2);
+    }
+    var ink = selected ? colors.bg : c.disabled ? colors.inkFaint : c.accent ? colors.accent : colors.ink;
+    var tx = p.x + p.w / 2;
+    if (c.sigil && drawSigil(c.sigil, p.x + 6, p.y + 4, 1.5, ink)) tx += 7;
+    ctx.font = STRIP_FONT;
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    drawText(c.label, tx, p.y + 14);
+  }
+
+  function drawStripRow(items, selIdx, y) {
+    var laid = layoutRow(items, selIdx, y);
+    laid.placed.forEach(function (p) {
+      drawChip(p, items.indexOf(p.item) === selIdx);
+    });
+    ctx.fillStyle = colors.inkSoft;
+    if (laid.more.left) {
+      ctx.fillRect(2, y + 8, 2, 4);
+      ctx.fillRect(4, y + 9, 2, 2);
+    }
+    if (laid.more.right) {
+      ctx.fillRect(VIEW_W - 4, y + 8, 2, 4);
+      ctx.fillRect(VIEW_W - 6, y + 9, 2, 2);
+    }
+    return laid.placed;
+  }
+
+  function renderStrip() {
+    stripLayout = null;
+    if (!view || (dex && dex.isOpen()) || (padPanel && padPanel.isOpen())) return;
+    var rows = stripRows();
+    if (!rows.length || !rows[0].length) return;
+    var sel = stripSelection(rows);
+    if (view.mode === 'title') {
+      // A short list on its own plate, under the name, over the tide.
+      var items = rows[0];
+      var widths = items.map(chipWidth);
+      var plateW = Math.max.apply(null, widths) + 28;
+      var plateX = Math.round((VIEW_W - plateW) / 2);
+      var plateY = 198;
+      var plateH = items.length * 26 + 10;
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(plateX, plateY, plateW, plateH);
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(plateX + 0.5, plateY + 0.5, plateW - 1, plateH - 1);
+      ledge(plateX, plateY + plateH, plateW, 8);
+      var placedAll = [];
+      items.forEach(function (c, i) {
+        var w = widths[i];
+        var p = { item: c, x: Math.round((VIEW_W - w) / 2), y: plateY + 6 + i * 26, w: w };
+        placedAll.push(p);
+        drawChip(p, i === sel.idx);
+      });
+      stripLayout = { rows: [placedAll] };
+      return;
+    }
+    var bandH = rows.length * 26 + 6;
+    var bandY = VIEW_H - bandH;
+    if (view.mode === 'victory') {
+      // A small plate of its own, so the endings' tide keeps breathing
+      // around it on every side.
+      var vlaid = layoutRow(rows[0], sel.idx, VIEW_H - 5 - 20);
+      if (vlaid.placed.length) {
+        var vlast = vlaid.placed[vlaid.placed.length - 1];
+        var vx = vlaid.placed[0].x - 10;
+        var vw = vlast.x + vlast.w - vx + 10;
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(vx, bandY, vw, bandH - 2);
+        ctx.strokeStyle = colors.ink;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(vx + 0.5, bandY + 0.5, vw - 1, bandH - 3);
+        ledge(vx, bandY, vw, 5);
+        vlaid.placed.forEach(function (p) {
+          drawChip(p, rows[0].indexOf(p.item) === sel.idx);
+        });
+      }
+      stripLayout = { rows: [vlaid.placed] };
+      return;
+    }
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(0, bandY, VIEW_W, bandH);
+    ledge(0, bandY, VIEW_W, 6);
+    var laidRows = [];
+    for (var r = 0; r < rows.length; r++) {
+      var y = VIEW_H - 5 - 20 - r * 26;
+      var placed = drawStripRow(rows[r], r === hudRow ? sel.idx : -1, y);
+      laidRows.push(placed);
+    }
+    stripLayout = { rows: laidRows };
+  }
+
+  // Point the cursor at a chip without pressing it (a resting mouse).
+  function stripPoint(x, y) {
+    if (!stripLayout) return false;
+    for (var r = 0; r < stripLayout.rows.length; r++) {
+      var placed = stripLayout.rows[r];
+      for (var i = 0; i < placed.length; i++) {
+        var p = placed[i];
+        if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + 20) {
+          if (p.item.disabled) return true;
+          hudRow = view.mode === 'title' ? 0 : r;
+          hudSelMem[stripContext() + '|' + hudRow] = p.item.id;
+          render();
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Press the chip under a point, if there is one.
+  function stripPress(x, y) {
+    if (!stripLayout) return false;
+    for (var r = 0; r < stripLayout.rows.length; r++) {
+      var placed = stripLayout.rows[r];
+      for (var i = 0; i < placed.length; i++) {
+        var p = placed[i];
+        if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + 20) {
+          if (p.item.disabled) return true;
+          hudRow = view.mode === 'title' ? 0 : r;
+          hudSelMem[stripContext() + '|' + hudRow] = p.item.id;
+          p.item.run();
+          render();
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   var lastMode = null;
   function syncUI() {
     if (!view) return;
-    // A key, a tap on the action bar or a restored save can change the
+    // A key, a tap on the picture or a restored save can change the
     // screen under a held direction just as a controller button can.
     var enteringWorld = view.mode === 'overworld' && view.mode !== lastMode;
     if (view.mode !== lastMode) settlePads();
@@ -2639,24 +2932,10 @@
       }
     }
 
-    saveBtn.disabled = view.mode === 'title';
     cabinetEl.classList.toggle('is-title', view.mode === 'title');
-    var focused = document.activeElement;
-    var inActions = actionsEl.contains(focused);
-    var inMenu = menuPanelEl.contains(focused);
-    var menuIndex = Array.prototype.indexOf.call(menuPanelEl.querySelectorAll('button'), focused);
 
-    // Contextual action bar
-    if (actionsEl) {
-      actionsEl.innerHTML = '';
-      if (view.mode === 'title') appendSeedControls(true);
-      choices().forEach(function (c) {
-        if (!c.aside) actionsEl.appendChild(makeBtn(c.label, c.run, c));
-      });
-      if (view.mode === 'victory') appendSeedControls(false);
-    }
-
-    // Inline Menu Panel (only open in Menu mode)
+    // The menu's reading surface (only open in Menu mode). It shows; the
+    // command strip above the picture is where its actions are taken.
     if (menuPanelEl) {
       if (view.mode !== 'menu') {
         menuPanelEl.hidden = true;
@@ -2664,24 +2943,12 @@
       } else {
         menuPanelEl.hidden = false;
         menuPanelEl.innerHTML = renderMenuHtml(view);
-        wireMenuPanel(menuPanelEl);
       }
     }
 
     // A long Journal or battle can leave the picture entirely above the
     // viewport. Reposition once on return, never on each step.
     if (enteringWorld) bringIntoView();
-
-    // Rebuilding the controls must not send keyboard users back to the page header.
-    if (inActions || inMenu) {
-      var next = inMenu && menuPanelEl.querySelectorAll('button')[menuIndex];
-      if (!next && view.mode === 'dialogue') next = actionsEl.querySelector('.is-accent');
-      if (!next) next = Array.from(actionsEl.querySelectorAll('button:enabled')).find(function (button) {
-        return button.textContent === focused.textContent;
-      });
-      next = next || actionsEl.querySelector('.is-active, .is-accent') || actionsEl.querySelector('button:enabled');
-      focusControl(next);
-    }
   }
 
   function sigilHtml(name, size) {
@@ -2791,18 +3058,13 @@
           '<div class="game-card-meter"><span class="game-muted">Bond</span>' + meterHtml(c.bond_xp, c.bond_next, true) + '<span class="game-muted">Atk ' + c.attack + ' · Def ' + c.defence + '</span></div>' +
           '<div class="game-card-foot"><span class="lesson-pips" aria-label="' + c.lessons + ' of ' + c.lessons_max + ' lessons">' + pips + '</span>' +
           '<span class="game-muted">' + c.skill_name + '</span></div>' +
-          '<div class="game-card-acts">' +
-          '<button type="button" class="game-btn-sm" data-choice="feed-' + c.slug + '">Feed</button>' +
-          (i > 0
-            ? '<button type="button" class="game-btn-sm" data-choice="lead-' + c.slug + '"' + (c.hp === 0 ? ' disabled' : '') + '>Lead</button>'
-            : '') +
-          '</div></div></div>';
+          '</div></div>';
       });
       html += '</div>';
       if (v.sanctuary.length > 0) {
         html += '<p class="game-subhead">Sanctuary</p><div class="game-chip-row">';
         v.sanctuary.forEach(function (s) {
-          html += '<button type="button" class="game-btn-sm" data-choice="swap-in-' + s.slug + '">' + sigilHtml(s.distinctive, 11) + ' ' + s.name + ' · Lv.' + s.level + '</button>';
+          html += '<span class="game-chip">' + sigilHtml(s.distinctive, 11) + ' ' + s.name + ' · Lv.' + s.level + '</span>';
         });
         html += '</div>';
       }
@@ -2813,11 +3075,7 @@
       v.items.forEach(function (it) {
         out +=
           '<div class="game-bag-row"><span><strong>' + it.name + '</strong> ×' + it.qty +
-          ' — <span class="game-muted">' + it.desc + '</span></span>' +
-          (it.qty > 0 && it.id !== 'Tidestone'
-            ? '<button type="button" class="game-btn-sm" data-choice="use-' + slug(it.name) + '">Use</button>'
-            : '') +
-          '</div>';
+          ' — <span class="game-muted">' + it.desc + '</span></span></div>';
       });
       if (v.abilities.length > 0) {
         out += '<p class="game-subhead">Abilities</p><p class="game-muted">' + v.abilities.join(' · ') + '</p>';
@@ -2832,9 +3090,8 @@
       return out + '</div>';
     }
     if (v.menu_tab === 2) {
-      // The arrow keys can stop at this page of the menu. The drawer holds the rest.
-      return '<p class="game-muted">' + v.seen_count + '/64 seen · ' + v.befriend_count + '/64 befriended</p>' +
-        '<div class="game-chip-row"><button type="button" class="game-btn-sm" data-choice="bestiary">Bestiary</button></div>';
+      // The strip's Bestiary chip opens the drawer; this page only counts.
+      return '<p class="game-muted">' + v.seen_count + '/64 seen · ' + v.befriend_count + '/64 befriended</p>';
     }
     var jh = worldGraphHtml(v);
     var rail = '<div class="beat-rail" aria-label="' + v.beats_visited + ' of 12">';
@@ -2867,12 +3124,6 @@
         '<span class="game-muted">' + t.choices.join(' · ') + (t.unpicked ? ' (unpicked)' : '') + '</span></li>';
     });
     return jh + '</ul>';
-  }
-
-  function wireMenuPanel(panel) {
-    panel.querySelectorAll('[data-choice]').forEach(function (btn) {
-      btn.addEventListener('click', function () { choose(btn.dataset.choice); });
-    });
   }
 
   // Keyboard support (only captures game keys when not inside header/footer/inputs)
@@ -2914,18 +3165,82 @@
     else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
 
     if (cmd) {
-      if (view.mode === 'title' && cmd !== 'Confirm') {
+      // On the screens that carry the command strip, the arrows walk its
+      // cursor and Enter presses the chip it rests on. The world keeps the
+      // arrows; a conversation keeps them too (the engine holds its cursor).
+      if (view.mode === 'title') {
         if (cmd.Move === 'Left' || cmd.Move === 'Right') {
           e.preventDefault();
           titleTurn.step(cmd.Move === 'Left' ? -1 : 1);
           render();
+        } else if (cmd.Move) {
+          e.preventDefault();
+          stripMove(cmd.Move);
+        } else if (cmd === 'Confirm') {
+          e.preventDefault();
+          stripActivate();
         }
         return;
       }
+      if (view.mode === 'battle' || view.mode === 'menu' || view.mode === 'victory') {
+        if (cmd.Move) {
+          e.preventDefault();
+          stripMove(cmd.Move);
+          return;
+        }
+        if (cmd === 'Confirm') {
+          e.preventDefault();
+          stripActivate();
+          return;
+        }
+        if (cmd === 'Cancel' && stripBack()) {
+          e.preventDefault();
+          return;
+        }
+      }
       e.preventDefault();
-      if (view.mode === 'title' && cmd === 'Confirm') startRun();
-      else dispatch(cmd);
+      dispatch(cmd);
     }
+  });
+
+  // A finger or a mouse on the picture works the strip and the dialogue
+  // choices directly: the controls are in the game, so they are pressed in
+  // the game. (The text layer above the canvas lets every touch through.)
+  function toGamePoint(e) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: (e.clientX - rect.left) * VIEW_W / rect.width,
+      y: (e.clientY - rect.top) * VIEW_H / rect.height
+    };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!view || (dex && dex.isOpen()) || (padPanel && padPanel.isOpen())) return;
+    var pt = toGamePoint(e);
+    if (!pt) return;
+    if (view.mode === 'dialogue' && view.dialogue) {
+      for (var i = 0; i < dialogueChoiceRects.length; i++) {
+        var r = dialogueChoiceRects[i];
+        if (pt.x >= r.x && pt.x < r.x + r.w && pt.y >= r.y && pt.y < r.y + r.h) {
+          dispatch({ Select: r.idx });
+          return;
+        }
+      }
+      // A tap on the box turns its page; with choices up, only a choice does.
+      if (!view.dialogue.choices.length &&
+          pt.x >= 12 && pt.x < VIEW_W - 12 && pt.y >= VIEW_H - 130 && pt.y < VIEW_H - 12) {
+        dispatch('Confirm');
+      }
+      return;
+    }
+    stripPress(pt.x, pt.y);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || !view) return;
+    var pt = toGamePoint(e);
+    if (pt) stripPoint(pt.x, pt.y);
   });
 
   // Controllers. The Gamepad API has no button events, so while one is connected
@@ -2949,8 +3264,11 @@
     return view ? view.mode : null;
   }
 
+  // DOM focus is only a controller's business inside the two overlays that
+  // are still page furniture — the Bestiary drawer and the Controller
+  // settings. The game itself is worked by the command strip's cursor.
   function padScope() {
-    var parts = dex && dex.isOpen() ? [dex.el] : padPanel.isOpen() ? [padPanel.el] : [saveBtn.parentNode, actionsEl, menuPanelEl];
+    var parts = dex && dex.isOpen() ? [dex.el] : padPanel.isOpen() ? [padPanel.el] : [];
     var found = [];
     parts.forEach(function (part) {
       part.querySelectorAll('button:enabled, .pad-family').forEach(function (el) {
@@ -2991,7 +3309,6 @@
   function focusFavoured() {
     if (dex && dex.isOpen()) focusControl(dex.favourite());
     else if (padPanel.isOpen()) focusControl(padPanel.el.querySelector('.pad-family:has(:checked)'));
-    else focusControl(actionsEl.querySelector('.is-active, .is-accent') || actionsEl.querySelector('button:enabled'));
   }
 
   function moveFocus(dir) {
@@ -3011,11 +3328,10 @@
 
   function runPadCommand(cmd) {
     if (cmd.game) {
-      // Walking rebuilds the action bar at every step. Focus left there would
-      // pull the page down to it each time.
-      if (view.mode === 'overworld' && actionsEl.contains(document.activeElement)) document.activeElement.blur();
       dispatch(cmd.game);
-    } else if (cmd.ui === 'Focus') moveFocus(cmd.dir);
+    } else if (cmd.ui === 'Choose') stripMove(cmd.dir);
+    else if (cmd.ui === 'Activate') stripActivate();
+    else if (cmd.ui === 'Focus') moveFocus(cmd.dir);
     else if (cmd.ui === 'Press') {
       if (padFocused(padScope()) >= 0) document.activeElement.click();
       else focusFavoured();
@@ -3024,17 +3340,16 @@
       else openDex();
     } else if (cmd.ui === 'Back') {
       if (dex && dex.isOpen()) dex.back();
-      else if (view.battle.outcome !== 'ongoing') dispatch('Cancel');
-      else if (battleSub !== 'root') {
-        battleSub = 'root';
-        if (audio) audio.cue('back');
-        syncUI();
-      } else {
+      else if (view.battle && view.battle.outcome !== 'ongoing') dispatch('Cancel');
+      else if (stripBack()) { /* the strip stepped out */ }
+      else if (view.mode === 'battle') {
         // Point at Flee, but leave the choice to Confirm.
-        focusControl(Array.from(actionsEl.children).find(function (b) { return b.textContent === 'Flee'; }));
-      }
-    } else if (cmd.ui === 'Save') saveBtn.click();
-    else if (cmd.ui === 'Sound') muteBtn.click();
+        hudSelMem[stripContext() + '|' + hudRow] = 'flee';
+        if (audio) audio.cue('move', { degree: 2 });
+        render();
+      } else if (view.mode === 'victory') dispatch('Cancel');
+    } else if (cmd.ui === 'Save') persistSave(false);
+    else if (cmd.ui === 'Sound') toggleMute();
     else if (cmd.ui === 'Controls') padPanel.toggle();
   }
 
@@ -3045,7 +3360,8 @@
 
   // Everywhere but the open country, a controller works by the focused control.
   function showPadFocus() {
-    if (screenName() !== 'overworld' && padFocused(padScope()) < 0) focusFavoured();
+    var screen = screenName();
+    if ((screen === 'bestiary' || screen === 'settings') && padFocused(padScope()) < 0) focusFavoured();
   }
 
   function readPad(pad, now) {
@@ -3153,10 +3469,10 @@
     if (deck.isTouched()) deckFrame = window.requestAnimationFrame(readDeck);
     if (!actions.length || !view) return;
     cabinetEl.classList.add('is-pad');
-    // Save, tapped a moment ago, still has the focus. A must not press it again.
-    if (isAstray && saveBtn.parentNode.contains(document.activeElement)) document.activeElement.blur();
+    // A page control tapped a moment ago may still hold the focus; the deck
+    // speaks to the game, not to it.
+    if (isAstray && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     isAstray = false;
-    // A finger may have left no control focused. A then presses the favoured one.
     if (actions.indexOf('confirm') >= 0) showPadFocus();
     runPadActions(actions, screen);
   }
@@ -3337,34 +3653,12 @@
     document.addEventListener(type, fullChanged);
   });
 
-  if (dex && dexBtn) {
-    dexBtn.addEventListener('click', openDex);
+  if (dex) {
     // A direction held as it opens or closes must not go on into what is there next.
     document.addEventListener('strata:dexchange', function () {
       settlePads();
       if (deck) dropDeck();
     });
-  }
-
-  if (saveBtn) {
-    saveBtn.addEventListener('click', function () {
-      persistSave(false);
-    });
-  }
-
-  // The hush. It shows the sigil of whichever has the room, Sonus or Silentium, and
-  // its word is its state, so it is not also a pressed button.
-  function syncMuteUI() {
-    var kind = audio.isMuted() ? 'Silentium' : 'Sonus';
-    muteBtn.textContent = '';
-    if (window.RastreusDex) muteBtn.appendChild(window.RastreusDex.sigil(kind, 7));
-    muteBtn.appendChild(document.createTextNode(audio.isMuted() ? 'Muted' : 'Sound'));
-  }
-  if (muteBtn && audio) {
-    muteBtn.addEventListener('click', function () { audio.setMuted(!audio.isMuted()); });
-    // It can also be hushed from another tab.
-    document.addEventListener('strata:soundchange', syncMuteUI);
-    syncMuteUI();
   }
 
   function refreshColors() {
@@ -3423,7 +3717,9 @@
         choices: offered,
         choose: choose,
         begin: function (seed) { beginRun(seed === undefined ? nextSeed : seed); },
-        persist: function () { return persistSave(false); }
+        persist: function () { return persistSave(false); },
+        toggleMute: function () { toggleMute(); },
+        muted: function () { return audio ? audio.isMuted() : false; }
       };
       return window.StrataGame;
     })

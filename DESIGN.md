@@ -383,6 +383,17 @@ turn a building because a creature can, and spend no more strips at the title.
   ground arrives ahead of standing rows, never delaying a step or entering the
   save. Encounters part the field from the centre around the arriving creature
   behind a lowering stratum of the country just left.
+- **Controls live in the game.** What a screen offers is drawn on the picture
+  itself, as chips on a seated plate along its foot — the command strip — and
+  every way of playing walks the same cursor over it: arrows and Enter, a
+  controller, the touch deck, a finger on the glass. No game action is a page
+  button; the page keeps only what is the page's (full screen, the
+  controller's own settings, a status line). A conversation's choices are
+  drawn in its box, around the cursor the conversation already keeps. The
+  menu's reading surfaces still show their cards, bag, and journal below the
+  picture, but their actions too are taken on the strip. The seed is not an
+  input: it is received, one quiet line among the endings screen's
+  statistics, in the faintest ink the game has.
 - **Title to ending.** Every ending stands Mola Strata (turning on the strip
   already fetched at the title) and the Strata Roundel clear of card boxes on a
   projected sanctuary plinth above a calm Bayer tide, holding one curated still

@@ -252,17 +252,23 @@
     if (action === 'bestiary') return { ui: 'Bestiary' };
     if (action === 'save') return screen === 'title' ? null : { ui: 'Save' };
 
+    if (screen === 'title') {
+      // Left and right turn the creature on the title (the app does that
+      // itself); up and down walk the strip, confirm presses its chip.
+      if (action === 'up' || action === 'down') return { ui: 'Choose', dir: dir };
+      if (action === 'confirm') return { ui: 'Activate' };
+      return null;
+    }
     if (screen === 'overworld' || screen === 'dialogue') {
       if (dir) return { game: { Move: dir } };
       if (action === 'confirm') return { game: 'Confirm' };
       if (action === 'back') return { game: 'Cancel' };
     } else {
-      if (dir) return { ui: 'Focus', dir: dir };
-      if (action === 'confirm') return { ui: 'Press' };
-      if (action === 'back') {
-        if (screen === 'battle') return { ui: 'Back' };
-        return screen === 'title' ? null : { game: 'Cancel' };
-      }
+      // The screens that carry the command strip: a direction walks its
+      // cursor, confirm presses the chip it rests on, back steps out.
+      if (dir) return { ui: 'Choose', dir: dir };
+      if (action === 'confirm') return { ui: 'Activate' };
+      if (action === 'back') return { ui: 'Back' };
     }
     if (screen === 'overworld' || screen === 'menu') {
       if (action === 'menu') return { game: 'OpenMenu' };
