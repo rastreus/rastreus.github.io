@@ -161,6 +161,7 @@
         thing.what = e.name;
         if (e.beckons) thing.beckons = true;
       } else if (e.kind === 'chest') thing.what = 'cache';
+      else if (e.kind === 'prop') thing.what = e.name.toLowerCase();
       else if (e.kind === 'mark') thing.what = 'stack of stones: stand on it and interact';
       else if (e.asks) thing.what = 'barred way, marked ' + e.asks;
       else return; // an open way out looks like the tile it is on
@@ -199,7 +200,8 @@
     if (view.menu_tab === 2) return bestiary(view);
     return {
       page: 'journal',
-      roundel: view.hum,
+      when: view.when || undefined,
+      roundel: view.flags.indexOf('called_to_adventure') >= 0 ? view.hum : undefined,
       decided: view.decisions.slice(-8).map(function (d) { return d.place + ': ' + d.choice + (d.unpicked ? ' (unpicked)' : ''); })
     };
   }
@@ -216,6 +218,7 @@
         beat: view.current_beat_index + '/12 ' + view.current_beat_label,
         seed: view.seed,
         turn: view.turn,
+        when: view.when || undefined,
         you: { hp: view.hp + '/' + view.max_hp, sp: view.sp + '/' + view.max_sp, level: view.level },
         party: view.party.map(function (c) {
           return {

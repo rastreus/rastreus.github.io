@@ -29,7 +29,7 @@
     sky: 'Sky', quiet_rim: 'Sky'
   };
   // How bright the tide is there, in hertz: low under the water, thin in the air.
-  var TIDE = { deep: 260, stone: 420, grown: 620, shallows: 700, sky: 1300, quiet_rim: 1500 };
+  var TIDE = { deep: 260, stone: 420, grown: 620, shallows: 700, doorstep: 780, doorstep_pier: 740, sky: 1300, quiet_rim: 1500 };
 
   /* ---------- The five distinctives ----------
      Each has a voice, a register, and an interval of its own. `at` is in seconds, and

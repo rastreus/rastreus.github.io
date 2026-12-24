@@ -319,6 +319,13 @@
     stele: { wide: 0.4, high: 1.4, parts: [box(-0.07, -0.07, 0, 0.07, 0.07, 1.2, plus(1)), box(-0.11, -0.11, 0, 0.11, 0.11, 0.1, plus(4))] },
     chest: { wide: 0.8, high: 0.5, tilt: 0.28, parts: [box(-0.24, -0.15, 0, 0.24, 0.15, 0.2, plus(7)), box(-0.27, -0.18, 0.2, 0.27, 0.18, 0.25, mark(WARM)),
       box(-0.24, -0.15, 0.25, 0.24, 0.15, 0.32, plus(3)), box(-0.045, 0.15, 0.13, 0.045, 0.2, 0.24, mark(PAPER))] },
+    // A laid table at a wedding, and a stall on market day: cloth to the ground, and what is on it
+    table: { wide: 1.2, high: 0.72, tilt: 0.16, parts: [box(-0.5, -0.3, 0.06, 0.5, 0.3, 0.36, plus(-3)), box(-0.52, -0.32, 0.36, 0.52, 0.32, 0.4, plus(1)),
+      ball(-0.27, 0, 0.42, 0.15, 0.15, 0.04, bark), post(0.02, 0.06, 0.4, 0.6, 0.05, 0.08, mark(WARM)), ball(0.3, -0.03, 0.43, 0.13, 0.13, 0.08, plus(3))] },
+    stall: { wide: 1.3, high: 1.35, parts: [box(-0.46, -0.24, 0, 0.46, 0.24, 0.36, bark), box(-0.5, -0.28, 0.36, 0.5, 0.28, 0.41, plus(1)),
+      post(-0.46, -0.24, 0.4, 1.1, 0.03, 0.03, bark), post(0.46, -0.24, 0.4, 1.1, 0.03, 0.03, bark), post(-0.46, 0.24, 0.4, 1, 0.03, 0.03, bark), post(0.46, 0.24, 0.4, 1, 0.03, 0.03, bark),
+      box(-0.54, -0.32, 1.06, 0.54, 0.32, 1.13, function (t, x) { return Math.floor((x + 9) * 6) % 2 ? 12 : t; }),
+      ball(-0.24, 0, 0.46, 0.14, 0.13, 0.08, plus(4)), ball(0.1, 0.04, 0.45, 0.1, 0.1, 0.08, mark(WARM)), ball(0.32, 0, 0.45, 0.09, 0.09, 0.07, plus(2))] },
     cairn: { wide: 0.7, high: 0.6, tilt: 0.2, parts: [ball(0, 0, 0.09, 0.27, 0.22, 0.1, plus(5)), ball(0.02, 0, 0.25, 0.19, 0.17, 0.08, plus(2)), ball(-0.02, 0, 0.38, 0.11, 0.1, 0.065, mark(WARM))] },
     // Mist is a solid too: a bank of it, thin at the top
     mist: { wide: 1.2, high: 0.95, thin: true, parts: [ball(-0.2, 0.1, 0.24, 0.38, 0.34, 0.4, plus(3)), ball(0.24, -0.12, 0.34, 0.32, 0.34, 0.42, plus(3)), ball(0, 0, 0.58, 0.24, 0.24, 0.28, plus(-1))] }

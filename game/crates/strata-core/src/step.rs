@@ -542,6 +542,12 @@ fn apply_dialogue_effect(
     if let Some((sp_id, lvl, is_boss, tag)) = eff.start_battle {
         let region = world.map(&state.player.map_id).region.clone();
         begin_battle(state, sp_id, raising::woken(state, lvl), is_boss, Some(tag.to_string()), region);
+        // What the player was told on the way in is said again where they can use it
+        if tag == crate::doorstep::FERN {
+            if let Some(b) = &mut state.battle {
+                b.log.extend(state.toast.take());
+            }
+        }
         res.events.push(if is_boss {
             format!("boss_battle:{tag}")
         } else {

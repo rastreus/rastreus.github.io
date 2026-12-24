@@ -165,7 +165,8 @@
   function crossingKind(fromMap, toMap) {
     if (!fromMap || !toMap || fromMap.id === toMap.id) return null;
     if (Boolean(fromMap.interior) !== Boolean(toMap.interior)) return 'doorway';
-    if (fromMap.id === 'deep' || toMap.id === 'deep') return 'boat';
+    var ends = fromMap.id + '>' + toMap.id;
+    if (/\bdeep\b/.test(ends) || ends === 'doorstep_pier>shallows') return 'boat';
     var a = HEIGHTS[fromMap.id], b = HEIGHTS[toMap.id];
     if (a !== undefined && b !== undefined && a !== b) return b > a ? 'climb' : 'descend';
     return 'gate';

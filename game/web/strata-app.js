@@ -803,6 +803,9 @@
     if (!(key in trail.seen)) trail.seen[key] = view.turn;
   }
 
+  // The island before the mainland, where there is no country yet to have been in
+  function offshore(id) { return id.indexOf('doorstep') === 0; }
+
   function recallTrail() {
     var kept = trail;
     if (kept.seed !== view.seed) {
@@ -815,13 +818,18 @@
         if (kept.seen[key] <= view.turn) trail.seen[key] = kept.seen[key];
       });
     }
-    tread('shallows');
+    if (offshore(view.map.id)) tread('doorstep');
+    else {
+      tread('shallows');
+      if (view.flags.includes('door_journal')) tread(way('doorstep_pier', 'shallows'));
+    }
     // A save with nothing beside it still shows what could only have been done there.
     var walked = JSON.parse(engine.save()).run.walked || [];
     GRAPH_EDGES.forEach(function (edge) {
       var into = edge[0];
       if (!edge[2] || !(into === view.map.id || walked.includes(into) || view.flags.some(function (f) { return edge[2].includes(f); }))) return;
       tread(into);
+      tread(edge[1]);
       tread(way(into, edge[1]));
     });
   }
@@ -877,6 +885,7 @@
     var arrivedGate = lookAfter(cmd, was, evs.includes('new_game') || beforeMode === 'title');
     if (evs.includes('new_game')) trail = { seed: view.seed, seen: {} };
     if (view.map.id !== beforeMap || evs.includes('new_game')) {
+      if (offshore(beforeMap) && !cmd.Move) trail.seen = {}; // ferried past the island, and never on it
       tread(view.map.id);
       // Stepped through a gate, and not carried off or traced at the desk
       if (cmd.Move && beforeMode === 'overworld') tread(way(beforeMap, view.map.id));
@@ -906,7 +915,7 @@
     var shrineStep = view.mode === 'overworld' && was && beforeMap === view.map.id &&
       (was.player_x !== view.player_x || was.player_y !== view.player_y) &&
       tileAt(view.player_x, view.player_y) === 'H';
-    var crossing = shrineStep || view.map.id !== beforeMap ||
+    var crossing = shrineStep || evs.includes('hour') || view.map.id !== beforeMap ||
       (beforeMode !== view.mode && (beforeMode === 'battle' || view.mode === 'battle' || beforeMode === 'title' || view.mode === 'victory'));
     // Auto-save on map transition, story beat advance, or victory
     var shouldSave =
@@ -1192,7 +1201,7 @@
 
   // How good the going is there: 2 on a road, 1 on open ground, 0 where nobody can walk or somebody stands
   function going(x, y) {
-    if (view.map.entities.some(function (e) { return e.active && e.kind === 'npc' && e.x === x && e.y === y; })) return 0;
+    if (view.map.entities.some(function (e) { return e.active && (e.kind === 'npc' || e.kind === 'prop') && e.x === x && e.y === y; })) return 0;
     var ch = tileAt(x, y);
     return ',='.indexOf(ch) >= 0 ? 2 : '."_+H'.indexOf(ch) >= 0 ? 1 : 0;
   }
@@ -1217,7 +1226,7 @@
   function act() {
     var to = Lens.STEPS[heading];
     var ahead = view.map.entities.some(function (e) {
-      return e.active && (e.kind === 'npc' || e.kind === 'chest') && e.x === view.player_x + to[0] && e.y === view.player_y + to[1];
+      return e.active && (e.kind === 'npc' || e.kind === 'prop' || e.kind === 'chest') && e.x === view.player_x + to[0] && e.y === view.player_y + to[1];
     });
     var here = tileAt(view.player_x, view.player_y) === 'H' || view.map.entities.some(function (e) {
       return e.active && e.kind === 'mark' && e.x === view.player_x && e.y === view.player_y;
@@ -1384,7 +1393,7 @@
         if (tileAt(e.x, e.y) === 'd') barred.push([e.x, e.y]);
         extras.push.apply(extras, Country.shut(map, e.x, e.y, e.asks && window.RastreusDex && window.RastreusDex.SIGILS[e.asks]));
       } else if (e.active) {
-        extras.push({ name: { chest: 'chest', mark: 'cairn' }[e.kind], x: e.x + 0.5, y: e.y + 0.5, side: 0, size: 1, shade: e.kind === 'npc' ? 0.17 : 0.24 });
+        extras.push({ name: { chest: 'chest', mark: 'cairn', prop: e.id }[e.kind], x: e.x + 0.5, y: e.y + 0.5, side: 0, size: 1, shade: e.kind === 'npc' ? 0.17 : 0.24 });
       }
     });
     return extras;
@@ -1408,6 +1417,8 @@
         return;
       }
       busy.add(e.x + ',' + e.y);
+      // Wherever there is a table the growth round it has been trodden down by the company
+      if (e.kind === 'prop') for (var n = 0; n < 25; n++) busy.add(e.x - 2 + n % 5 + ',' + (e.y - 2 + Math.floor(n / 5)));
       if (e.kind === 'npc' && e.svg_file) met.push(e);
     });
     var extras = extrasOf(map, barred);
@@ -1455,7 +1466,8 @@
   // And what stands on it: place, the way out nearby, hairline meters, chime stones
   function renderBar(nearPortal) {
     var rightX = VIEW_W - (leadKind() ? 62 : 40);
-    drawChimeStones(rightX, 9, view.chimes);
+    if (view.flags.includes('called_to_adventure')) drawChimeStones(rightX, 9, view.chimes);
+    else rightX += 22;
     rightX -= 10;
 
     // SP bar + value
@@ -2239,8 +2251,11 @@
         add('fight', 'Fight', send({ BattleAction: 'Fight' }));
         add('act', 'Act', turnTo('act'), { accent: !canBefriend });
         add('befriend', 'Befriend', send({ BattleAction: 'Befriend' }), { accent: canBefriend });
-        add('skill', 'Skill', send({ BattleAction: 'Skill' }), { disabled: view.sp < 4 });
-        add('item', 'Item', turnTo('item'));
+        // Not before there is anywhere to have learned the one, or anything in the bag
+        if (!offshore(view.map.id)) {
+          add('skill', 'Skill', send({ BattleAction: 'Skill' }), { disabled: view.sp < 4 });
+          add('item', 'Item', turnTo('item'));
+        }
         if (view.party.length > 1) add('swap', 'Swap', turnTo('swap'));
         if (bt.can_flee) add('flee', 'Flee', send({ BattleAction: 'Flee' }));
       }
@@ -2585,7 +2600,7 @@
     if (!view) return;
     // A key, a tap on the picture or a restored save can change the
     // screen under a held direction just as a controller button can.
-    var enteringWorld = view.mode === 'overworld' && view.mode !== lastMode;
+    var enteringWorld = view.mode !== lastMode && (view.mode === 'overworld' || lastMode === 'title');
     if (view.mode !== lastMode) settlePads();
     lastMode = view.mode;
     if (audio) audio.follow(view);
@@ -2607,7 +2622,7 @@
       menuPanelEl.setAttribute('aria-label', page);
     }
 
-    // Bring all of the device on screen as the country comes back, never on each step.
+    // Bring all of the device on screen as the title goes and as the country comes back, never on each step.
     if (enteringWorld) bringIntoView();
   }
 
@@ -2621,7 +2636,7 @@
     return '<span class="game-meter" aria-hidden="true"><span class="game-meter-fill' + (accent ? ' is-accent' : '') + '" style="width:' + pct + '%"></span></span>';
   }
 
-  // The ten places of the world, where the map draws them once they have been seen
+  // The twelve places of the world, where the map draws them once they have been seen
   var GRAPH_NODES = [
     // Feet on the chart. Lift the caps and the roads together.
     { id: 'quiet_rim', label: 'Quiet Rim', x: 178, y: 80, h: 22, anchor: 'middle' },
@@ -2629,15 +2644,19 @@
     { id: 'sky', label: 'Sky', x: 96, y: 108, h: 26, anchor: 'end', chime: 'Chime of Sky' },
     { id: 'stone', label: 'Stone', x: 252, y: 118, h: 18, anchor: 'start', chime: 'Chime of Stone' },
     { id: 'cottage', label: 'Cottage', x: 86, y: 154, h: 8, anchor: 'end' },
-    { id: 'shallows', label: 'Tide Village', x: 178, y: 154, h: 12, anchor: 'end', dy: 32 },
+    { id: 'shallows', label: 'Tide Village', x: 178, y: 154, h: 12, anchor: 'end', dx: -30, dy: 32 },
+    { id: 'doorstep_pier', label: 'Far Side', x: 104, y: 226, h: 6, anchor: 'middle', dy: 24 },
+    { id: 'doorstep', label: 'Doorstep', x: 40, y: 226, h: 8, anchor: 'middle', dy: 24 },
     { id: 'cairn_study', label: 'Study', x: 278, y: 154, h: 8, anchor: 'start' },
     { id: 'grown', label: 'Grown', x: 252, y: 198, h: 12, anchor: 'start', chime: 'Chime of Growth' },
     { id: 'conservatory', label: 'Conservatory', x: 288, y: 234, h: 8, anchor: 'start' },
     { id: 'deep', label: 'Deep', x: 178, y: 254, h: 6, anchor: 'end', chime: 'Chime of Deep' }
   ];
   // The far end first, then the near one, and what is only ever done at the far end. The
-  // last way opens from the Rim, and nothing but walking it shows that it was walked.
+  // last way opens from the Rim, and nothing but walking it shows that it was walked. Nor the boat.
   var GRAPH_EDGES = [
+    ['doorstep_pier', 'doorstep', ['door_journal']],
+    ['doorstep_pier', 'shallows'],
     ['sky', 'shallows', []],
     ['quiet_rim', 'sky', []],
     ['cottage', 'shallows', ['cottage_chest', 'lingered']],
@@ -2676,7 +2695,7 @@
       var lit = n.chime && chimes.indexOf(n.chime) >= 0;
       var cls = 'strata-node' + (here ? ' is-here' : '') + (lit ? ' is-lit' : '');
       var x = byId[n.id].x, y = byId[n.id].y;
-      var tx = x + (n.anchor === 'middle' ? 0 : n.anchor === 'start' ? 18 : -18);
+      var tx = x + (n.dx || (n.anchor === 'middle' ? 0 : n.anchor === 'start' ? 18 : -18));
       var ty = y + (n.dy || (n.anchor === 'middle' ? -14 : 5));
       var cap = '<rect class="strata-cap" x="' + (x - 12) + '" y="' + (y - 6) + '" width="24" height="12"/>';
       return '<g class="' + cls + '" data-node="' + n.id + '">' +
@@ -2732,6 +2751,8 @@
       return html;
     }
     if (v.menu_tab === 1) {
+      var bare = !v.items.some(function (it) { return it.qty > 0; }) && !v.abilities.length && !v.key_items.length;
+      if (bare) return '<p class="game-empty">Nothing yet.</p>';
       var out = '<div class="game-bag-list">';
       v.items.forEach(function (it) {
         out +=
@@ -2754,7 +2775,7 @@
       // The strip's Bestiary chip opens it; this page only counts.
       return '<p class="game-muted">' + v.seen_count + '/64 seen · ' + v.befriend_count + '/64 befriended</p>';
     }
-    var jh = worldGraphHtml(v) + '<p class="game-subhead">' + v.act + '</p>';
+    var jh = worldGraphHtml(v) + '<p class="game-subhead">' + v.act + (v.when ? ' · ' + v.when : '') + '</p>';
     var rail = '<div class="beat-rail" aria-label="' + v.beats_visited + ' of 12">';
     v.beats.forEach(function (b) {
       rail += '<span class="beat-pip' + (b.visited ? ' is-done' : '') + (b.current ? ' is-cur' : '') + '"></span>';
@@ -2767,7 +2788,9 @@
         '<strong>' + b.label + '</strong> — <span class="game-muted">' + b.summary + '</span>' +
         '</li>';
     });
-    jh += '</ol><p class="game-subhead">The Roundel</p><p class="game-hum">' + v.hum + '</p>';
+    jh += '</ol>';
+    if (!v.flags.includes('called_to_adventure')) return jh; // the Roundel has not been met
+    jh += '<p class="game-subhead">The Roundel</p><p class="game-hum">' + v.hum + '</p>';
     jh += '<p class="game-subhead">Paths</p>';
     if (v.decisions.length === 0) {
       return jh + '<p class="game-empty">None yet.</p>';
