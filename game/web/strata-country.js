@@ -156,7 +156,8 @@
     if (ch === ',' || ch === 'H' || ch === 'd' && !world.inside) {
       n = 15 & ~sides(',=dH');
       key = own % 16;
-      return plot('road' + n + '.' + key, function (box) {
+      own = hashOf(key, 16); // all it is drawn from is in its name
+      return plot('road' + n + '.' + key + (ch === 'H' ? 'H' : ''), function (box) {
         // A clean track with a broken verge of small stones, and a rut here and there
         for (var k = 0; k < 6; k++) {
           var at = 2 + k * 11 + (own >> k) % 4, long = 5 + (own >> k + 2) % 5, inset = (own >> k + 4) % 3;

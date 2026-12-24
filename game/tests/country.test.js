@@ -142,6 +142,15 @@ test('the same place, faced the same way, is the same picture, and in five weave
   assert.deepEqual(px(), drawn);
   assert.ok(drawn.every(c => c >= 1 && c <= 3), 'paper, ink, and the one warm mark');
   assert.ok(first.tone.every(t => t % 4 === 0 && t <= 16 || [Country.PAPER, Country.INK, Country.WARM].includes(t)));
+  // Nor does it matter what she has seen before: a country fresh to the eye is the same
+  const file = require.resolve('../web/strata-country.js');
+  const mine = require.cache[file];
+  delete require.cache[file];
+  const Fresh = require(file);
+  require.cache[file] = mine;
+  Fresh.look({ map: load('shallows'), eye: Lens.eyeAt(20, 12, Lens.yawOf('Up')), time: 0, extras: [] });
+  Fresh.look({ map: load('shallows'), eye: Lens.eyeAt(9, 9, Lens.yawOf('Left')), time: 0, extras: [] });
+  assert.deepEqual(Fresh.tone.slice(), first.tone);
   // A whole turn later she is looking the same way
   Country.look({ map, eye: Lens.eyeAt(9, 9, Lens.yawOf('Left') + 2 * Math.PI), time: 0, extras: [] });
   assert.ok(count(Array.from(Country.tone, (t, i) => t !== first.tone[i])) < 40);
