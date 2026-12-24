@@ -235,8 +235,8 @@ A branch earns its length with a meeting, a cache or a way back.
   Paired stones frame the way through Reticulum to Mola.
 
 A road ends at a gate, never at the side of one: the track turns up into it and
-meets it end on, because the picture shows a gate from the front. You land on the
-road beside the way back. No country has a frame. Its outer ring is more of what is
+meets it end on, because its two posts and a beam are a front and a back. You land on
+the road beside the way back, looking down the road and not at the gate. No country has a frame. Its outer ring is more of what is
 there, sea or wood or rock, and the picture carries that on past the edge.
 
 Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
@@ -366,30 +366,31 @@ including rests at Crown Basin before Cervus and Mola.
 - **Met from behind.** A wild creature with views has its back to you and turns
   to face you, once, and then rests as drawn. It never holds up a choice. If its
   views are late it has been seen already, and stays as it is drawn.
-- **One lens for the country.** The ground is flat and moves as one. What stands
-  on it has a height: its top is drawn that much higher and leans from the
-  middle of the picture. Parallax comes from height and from nothing else.
-  Never paint a distance over ground that can be walked. Keep a walkable
-  landmark's floor level. Lift the shrine arch and pier posts above it.
-  Centre narrow rooms within the picture.
-- **Far rows first.** A wall may cover the legs of whoever stands behind it, not
-  the face or scarf, and growth parts round a face. A fern is about as
-  tall as the way to the next row and no taller, or the bed becomes rope. Nothing
-  changes size by how far off it is, because in this view nothing is far off.
+- **One lens for the country.** It is the traveller's own, in `strata-lens.js`: an eye
+  0.55 of a tile high, a quarter of the round wide, standing far enough back in its tile
+  that the next one can be seen whole. Everything goes through it, ground, wall, growth,
+  creature, and gate, so nothing needs a lean or a scale of its own. Centre nothing by hand.
+- **A solid of the country is a few plain shapes.** A tree is three balls on a post. It is
+  cut from sixteen sides by `strata-country.js` when it is first wanted, each cut kept with
+  its depths, and laid down at the size its distance asks. Add a model, not a drawing.
+- **Four depths.** Near to 3.2 tiles, middle to 6.5, far to 10.5, then haze, and nothing
+  past 14. Each keeps three quarters, a half, and a quarter of its tone and takes the rest
+  from the country's air, in whole weaves. Outlines belong to the near and the middle. Growth
+  parts round a face, and a wall hides all of whoever is behind it.
 - **A country is known by what it is built of and what grows there.** One entry
-  each in `LAND`: the roof and the face of its rock, the water and how it moves, the
-  flecks on bare ground, the growth, and how far wind can move it. Open ground is
+  each in `LANDS`: how high its rock stands and how it is laid, the water and how it moves,
+  the flecks on bare ground, the growth, and the tone of its air. Open ground is
   paper, so these must tell one country from another with nobody in the picture.
 - **A house is not rock.** Walls joined to a door take the house's own shingles and
   courses, where the country has them. A door with no wall beside it is a gate: two
-  posts and a beam, barred until it opens, and low where you reach it from behind.
+  posts and a beam, barred until it opens, the same from behind.
 - **Land is worn at its corners.** A point between two waters loses its tip, and the
   edge line stops where the tip did. The Sky has no water under it, so its underside
   hangs ragged. A road is rounded at its turns, with a broken verge of small stones.
 - **The picture walks after the step.** The game takes a step at once and the
-  eye follows within about 140 ms. The screen lies on the ground, not on the
-  glass, so it does not crawl as the eye moves. No view, turn, or glide may send
-  a command or enter the save.
+  eye follows within about 140 ms, or 160 for a quarter turn. The screen turns with
+  the eye by whole squares of itself, so it does not crawl over a turn. No view, turn, or
+  glide may send a command or enter the save.
 - **Reduced motion** leaves the drawing at rest, steps by hand, and a picture
   that arrives with the step.
 - **The bill.** At most 12 KiB for a strip on the 64 grid and 40 KiB on the 128,
@@ -399,9 +400,9 @@ including rests at Crown Basin before Cervus and Mola.
   only for the creatures they look at. A strip over its allowance has too many
   small marks in it. Take marks away; do not grey them over.
 - **Why it is kept.** Four passes argued it out. Drawings slid over their own shadow
-  did not turn; a horizon painted at the top of the picture put sky on ground that
-  is walked; people sized by distance looked like other people. What held was one
-  solid, one lamp, and one lens. The work to learn from is Nodus: its outline
+  did not turn; a horizon painted at the top of a country seen from above put sky on
+  ground that is walked. What held was one solid, one lamp, and one lens, and the first
+  person is the same three given to the whole country. The work to learn from is Nodus: its outline
   is new at every angle, and it comes home to the same knot. The first Persona turned into a barrel
   for half the turn. Its thinner sheets now slip in depth as well as across the face.
 
@@ -431,27 +432,25 @@ repair, is held to:
   body when there is a reason to open it, and try the broad pen when you do.
 
 What the world is given: the strips, `StrataViews.viewer`, the lamp high on the left,
-the five weaves, and `least`, `ground`, `worn`, and `cutout` in `views/build.mjs`. The
-country keeps its own lens. A creature is lit and turned; ground is neither. Do not
-turn a building because a creature can, and spend no more strips at the title.
+the five weaves, and `least`, `ground`, `worn`, and `cutout` in `views/build.mjs`. A
+creature in the country shows the one of its forty-eight views that looks at you. The
+country's own solids are cut as the game runs and cost no download. Spend no more strips
+at the title.
 
 ### Where the creature stands
 
 - **One lamp, one screen.** High left lights the crown, the lintel and the
   creature beneath it. On a slope choose the nearest of the same five weaves
-  in the same 4×4 Bayer order. A field sample is two game pixels square.
-  Anchor it to the country. Ink and paper draw the edges, and the warm marks
+  in the same 4×4 Bayer order. A field sample is two game pixels square, and a
+  creature is drawn at one: whole, 128 across, at one tile off, where it is spoken to. Ink and paper draw the edges, and the warm marks
   still mean what they meant on the flat.
-- **A step is a cut too.** Sample the same upright from the new place.
-  The books belong to the exposed face of the shelf, the cap to the post,
-  the bank to the cut below the path. A pair of shrine stones shares a span.
-  Follow the edges through a step in both directions. A side can come into
-  sight, but a hidden shelf must never show through its neighbour. No sliding
-  planes, distant band or change of scale for a living thing.
-- **Test the overlap.** Walk behind the wall and into the bed of growth.
-  The feet disappear first. Leave the face and scarf clear and give a field
-  creature the same courtesy before drawing the next walker. Look at Mola
-  behind the Crown Basin arch, and check the short spans under the room bar.
+- **A step is a cut too.** Sample the same solid from the new place. Follow the edges
+  through a step and a quarter turn in both directions. A side can come into sight, but a
+  hidden shelf must never show through its neighbour. No sliding planes and no painted
+  distance: if it can be seen, it is there on the map.
+- **Test the overlap.** Look at a creature over a wall, in a bed of growth, and
+  through a gate. The feet disappear first. Leave its face clear. Look at Mola
+  under the Crown Basin arch, and at the gate you are standing in.
 - **One stillness.** With reduced motion the drawing rests, the stems and
   water hold, and a step or a turn by hand reaches its final cut at once.
   Returning to the same spot must give the same picture.
@@ -461,9 +460,9 @@ turn a building because a creature can, and spend no more strips at the title.
 - **Entities in space, not cards.** In battle both foe and lead companion stand
   as exterior-transparent, interior-opaque cutouts with no box borders, at fixed
   canonical size (`128` for the foe, `64` for the lead). Never resize a sprite
-  for depth.
+  for depth here: only the country has distance in it.
 - **Same lens, same lamp, five weaves.** Battle architecture projects through
-  the country's height lens under the same high-left lamp and five Bayer weaves.
+  a height lens of its own under the same high-left lamp and five Bayer weaves.
   Each distinctive's framing lives in depth: baffles and floor ripples (*Sonus*),
   drifting mist banks (*Somnus*), monolith terrace and plinth (*Gravitas*),
   sanctuary stelae and kept margin (*Silentium*), and front/rear watch-pylons
@@ -480,7 +479,7 @@ turn a building because a creature can, and spend no more strips at the title.
 ### Routes, reading surfaces, and crossings
 
 - **Routes on piers.** The Journal's map stands each place on a Bayer-woven pier
-  through the country's lens, joined by bridged spans. It begins as one pier on
+  through that same height lens, joined by bridged spans. It begins as one pier on
   empty paper. A place rises when you first set foot in it, and a span is laid
   when you walk it. The Rim's own way home is one of these: open once Mola wakes,
   drawn once it is walked. The page keeps this beside the save, never in it.
@@ -497,8 +496,7 @@ turn a building because a creature can, and spend no more strips at the title.
   upward from its foot before a word is lost. In a crossing the leaving frame's words
   dissolve with its picture, and the incoming words fade in on the same clock.
 - **Layered crossings.** Moving across houses, regions, and shrines dissolves
-  the outgoing frame from the far wall toward the near edge while the incoming
-  ground arrives ahead of standing rows, never delaying a step or entering the
+  the outgoing frame from the far wall toward the near edge, never delaying a step or entering the
   save. Encounters part the field from the centre around the arriving creature
   behind a lowering stratum of the country just left.
 - **Controls live in the game.** What a screen offers is drawn on the picture
@@ -518,15 +516,15 @@ turn a building because a creature can, and spend no more strips at the title.
   never a finger on its way to scroll. The seed is not an
   input: it is received, one quiet line among the endings screen's
   statistics, in the faintest ink the game has.
-- **The country is inhabited.** The walker turns her face to her road —
-  front, back, and a profile each way — and her legs stride while the
-  picture glides after her step; standing still, she blinks. The creatures
-  keep their own time, dealt by the hash of their drawing: some bob, some
-  sway, some hold still. Each hops once when you first come near, then
-  attends while you stand close. The ground's few marks are dealt by the
-  same hash to each tile, so a place keeps its marks. All of it is the
-  picture only — no step, save, or seed knows of it — and under reduced
-  motion none of it moves.
+- **The country is inhabited.** She walks the way she faces, and backs away without
+  turning round. Left and Right turn her a quarter, and a letter in the bar says which way
+  that is. What she speaks to she looks at, and the horizon rises so that it stands clear of
+  its words. The creatures keep their own time, dealt by the hash of their drawing: some
+  bob, some sway, some hold still. Each looks along its own road until you come near, then
+  turns to face you, hops once, and attends while you stand close. The ground's few marks
+  are dealt by the same hash to each tile, so a place keeps its marks. All of it is the
+  picture only — no step, save, or seed knows of it — and under reduced motion none of it
+  moves.
 - **Title to ending.** Every ending stands Mola Strata (turning on the strip
   already fetched at the title) and the Strata Roundel clear of card boxes on a
   projected sanctuary plinth above a calm Bayer tide, holding one curated still
@@ -701,7 +699,7 @@ How it is kept, in `game/web/strata-score.js`:
   A creature in the party or Sanctuary gains an eighth row, "Yours", showing its level, current stats with gains above base, and lessons taken.
 - **Strata HUD & World** — one quiet 1-bit language across the game's
   canvas, party cards, battle stage, Journal, and Bestiary. The bar along the top
-  of the picture holds the place, nearby active portal edge (showing where a
+  of the picture holds the way she faces, the place, nearby active portal edge (showing where a
   step leads), hairline HP and SP bars, four chime stones (hollow when silent,
   solid terracotta when awakened), and the lead companion's 7×7 sigil. Battles frame the encountered entity in its distinctive's
   atmosphere and sigil, with hairline Trust and HP bars and a 1-bit chevron for
