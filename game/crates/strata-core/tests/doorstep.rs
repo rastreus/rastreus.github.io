@@ -208,3 +208,28 @@ fn nobody_ashore_gets_ahead_of_themselves() {
         assert!(ask(&mut g, id).contains(now), "{id}");
     }
 }
+
+/// Inspecting Fern does not leak distinctives before Furca introduces them, and a stat lesson
+/// says aloud when it also teaches a creature's native road.
+#[test]
+fn fern_inspect_holds_distinctives_and_stat_lesson_announces_native_road() {
+    let mut g = begun(None);
+    read(&mut g, 0);
+    g.state.set_flag("door_met");
+    (g.state.player.x, g.state.player.y) = (9, 10);
+    walk(&mut g, "n");
+    read(&mut g, 0);
+    g.step(Command::BattleAction(BattleAction::Act(ActKind::Inspect)));
+    let log = g.view().battle.unwrap().log.join(" ");
+    assert!(log.contains("Soothe · Mirror"), "{log}");
+    assert!(!log.contains("Silentium") && !log.contains("strike it hard"), "too early for distinctives: {log}");
+    beat(&mut g, Some(ActKind::Soothe));
+    g.state.lesson_due = true;
+    (g.state.player.x, g.state.player.y) = (17, 5);
+    g.step(Command::Confirm);
+    g.step(Command::Select(0)); // Hippocampus Fern
+    g.step(Command::Select(0)); // HP stat lesson
+    assert!(g.state.party[0].roads.contains(&Distinctive::Silentium));
+    let toast = g.state.toast.as_deref().unwrap_or("");
+    assert!(toast.contains("Learned Silentium."), "{toast}");
+}

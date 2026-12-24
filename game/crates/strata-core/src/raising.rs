@@ -262,10 +262,15 @@ pub fn answer(state: &mut GameState, said: &str) -> Option<&'static str> {
     let c = &mut state.party[i];
     let before = c.stat(focus);
     c.lessons[focus as usize] += 1;
-    c.roads.insert(sp.distinctive);
+    let taught = c.roads.insert(sp.distinctive);
     c.refit();
+    let road = if taught {
+        format!(" Learned {}.", sp.distinctive.name())
+    } else {
+        String::new()
+    };
     state.toast = Some(format!(
-        "{}: {} {before}→{} ({}/{LESSONS}).",
+        "{}: {} {before}→{} ({}/{LESSONS}).{road}",
         sp.name,
         focus.name(),
         c.stat(focus),

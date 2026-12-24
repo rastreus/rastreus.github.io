@@ -179,13 +179,15 @@ pub fn execute_battle_action(state: &mut GameState, action: BattleAction) -> Opt
                         sp.preferred_acts[0].name(),
                         sp.preferred_acts[1].name(),
                     ));
-                    let kind = sp.distinctive;
-                    let hard: Vec<&str> = kind.struck_hard_by().map(|d| d.name()).collect();
-                    battle.log.push(format!(
-                        "It is of {}, and {} strike it hard.",
-                        kind.name(),
-                        hard.join(" and ")
-                    ));
+                    if battle.boss_tag.as_deref() != Some(crate::doorstep::FERN) {
+                        let kind = sp.distinctive;
+                        let hard: Vec<&str> = kind.struck_hard_by().map(|d| d.name()).collect();
+                        battle.log.push(format!(
+                            "It is of {}, and {} strike it hard.",
+                            kind.name(),
+                            hard.join(" and ")
+                        ));
+                    }
                     sound = Some("trust");
                 }
                 other => {
