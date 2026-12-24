@@ -221,6 +221,12 @@ fork or crossing in sight, with a continuous pale track between landmarks.
 Wild growth offers a shorter, riskier line. Leave room to pass a keeper.
 A branch earns its length with a meeting, a cache or a way back.
 
+- **The Doorstep & The Far Side, 22×19 and 12×11.** A quiet tutorial island
+  before the boat to the mainland. Ten lines on the crossing keep the Stair and
+  the endings unrevealed and state plainly that entities are met, not caught.
+  One concept at a time, each taught by doing (walk, meet, befriend or
+  challenge, feel a distinctive, spend a lesson at a gate, open the journal);
+  a player who has reached an ending may go straight across.
 - **Shallows, 44×30.** Salt flats and reed beds, trees above the houses,
   planks across tidal cuts. Corvus keeps the strand and Portitor the long pier.
 - **Grown Country, 46×32.** A winding dirt loop through dense fern and
@@ -243,8 +249,18 @@ Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
 Keep the cottage and study at 12×10, the conservatory at 14×10 and the
 vault at 24×16. Coming indoors should feel like arriving.
 
-The seed-42 walkthrough takes **1138 turns** through all twelve beats,
-including rests at Crown Basin before Cervus and Mola.
+From landing on the mainland, steps walked turn a world clock (`Day N · Morning`,
+`Noon`, `Evening`, 100 steps an hour, three hours a day; never while reading).
+Locals follow routines and use conflicting shorthand without a glossary; news of
+deeds two countries away arrives slightly wrong. Events are missable ribs, never
+spine: the wedding on Day 1 at Noon by the Roundel, market days in Stone Country
+(every other day until evening), the Standing-Still contest in Grown Country
+(every third day at Noon), and a bridge across the Shallows cut that gains a
+plank with each homecoming.
+
+The seed-42 walkthrough takes **1126 turns** through all twelve beats,
+including the Doorstep crossing (82 turns), staggered early-mainland dialogue,
+and rests at Crown Basin before Cervus and Mola.
 
 ## Colors
 
@@ -706,9 +722,11 @@ How it is kept, in `game/web/strata-score.js`:
   hard or soft matchups rather than prose. Dialogue cards show the speaker's
   sigil and a 1-bit glyph in place of wordy prompts. Party cards pair sprites
   with distinctive sigils, hairline HP and Bond bars, and five lesson pips. The
-  Journal draws the places you have been, of the world's ten, as a 1-bit graph
+  Journal draws the places you have been, of the world's twelve, as a 1-bit graph
   matching the real portals, marking the current node in terracotta and awakened
-  chime layers with solid pips. Nothing on it hints at the rest.
+  chime layers with solid pips, plus the day and hour once ashore. Nothing on it
+  hints at the rest; chime stones, The Roundel, and Paths appear only once the
+  Roundel has been met.
 - **The chart** — the five distinctives in five rows and five columns, one step from the
   Bestiary's index or from a card's own distinctive, which it then marks in terracotta. It
   is a table with its numbers in it. A cell struck hard is solid ink and every other cell is
