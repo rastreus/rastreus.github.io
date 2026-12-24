@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use crate::dialogue::preview_npc_dialogue;
 use crate::distinctive::Force;
+use crate::folk;
 use crate::graph;
 use crate::raising::{lead, LESSONS};
 use crate::species::{species_by_id, ALL_SPECIES};
@@ -204,6 +205,8 @@ pub struct GameView<
     pub trading_complete: bool,
     pub flags: F,
     pub available_actions: Vec<String>,
+    /// The day and the hour of it. None before landing.
+    pub when: Option<String>,
     /// The Roundel's reading of the run so far.
     pub hum: &'static str,
     pub decisions: D,
@@ -240,7 +243,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
     view_with(
         state,
         world,
-        tile_rows(map),
+        tile_rows(state, map),
         entity_views(state, world, map),
         companion_views(&state.party),
         companion_views(&state.sanctuary),
@@ -254,16 +257,30 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
 
 fn entity_views(state: &GameState, world: &World, map: &crate::world::MapDef) -> Vec<MapEntityView> {
     let mut entities = Vec::new();
-    for npc in &map.npcs {
-        let sp = species_by_id(npc.species_id);
-        let npc_beckons = beckons(state, &npc.id);
-        let active = match npc.id.as_str() {
+    for npc in folk::people(state, map) {
+        let Some(sp) = npc.species_id.map(species_by_id) else {
+            entities.push(MapEntityView {
+                kind: "prop",
+                id: npc.id.to_string(),
+                name: folk::name_of(&npc).to_string(),
+                slug: None,
+                svg_file: None,
+                x: npc.x,
+                y: npc.y,
+                active: true,
+                beckons: false,
+                asks: None,
+            });
+            continue;
+        };
+        let npc_beckons = beckons(state, npc.id);
+        let active = match npc.id {
             "spore_pickup" => !state.has_flag("spore_taken") || npc_beckons,
             _ => true,
         };
         entities.push(MapEntityView {
             kind: "npc",
-            id: npc.id.clone(),
+            id: npc.id.to_string(),
             name: sp.name.to_string(),
             slug: Some(sp.slug),
             svg_file: Some(sp.svg_file),
@@ -320,12 +337,12 @@ fn entity_views(state: &GameState, world: &World, map: &crate::world::MapDef) ->
     entities
 }
 
-fn tile_rows(map: &crate::world::MapDef) -> Vec<String> {
+fn tile_rows(state: &GameState, map: &crate::world::MapDef) -> Vec<String> {
     let mut rows = Vec::with_capacity(map.height as usize);
     for y in 0..map.height {
         let mut row = String::with_capacity(map.width as usize);
         for x in 0..map.width {
-            row.push(map.tile(x, y).to_char());
+            row.push(folk::tile(state, map, x, y).to_char());
         }
         rows.push(row);
     }
@@ -354,7 +371,10 @@ fn beat_views(state: &GameState) -> Vec<BeatView> {
         .map(|&b| BeatView {
             index: b.index(),
             label: b.label(),
-            summary: b.summary(),
+            summary: match b {
+                StoryBeat::OrdinaryWorld if folk::on_doorstep(state) => "A small island, a short way off the shore. The boat goes on from the far side of it.",
+                _ => b.summary(),
+            },
             visited: state.visited_beats.contains(&b),
             current: state.current_beat == b,
         })
@@ -458,6 +478,7 @@ struct EntitiesKey {
     closed: Vec<String>,
     standing: Vec<(String, i32)>,
     marks: Vec<MarkState>,
+    scene: (Option<folk::Now>, u8, Option<(i32, i32)>),
 }
 
 impl EntitiesKey {
@@ -499,6 +520,7 @@ impl EntitiesKey {
                 .map(|(k, &v)| (k.clone(), v))
                 .collect(),
             marks: state.run.marks.clone(),
+            scene: folk::scene(state),
         }
     }
 
@@ -520,6 +542,7 @@ impl EntitiesKey {
                 .zip(state.run.standing.iter())
                 .all(|((ak, av), (bk, bv))| ak == bk && av == bv)
             && self.marks == state.run.marks
+            && self.scene == folk::scene(state)
     }
 }
 
@@ -529,7 +552,7 @@ impl EntitiesKey {
 /// by value and spliced into the live frame's skeleton.
 #[derive(Default)]
 pub struct ViewWriter {
-    tiles_key: Option<(String, usize, usize)>,
+    tiles_key: Option<(String, usize, usize, u8)>,
     tiles_json: String,
     entities_key: Option<EntitiesKey>,
     entities_json: String,
@@ -539,7 +562,7 @@ pub struct ViewWriter {
     sanctuary_json: String,
     items_key: Option<[u32; 4]>,
     items_json: String,
-    beats_key: Option<(u8, u16)>,
+    beats_key: Option<(u8, u16, bool)>,
     beats_json: String,
     bestiary_key: Option<[u8; 64]>,
     bestiary_json: String,
@@ -561,10 +584,10 @@ impl ViewWriter {
         let tiles_dirty = self
             .tiles_key
             .as_ref()
-            .is_none_or(|(id, p, l)| id != &map.id || *p != tptr || *l != tlen);
+            .is_none_or(|(id, p, l, laid)| id != &map.id || *p != tptr || *l != tlen || *laid != state.run.planks);
         if tiles_dirty {
-            self.tiles_key = Some((map.id.clone(), tptr, tlen));
-            self.tiles_json = to_json(&tile_rows(map));
+            self.tiles_key = Some((map.id.clone(), tptr, tlen, state.run.planks));
+            self.tiles_json = to_json(&tile_rows(state, map));
         }
 
         let party_dirty = !companions_match(self.party_key.as_deref(), &state.party);
@@ -594,7 +617,7 @@ impl ViewWriter {
         for &b in &state.visited_beats {
             beat_mask |= 1u16 << b.index();
         }
-        let bkey = (state.current_beat.index(), beat_mask);
+        let bkey = (state.current_beat.index(), beat_mask, folk::on_doorstep(state));
         if self.beats_key != Some(bkey) {
             self.beats_key = Some(bkey);
             self.beats_json = to_json(&beat_views(state));
@@ -819,7 +842,9 @@ fn view_with<T, E, C, I, Bt, Bs, F, D>(
                         v.push(format!("Act({})", a.name()));
                     }
                     v.push("Befriend".to_string());
-                    v.push("Skill".to_string());
+                    if !folk::on_doorstep(state) {
+                        v.push("Skill".to_string());
+                    }
                     if graph::can_speak(state) {
                         v.push("Speak".to_string());
                     }
@@ -906,6 +931,7 @@ fn view_with<T, E, C, I, Bt, Bs, F, D>(
         flags,
         available_actions,
         endings_total: graph::graph().endings.len(),
+        when: folk::now(state).map(folk::Now::name),
         hum: graph::hum(state),
         decisions,
         ending: state
@@ -946,7 +972,7 @@ pub fn render_ascii(state: &GameState, world: &World) -> String {
         for x in 0..map.width {
             if x == state.player.x && y == state.player.y {
                 out.push('@');
-            } else if map.npc_at(x, y).is_some() {
+            } else if folk::person_at(state, map, x, y).is_some() {
                 out.push('N');
             } else if graph::mark_at(state, x, y).is_some() {
                 out.push('?');
@@ -957,7 +983,7 @@ pub fn render_ascii(state: &GameState, world: &World) -> String {
                     out.push(map.tile(x, y).to_char());
                 }
             } else {
-                out.push(map.tile(x, y).to_char());
+                out.push(folk::tile(state, map, x, y).to_char());
             }
         }
         out.push('\n');

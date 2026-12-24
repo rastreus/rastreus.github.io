@@ -11,8 +11,8 @@ fn describe_reads_the_four_neighbours_and_shortens_the_opening() {
         assert!(out.status.success());
         String::from_utf8(out.stdout).unwrap()
     };
-    let map = opening(&[]);
-    let nearby = opening(&["--describe"]);
+    let map = opening(&["--ashore"]);
+    let nearby = opening(&["--describe", "--ashore"]);
     for direction in ["North ", "East ", "South ", "West "] {
         assert!(nearby.lines().any(|line| line.starts_with(direction)));
     }
@@ -24,6 +24,7 @@ fn describe_reads_the_four_neighbours_and_shortens_the_opening() {
 #[test]
 fn look_finds_everything_the_map_draws() {
     let mut child = Command::new(env!("CARGO_BIN_EXE_strata-cli"))
+        .arg("--ashore")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -67,7 +68,7 @@ fn look_finds_everything_the_map_draws() {
 #[test]
 fn menu_party_bag_and_items_work_in_cli() {
     let mut child = Command::new(env!("CARGO_BIN_EXE_strata-cli"))
-        .args(["--describe", "--seed", "42"])
+        .args(["--describe", "--ashore", "--seed", "42"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

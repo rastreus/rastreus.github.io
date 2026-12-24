@@ -4,8 +4,7 @@ use strata_core::{
 };
 
 fn fresh() -> Game {
-    let mut g = Game::new(42);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(42);
     g.state.party.push(Companion::new(1, 1, 0, "Shallows"));
     g
 }

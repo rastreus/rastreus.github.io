@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use crate::battle::BattleAction;
 use crate::dialogue::preview_npc_dialogue;
+use crate::folk;
 use crate::graph::{self, Anchor, Choice, Effect, Hub, Lean, Target, KEEP};
 use crate::rng::Rng;
 use crate::distinctive::{Distinctive, Force};
@@ -194,6 +195,7 @@ impl Pilot {
         if self.game.state.mode == Mode::Victory {
             return self.report();
         }
+        self.doorstep()?;
         self.story("called_to_adventure", "shallows", "roundel_shrine")?;
         self.story("refusal_seen", "cottage", "cottage_bed")?;
         self.explore()?;
@@ -243,6 +245,22 @@ impl Pilot {
         self.explore()?;
         self.story("elixir_returned", "shallows", "roundel_shrine")?;
         self.report()
+    }
+
+    /// Across the island, if that is where the run is.
+    pub fn doorstep(&mut self) -> Res<()> {
+        if self.game.state.player.map_id == "doorstep" {
+            self.story("door_met", "doorstep", "door_lophius")?;
+            self.story("door_fern", "doorstep", "door_fern")?;
+            self.story("door_note", "doorstep", "door_furca")?;
+            self.travel("doorstep_pier")?;
+        }
+        if folk::on_doorstep(&self.game.state) {
+            self.story("door_journal", "doorstep_pier", "door_portitor")?;
+            self.travel("shallows")?;
+            self.settle()?;
+        }
+        Ok(())
     }
 
     pub fn report(&self) -> Res<Report> {
@@ -354,14 +372,14 @@ impl Pilot {
                 return Some((hub.id.clone(), x, y, true));
             }
         }
-        for n in &map.npcs {
-            let Some((d, _)) = preview_npc_dialogue(s, &n.id) else { continue };
+        for n in folk::people(s, map) {
+            let Some((d, _)) = preview_npc_dialogue(s, n.id) else { continue };
             let story_fight = d
                 .after_action
                 .as_deref()
                 .is_some_and(|a| a.ends_with("_battle") && a != "start_libra_battle");
             let topic = format!("{}:{}:{}", n.id, d.id, d.choices.len() > 1);
-            if story_fight || d.id == "roundel_return" || self.heard.contains(&topic) {
+            if story_fight || d.id == "roundel_return" || d.id.ends_with("_again") || self.heard.contains(&topic) {
                 continue;
             }
             self.heard.insert(topic.clone());
@@ -371,12 +389,8 @@ impl Pilot {
     }
 
     fn talk(&mut self, npc: &str) -> Res<()> {
-        let at = self
-            .game
-            .world
-            .map(&self.game.state.player.map_id)
-            .npcs
-            .iter()
+        let s = &self.game.state;
+        let at = folk::people(s, self.game.world.map(&s.player.map_id))
             .find(|n| n.id == npc)
             .map(|n| (n.x, n.y))
             .ok_or_else(|| self.stuck(&format!("no {npc} here")))?;
@@ -404,6 +418,8 @@ impl Pilot {
             match self.game.state.mode {
                 Mode::Dialogue => self.converse()?,
                 Mode::Battle => self.fight()?,
+                // Opened for the player, once, on the Doorstep.
+                Mode::Menu => self.step(Command::Cancel)?,
                 _ => return Ok(()),
             }
         }
@@ -818,9 +834,10 @@ fn find_path_with(
     }
     let gen = bfs.gen;
     bfs.seen[start] = gen;
-    for n in &map.npcs {
+    for n in folk::people(s, map) {
         bfs.seen[(n.y * map.width + n.x) as usize] = gen;
     }
+    let laid = s.run.planks > 0 && map.id == "shallows";
     for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
         bfs.seen[(c.y * map.width + c.x) as usize] = gen;
     }
@@ -849,7 +866,8 @@ fn find_path_with(
                 continue;
             }
             let ni = (ny * map.width + nx) as usize;
-            if bfs.seen[ni] == gen || (limen && nx >= 28) || !walkable(map.tiles[ni]) {
+            let ground = if laid { folk::tile(s, map, nx, ny) } else { map.tiles[ni] };
+            if bfs.seen[ni] == gen || (limen && nx >= 28) || !walkable(ground) {
                 continue;
             }
             bfs.seen[ni] = gen;
@@ -890,7 +908,7 @@ pub fn first_step(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<D
     let mut seen = Visited::new(map);
     seen.insert(start.0, start.1);
     // Nobody walks through people or closed caches, so they need no second look.
-    for n in &map.npcs {
+    for n in folk::people(s, map) {
         seen.insert(n.x, n.y);
     }
     for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
@@ -903,7 +921,7 @@ pub fn first_step(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<D
             let n = (x + dx, y + dy);
             if seen.contains(n.0, n.1)
                 || limen && n.0 >= 28
-                || !map.tile(n.0, n.1).is_walkable(&s.player)
+                || !folk::tile(s, map, n.0, n.1).is_walkable(&s.player)
             {
                 continue;
             }

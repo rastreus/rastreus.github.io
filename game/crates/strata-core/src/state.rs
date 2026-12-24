@@ -534,6 +534,12 @@ pub struct RunState {
     /// The last act whose name has been shown. Zero in a save from before they had any.
     pub act_told: u8,
     pub ending: Option<String>,
+    /// Steps walked since landing. `folk` tells the hour by it. None before that.
+    pub clock: Option<u32>,
+    /// Planks laid in the bridge at the village.
+    pub planks: u8,
+    /// Who has had their say this hour.
+    pub spoke: Vec<String>,
     /// How the previous run on this device ended. Changes one page of the
     /// Tide Journal and nothing else.
     pub echo: Option<String>,

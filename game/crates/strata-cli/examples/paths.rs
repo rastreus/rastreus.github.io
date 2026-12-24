@@ -3,7 +3,7 @@
 //! walks to, for each set of gifts, keys, opened caches and the threshold that changes the
 //! map. Writes the packed searches and answers to a file and prints Rust's own cost.
 use std::{hint::black_box, time::Instant};
-use strata_core::{pilot::first_step, world::MapDef, Ability::*, Dir, Game, KeyItem, TileKind};
+use strata_core::{folk, pilot::first_step, world::MapDef, Ability::*, Dir, Game, KeyItem, TileKind};
 
 #[derive(Clone, Copy)]
 enum Goal {
@@ -29,12 +29,12 @@ fn pack(g: &Game, goal: Goal) -> Vec<u8> {
     let mut tiles = Vec::with_capacity(map.tiles.len());
     for y in 0..map.height {
         for x in 0..map.width {
-            let free = map.tile(x, y).is_walkable(&s.player) && !(limen && x >= 28);
+            let free = folk::tile(s, map, x, y).is_walkable(&s.player) && !(limen && x >= 28);
             tiles.push(free as u8 | (hit(map, goal, x, y, false) as u8) << 2);
         }
     }
     let at = |x: i32, y: i32| (y * map.width + x) as usize;
-    for n in &map.npcs {
+    for n in folk::people(s, map) {
         tiles[at(n.x, n.y)] &= !1;
     }
     for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
@@ -98,7 +98,7 @@ fn main() {
         let locks = [TileKind::Bramble, TileKind::CrackedRock, TileKind::DarkMist, TileKind::SkyGap, TileKind::LockedDoor];
         let mut goals: Vec<Goal> = map.portals.iter().map(|p| Goal::At(p.x, p.y)).collect();
         goals.extend(fresh.state.run.marks.iter().filter(|m| m.map == *id).map(|m| Goal::At(m.x, m.y)));
-        goals.extend(map.npcs.iter().map(|n| Goal::Beside(n.x, n.y)));
+        goals.extend(folk::people(&fresh.state, map).map(|n| Goal::Beside(n.x, n.y)));
         goals.extend(map.chests.iter().map(|c| Goal::Beside(c.x, c.y)));
         goals.extend([Goal::Kind(TileKind::Shrine), Goal::Kind(TileKind::Wild)]);
         // Bits 0–4 the locks, 5 the caches opened, 6 the threshold crossed.

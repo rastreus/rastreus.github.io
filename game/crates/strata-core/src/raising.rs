@@ -168,7 +168,8 @@ pub fn rest(state: &mut GameState) {
 /// A native road is always within reach. Others need a finished meeting.
 pub fn can_study(s: &GameState, c: &Companion, gift: Distinctive) -> bool {
     !c.roads.contains(&gift) && (species_by_id(c.species_id).distinctive == gift
-        || s.bestiary.iter().any(|(&id, entry)| (entry.befriended || entry.defeated)
+        // The one lesson to be had on the Doorstep must not be spent on another road.
+        || !crate::folk::on_doorstep(s) && s.bestiary.iter().any(|(&id, entry)| (entry.befriended || entry.defeated)
             && species_by_id(id).distinctive == gift))
 }
 

@@ -1,3 +1,5 @@
+use crate::doorstep;
+use crate::folk;
 use crate::graph;
 use crate::raising;
 use crate::species::{species_by_id, species_by_slug};
@@ -978,7 +980,7 @@ fn build_npc_dialogue(
                 )
             }
         }
-        _ => return None,
+        _ => folk::talk(state, npc_id)?,
     };
     Some((d, touch))
 }
@@ -996,6 +998,8 @@ pub fn preview_npc_dialogue(
 
 pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'static str> {
     let (mut d, touch) = build_npc_dialogue(state, npc_id)?;
+    d.lines.splice(0..0, folk::doing(state, npc_id).map(str::to_string));
+    folk::heard(state, npc_id);
     if let Some((flag, beat)) = touch {
         if let Some(beat) = beat {
             state.advance_beat(beat);
@@ -1012,6 +1016,14 @@ pub fn resolve_choice(state: &mut GameState, next_id: &str) -> DialogueEffect {
     let mut eff = DialogueEffect::default();
     if let Some(said) = next_id.strip_prefix("lesson:") {
         eff.sound = raising::answer(state, said).or(Some("cancel"));
+        return eff;
+    }
+    if let Some(what) = next_id.strip_prefix("door:") {
+        return doorstep::answer(state, what);
+    }
+    if let Some((d, sound)) = folk::answer(state, next_id) {
+        eff.sound = Some(sound);
+        open_dialogue(state, d);
         return eff;
     }
     let d = match next_id {
@@ -1257,7 +1269,11 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
             eff.trigger_victory = true;
             eff.sound = Some("victory");
         }
-        _ => {}
+        _ => {
+            if let Some(done) = doorstep::finish(state, action).or_else(|| folk::finish(state, action)) {
+                eff = done;
+            }
+        }
     }
     eff
 }
@@ -1325,7 +1341,7 @@ pub fn grant_boss_victory_rewards(state: &mut GameState, boss_tag: &str) -> Vec<
             state.heal_all();
             notes.push("Mola Strata wakes.".to_string());
         }
-        _ => {}
+        _ => notes.extend(doorstep::won(state, boss_tag)),
     }
     notes
 }

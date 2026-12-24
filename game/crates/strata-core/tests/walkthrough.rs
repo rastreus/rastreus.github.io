@@ -1,14 +1,14 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use strata_core::species::species_by_id;
-use strata_core::{BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat, TendKind, TileKind};
+use strata_core::{folk, BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat, TendKind, TileKind};
 
 fn walkable_on_view(g: &Game, x: i32, y: i32) -> bool {
     let map = g.world.map(&g.state.player.map_id);
     if !map.tile(x, y).is_walkable(&g.state.player) {
         return false;
     }
-    if map.npc_at(x, y).is_some() {
+    if folk::person_at(&g.state, map, x, y).is_some() {
         return false;
     }
     if let Some(c) = map.chest_at(x, y) {
@@ -206,16 +206,20 @@ fn walk_to(g: &mut Game, target_x: i32, target_y: i32, stop_adjacent: bool, befr
 }
 
 fn talk_npc(g: &mut Game, npc_id: &str, pick_choice: Option<usize>, befriend: bool) {
-    let (nx, ny) = {
+    // The hour can turn on the way, and take them somewhere else.
+    let find = |g: &Game| {
         let map = g.world.map(&g.state.player.map_id);
-        let npc = map
-            .npcs
-            .iter()
+        let npc = folk::people(&g.state, map)
             .find(|n| n.id == npc_id)
             .unwrap_or_else(|| panic!("npc {} not on map {}", npc_id, map.id));
         (npc.x, npc.y)
     };
+    let (mut nx, mut ny) = find(g);
     walk_to(g, nx, ny, true, befriend);
+    while find(g) != (nx, ny) {
+        (nx, ny) = find(g);
+        walk_to(g, nx, ny, true, befriend);
+    }
     let dx = nx - g.state.player.x;
     let dy = ny - g.state.player.y;
     let dir = match (dx, dy) {
@@ -255,8 +259,19 @@ fn full_walkthrough_befriend_path() {
     let mut g = Game::new(42);
     assert_eq!(g.state.mode, Mode::Title);
     g.step(Command::Confirm);
-    assert_eq!(g.state.mode, Mode::Overworld);
     assert_eq!(g.state.current_beat, StoryBeat::OrdinaryWorld);
+
+    // The boat, and the Doorstep
+    finish_dialogue(&mut g, None);
+    talk_npc(&mut g, "door_lophius", None, true);
+    talk_npc(&mut g, "door_fern", Some(0), true);
+    talk_npc(&mut g, "door_furca", None, true);
+    take_portal(&mut g, "doorstep_pier", true);
+    talk_npc(&mut g, "door_portitor", None, true);
+    assert_eq!((g.state.mode, g.state.menu_tab), (Mode::Menu, 3));
+    g.step(Command::Cancel);
+    take_portal(&mut g, "shallows", true);
+    finish_dialogue(&mut g, None);
 
     // Beat 2: Call to Adventure — Roundel Shrine
     talk_npc(&mut g, "roundel_shrine", None, true);
@@ -279,15 +294,15 @@ fn full_walkthrough_befriend_path() {
     talk_npc(&mut g, "baiulus_npc", None, true);
     assert!(g.state.has_flag("baiulus_gifted"));
 
-    // Side Quest #1 start: Strix Burl
-    talk_npc(&mut g, "strix_npc", None, true);
-    assert!(g.state.has_flag("strix_quest_started"));
-
     // Beat 5 & 6: Crossing the Threshold -> Tests, Allies, Enemies (Persona Mica)
     talk_npc(&mut g, "limen_npc", None, true);
     assert!(g.state.has_flag("threshold_crossed"));
     assert!(g.state.visited_beats.contains(&StoryBeat::CrossingThreshold));
     assert!(g.state.visited_beats.contains(&StoryBeat::TestsAlliesEnemies));
+
+    // Side Quest #1 start: Strix Burl, who asks nothing of anyone who cannot get there yet
+    talk_npc(&mut g, "strix_npc", None, true);
+    assert!(g.state.has_flag("strix_quest_started"));
 
     // Chime 1 (Grown Country) + Trading #0 (Glimmer Spore)
     take_portal(&mut g, "grown", true);
@@ -388,8 +403,7 @@ fn full_walkthrough_befriend_path() {
 
 #[test]
 fn combat_path_wins_boss_battle() {
-    let mut g = Game::new(99);
-    g.step(Command::Confirm);
+    let mut g = Game::ashore(99);
     g.state.player.level = 4;
     g.state.player.max_hp = 70;
     g.state.player.hp = 70;
@@ -503,8 +517,7 @@ fn each_crossing_can_be_learned_locally_alone_after_five_stat_lessons() {
     for (to, gift) in [("grown", Vigilia), ("stone", Sonus), ("deep", Somnus),
                        ("sky", Gravitas), ("quiet_rim", Silentium)] {
         // Start each act with no meetings to draw on, even for the stair.
-        let mut g = Game::new(42);
-        g.step(Command::NewGame);
+        let mut g = Game::ashore(42);
         g.state.set_flag("threshold_crossed");
         let (from, beat, id) = if gift == Silentium {
             g.state.set_flag("excubitor_open");

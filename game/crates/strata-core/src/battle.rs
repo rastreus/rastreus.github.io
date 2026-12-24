@@ -51,6 +51,8 @@ pub fn begin_battle(
     let sp = species_by_id(species_id);
     state.mark_seen(species_id);
     let max_hp = grown(sp.base_hp, level) + if is_boss { 10 } else { 0 };
+    // A meeting somebody arranged is there to be had, whoever it is with.
+    let can_flee = !is_boss && boss_tag.is_none();
     state.rested = false;
     let forward = raising::step_forward(state);
     let battle = BattleState {
@@ -68,7 +70,7 @@ pub fn begin_battle(
         soften_turns: 0,
         is_boss,
         boss_tag,
-        can_flee: !is_boss,
+        can_flee,
         region_name,
         log: vec![format!("{}.", sp.name)],
         turn_in_battle: 1,
@@ -475,7 +477,7 @@ fn enemy_turn(state: &mut GameState, battle: &mut BattleState) {
         battle.outcome = BattleOutcome::Defeated;
         battle
             .log
-            .push("Back to Tide Village.".to_string());
+            .push(if crate::folk::on_doorstep(state) { "Back to the water's edge." } else { "Back to Tide Village." }.to_string());
     }
 }
 
@@ -511,7 +513,11 @@ fn finish_battle_befriend(state: &mut GameState, battle: &mut BattleState) {
 
     let already_owned = state.party.iter().any(|c| c.species_id == sp.id)
         || state.sanctuary.iter().any(|c| c.species_id == sp.id);
-    if !already_owned {
+    // Some friends stay where they are. They were in the middle of something.
+    let stays = battle.boss_tag.as_deref() == Some(crate::doorstep::NOTE);
+    if stays {
+        battle.log.push(format!("{} is a friend, and stays. It has marching to do.", sp.name));
+    } else if !already_owned {
         let companion = Companion::new(sp.id, battle.enemy_level, 10, &battle.region_name);
         if state.party.len() < 3 {
             state.party.push(companion);
@@ -596,7 +602,11 @@ pub fn close_finished_battle(state: &mut GameState) {
         .unwrap_or(BattleOutcome::Fled);
     state.battle = None;
     state.mode = Mode::Overworld;
-    if outcome == BattleOutcome::Defeated {
+    if outcome == BattleOutcome::Defeated && crate::folk::on_doorstep(state) {
+        state.heal_all();
+        (state.player.x, state.player.y) = crate::doorstep::SHORE;
+        state.toast = Some("By the water. Rested.".to_string());
+    } else if outcome == BattleOutcome::Defeated {
         state.heal_all();
         state.player.map_id = "shallows".to_string();
         state.player.x = 12;

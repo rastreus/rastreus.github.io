@@ -4,6 +4,7 @@ use crate::battle::{begin_battle, close_finished_battle, execute_battle_action, 
 use crate::dialogue::{
     apply_after_action, close_dialogue, make_dialogue, open_dialogue, resolve_choice, start_npc_dialogue,
 };
+use crate::folk;
 use crate::graph;
 use crate::raising;
 use crate::species::species_by_id;
@@ -53,8 +54,7 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
             *state = GameState::new(seed);
             state.run.echo = echo;
             graph::seed::plant(state, world);
-            state.mode = Mode::Overworld;
-            state.toast = Some("Tide Village.".to_string());
+            crate::doorstep::begin(state);
             res.sounds.push("chime".to_string());
             res.events.push("new_game".to_string());
             return res;
@@ -72,8 +72,7 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
     match state.mode {
         Mode::Title => {
             if matches!(cmd, Command::Confirm | Command::Select(_)) {
-                state.mode = Mode::Overworld;
-                state.toast = Some("Tide Village.".to_string());
+                crate::doorstep::begin(state);
                 res.sounds.push("confirm".to_string());
             }
         }
@@ -201,8 +200,7 @@ fn handle_move(
     let ny = state.player.y + dy;
 
     // Check NPC collision (bumping into an NPC opens their dialogue if facing)
-    if let Some(npc) = map.npc_at(nx, ny) {
-        let npc_id = npc.id.clone();
+    if let Some(npc_id) = folk::person_at(state, map, nx, ny).map(|p| p.id.to_string()) {
         if let Some(s) = start_npc_dialogue(state, &npc_id) {
             res.sounds.push(s.to_string());
             res.events.push(format!("talk:{npc_id}"));
@@ -218,7 +216,7 @@ fn handle_move(
         }
     }
 
-    let tile = map.tile(nx, ny);
+    let tile = folk::tile(state, map, nx, ny);
     // Special guard: Limen Travertine stops crossing east until threshold battle is resolved
     if nx >= 28 && state.player.map_id == "shallows" && !state.has_flag("threshold_crossed") {
         if let Some(s) = start_npc_dialogue(state, "limen_npc") {
@@ -248,8 +246,17 @@ fn handle_move(
 
     if tile == TileKind::Shrine {
         state.heal_all();
-        state.toast = Some("The basin hums. Rested.".to_string());
+        state.toast = Some(if state.lesson_due && !state.party.is_empty() {
+            "The basin hums. Rested. Stop here a while, and somebody could learn something."
+        } else {
+            "The basin hums. Rested."
+        }.to_string());
         res.sounds.push("heal".to_string());
+    }
+    if folk::tick(state) {
+        res.events.push("hour".to_string());
+    }
+    if tile == TileKind::Shrine {
         return;
     }
 
@@ -258,7 +265,7 @@ fn handle_move(
     }
 
     // Wild encounters in wild tiles
-    if tile == TileKind::Wild && map.wild_rate > 0 && !map.wild_pool.is_empty() {
+    if tile == TileKind::Wild && map.wild_rate > 0 && !map.wild_pool.is_empty() && !folk::hushed(state) {
         // Guarantee steady deterministic spacing (never two steps back-to-back)
         if state.step_counter >= 3 && state.rng.chance(map.wild_rate) {
             state.step_counter = 0;
@@ -304,8 +311,7 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     }
 
     // Facing NPC
-    if let Some(npc) = map.npc_at(fx, fy) {
-        let npc_id = npc.id.clone();
+    if let Some(npc_id) = folk::person_at(state, map, fx, fy).map(|p| p.id.to_string()) {
         if let Some(s) = start_npc_dialogue(state, &npc_id) {
             res.sounds.push(s.to_string());
             res.events.push(format!("talk:{npc_id}"));
@@ -315,8 +321,8 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
 
     // Standing next to any NPC (forgiving touch UX)
     for (ax, ay) in [(0, -1), (0, 1), (-1, 0), (1, 0)] {
-        if let Some(npc) = map.npc_at(state.player.x + ax, state.player.y + ay) {
-            let npc_id = npc.id.clone();
+        let beside = folk::person_at(state, map, state.player.x + ax, state.player.y + ay);
+        if let Some(npc_id) = beside.map(|p| p.id.to_string()) {
             if let Some(s) = start_npc_dialogue(state, &npc_id) {
                 res.sounds.push(s.to_string());
                 res.events.push(format!("talk:{npc_id}"));
@@ -536,7 +542,11 @@ fn apply_dialogue_effect(
     if let Some((sp_id, lvl, is_boss, tag)) = eff.start_battle {
         let region = world.map(&state.player.map_id).region.clone();
         begin_battle(state, sp_id, raising::woken(state, lvl), is_boss, Some(tag.to_string()), region);
-        res.events.push(format!("boss_battle:{tag}"));
+        res.events.push(if is_boss {
+            format!("boss_battle:{tag}")
+        } else {
+            format!("encounter:{}", species_by_id(sp_id).slug)
+        });
     }
     if let Some((m, x, y)) = eff.warp {
         state.player.map_id = m.to_string();

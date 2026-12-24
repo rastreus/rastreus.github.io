@@ -7,8 +7,7 @@ use strata_core::{
 };
 
 fn encounter() -> Game {
-    let mut game = Game::new(42);
-    game.step(Command::NewGame);
+    let mut game = Game::ashore(42);
     battle::begin_battle(&mut game.state, 1, 1, false, None, "Shallows".into());
     game
 }
@@ -63,8 +62,7 @@ fn fight_and_strike_apply_matrix_and_explain_once_per_direction() {
         (Distinctive::Silentium, Force::Soft, "It barely lands."),
     ] {
         let foe_id = species_with(foe_kind, None);
-        let mut g = Game::new(100);
-        g.step(Command::NewGame);
+        let mut g = Game::ashore(100);
         g.state.party.push(Companion::new(lead_id, 1, 0, "Shallows"));
         battle::begin_battle(&mut g.state, foe_id, 1, false, None, "Shallows".into());
         let b0 = g.state.battle.as_ref().unwrap();
@@ -102,8 +100,7 @@ fn fight_and_strike_apply_matrix_and_explain_once_per_direction() {
 
     // SkillKind::Strike also runs through the matrix.
     let foe_id = species_with(Distinctive::Somnus, None);
-    let mut g = Game::new(100);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(100);
     g.state.party.push(Companion::new(lead_id, 1, 0, "Shallows"));
     battle::begin_battle(&mut g.state, foe_id, 1, false, None, "Shallows".into());
     let hp0 = g.state.battle.as_ref().unwrap().enemy_hp;
@@ -121,8 +118,7 @@ fn enemy_blows_scale_share_with_lead_and_step_next_forward() {
     let lead_id = species_with(Distinctive::Somnus, None);
     let back_id = species_with(Distinctive::Vigilia, None);
     let foe_id = species_with(Distinctive::Sonus, None); // Sonus hits Somnus hard
-    let mut g = Game::new(5);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(5);
     g.state.party.push(Companion::new(lead_id, 1, 0, "Shallows"));
     g.state.party.push(Companion::new(back_id, 1, 0, "Shallows"));
     battle::begin_battle(&mut g.state, foe_id, 3, false, None, "Shallows".into());
@@ -157,8 +153,7 @@ fn enemy_blows_scale_share_with_lead_and_step_next_forward() {
 #[test]
 fn inspect_teaches_distinctive_and_counters() {
     let foe_id = species_with(Distinctive::Gravitas, None);
-    let mut g = Game::new(42);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(42);
     battle::begin_battle(&mut g.state, foe_id, 1, false, None, "Shallows".into());
     g.step(Command::BattleAction(BattleAction::Act(ActKind::Inspect)));
     let log = g.state.battle.as_ref().unwrap().log.join(" ");
@@ -185,8 +180,7 @@ fn raising_formula_growth_and_battle_bond_xp() {
     assert!(msg.contains("Lv. 2") && (c.max_hp > before_hp || c.attack() > before_atk || c.defence() > before_def));
 
     // Winning a battle grants xp/2 bond to lead and xp/4 to others.
-    let mut g = Game::new(42);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(42);
     g.state.party.push(Companion::new(2, 1, 0, "Shallows"));
     g.state.party.push(Companion::new(3, 1, 0, "Shallows"));
     battle::begin_battle(&mut g.state, 4, 1, false, None, "Shallows".into());
@@ -201,8 +195,7 @@ fn raising_formula_growth_and_battle_bond_xp() {
 #[test]
 fn training_grants_permanent_gains_once_per_rest_and_caps_at_five() {
     let sp = species_by_slug("hippocampus-fern").unwrap();
-    let mut g = Game::new(42);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(42);
     g.state.party.push(Companion::new(sp.id, 1, 0, "Shallows"));
     let base_hp = g.state.party[0].max_hp;
     let base_atk = g.state.party[0].attack();
@@ -265,8 +258,7 @@ fn training_grants_permanent_gains_once_per_rest_and_caps_at_five() {
 
 #[test]
 fn lead_and_swap_companion_skip_worn_out_and_swap_takes_a_turn() {
-    let mut g = Game::new(42);
-    g.step(Command::NewGame);
+    let mut g = Game::ashore(42);
     g.state.party.push(Companion::new(2, 1, 0, "Shallows"));
     g.state.party.push(Companion::new(3, 1, 0, "Shallows"));
 

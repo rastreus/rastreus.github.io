@@ -142,8 +142,9 @@ pub fn creature_hub(state: &GameState, species_id: u8) -> Option<&'static Hub> {
         .filter(|h| is_open(state, h))
 }
 
+/// Nautilus is who says that some of them will talk, so nobody is asked before that.
 pub fn can_speak(state: &GameState) -> bool {
-    state
+    state.has_flag("mentor_met") && state
         .battle
         .as_ref()
         .is_some_and(|b| !b.spoken && creature_hub(state, b.enemy_id).is_some())

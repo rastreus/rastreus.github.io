@@ -472,6 +472,8 @@ pub struct World {
 }
 
 const RAW_MAPS: &[&str] = &[
+    include_str!("../assets/maps/doorstep.map"),
+    include_str!("../assets/maps/doorstep_pier.map"),
     include_str!("../assets/maps/shallows.map"),
     include_str!("../assets/maps/cottage.map"),
     include_str!("../assets/maps/cairn_study.map"),

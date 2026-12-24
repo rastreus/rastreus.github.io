@@ -9,7 +9,7 @@ pub(super) fn validate(s: &GameState, world: &World) -> Result<(), String> {
     let map = world.maps.get(&p.map_id).ok_or("unknown map")?;
     if !(0..map.width).contains(&p.x)
         || !(0..map.height).contains(&p.y)
-        || !map.tile(p.x, p.y).is_walkable(p)
+        || !crate::folk::tile(s, map, p.x, p.y).is_walkable(p)
     {
         return Err("invalid position".into());
     }

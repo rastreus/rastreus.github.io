@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::env;
 use std::io::{self, BufRead, Write};
 
+use strata_core::folk;
 use strata_core::graph::{self, Anchor};
 use strata_core::pilot::{find_path, Pilot, Profile};
 use strata_core::species::species_by_id;
@@ -15,6 +16,7 @@ const HELP: &str = "\
 strata-cli                              play here, by typing (--seed N)
   --describe                            read nearby tiles instead of the ASCII map;
                                         type look for everything on it, nearest first
+  --ashore                              begin in Tide Village, past the Doorstep
   --walkthrough [--seed N]              the original scripted run
   --census                              node and edge counts of the decision graph
   --graph                               the whole graph as Graphviz source
@@ -71,7 +73,7 @@ fn main() {
             std::fs::write(path, raw).expect("write the trace");
         }
     } else {
-        play(seed, has("--describe"));
+        play(seed, has("--describe"), has("--ashore"));
     }
 }
 
@@ -137,9 +139,11 @@ fn matrix(seeds: &[u64], heeds: bool) {
     }
 }
 
-fn play(seed: u64, describe: bool) {
-    let mut g = Game::new(seed);
-    g.step(Command::Confirm);
+fn play(seed: u64, describe: bool, ashore: bool) {
+    let mut g = if ashore { Game::ashore(seed) } else { Game::new(seed) };
+    if !ashore {
+        g.step(Command::Confirm);
+    }
     show(&g, describe);
     let stdin = io::stdin();
     let mut stdout = io::stdout();
@@ -346,6 +350,9 @@ fn show_journal(v: &GameView) {
         "Beat {}/12: {} ({})",
         v.current_beat_index, v.current_beat_label, v.act
     );
+    if let Some(when) = &v.when {
+        println!("{when}");
+    }
     println!("{}", v.hum);
     for d in &v.decisions {
         let note = if d.unpicked { " (unpicked)" } else { "" };
@@ -452,7 +459,7 @@ fn show(g: &Game, describe: bool) {
             ("North", 0, -1), ("East", 1, 0), ("South", 0, 1), ("West", -1, 0),
         ] {
             let (x, y) = (v.player_x + dx, v.player_y + dy);
-            let tile = map.tile(x, y);
+            let tile = folk::tile(&g.state, map, x, y);
             let mut detail = tile.as_str().replace('_', " ");
             if !tile.is_walkable(&g.state.player) {
                 detail.push_str(" (blocked)");
@@ -610,22 +617,22 @@ fn walk(g: &mut Game, tx: i32, ty: i32, adj: bool) {
 }
 
 fn talk(g: &mut Game, npc_id: &str, choice: Option<usize>) {
-    let npc = g
-        .world
-        .map(&g.state.player.map_id)
-        .npcs
-        .iter()
-        .find(|n| n.id == npc_id)
-        .unwrap()
-        .clone();
-    walk(g, npc.x, npc.y, true);
-    let dir = match (npc.x - g.state.player.x, npc.y - g.state.player.y) {
-        (1, 0) => Dir::Right,
-        (-1, 0) => Dir::Left,
-        (0, 1) => Dir::Down,
-        _ => Dir::Up,
-    };
-    g.step(Command::Move(dir));
+    // The hour can turn on the way, and take them somewhere else.
+    loop {
+        let map = g.world.map(&g.state.player.map_id);
+        let (x, y) = folk::people(&g.state, map).find(|n| n.id == npc_id).map(|n| (n.x, n.y)).unwrap();
+        walk(g, x, y, true);
+        let dir = match (x - g.state.player.x, y - g.state.player.y) {
+            (1, 0) => Dir::Right,
+            (-1, 0) => Dir::Left,
+            (0, 1) => Dir::Down,
+            _ => Dir::Up,
+        };
+        g.step(Command::Move(dir));
+        if g.state.mode != Mode::Overworld {
+            break;
+        }
+    }
     finish_dialogue(g, choice);
     if g.state.mode == Mode::Battle {
         finish_battle(g);
@@ -648,6 +655,16 @@ fn go_to(g: &mut Game, target: &str) {
 fn run_walkthrough(seed: u64) -> u64 {
     let mut g = Game::new(seed);
     g.step(Command::Confirm);
+    finish_dialogue(&mut g, None);
+    talk(&mut g, "door_lophius", None);
+    talk(&mut g, "door_fern", Some(0));
+    talk(&mut g, "door_furca", None);
+    go_to(&mut g, "doorstep_pier");
+    talk(&mut g, "door_portitor", Some(0));
+    g.step(Command::Cancel); // Close the journal.
+    go_to(&mut g, "shallows");
+    finish_dialogue(&mut g, None);
+    println!("Ashore after {} turns", g.state.turn);
     let mut last_beats = 0;
     let mut report = |g: &Game| {
         if g.state.visited_beats.len() > last_beats {
@@ -737,7 +754,7 @@ fn run_walkthrough(seed: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn seed_42_walkthrough_takes_1138_turns() {
-        assert_eq!(super::run_walkthrough(42), 1138);
+    fn seed_42_walkthrough_takes_1128_turns() {
+        assert_eq!(super::run_walkthrough(42), 1128);
     }
 }

@@ -1,6 +1,8 @@
 pub mod battle;
 pub mod dialogue;
 pub mod distinctive;
+pub mod doorstep;
+pub mod folk;
 pub mod graph;
 pub mod pilot;
 pub mod raising;
@@ -35,6 +37,15 @@ impl Game {
         let mut state = GameState::new(seed);
         graph::seed::plant(&mut state, world);
         Self { state, world }
+    }
+
+    /// A game already on the mainland, at the hour before there are any: the state of a save
+    /// from before the Doorstep. The tests of everything after it begin here.
+    pub fn ashore(seed: u64) -> Self {
+        let mut g = Self::new(seed);
+        g.state.mode = Mode::Overworld;
+        g.state.toast = Some("Tide Village.".to_string());
+        g
     }
 
     pub fn step(&mut self, cmd: Command) -> StepResult {
@@ -138,7 +149,7 @@ mod tests {
     #[test]
     fn all_maps_parse_and_portals_valid() {
         let world = World::load();
-        assert_eq!(world.maps.len(), 10);
+        assert_eq!(world.maps.len(), 12);
         let dummy_player = {
             let mut p = state::Player::new();
             p.abilities.insert(Ability::VineStep);
@@ -211,8 +222,7 @@ mod tests {
 
     #[test]
     fn movement_and_collision() {
-        let mut g = Game::new(7);
-        g.step(Command::Confirm);
+        let mut g = Game::ashore(7);
         assert_eq!(g.state.mode, Mode::Overworld);
         let x0 = g.state.player.x;
         g.step(Command::Move(Dir::Right));
@@ -237,8 +247,7 @@ mod tests {
     #[test]
     fn encounter_determinism() {
         let run = |seed| {
-            let mut g = Game::new(seed);
-            g.step(Command::Confirm);
+            let mut g = Game::ashore(seed);
             g.state.player.x = 14;
             g.state.player.y = 8;
             for i in 0..40 {
@@ -255,8 +264,7 @@ mod tests {
 
     #[test]
     fn battle_fight_and_level_up() {
-        let mut g = Game::new(10);
-        g.step(Command::Confirm);
+        let mut g = Game::ashore(10);
         battle::begin_battle(&mut g.state, 4, 1, false, None, "Shallows".to_string());
         for _ in 0..20 {
             if g.state.battle.as_ref().unwrap().outcome != BattleOutcome::Ongoing {
@@ -277,8 +285,7 @@ mod tests {
 
     #[test]
     fn taming_and_monster_rancher_care() {
-        let mut g = Game::new(11);
-        g.step(Command::Confirm);
+        let mut g = Game::ashore(11);
         let target = species_by_slug("saturnia-shale").unwrap();
         battle::begin_battle(&mut g.state, target.id, 1, false, None, "Shallows".to_string());
 
@@ -319,8 +326,7 @@ mod tests {
 
     #[test]
     fn save_load_roundtrip() {
-        let mut g = Game::new(777);
-        g.step(Command::Confirm);
+        let mut g = Game::ashore(777);
         g.step(Command::Move(Dir::Right));
         g.step(Command::Move(Dir::Right));
         g.state.add_item(ItemKind::PrismBiscuit, 3);

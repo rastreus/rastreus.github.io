@@ -461,8 +461,7 @@ fn moves(s: &GameState, world: &World) -> Vec<Move> {
 #[test]
 fn no_softlocks_from_any_reachable_state() {
     let world = World::load();
-    let mut g = Game::new(5);
-    g.step(Command::NewGame);
+    let g = Game::ashore(5);
     let mut ids: BTreeMap<String, usize> = BTreeMap::new();
     let mut sure: Vec<Vec<Vec<usize>>> = Vec::new();
     let mut done: BTreeSet<usize> = BTreeSet::new();
@@ -720,8 +719,7 @@ fn every_node_every_answer_and_every_ending_is_reached_in_play() {
     let all_edges: BTreeSet<String> = choices().map(|(h, n, i, _)| at(h, n, i)).collect();
     let mut runs = 0;
     for seed in 0..1500u64 {
-        let mut g = Game::new(seed);
-        g.step(Command::NewGame);
+        let g = Game::ashore(seed);
         let mut t = Tour {
             s: g.state,
             world: &world,
@@ -885,9 +883,7 @@ fn story_people_need_no_abilities_to_reach() {
 // ---------- consequences ----------
 
 fn fresh(seed: u64) -> Game {
-    let mut g = Game::new(seed);
-    g.step(Command::NewGame);
-    g
+    Game::ashore(seed)
 }
 
 /// Stands on a mark and answers by label, node after node.
@@ -991,6 +987,10 @@ fn speaking_well_depends_on_the_run_and_is_remembered() {
     let mut seen = BTreeSet::new();
     for seed in 0..30 {
         let mut g = fresh(seed);
+        battle::begin_battle(&mut g.state, sp.id, 2, false, None, "Grown Country".into());
+        assert!(!graph::can_speak(&g.state), "nobody has said yet that they talk");
+        g.state.battle = None;
+        g.state.set_flag("mentor_met");
         battle::begin_battle(&mut g.state, sp.id, 2, false, None, "Grown Country".into());
         g.step(Command::BattleAction(BattleAction::Speak));
         assert_eq!(g.state.mode, Mode::Dialogue);

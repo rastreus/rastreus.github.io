@@ -14,7 +14,10 @@ struct Road {
     trace: &'static str,
 }
 
-const ROADS: [Road; 5] = [
+const ROADS: [Road; 6] = [
+    Road { from: "doorstep", to: "doorstep_pier", gift: Silentium,
+        line: "The gate is asleep, and a sign on it says so. It has been woken by everyone who ever came this way, and it wakes shut.",
+        trace: "" },
     Road { from: "shallows", to: "grown", gift: Vigilia,
         line: "A shoot has fallen asleep across the road. It needs someone to take the next watch.",
         trace: "Trace the shoot to Grown" },
@@ -33,13 +36,17 @@ const ROADS: [Road; 5] = [
 ];
 
 impl Road {
+    /// The gate on the Doorstep, which nobody comes back to.
+    fn practice(&self) -> bool {
+        self.from == "doorstep"
+    }
     fn learned(&self, s: &GameState) -> bool {
         s.party
             .first()
             .is_some_and(|c| c.roads.contains(&self.gift))
     }
     fn open(&self, s: &GameState) -> bool {
-        s.has_flag("threshold_crossed") && (self.to != "quiet_rim" || s.has_flag("excubitor_open"))
+        self.practice() || s.has_flag("threshold_crossed") && (self.to != "quiet_rim" || s.has_flag("excubitor_open"))
     }
 }
 
@@ -91,8 +98,11 @@ pub fn blocked(s: &mut GameState, p: &PortalDef) {
                 choices.push((label.as_str(), first.as_str()));
             }
             choices.push(("Step back", "leave"));
-            let d = make_dialogue("road", gift, None, vec![r.line, &ask,
-                "Walk this road once and you can trace it in your cottage notebook."], choices, None);
+            let mut lines = vec![r.line, &ask];
+            if !r.practice() {
+                lines.push("Walk this road once and you can trace it in your cottage notebook.");
+            }
+            let d = make_dialogue("road", gift, None, lines, choices, None);
             open_dialogue(s, d);
             return;
         }
@@ -104,6 +114,8 @@ pub fn blocked(s: &mut GameState, p: &PortalDef) {
             }
             .into(),
         );
+    } else if p.target_map == "shallows" && crate::folk::on_doorstep(s) {
+        s.toast = Some("Portitor would like a word first.".into());
     } else {
         s.toast = Some("Still asleep.".into());
     }
@@ -114,13 +126,13 @@ pub fn blocked(s: &mut GameState, p: &PortalDef) {
 fn traced(s: &GameState) -> impl Iterator<Item = &'static Road> + '_ {
     ROADS
         .iter()
-        .filter(|r| r.open(s) && r.learned(s) && s.run.walked.contains(r.to))
+        .filter(|r| !r.practice() && r.open(s) && r.learned(s) && s.run.walked.contains(r.to))
 }
 
 /// Saves from before the walking was written down show it by where the player stands
 /// and by what could only have been won there.
 pub fn recall(s: &mut GameState) {
-    for r in &ROADS {
+    for r in ROADS.iter().filter(|r| !r.practice()) {
         let won = match r.to {
             "grown" => "chime_growth",
             "stone" => "chime_stone",
@@ -185,15 +197,26 @@ pub fn answer(s: &mut GameState, world: &World, id: &str) -> Option<String> {
 }
 
 pub fn arrive(s: &mut GameState, world: &World, p: &PortalDef) {
+    let island = crate::folk::on_doorstep(s);
+    if island && p.target_map == "shallows" {
+        crate::doorstep::land(s);
+        s.toast = Some(world.map(&p.target_map).name.clone());
+        return;
+    }
     if let Some(r) = road(s, p) {
-        s.run.walked.insert(r.to.into());
+        if !island {
+            s.run.walked.insert(r.to.into());
+        }
         let lead = &mut s.party[0];
         if species_by_id(lead.species_id).distinctive == r.gift {
             lead.mood = Mood::Eager;
         }
     }
-    s.player.map_id = p.target_map.clone();
+    let from = std::mem::replace(&mut s.player.map_id, p.target_map.clone());
     s.player.x = p.target_x;
     s.player.y = p.target_y;
     s.toast = Some(world.map(&p.target_map).name.clone());
+    if !island {
+        crate::folk::crossed(s, &from);
+    }
 }
