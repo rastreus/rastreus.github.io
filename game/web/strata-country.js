@@ -56,7 +56,8 @@
     'The Sky': { high: 1.05, tide: [1, 3, 0.7], fleck: [[0, 0, 22, 2], [28, 4, 8, 2]], plant: 'tuft', air: 0,
       rock: function (u, v) { return v % 22 < 2 ? INK : 2; } },
     'Quiet Rim': { high: 1.1, tide: [4, 0, 0], fleck: [[0, 0, 2, 2]], plant: 'tuft', air: 4,
-      rock: function (u, v) { return v % 34 < 2 ? PAPER : 8; } }
+      rock: function (u, v) { var a = (u + v) % 32, b = (u - v + 128) % 32;
+        return v % 34 < 2 ? PAPER : a < 3 || b < 3 ? 14 : 6; } }
   };
   // Indoors, whatever the country: boarded walls, and shelves of books
   function boards(u, v) { return v < 7 ? 12 : v < 9 || v > 74 && v < 77 ? INK : u % 32 < 2 ? 8 : 1; }
@@ -242,6 +243,36 @@
       ball(0.04, 0, 0.98, 0.48, 0.44, 0.3, leaf(9)), ball(-0.05, 0.05, 1.36, 0.4, 0.42, 0.34, leaf(9)), ball(0.02, -0.03, 1.76, 0.26, 0.26, 0.32, leaf(9))] },
     tree2: { wide: 1.6, high: 1.7, parts: [post(0, 0, 0, 0.8, 0.11, 0.07, bark), post(0.16, 0.1, 0.3, 0.95, 0.04, 0.04, bark),
       ball(-0.24, 0, 1, 0.44, 0.46, 0.34, leaf(9)), ball(0.28, 0.1, 1.08, 0.42, 0.4, 0.36, leaf(9)), ball(0, -0.2, 1.3, 0.4, 0.4, 0.28, leaf(9))] },
+    // Grown Country: wide, low parasols with a second storey of fruiting caps.
+    grove0: { wide: 1.8, high: 2.2, parts: [
+      post(0, 0, 0, 1.64, 0.17, 0.07, bark), post(0, 0, 0, 0.34, 0.33, 0.12, bark),
+      ball(0, 0, 1.57, 0.79, 0.65, 0.19, leaf(7)), ball(-0.12, 0, 1.73, 0.58, 0.54, 0.31, leaf(7)),
+      ball(0.21, 0.08, 0.9, 0.28, 0.25, 0.09, plus(2)), ball(-0.14, 0.06, 0.72, 0.23, 0.18, 0.06, bark)] },
+    grove1: { wide: 1.7, high: 1.9, parts: [
+      post(-0.16, 0, 0, 1.34, 0.14, 0.06, bark), post(0.18, 0.09, 0, 0.95, 0.1, 0.06, bark),
+      ball(-0.17, 0, 1.37, 0.62, 0.56, 0.41, leaf(12)), ball(0.24, 0.1, 0.98, 0.47, 0.41, 0.23, leaf(8)),
+      ball(-0.3, -0.31, 1.15, 0.15, 0.17, 0.33, leaf(8))] },
+    // The fall breaks along its bedding. The lower courses stay after the Tap.
+    scree: { wide: 1.42, high: 0.32, tilt: 0.16, parts: [
+      ball(0, 0, 0.08, 0.52, 0.46, 0.12, plus(4)), ball(-0.22, 0.27, 0.1, 0.27, 0.19, 0.16, plus(6)),
+      ball(0.3, -0.15, 0.1, 0.16, 0.28, 0.12, plus(1))] },
+    fall0: { wide: 1.42, high: 1, parts: [
+      box(-0.42, -0.34, 0, 0.37, 0.36, 0.43, plus(6)), box(-0.36, -0.38, 0.43, 0.18, 0.28, 0.78, plus(2)),
+      ball(0.26, 0.19, 0.34, 0.29, 0.31, 0.26, plus(4))] },
+    fall1: { wide: 1.42, high: 1, parts: [
+      ball(0, 0, 0.26, 0.51, 0.53, 0.33, plus(6)), ball(0.08, -0.09, 0.58, 0.43, 0.28, 0.28, plus(3)),
+      box(-0.43, 0, 0, -0.15, 0.37, 0.61, plus(1))] },
+    // Fluted vents above the black rock of the Deep.
+    vent: { wide: 1.2, high: 1.25, parts: [
+      post(0, 0, 0, 1.05, 0.25, 0.1, bark), post(0, 0, 1, 1.11, 0.16, 0.15, plus(-3)),
+      post(0.26, 0.1, 0, 0.54, 0.17, 0.08, plus(3)), post(-0.24, -0.12, 0, 0.72, 0.18, 0.1, plus(5))] },
+    cloud: { wide: 2.7, high: 1, thin: true, parts: [
+      ball(0, 0, 0.26, 1.27, 0.67, 0.16, plus(1)), ball(-0.32, 0, 0.48, 0.57, 0.47, 0.45, plus(-2)),
+      ball(0.37, 0.13, 0.4, 0.52, 0.4, 0.28, plus(1))] },
+    // Paired uprights on the four piers of the Rim, with daylight through the slot.
+    fork: { wide: 1.1, high: 1.4, parts: [
+      box(-0.33, -0.28, 0, 0.33, 0.28, 0.18, plus(5)), box(-0.22, -0.12, 0.18, -0.06, 0.12, 1.19, plus(2)),
+      box(0.06, -0.12, 0.18, 0.22, 0.12, 1.19, plus(2)), box(-0.27, -0.16, 1.19, 0.27, 0.16, 1.29, plus(6))] },
     pile: { wide: 0.3, high: 0.5, tilt: 0.2, parts: [post(0, 0, 0, 0.34, 0.07, 0.07, plus(4)), post(0, 0, 0.34, 0.42, 0.1, 0.1, plus(6))] },
     gatepost: { wide: 0.4, high: 1.4, parts: [post(0, 0, 0, 1.16, 0.075, 0.065, plus(5)), post(0, 0, 0, 0.09, 0.13, 0.11, plus(5)), post(0, 0, 1.16, 1.28, 0.11, 0.09, mark(WARM))] },
     stele: { wide: 0.4, high: 1.4, parts: [box(-0.07, -0.07, 0, 0.07, 0.07, 1.2, plus(1)), box(-0.11, -0.11, 0, 0.11, 0.11, 0.1, plus(4))] },
@@ -470,22 +501,50 @@
     function span(i, x0, y0, x1, y1, low, high, paint) {
       (world.stands[i] || (world.stands[i] = [])).push({ span: true, x: (x0 + x1) / 2, y: (y0 + y1) / 2, x0: x0, y0: y0, x1: x1, y1: y1, low: low, high: high, paint: paint });
     }
-    world.span = span;
+    function insideRock(x, y) {
+      return world.at(x - 1, y) === '#' && world.at(x + 1, y) === '#' && world.at(x, y - 1) === '#' && world.at(x, y + 1) === '#';
+    }
     for (var y = -PAD; y < rows + PAD; y++) for (var x = -PAD; x < cols + PAD; x++) {
       var i = world.index(x, y), ch = world.at(x, y), own = hashOf(x, y), n;
       if (ch === '#' || ch === ' ') {
         var home = house.has(x + ',' + y);
         block[i] = inside ? WALL : home ? HOUSE : land.high + (own % 5 - 2) * 0.07;
         skins[i] = skinOf(inside ? 'boards' : home ? 'house' : 'rock', world.land);
+        if (!inside && !home && ch === '#') {
+          if (world.land === 'The Deep' && own % 3) {
+            stand(i, 'vent', x + 0.5, y + 0.5, { lift: block[i] - 0.1, side: own & 15, size: 0.52 + toss(own & 31) });
+          } else if (world.land === 'Quiet Rim') {
+            block[i] = land.high;
+            if (world.at(x - 1, y) !== '#' && world.at(x, y - 1) !== '#') {
+              stand(world.index(x + 1, y + 1), 'fork', x + 1.5, y + 1.5, { lift: block[i], size: 1.32 });
+            }
+          } else if (world.land === 'Stone Country' && own % 3 === 0 && !insideRock(x, y)) {
+            stand(i, 'fall' + (own & 1), x + 0.5, y + 0.5, { lift: block[i] - 0.12, side: own >>> 4 & 15, size: 0.55 + toss(own & 15) });
+          }
+        }
+      } else if (ch === '~' && world.land === 'The Sky' && own % 17 === 0) {
+        stand(i, 'cloud', x + 0.5, y + 0.5, { lift: 0.72 + toss(own & 31) * 1.2, size: 0.75 + toss(own >>> 6 & 15), side: own & 15 });
+      } else if (ch === '~' && world.land === 'Shallows' && own % 4 === 0 &&
+        (world.at(x, y - 1) === '.' || world.at(x + 1, y) === '.')) {
+        stand(i, 'scree', x + 0.5, y + 0.5, { side: own >>> 4 & 15, size: 0.45 + 0.55 * toss(own >>> 9 & 15) });
       } else if (ch === 'd' && !inside && !world.isGate(x, y)) {
         block[i] = HOUSE;
+        // A porch standing proud of the wall, clear of the barred door.
+        if (world.at(x, y + 1) !== '#') {
+          stand(i, 'stele', x + 0.06, y + 1.09);
+          stand(i, 'stele', x + 0.94, y + 1.09);
+          span(i, x - 0.08, y + 1.16, x + 1.08, y + 1.16, 1.02, 1.2, function (u, v) {
+            return v < 0.24 ? INK : Math.abs(u - 0.5) < 0.055 ? WARM : 6;
+          });
+        }
         skins[i] = skinOf('door', world.land);
       } else if (ch === 'Z') {
         block[i] = BED;
         skins[i] = skinOf('bed', world.land);
       } else if (ch === 'R') { // fallen rock: low, once the lead can knock it aside
-        block[i] = walks.indexOf('Resonant Tap') >= 0 ? 0.22 : 0.8;
-        skins[i] = skinOf('sheer', world.land);
+        var rubble = { side: own & 15, size: 0.9 + 0.21 * toss(own >>> 5 & 15), shade: 0.42 };
+        stand(i, 'scree', x + 0.5, y + 0.5, rubble);
+        if (walks.indexOf('Resonant Tap') < 0) stand(i, 'fall' + (own >>> 8 & 1), x + 0.5, y + 0.5, rubble);
       } else if (ch === 'T' && inside) {
         block[i] = SHELF;
         skins[i] = skinOf('shelves', world.land);
@@ -495,7 +554,7 @@
         if (deepIn) {
           block[i] = 1.3 + (own % 7) * 0.09;
           skins[i] = skinOf('wood', world.land);
-        } else stand(i, 'tree' + own % 3, x + 0.5 + ((own >>> 3) % 5 - 2) * 0.05, y + 0.5 + ((own >>> 6) % 5 - 2) * 0.05,
+        } else stand(i, world.land === 'Grown Country' && own % 4 ? 'grove' + (own >>> 7 & 1) : 'tree' + own % 3, x + 0.5 + ((own >>> 3) % 5 - 2) * 0.05, y + 0.5 + ((own >>> 6) % 5 - 2) * 0.05,
           { side: (own >>> 9) % SIDES, size: 0.88 + ((own >>> 13) % 5) * 0.06, shade: 0.4 });
       } else if (ch === '"') {
         for (n = 0; n < 4; n++) {
@@ -512,6 +571,13 @@
         }
       } else if (ch === 'D') {
         if (walks.indexOf('Lantern Lure') < 0) for (n = 0; n < 2; n++) stand(i, 'mist', x + 0.3 + 0.4 * n, y + 0.7 - 0.4 * n, { side: own >>> n * 3 & 15, sway: 0.5 });
+      } else if (ch === 'V') {
+        // Two broken teeth mark each lip of the gap, leaving the crossing clear.
+        [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
+          if ('~V'.indexOf(world.at(x + d[0], y + d[1])) >= 0) return;
+          for (var k = -1; k <= 1; k += 2) stand(i, 'shard' + (own + k & 3),
+            x + 0.5 + d[0] * 0.46 + d[1] * k * 0.36, y + 0.5 + d[1] * 0.46 + d[0] * k * 0.36, { size: 0.65 });
+        });
       } else if (ch === '=') {
         [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
           if ('~V'.indexOf(world.at(x + d[0], y + d[1])) >= 0) stand(i, 'pile', x + 0.5 + d[0] * 0.45, y + 0.5 + d[1] * 0.45);
@@ -762,7 +828,7 @@
     if (Math.abs(side) > depth + 1) return;
     var cut = Lens.viewOf(eye, thing.x, thing.y, Math.PI - thing.side / SIDES * 2 * Math.PI, SIDES);
     var lean = thing.sway && time ? thing.sway * size * 0.05 * Math.sin(time * 1.3 + thing.x * 0.7 + thing.y * 0.4) : 0;
-    lay(cutOf(thing.name, cut), depth, Lens.column(side, depth), Lens.row(eye, 0, depth), size, thing.size, lean, trodden ? size * 0.16 : 0);
+    lay(cutOf(thing.name, cut), depth, Lens.column(side, depth), Lens.row(eye, thing.lift || 0, depth), size, thing.size, lean, trodden ? size * 0.16 : 0);
   }
 
   // Everything that stands, and everything that is not always there: caches, stones, shut ways
