@@ -240,6 +240,7 @@
     if (whole / fit >= 0.88) fit = whole;
     canvas.style.width = VIEW_W * fit / dpr + 'px';
     canvas.style.height = VIEW_H * fit / dpr + 'px';
+    cabinetEl.style.setProperty('--picture-height', canvas.style.height);
     setScale(Math.max(2, Math.round(fit)));
     if (syncTextLayer()) render();
   }
@@ -967,8 +968,7 @@
     stageEl.classList.toggle('has-transcript', view.mode === 'dialogue' || view.mode === 'battle');
     if (view.mode === 'dialogue' && view.dialogue) {
       liveEl.textContent = view.dialogue.speaker + ': ' + view.dialogue.text;
-      // On a small screen the transcript stands in for the lower picture, so
-      // it carries the choices too, with the cursor's place marked.
+      // Repeat the choices at reading size, marking the cursor.
       if (view.dialogue.choices.length) {
         liveEl.textContent += ' ' + view.dialogue.choices.map(function (c, i) {
           return (i === view.dialogue.choice_idx ? '› ' : '') + c;
@@ -985,8 +985,7 @@
       var enemy = view.battle.enemy_name;
       liveEl.textContent = (log.startsWith(enemy) ? log : enemy + ' — ' + log) +
         ' HP ' + view.hp + '/' + view.max_hp + '. Trust ' + view.battle.trust + '/' + view.battle.trust_needed + '.';
-      // The command strip sits in the part of the picture a small screen
-      // gives to this transcript, so the transcript names the chosen move.
+      // Name the selected chip in the transcript too.
       var rows = stripRows();
       var sel = rows.length ? stripSelection(rows) : null;
       if (sel && sel.idx >= 0) liveEl.textContent += ' Your move: ' + sel.items[sel.idx].label + '.';

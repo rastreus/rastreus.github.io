@@ -1877,15 +1877,9 @@ footer details a { color: var(--ink-soft); }
   top: 0;
   pointer-events: none;
 }
-/* On phones, show the scene above the canvas text box and let the
-   live transcript wrap at reading size in its place. */
+/* Keep the choices and command strip in reach. The transcript follows
+   the full picture at reading size. */
 @media (max-width: 560px) {
-  .game-stage.has-transcript {
-    aspect-ratio: 480 / 180;
-  }
-  .game-stage.has-transcript .game-canvas {
-    height: auto;
-  }
   #strata-live img {
     float: left;
     margin: 0 0.75rem 0.25rem 0;
@@ -2294,7 +2288,7 @@ footer details a { color: var(--ink-soft); }
   }
   /* Keep the whole picture above the sticky deck even with both browser
      bars visible. The other rows scroll into reach. */
-  .has-deck:not(.is-title, .is-theatre) .game-stage:not(.has-transcript) {
+  .has-deck:not(.is-title, .is-theatre) .game-stage {
     --space: calc(var(--available) - 165px - 4rem);
     align-self: center;
     max-width: max(12rem, var(--space) * 1.5);
@@ -2384,16 +2378,13 @@ footer details a { color: var(--ink-soft); }
       background: none;
     }
     @media (max-width: 560px) {
-      /* Keep the readable transcript in the lower part of the picture. */
-      & .game-stage.has-transcript :is(.game-canvas, .game-text) { clip-path: inset(0 0 44%); }
+      /* With the deck beside the picture there is no row below it.
+         Leave the transcript available to assistive technology. */
       & .game-stage.has-transcript + #strata-live {
-        grid-area: stage;
-        align-self: end;
-        z-index: 1;
-        height: 45%;
-        overflow-y: auto;
-        background: var(--bg);
-        font-size: 0.875rem;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
       }
     }
     & .game-canvas {
@@ -2402,6 +2393,10 @@ footer details a { color: var(--ink-soft); }
     }
     & .game-menu-panel {
       grid-area: stage;
+      /* Leave both command rows exposed in the centred picture. */
+      align-self: center;
+      height: calc(var(--picture-height) * 0.8);
+      transform: translateY(-12.5%);
       min-width: 0;
       overflow-wrap: anywhere;
       z-index: 1;

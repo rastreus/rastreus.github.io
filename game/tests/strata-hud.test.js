@@ -271,8 +271,8 @@ test('gallery and Bestiary render sigils for all five distinctives', async () =>
   assert.deepEqual(game.errors, []);
 });
 
-test('shortened labels still map cleanly to canonical choice IDs', async () => {
-  const page = await openGame({ still: true });
+test('phone battle commands fit above the transcript and map to canonical choices', async () => {
+  const page = await openGame({ width: 390, height: 844, touch: true, still: true });
   const checkMatches = () => page.run(() => {
     const offered = StrataGame.choices();
     const ids = offered.map(c => c.id);
@@ -301,11 +301,31 @@ test('shortened labels still map cleanly to canonical choice IDs', async () => {
     };
     StrataGame.load(JSON.stringify(save));
   });
+  assert.ok(await page.run(() => {
+    const canvas = document.querySelector('#strata-canvas').getBoundingClientRect();
+    const text = document.querySelector('#strata-text').getBoundingClientRect();
+    const live = document.querySelector('#strata-live').getBoundingClientRect();
+    return Math.abs(canvas.bottom - text.bottom) < 1 && canvas.bottom <= live.top && live.height > 1;
+  }), 'the full picture and its lettering must fit above the transcript');
   const bt = await checkMatches();
   assert.deepEqual(bt.buttons, ['Speak', 'Fight', 'Act', 'Befriend', 'Skill', 'Item', 'Flee']);
   for (const id of ['speak', 'fight', 'act', 'befriend', 'skill', 'item', 'flee']) {
     assert.ok(bt.ids.includes(id), `missing battle id ${id}`);
   }
+  assert.deepEqual(page.errors, []);
+});
+
+test('a saved title lets Down choose Begin instead of Continue', async () => {
+  const page = await openGame({ still: true });
+  await page.press('ArrowRight');
+  await page.run('StrataGame.persist()');
+  await page.go('game.html');
+  await page.until('window.StrataGame && StrataGame.view().mode === "title"');
+  assert.equal(await page.run('StrataGame.choices()[0].id'), 'continue');
+  await page.press('ArrowDown');
+  await page.press('Enter');
+  assert.equal(await page.run('StrataGame.view().turn'), 0);
+  assert.equal(await page.run('StrataGame.view().mode'), 'overworld');
   assert.deepEqual(page.errors, []);
 });
 
