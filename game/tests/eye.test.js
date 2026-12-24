@@ -272,4 +272,171 @@ test('a turn and a step are seen on the way, and under reduced motion they are n
   }
 });
 
+test('a real walk with turns crosses an interior and a second region and matches the reference views at rest', { skip: RECORD, timeout: 45000 }, async () => {
+  const page = await start({ still: false });
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    StrataGame.load(JSON.stringify({ ...save, toast: null }));
+    window.sent = [];
+  });
+  await page.pause(200);
+
+  const settle = async () => {
+    await page.until('!StrataGame.eye().moving', 3000);
+    await page.pause(40);
+  };
+  const state = () => page.run('[StrataGame.view().map.id, StrataGame.view().player_x, StrataGame.view().player_y, StrataGame.heading()]');
+  // At rest, freeze ambient grass/tide sway (t = 0) without moving so the exact rest picture matches eye.json, then resume motion.
+  const checkRestView = async name => {
+    await settle();
+    const eye = await page.run('StrataGame.eye()');
+    const [mapId, x, y, way] = await state();
+    assert.equal(eye.moving, false, name + ' settled');
+    assert.equal(eye.x, x, name + ' rest x');
+    assert.equal(eye.y, y, name + ' rest y');
+    assert.equal(eye.level, 78, name + ' rest horizon');
+    assert.equal(eye.map, mapId, name + ' rest map');
+    await page.tell('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await page.until('matchMedia("(prefers-reduced-motion: reduce)").matches', 2000);
+    await page.pause(200);
+    held(name, await measure(page));
+    await page.tell('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    await page.until('!matchMedia("(prefers-reduced-motion: reduce)").matches', 2000);
+    await page.run(() => new Promise(requestAnimationFrame));
+    return [mapId, x, y, way];
+  };
+  const go = async (key, times = 1) => {
+    for (let i = 0; i < times; i++) await page.press(key);
+  };
+
+  // Start in Shallows at (7, 11) facing Right — check reference view at rest
+  assert.deepEqual(await checkRestView('the beginning, looking east along the road'), ['shallows', 7, 11, 'Right']);
+
+  // Turn Left -> Up: zero game steps dispatched, glide moves, rest matches reference view
+  await page.press('ArrowLeft');
+  assert.equal(await page.run('window.sent.length'), 0, 'turning never dispatches a game step');
+  assert.deepEqual(await checkRestView('the beginning, looking north'), ['shallows', 7, 11, 'Up']);
+
+  // Walk east along the road, north up the village lane, and east to stand before the cottage
+  await go('ArrowRight', 1); // face Right
+  await go('ArrowUp', 4);    // (11, 11)
+  await go('ArrowLeft', 1);  // face Up
+  await go('ArrowUp', 5);    // (11, 6)
+  await go('ArrowRight', 1); // face Right
+  await go('ArrowUp', 2);    // (13, 6)
+  await go('ArrowLeft', 1);  // face Up
+  assert.deepEqual(await checkRestView('before the cottage'), ['shallows', 13, 6, 'Up']);
+
+  // Step through the doorway into the cottage (interior)
+  await go('ArrowUp', 3); // (13, 5) -> (13, 4) -> (13, 3) doorway -> cottage (5, 7)
+  assert.equal(await page.run('StrataGame.eye().crossing'), 'doorway');
+  await settle();
+  assert.deepEqual(await state(), ['cottage', 5, 7, 'Up']);
+
+  // Step inside (clearing the arrival toast), check 'the cottage door from within', then back onto the sill
+  await go('ArrowUp', 1);    // (5, 6)
+  await go('ArrowRight', 2); // face Down
+  assert.deepEqual(await checkRestView('the cottage door from within'), ['cottage', 5, 6, 'Down']);
+  await go('ArrowRight', 2); // face Up
+  await go('ArrowDown', 1);  // back onto (5, 7) still facing Up
+  assert.deepEqual(await checkRestView('from the cottage sill'), ['cottage', 5, 7, 'Up']);
+
+  // Back out through the doorway into Shallows
+  await go('ArrowDown', 1); // (5, 8) doorway -> shallows (13, 4) facing Down
+  assert.equal(await page.run('StrataGame.eye().crossing'), 'doorway');
+  await settle();
+  assert.deepEqual(await state(), ['shallows', 13, 4, 'Down']);
+
+  // Walk west to the Sky stair, grant the Gravitas road lesson, and climb into The Sky (second region)
+  await go('ArrowUp', 1);    // (13, 5)
+  await go('ArrowRight', 1); // face Left
+  await go('ArrowUp', 6);    // (7, 5)
+  await go('ArrowLeft', 1);  // face Down
+  await go('ArrowUp', 3);    // (7, 8)
+  await go('ArrowRight', 1); // face Left
+  await go('ArrowUp', 4);    // (3, 8)
+  await go('ArrowRight', 1); // face Up
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    save.flags = [...new Set([...save.flags, 'threshold_crossed'])];
+    save.party = [{ species_id: 0, level: 5, bond_xp: 0, hp: 30, max_hp: 30, mood: 'Calm', met_in: 'Shallows', roads: ['Gravitas'] }];
+    StrataGame.load(JSON.stringify({ ...save, toast: null }));
+    StrataGame.face('Up');
+  });
+  await settle();
+  await go('ArrowUp', 1);    // (3, 7) stair -> sky (4, 26) facing Right
+  assert.equal(await page.run('StrataGame.eye().crossing'), 'climb');
+  await settle();
+  assert.deepEqual(await state(), ['sky', 4, 26, 'Right']);
+
+  // Walk the sky road to the cloud road reference view (15, 13) facing Right
+  await go('ArrowUp', 8);    // (12, 26)
+  await go('ArrowLeft', 1);  // face Up
+  await go('ArrowUp', 6);    // (12, 20)
+  await go('ArrowRight', 1); // face Right
+  await go('ArrowUp', 12);   // (24, 20)
+  await go('ArrowLeft', 1);  // face Up
+  await go('ArrowUp', 5);    // (24, 15)
+  await go('ArrowLeft', 1);  // face Left
+  await go('ArrowUp', 1);    // (23, 15)
+  await go('ArrowRight', 1); // face Up
+  await go('ArrowUp', 2);    // (23, 13)
+  await go('ArrowLeft', 1);  // face Left
+  await go('ArrowUp', 8);    // (15, 13)
+  await go('ArrowRight', 2); // face Right
+  assert.deepEqual(await checkRestView('the cloud road'), ['sky', 15, 13, 'Right']);
+  assert.deepEqual(page.errors, []);
+});
+
+test('every threshold glides through its crossing and held keys settle on arrival', async () => {
+  const page = await start({ still: false });
+  const thresholds = [
+    ['doorway', 'shallows', 13, 4, 'Up', 'Up', [], 'cottage', 5, 7, 'Up'],
+    ['gate', 'shallows', 40, 19, 'Up', 'Up', ['Vigilia'], 'grown', 3, 11, 'Right'],
+    ['boat', 'shallows', 14, 27, 'Down', 'Down', ['Somnus'], 'deep', 15, 28, 'Up'],
+    ['climb', 'shallows', 3, 8, 'Up', 'Up', ['Gravitas'], 'sky', 4, 26, 'Right'],
+    ['descend', 'sky', 4, 26, 'Up', 'Up', ['Gravitas'], 'shallows', 3, 8, 'Down']
+  ];
+  for (const [kind, fromMap, x, y, face, step, roads, toMap, tx, ty, head] of thresholds) {
+    await page.run((fromMap, x, y, face, roads) => {
+      const save = JSON.parse(StrataGame.save());
+      save.flags = [...new Set([...save.flags, 'threshold_crossed'])];
+      save.party = [{ species_id: 0, level: 5, bond_xp: 0, hp: 30, max_hp: 30, mood: 'Calm', met_in: 'Shallows', roads }];
+      Object.assign(save.player, { map_id: fromMap, x, y });
+      StrataGame.load(JSON.stringify({ ...save, toast: null }));
+      StrataGame.face(face);
+    }, fromMap, x, y, face, roads);
+    await page.until('!StrataGame.eye().moving', 2000);
+    await page.press('ArrowUp');
+    const mid = await page.run('StrataGame.eye()');
+    assert.equal(mid.crossing, kind, kind + ' identified');
+    assert.equal(mid.moving, true, kind + ' glides on entry');
+    assert.ok(mid.x !== tx || mid.y !== ty || mid.level !== 78, kind + ' begins off the rest pose');
+    await page.until('!StrataGame.eye().moving', 3000);
+    const rest = await page.run('({ eye: StrataGame.eye(), at: [StrataGame.view().map.id, StrataGame.view().player_x, StrataGame.view().player_y, StrataGame.heading()] })');
+    assert.deepEqual(rest.at, [toMap, tx, ty, head], kind + ' landing');
+    assert.equal(rest.eye.x, tx, kind + ' rest x');
+    assert.equal(rest.eye.y, ty, kind + ' rest y');
+    assert.equal(rest.eye.level, 78, kind + ' rest level');
+  }
+
+  // Held key repeat settles across a doorway and held turn never dispatches a game step
+  await stand(page, 13, 4, 'Up');
+  await page.until('!StrataGame.eye().moving', 2000);
+  const res = await page.run(() => {
+    const key = (k, repeat) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, repeat }));
+    key('ArrowUp', false);
+    for (let i = 0; i < 4; i++) key('ArrowUp', true);
+    const afterRepeat = [StrataGame.view().map.id, StrataGame.view().player_x, StrataGame.view().player_y];
+    const sentBefore = window.sent.length;
+    document.body.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp', bubbles: true }));
+    key('ArrowLeft', false);
+    key('ArrowLeft', true);
+    return { afterRepeat, turnDispatched: window.sent.length - sentBefore };
+  });
+  assert.deepEqual(res.afterRepeat, ['cottage', 5, 7], 'held repeat settles on the landing tile');
+  assert.equal(res.turnDispatched, 0, 'held turn key never dispatches a game step');
+  assert.deepEqual(page.errors, []);
+});
+
 });
