@@ -1233,7 +1233,12 @@
     } else if (view.map.id !== was.map.id) {
       var gate = view.map.entities.filter(function (e) { return e.kind === 'portal'; })
         .map(function (e) { return Lens.wayTo(e.x - view.player_x, e.y - view.player_y); }).find(Boolean);
-      heading = gate ? Lens.arriving(gate, function (dx, dy) { return going(view.player_x + dx, view.player_y + dy); }) : titled(view.facing);
+      var into = gate && Lens.turned(gate, 2);
+      if (gate && view.map.interior && going(view.player_x + Lens.STEPS[into][0], view.player_y + Lens.STEPS[into][1])) {
+        heading = into;
+      } else {
+        heading = gate ? Lens.arriving(gate, function (dx, dy) { return going(view.player_x + dx, view.player_y + dy); }) : titled(view.facing);
+      }
       return gate || null;
     } else if (was.mode === 'overworld') {
       var speaker = view.mode === 'dialogue' && view.dialogue && view.map.entities.find(function (e) {

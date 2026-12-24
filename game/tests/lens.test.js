@@ -44,6 +44,8 @@ test('out of a gate she faces the road, and never the gate', () => {
   assert.equal(Lens.arriving('Up', lie({ '-1,0': 2, '1,0': 1 })), 'Left');
   // Nowhere to go but back
   for (const way of Lens.COMPASS) assert.equal(Lens.arriving(way, () => 0), Lens.turned(way, 2));
+  // A short stretch of road ahead beats longer bare ground to the side
+  assert.equal(Lens.arriving('Up', lie({ '0,1': 2, '-1,0': 1, '-2,0': 1, '-3,0': 1 })), 'Down');
   // What is past a wall is no road
   assert.equal(Lens.arriving('Up', lie({ '0,2': 2, '0,3': 2, '1,0': 1 })), 'Right');
   assert.equal(Lens.stance(lie({ '1,0': 1, '-1,0': 2 })), 'Left');

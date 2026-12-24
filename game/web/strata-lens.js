@@ -38,7 +38,7 @@
       for (var n = 1; n <= 4; n++) {
         var g = ground(STEPS[way][0] * n, STEPS[way][1] * n);
         if (!g) break;
-        sum += g;
+        sum += g === 2 ? 4 : g;
       }
       if (sum > most) { best = way; most = sum; }
     });

@@ -453,7 +453,10 @@ test('every threshold glides through its crossing and held keys settle on arriva
   const page = await start({ still: false });
   const thresholds = [
     ['doorway', 'shallows', 13, 4, 'Up', 'Up', [], 'cottage', 5, 7, 'Up'],
+    ['doorway', 'shallows', 22, 4, 'Up', 'Up', [], 'cairn_study', 5, 7, 'Up'],
+    ['doorway', 'stone', 29, 3, 'Up', 'Up', ['Sonus'], 'loom_vault', 11, 13, 'Up'],
     ['gate', 'shallows', 40, 19, 'Up', 'Up', ['Vigilia'], 'grown', 3, 11, 'Right'],
+    ['gate', 'stone', 3, 11, 'Up', 'Up', ['Sonus'], 'shallows', 40, 5, 'Down'],
     ['boat', 'shallows', 14, 27, 'Down', 'Down', ['Somnus'], 'deep', 15, 28, 'Up'],
     ['climb', 'shallows', 3, 8, 'Up', 'Up', ['Gravitas'], 'sky', 4, 26, 'Right'],
     ['descend', 'sky', 4, 26, 'Up', 'Up', ['Gravitas'], 'shallows', 3, 8, 'Down']
