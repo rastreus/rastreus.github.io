@@ -97,6 +97,15 @@ pub struct Report {
     pub tallies: BTreeMap<String, u32>,
 }
 
+#[derive(Default)]
+struct BfsScratch {
+    seen: Vec<u32>,
+    gen: u32,
+    parent: Vec<u16>,
+    via: Vec<Dir>,
+    queue: Vec<u16>,
+}
+
 pub struct Pilot {
     pub game: Game,
     pub profile: Profile,
@@ -113,6 +122,7 @@ pub struct Pilot {
     /// pilot walks in with whoever happens to be in front, and rests only for the roads.
     pub heeds: bool,
     limit: usize,
+    bfs: BfsScratch,
 }
 
 type Res<T> = Result<T, String>;
@@ -135,6 +145,7 @@ impl Pilot {
             worn_out: 0,
             heeds: false,
             limit: 12_000,
+            bfs: BfsScratch::default(),
         }
     }
 
@@ -436,6 +447,8 @@ impl Pilot {
     fn walk(&mut self, x: i32, y: i32, beside: bool) -> Res<bool> {
         let map = self.game.state.player.map_id.clone();
         let mut steps: Vec<Dir> = Vec::new();
+        let mut prep_steps: Vec<Dir> = Vec::new();
+        let mut prep_goal: Option<TileKind> = None;
         loop {
             let p = &self.game.state.player;
             if p.map_id != map {
@@ -450,17 +463,50 @@ impl Pilot {
                 return Ok(true);
             }
             if !beside {
-                if let Some(cmd) = prepare(&self.game, x, y) {
-                    steps.clear();
-                    self.step(cmd)?;
-                    if self.game.state.mode == Mode::Battle {
-                        self.fight()?;
+                match prepare_action(&self.game, x, y) {
+                    Prep::Ready => {
+                        prep_steps.clear();
+                        prep_goal = None;
                     }
-                    continue;
+                    Prep::Cmd(cmd) => {
+                        steps.clear();
+                        prep_steps.clear();
+                        prep_goal = None;
+                        self.step(cmd)?;
+                        if self.game.state.mode == Mode::Battle {
+                            self.fight()?;
+                        }
+                        continue;
+                    }
+                    Prep::Walk(goal) => {
+                        steps.clear();
+                        if prep_goal != Some(goal) || prep_steps.is_empty() {
+                            let m = self.game.world.map(&self.game.state.player.map_id);
+                            prep_steps = find_path_with(&mut self.bfs, &self.game, |u, v, door| {
+                                !door && m.tile(u, v) == goal
+                            })
+                            .expect("reachable wild ground and basin before the crossing");
+                            prep_goal = Some(goal);
+                        }
+                        let dir = prep_steps.pop().expect("non-empty prep path");
+                        let (dx, dy) = dir.delta();
+                        let expect =
+                            (self.game.state.player.x + dx, self.game.state.player.y + dy);
+                        self.step(Command::Move(dir))?;
+                        if self.game.state.mode != Mode::Overworld
+                            || (self.game.state.player.x, self.game.state.player.y) != expect
+                        {
+                            prep_steps.clear();
+                        }
+                        if self.game.state.mode == Mode::Battle {
+                            self.fight()?;
+                        }
+                        continue;
+                    }
                 }
             }
             if steps.is_empty() {
-                let Some(path) = find_path(&self.game, |u, v, door| {
+                let Some(path) = find_path_with(&mut self.bfs, &self.game, |u, v, door| {
                     if beside {
                         !door && (u - x).abs() + (v - y).abs() == 1
                     } else {
@@ -698,14 +744,23 @@ pub fn anchor_name(hub: &Hub) -> &'static str {
     }
 }
 
-/// Next ordinary command to get a lead ready for a crossing. Shared by the
-/// walkthroughs and profiles. The caller handles encounters as on any walk.
-pub fn prepare(g: &Game, x: i32, y: i32) -> Option<Command> {
+enum Prep {
+    Ready,
+    Cmd(Command),
+    Walk(TileKind),
+}
+
+fn prepare_action(g: &Game, x: i32, y: i32) -> Prep {
     let s = &g.state;
     let map = g.world.map(&s.player.map_id);
-    let gift = crate::roads::asks(s, map.portal_at(x, y)?)?;
+    let Some(portal) = map.portal_at(x, y) else {
+        return Prep::Ready;
+    };
+    let Some(gift) = crate::roads::asks(s, portal) else {
+        return Prep::Ready;
+    };
     if let Some(i) = s.party.iter().position(|c| c.hp > 0 && c.roads.contains(&gift)) {
-        return Some(Command::Lead(i));
+        return Prep::Cmd(Command::Lead(i));
     }
     let pupil = s.party.iter().find(|c| species_by_id(c.species_id).distinctive == gift)
         .or_else(|| s.party.first()).expect("a companion before the roads");
@@ -713,48 +768,67 @@ pub fn prepare(g: &Game, x: i32, y: i32) -> Option<Command> {
         let id = format!("lesson:{}", pupil.species_id);
         let wanted = [id.clone(), format!("{id}:road:{}", gift.name()), format!("{id}:roads")];
         let choice = d.choices.iter().position(|c| wanted.contains(&c.next_id)).expect("earned lesson");
-        return Some(Command::Select(choice));
+        return Prep::Cmd(Command::Select(choice));
     }
     // Stepping onto the basin heals a worn-out guide before the next command.
     let rest = s.party.iter().any(|c| c.roads.contains(&gift))
         || (s.lesson_due && raising::can_study(s, pupil, gift));
     let goal = if rest { TileKind::Shrine } else { TileKind::Wild };
     if rest && map.tile(s.player.x, s.player.y) == goal {
-        return Some(Command::Confirm);
+        return Prep::Cmd(Command::Confirm);
     }
-    let dir = first_step(g, |x, y, door| !door && map.tile(x, y) == goal)
-        .expect("reachable wild ground and basin before the crossing");
-    Some(Command::Move(dir))
+    Prep::Walk(goal)
 }
 
-/// The shortest walk to a tile that `hit` accepts, returned in reverse order so the caller
-/// can `pop()` each step. Follows the exact tie-breaking of `first_step` (Up, Down, Left, Right).
-pub fn find_path(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Vec<Dir>> {
+/// Next ordinary command to get a lead ready for a crossing. Shared by the
+/// walkthroughs and profiles. The caller handles encounters as on any walk.
+pub fn prepare(g: &Game, x: i32, y: i32) -> Option<Command> {
+    match prepare_action(g, x, y) {
+        Prep::Ready => None,
+        Prep::Cmd(cmd) => Some(cmd),
+        Prep::Walk(goal) => {
+            let map = g.world.map(&g.state.player.map_id);
+            let dir = first_step(g, |x, y, door| !door && map.tile(x, y) == goal)
+                .expect("reachable wild ground and basin before the crossing");
+            Some(Command::Move(dir))
+        }
+    }
+}
+
+fn find_path_with(
+    bfs: &mut BfsScratch,
+    game: &Game,
+    hit: impl Fn(i32, i32, bool) -> bool,
+) -> Option<Vec<Dir>> {
     let s = &game.state;
     let map = game.world.map(&s.player.map_id);
     let w = map.width as usize;
     let size = map.tiles.len();
     let limen = s.player.map_id == "shallows" && !s.has_flag("threshold_crossed");
     let start = (s.player.y * map.width + s.player.x) as usize;
-    let mut seen = vec![false; size];
-    seen[start] = true;
+    if bfs.seen.len() < size {
+        bfs.seen.resize(size, 0);
+        bfs.parent.resize(size, 0);
+        bfs.via.resize(size, Dir::Up);
+    }
+    bfs.gen = bfs.gen.wrapping_add(1);
+    if bfs.gen == 0 {
+        bfs.seen.fill(0);
+        bfs.gen = 1;
+    }
+    let gen = bfs.gen;
+    bfs.seen[start] = gen;
     for n in &map.npcs {
-        seen[(n.y * map.width + n.x) as usize] = true;
+        bfs.seen[(n.y * map.width + n.x) as usize] = gen;
     }
     for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
-        seen[(c.y * map.width + c.x) as usize] = true;
+        bfs.seen[(c.y * map.width + c.x) as usize] = gen;
     }
-    let mut is_door = vec![false; size];
-    for p in &map.portals {
-        is_door[(p.y * map.width + p.x) as usize] = true;
-    }
-    let mut parent = vec![0u16; size];
-    let mut via = vec![Dir::Up; size];
-    let mut queue = Vec::with_capacity(size.min(256));
-    queue.push(start as u16);
+    bfs.queue.clear();
+    bfs.queue.push(start as u16);
     let mut head = 0usize;
-    while head < queue.len() {
-        let cur = queue[head] as usize;
+    while head < bfs.queue.len() {
+        let cur = bfs.queue[head] as usize;
         head += 1;
         let x = (cur % w) as i32;
         let y = (cur / w) as i32;
@@ -765,28 +839,36 @@ pub fn find_path(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Ve
                 continue;
             }
             let ni = (ny * map.width + nx) as usize;
-            if seen[ni] || (limen && nx >= 28) || !map.tiles[ni].is_walkable(&s.player) {
+            if bfs.seen[ni] == gen || (limen && nx >= 28) || !map.tiles[ni].is_walkable(&s.player)
+            {
                 continue;
             }
-            seen[ni] = true;
-            parent[ni] = cur as u16;
-            via[ni] = d;
-            let door = is_door[ni];
+            bfs.seen[ni] = gen;
+            bfs.parent[ni] = cur as u16;
+            bfs.via[ni] = d;
+            let door = map.has_portal_idx(ni);
             if hit(nx, ny, door) {
                 let mut path = Vec::new();
                 let mut at = ni;
                 while at != start {
-                    path.push(via[at]);
-                    at = parent[at] as usize;
+                    path.push(bfs.via[at]);
+                    at = bfs.parent[at] as usize;
                 }
                 return Some(path);
             }
             if !door {
-                queue.push(ni as u16);
+                bfs.queue.push(ni as u16);
             }
         }
     }
     None
+}
+
+/// The shortest walk to a tile that `hit` accepts, returned in reverse order so the caller
+/// can `pop()` each step. Follows the exact tie-breaking of `first_step` (Up, Down, Left, Right).
+pub fn find_path(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Vec<Dir>> {
+    let mut bfs = BfsScratch::default();
+    find_path_with(&mut bfs, game, hit)
 }
 
 /// The first move of the shortest walk to a tile that `hit` accepts, given its place and

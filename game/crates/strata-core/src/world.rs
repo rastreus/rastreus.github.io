@@ -193,6 +193,11 @@ impl MapDef {
         self.entity_bits[(y * self.width + x) as usize]
     }
 
+    #[inline]
+    pub(crate) fn has_portal_idx(&self, idx: usize) -> bool {
+        (self.entity_bits[idx] & Self::HAS_PORTAL) != 0
+    }
+
     pub fn tile(&self, x: i32, y: i32) -> TileKind {
         if x < 0 || y < 0 || x >= self.width || y >= self.height {
             return TileKind::Wall;
