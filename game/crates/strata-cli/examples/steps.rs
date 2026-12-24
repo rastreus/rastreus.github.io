@@ -11,10 +11,14 @@ fn main() {
     let expected = pilot.game.to_save_json();
     let mut game = Game::new(42);
     let mut samples = Vec::new();
+    // The one NewRun lays out every mark. Reported apart, or it hides in the mean.
+    let mut openings = Vec::new();
     for _ in 0..10 {
         // Each trace starts with NewRun, resetting the state.
-        let commands = pilot.trace.clone();
+        let mut commands = pilot.trace.clone().into_iter();
         let start = Instant::now();
+        black_box(game.step(commands.next().unwrap()));
+        openings.push(start.elapsed().as_nanos() as f64);
         for cmd in commands {
             black_box(game.step(cmd));
         }
@@ -24,7 +28,7 @@ fn main() {
     println!(
         "{}",
         serde_json::json!({
-            "commands": pilot.trace.len(), "ns": &samples[1..]
+            "commands": pilot.trace.len(), "ns": &samples[1..], "new_run_ns": &openings[1..]
         })
     );
 }

@@ -4,6 +4,7 @@ import gzip
 import json
 import os
 import platform
+import shutil
 import subprocess
 import tempfile
 import time
@@ -12,6 +13,9 @@ from statistics import median
 
 HERE = Path(__file__).resolve().parent
 os.chdir(HERE.parent)
+# Agent shells often start without the toolchains the docs assume.
+HOME = Path.home()
+os.environ["PATH"] = os.pathsep.join([os.environ["PATH"], f"{HOME}/.cargo/bin", f"{HOME}/.blood/bin"])
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("label", type=str)
 parser.add_argument("--native", default="release", help="Cargo profile for CLI")
@@ -19,6 +23,8 @@ parser.add_argument("--slice", action="store_true", help="also evaluate Blood Wa
 args = parser.parse_args()
 if not args.label.replace("-", "").isalnum():
     parser.error("use letters, digits and hyphens")
+if missing := [t for t in ("cargo", "node", "git") if not shutil.which(t)]:
+    parser.error(f"not on PATH or in ~/.cargo/bin: {', '.join(missing)}")
 dest = HERE / (args.label + ".json")
 if dest.exists():
     parser.error("choose a fresh label")
@@ -35,17 +41,19 @@ def timed(*cmd):
 
 
 def measure(target):
-    build = ["cargo", "build", "--locked", "--target-dir", target]
+    build = ["cargo", "build", "--locked", "--target-dir", target / "wasm"]
     triple = "wasm32-unknown-unknown"
     wasm_s, _ = timed(*build, "--release", "-p", "strata-wasm", "--target", triple)
-    wasm = (target / triple / "release/strata_wasm.wasm").read_bytes()
+    wasm = (target / "wasm" / triple / "release/strata_wasm.wasm").read_bytes()
+    # A directory of its own. Sharing one lets release reuse the Wasm build's proc macros.
+    build[-1] = target / "cli"
     native = [*build, "-p", "strata-cli", "--profile", args.native]
     cli_s, _ = timed(*native)
-    cli = target / args.native / "strata-cli"
+    cli = target / "cli" / args.native / "strata-cli"
     read(*native, "--example", "steps")
     step = json.loads(read(cli.parent / "examples/steps"))
     assert step["commands"] == 3763
-    data = dict(wasm=len(wasm), gzip=len(gzip.compress(wasm, mtime=0)),
+    data = dict(wasm=len(wasm), gzip=len(gzip.compress(wasm, 9, mtime=0)),
                 shipped_match=wasm == Path("web/strata.wasm").read_bytes(),
                 wasm_s=wasm_s, cli_s=cli_s, steps=step)
     for name, flags in [("walk", ["--walkthrough", "--seed", "42"]),
@@ -92,10 +100,12 @@ if args.slice:
     s = d["slice"] = json.loads(read("sh", "blood/diff.sh"))
     slice_result = f'{s["matched"]} matches, +{s["bytes"]} B, {s["ns"]:.2f} ns/call'
 opening = " → ".join(map(str, d.get("opening_bytes", []))) or "—"
+new_run = median(d["steps"]["new_run_ns"])
+play = (median(d["steps"]["ns"]) * 3763 - new_run) / 3762
 row = (f'| [{args.label}]({dest.name}) | {args.native} | {d["wasm"]} | {d["gzip"]} | '
        f'{d["wasm_s"]:.3f} | {d["cli_s"]:.3f} | {median(d["walk"])*1000:.3f} | '
        f'{d["victory"]["turns"]} | {median(d["matrix"]):.3f} | {median(d["heed"]):.3f} | '
-       f'{median(d["steps"]["ns"]):.1f} | {slice_result} | {opening} |')
+       f'{median(d["steps"]["ns"]):.1f} ({play:.1f} + {new_run/1000:.0f} µs) | {slice_result} | {opening} |')
 with dest.open("x") as f:
     print(json.dumps(d, indent=2), file=f)
 with (HERE / "LEDGER.md").open("a") as f:
