@@ -1,51 +1,70 @@
-Strata world pass on sharp-text
+Strata review and refactor on sharp-text
 
-Six outdoor maps grew. The four interiors kept their dimensions. The eastern
-roads split beyond Limen, the south pier leads to the ferry, and the climb
-through the Sky still ends at the gated Quiet Rim. All ten places retain
-their journal links, local encounter pools and encounter rates.
+The fixes landed in source, on sharp-text, on top of 3d393c4. Not pushed.
+  e675d79  One list of strip targets, and a cursor that forgets with its screen
+  33f90fb  One tide, one slab, one blink; each thing on the ground its own drawing
+  77ac9b9  Rust tidy: the walk between maps, one table of hub settings
+  6ede154  Roads turn up into their gates, no frame round the countries, new route
+  7499176  Each country drawn as its own ground
+  9d3b38b  Words drawn again when their typeface comes late
+  The commit that carries this file changes nothing else.
 
-Outdoor dimensions and checkpoint commits
-  Shallows         44×30   56f7475
-  Grown Country    46×32   8bf295f
-  Stone Country    46×30   141f868
-  The Deep         42×32   0c2aec9
-  The Sky          46×32   b171bf2
-  Quiet Rim        34×30   dcc9218
+Gates, on 9d3b38b
+  node --test game/tests/*.test.js    159 passed, 0 failed, 0 skipped (was 154)
+  cargo test in game/                  53 passed, 0 failed, 0 ignored (was 50)
+  The JS files were run side by side, with depth.test.js in two halves.
 
-Legacy outdoor saves resume at the same region's spawn. Interior positions
-stay in place. Marks are planted again from the seed, with decisions and
-active conversations preserved by hub. New saves keep exact positions.
-The terrain now guides placement for stories such as the pier letter.
-An outdoor route test walks from each spawn with chests shut and checks
-every landmark can be approached without wild tiles or field abilities.
+Route, re-derived
+  816 was true of 3d393c4: seed 42, 12 beats, 11 befriended, Victory.
+  It is now 821: 12 beats, 12 befriended, trading complete, Victory.
+  The five turns come from the Grown Country gate alone. It moved from 2,11 to
+  3,10. With the old Grown map put back the route is 816 again. The run now
+  befriends one more creature on the way. 821 is written in DESIGN.md,
+  README.md, and the strata-cli test.
+  No 553 is left in the repository, outside the path data of the drawings.
 
-Verification in game/
-  cargo run -q -p strata-cli -- --walkthrough --seed 42
-  Victory in 816 turns, all 12 beats, 11 befriended, trading complete.
-  The walker rests at Crown Basin before Cervus and again before Mola.
-  cargo test    50 passed, 0 failed, 0 ignored
-  cargo run -q -p strata-cli -- --matrix 42 7 1234
-  cargo run -q -p strata-cli -- --matrix 42 7 1234 --heed
-  All 36 runs completed all 12 beats. Each matrix reached all five endings.
-  sh build-wasm.sh    rebuilt game/web/strata.wasm
-  Mobile Chrome replay of --run befriend --seed 42 matched the CLI at
-  3,709 turns, The Chord Held. This is the optional exploration profile.
+Endings and saves, re-derived
+  --matrix 42 7 1234, plain and with --heed: 36 runs, all 12 beats each, and all
+  five endings in each matrix.
+  15,130 saves written by the build on main (c9d42ac), one at every step of six
+  seed-42 journeys, open in the new build. State and decisions are unchanged,
+  indoor positions are kept, and a second load gives the same save. 0 failures.
 
-Additional checks
-  node --test game/tests/*.test.js    154 passed, 0 failed, 0 skipped
-  Loaded 30 saves from the previous WebAssembly build (a1182fc), covering
-  all ten maps on seeds 42, 7 and 1234. Each migrated to the correct map,
-  matched the fresh seed's marks, kept its RNG and round-tripped exactly.
+Bugs found and fixed
+  A menu opened again could rest on a meal, and Enter twice spent it.
+  A new battle opened on the last battle's chip.
+  Any mouse button pressed a chip.
+  A stray click on the title began a new journey over a saved one.
+  Down did not read on in the Journal.
+  Two gates in the south hid whoever had just come through them.
+  With reduced motion, a typeface arriving after the first picture was never drawn.
+  That last one, and the tap area of the dialogue box, were found by reading the
+  code. I did not see either happen in play.
+
+The country
+  Rock, houses, water, bare ground, and growth now differ from land to land.
+  Gates stand end on to their roads. Coasts are worn at the corners. The outer ring
+  of each map is more sea, wood, or rock, and goes on past the edge of the picture.
+  DESIGN.md has the rules. New tests hold the roads, the edges, and the way back.
 
 Browser review
-  Headless Chrome at 1440×900 and 390×844, light and dark, reduced motion.
-  Viewed all 24 outdoor screenshots. No horizontal overflow or console
-  errors. Theme choices persisted on navigation to About.
-  Local captures in /tmp/strata-<width><theme>-<map>.png and a contact
-  sheet in /tmp/finalshots.png.
-  The old Bestiary walk missed the reeds and the depth check sampled the
-  old pier. Both tests now exercise the relocated features.
+  Headless Chrome at 1440x900 and 390x844, light and dark, reduced motion. The final
+  pass took 84 screenshots, 21 scenes in each of the four. I looked at a selection
+  covering all ten maps, title, dialogue, menu, and battle, not at every one. I also
+  viewed all five endings at both sizes, whole-map pictures of the six countries,
+  and one crossing with motion on. No overflow and no console errors. Theme choice
+  persists to another page (tested in strata-hud.test.js).
 
-No player-facing wording changed. Both llms files describe the routes.
-No artwork, dependencies, DNS or CNAME changes. No push.
+Wording
+  No player-facing wording changed. llms.txt and llms-full.txt gained one sentence:
+  "Each road ends at a gate, two posts and a beam, with the next country beyond it."
+  The paragraph on the maps in llms-full.txt was under Bestiary and is now under Strata.
+
+Left open
+  One notice in step.rs reads "Tide Village.", with a full stop. Every crossing names
+  its place without one. That is wording, so it is left as it is.
+  A save made on this unpublished branch before 6ede154 keeps its position and marks
+  as they were. MAP_REVISION stays at 1, because no such map was ever on main.
+  Not tried on a real phone, or in Safari or Firefox.
+
+No artwork, dependency, build step, DNS, or CNAME change.
