@@ -1852,6 +1852,7 @@ footer details a { color: var(--ink-soft); }
 }
 .game-status:empty { margin-inline-end: -0.5rem; } /* nothing said, no gap */
 .game-stage {
+  position: relative;
   width: 100%;
   aspect-ratio: 3 / 2;
   background: var(--plate-bg);
@@ -1866,6 +1867,15 @@ footer details a { color: var(--ink-soft); }
   height: 100%;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+/* The words ride on their own layer above the picture, sized from the
+   canvas's box by strata-app.js, so glyphs rasterise at screen
+   resolution instead of inheriting the picture's grain. */
+.game-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
 }
 /* On phones, show the scene above the canvas text box and let the
    live transcript wrap at reading size in its place. */
@@ -2393,7 +2403,7 @@ footer details a { color: var(--ink-soft); }
     }
     @media (max-width: 560px) {
       /* Keep the readable transcript in the lower part of the picture. */
-      & .game-stage.has-transcript .game-canvas { clip-path: inset(0 0 44%); }
+      & .game-stage.has-transcript :is(.game-canvas, .game-text) { clip-path: inset(0 0 44%); }
       & .game-stage.has-transcript + #strata-live {
         grid-area: stage;
         align-self: end;

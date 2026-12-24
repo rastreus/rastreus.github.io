@@ -373,7 +373,11 @@ turn a building because a creature can, and spend no more strips at the title.
   lead sigil), toasts, dialogue boxes, the battle log, and the menu panel and
   party cards (with a deeper Bayer-woven lower edge on the lead companion) —
   rest on a cut lower edge while their text remains flat and still. Where depth
-  and legibility compete on HUD elements, legibility wins.
+  and legibility compete on HUD elements, legibility wins. The words
+  themselves ride on their own layer above the picture, rasterised at the
+  resolution the screen actually shows: the picture keeps its 480×320 grain,
+  the glyphs do not inherit it. In a crossing the leaving frame's words
+  dissolve with its picture, and the incoming words fade in on the same clock.
 - **Layered crossings.** Moving across houses, regions, and shrines dissolves
   the outgoing frame from the far wall toward the near edge while the incoming
   ground arrives ahead of standing rows, never delaying a step or entering the

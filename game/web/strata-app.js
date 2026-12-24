@@ -5,6 +5,8 @@
   // Keep canvas-to-canvas reads on the same backing as the sprite and
   // crossing surfaces. Mixed backings can stall on a field full of trees.
   var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var textCanvas = document.getElementById('strata-text');
+  var tctx = textCanvas && textCanvas.getContext ? textCanvas.getContext('2d') : null;
   var SAVE_KEY = 'strata-save-v1';
   var VIEW_W = 480;
   var VIEW_H = 320;
@@ -38,6 +40,7 @@
   var dissolveRaf = 0;
   var prevFrame = null;
   var dissolveStart = 0;
+  var dissolveP = 1;
   var DISSOLVE_MS = 280;
   var ENCOUNTER_MS = 520;
 
@@ -62,10 +65,61 @@
       var octx = off.getContext('2d', { willReadFrequently: true });
       octx.imageSmoothingEnabled = false;
       octx.drawImage(canvas, 0, 0, VIEW_W, VIEW_H);
+      if (tctx) {
+        // The leaving frame's words dissolve with its picture.
+        octx.imageSmoothingEnabled = true;
+        octx.drawImage(textCanvas, 0, 0, VIEW_W, VIEW_H);
+        octx.imageSmoothingEnabled = false;
+      }
       return off;
     } catch (e) {
       return null;
     }
+  }
+
+  // Text lives on its own layer, rasterised at the resolution the screen
+  // actually shows. The picture keeps its 480x320 grain and its fixed
+  // supersample; glyphs baked into that bitmap were resampled a second
+  // time on the way to the screen and came out soft. The layer is sized
+  // in device pixels and mapped back onto game coordinates, so call
+  // sites keep their numbers and only the rasterisation moves.
+  function syncTextLayer() {
+    if (!tctx) return false;
+    var rect = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var dw = Math.max(2, Math.round(rect.width * dpr));
+    var dh = Math.max(2, Math.round(rect.height * dpr));
+    var resized = textCanvas.width !== dw || textCanvas.height !== dh;
+    if (resized) {
+      textCanvas.width = dw;
+      textCanvas.height = dh;
+    }
+    textCanvas.style.left = canvas.offsetLeft + 'px';
+    textCanvas.style.top = canvas.offsetTop + 'px';
+    textCanvas.style.width = rect.width + 'px';
+    textCanvas.style.height = rect.height + 'px';
+    tctx.setTransform(dw / VIEW_W, 0, 0, dh / VIEW_H, 0, 0);
+    return resized;
+  }
+
+  function beginTextFrame() {
+    if (!tctx) return;
+    syncTextLayer();
+    tctx.save();
+    tctx.setTransform(1, 0, 0, 1, 0, 0);
+    tctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+    tctx.restore();
+    // While the picture dissolves, the incoming words fade in on the
+    // same clock; the outgoing words leave inside the snapshot.
+    textCanvas.style.opacity = dissolveRaf ? String(Math.min(1, dissolveP * 1.5)) : '';
+  }
+
+  function drawText(str, x, y, maxW) {
+    if (!tctx) { ctx.fillText(str, x, y, maxW); return; }
+    tctx.font = ctx.font;
+    tctx.fillStyle = ctx.fillStyle;
+    tctx.textAlign = ctx.textAlign;
+    tctx.fillText(str, x, y, maxW);
   }
 
   // Coalesce adjacent cuts. A settled row costs at most one copy.
@@ -121,9 +175,11 @@
     if (isReduced || !snapshot || document.hidden || !inViewport) return;
     prevFrame = snapshot;
     dissolveStart = performance.now();
+    dissolveP = 0;
     function tick(now) {
       dissolveRaf = 0;
       var p = (now - dissolveStart) / (encounter ? ENCOUNTER_MS : DISSOLVE_MS);
+      dissolveP = p;
       if (p >= 1 || isReduced || !prevFrame || (encounter && view.mode !== 'battle')) {
         stopDissolve();
         render();
@@ -177,7 +233,9 @@
   function fitStage() {
     if (getComputedStyle(stageEl).display !== 'grid') {
       canvas.style.width = canvas.style.height = '';
-      return setScale(2);
+      setScale(2);
+      if (syncTextLayer()) render();
+      return;
     }
     var dpr = window.devicePixelRatio || 1;
     var fit = Math.min((stageEl.clientWidth - 2) / VIEW_W, (stageEl.clientHeight - 2) / VIEW_H) * dpr;
@@ -187,6 +245,7 @@
     canvas.style.width = VIEW_W * fit / dpr + 'px';
     canvas.style.height = VIEW_H * fit / dpr + 'px';
     setScale(Math.max(2, Math.round(fit)));
+    if (syncTextLayer()) render();
   }
   if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageEl);
   if (reducedQuery && reducedQuery.addEventListener) {
@@ -1430,7 +1489,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = colors.ink;
     ctx.font = 'italic 500 38px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Strata', VIEW_W / 2, 188);
+    drawText('Strata', VIEW_W / 2, 188);
   }
 
   // A decision mark: three small stones, the top one warm and gently breathing
@@ -1563,6 +1622,7 @@
   }
 
   function renderOverworld(progress) {
+    beginTextFrame();
     var map = view.map;
     var at = follow();
     var left = Math.floor(at[0] / TILE);
@@ -1663,12 +1723,12 @@
     ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     var placeText = map.name.toUpperCase();
-    ctx.fillText(placeText, 10, 16);
+    drawText(placeText, 10, 16);
     if (nearPortal) {
       var px = 16 + ctx.measureText(placeText).width;
       ctx.fillStyle = colors.accent;
       ctx.font = '600 10px "Manrope", sans-serif';
-      ctx.fillText('→ ' + nearPortal.name, px, 16);
+      drawText('→ ' + nearPortal.name, px, 16);
     }
 
     // Right: lead sigil, 4 chime stones, HP/SP micro-bars
@@ -1694,14 +1754,14 @@
     ctx.fillStyle = colors.inkSoft;
     rightX -= 36;
     drawBar(rightX, 9, 36, 6, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
-    ctx.fillText(String(view.sp), rightX - 4, 15);
+    drawText(String(view.sp), rightX - 4, 15);
     rightX -= 28;
 
     // HP bar + value
     ctx.fillStyle = colors.ink;
     rightX -= 42;
     drawBar(rightX, 9, 42, 6, view.hp / Math.max(1, view.max_hp), colors.ink);
-    ctx.fillText(String(view.hp), rightX - 4, 15);
+    drawText(String(view.hp), rightX - 4, 15);
 
     if (view.toast) {
       ctx.font = '500 11px "Manrope", sans-serif';
@@ -1716,7 +1776,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = colors.ink;
       for (var ti = 0; ti < tl.length; ti++) {
-        ctx.fillText(tl[ti], VIEW_W / 2, VIEW_H - th + 9 + ti * 14);
+        drawText(tl[ti], VIEW_W / 2, VIEW_H - th + 9 + ti * 14);
       }
     }
   }
@@ -1761,13 +1821,13 @@
     if (spPiece && drawSigil(spPiece.distinctive, tx, by + 13, 1.5, colors.accent)) {
       nameX = tx + 15;
     }
-    ctx.fillText(d.speaker, nameX, by + 23);
+    drawText(d.speaker, nameX, by + 23);
 
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     var lines = wrapText(d.text, bx + bw - tx - 16);
     for (var i = 0; i < Math.min(lines.length, 4); i++) {
-      ctx.fillText(lines[i], tx, by + 44 + i * 16);
+      drawText(lines[i], tx, by + 44 + i * 16);
     }
 
     // Quiet 1-bit pixel indicators instead of wordy prompts
@@ -1809,6 +1869,7 @@
   }
 
   function renderBattle(encP) {
+    beginTextFrame();
     var b = view.battle;
     if (!b) return;
     var enc = typeof encP === 'number' ? Math.max(0, Math.min(1, encP)) : 1;
@@ -2130,53 +2191,53 @@
     ctx.textAlign = 'left';
     ctx.font = 'italic 600 18px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText(b.enemy_name, 16, 40, 118);
+    drawText(b.enemy_name, 16, 40, 118);
     drawSigil(b.distinctive, 16, 48, 1.5, colors.inkSoft);
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText(b.distinctive + ' · Lv.' + b.enemy_level, 31, 57, 102);
+    drawText(b.distinctive + ' · Lv.' + b.enemy_level, 31, 57, 102);
 
     ctx.fillStyle = colors.ink;
-    ctx.fillText(b.enemy_hp + '/' + b.enemy_max_hp, 16, 77);
+    drawText(b.enemy_hp + '/' + b.enemy_max_hp, 16, 77);
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.inkFaint;
-    ctx.fillText(b.temperament, 130, 77);
+    drawText(b.temperament, 130, 77);
     ctx.textAlign = 'left';
     drawBar(16, 82, 114, 8, b.enemy_hp / Math.max(1, b.enemy_max_hp), colors.ink);
 
     ctx.fillStyle = trustReady ? colors.accent : colors.inkSoft;
-    ctx.fillText(b.trust + '/' + b.trust_needed, 16, 108);
+    drawText(b.trust + '/' + b.trust_needed, 16, 108);
     drawBar(16, 113, 114, 8, b.trust / Math.max(1, b.trust_needed), colors.accent);
 
     if (b.preferred_acts && b.preferred_acts.length > 0) {
       ctx.font = '500 10px "Manrope", sans-serif';
       ctx.fillStyle = colors.accent;
-      ctx.fillText(b.preferred_acts.join(' · '), 16, 140, 114);
+      drawText(b.preferred_acts.join(' · '), 16, 140, 114);
     }
 
     // Hero HP/SP (top-right, clear of stage) & Lead stats (name above, compact facts beside)
     ctx.textAlign = 'right';
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText('Lv.' + view.level + '  ·  HP ' + view.hp + '/' + view.max_hp, VIEW_W - 16, 32);
+    drawText('Lv.' + view.level + '  ·  HP ' + view.hp + '/' + view.max_hp, VIEW_W - 16, 32);
     drawBar(VIEW_W - 130, 38, 114, 7, view.hp / Math.max(1, view.max_hp), colors.ink);
     ctx.fillStyle = colors.inkSoft;
-    ctx.fillText('SP ' + view.sp + '/' + view.max_sp, VIEW_W - 16, 58);
+    drawText('SP ' + view.sp + '/' + view.max_sp, VIEW_W - 16, 58);
     drawBar(VIEW_W - 130, 64, 114, 7, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
 
     if (lead) {
       ctx.font = '600 10px "Manrope", sans-serif';
       ctx.fillStyle = colors.ink;
-      ctx.fillText(lead.name, VIEW_W - 16, 92, 128);
+      drawText(lead.name, VIEW_W - 16, 92, 128);
       var lTextX = 396;
       ctx.font = '500 9.5px "Manrope", sans-serif';
       ctx.fillStyle = colors.inkSoft;
       var lKindW = Math.min(48, ctx.measureText(lead.distinctive).width);
       drawSigil(lead.distinctive, Math.round(lTextX - 13 - lKindW), 110, 1.5, colors.inkSoft);
-      ctx.fillText(lead.distinctive, lTextX, 119, 48);
+      drawText(lead.distinctive, lTextX, 119, 48);
       ctx.fillStyle = colors.inkFaint;
-      ctx.fillText('Lv.' + lead.level + ' · ' + lead.mood, lTextX, 133, 60);
-      ctx.fillText(lead.hp + '/' + lead.max_hp, lTextX, 146, 60);
+      drawText('Lv.' + lead.level + ' · ' + lead.mood, lTextX, 133, 60);
+      drawText(lead.hp + '/' + lead.max_hp, lTextX, 146, 60);
       // 1-bit matchup chevron
       if (b.strikes === 'hard' || b.struck === 'hard') {
         var cx = lTextX - 7;
@@ -2212,7 +2273,7 @@
         var wlines = wrapText(b.log[i], VIEW_W - 56);
         for (var j = 0; j < wlines.length; j++) {
           if (y < 292) {
-            ctx.fillText(wlines[j], 26, y);
+            drawText(wlines[j], 26, y);
             y += 17;
           }
         }
@@ -2326,14 +2387,14 @@
     ctx.textAlign = 'center';
     ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
-    ctx.fillText(end ? end.title : 'The strata are awake.', VIEW_W / 2, 118);
+    drawText(end ? end.title : 'The strata are awake.', VIEW_W / 2, 118);
 
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
     var ly = 140;
     (end ? end.lines : [view.ended_note || '']).forEach(function (line) {
       wrapText(line, 400).forEach(function (l) {
-        ctx.fillText(l, VIEW_W / 2, ly);
+        drawText(l, VIEW_W / 2, ly);
         ly += 15;
       });
       ly += 4;
@@ -2341,13 +2402,13 @@
 
     ctx.font = '600 10px "Manrope", sans-serif';
     ctx.fillStyle = colors.accent;
-    ctx.fillText(
+    drawText(
       'SEED ' + view.seed + '  ·  ' + view.turn + ' TURNS' +
       (end ? '  ·  ENDINGS FOUND ' + Math.max(1, readEndings().seen.length) + ' OF ' + end.total : ''),
       VIEW_W / 2, 264
     );
     ctx.fillStyle = colors.inkFaint;
-    ctx.fillText(
+    drawText(
       'MET ' + view.seen_count + '/64  ·  BEFRIENDED ' + view.befriend_count +
       '  ·  FOUGHT ' + view.battles_won_fight + '  ·  DECIDED ' + view.decisions.length,
       VIEW_W / 2, 280
@@ -2371,6 +2432,7 @@
 
   function renderScene() {
     if (!view) return;
+    beginTextFrame();
     if (view.mode === 'title') renderTitle();
     else if (view.mode === 'overworld' || view.mode === 'menu') renderOverworld();
     else if (view.mode === 'dialogue') renderDialogue();
