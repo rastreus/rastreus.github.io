@@ -1,3 +1,172 @@
+Strata first-person arc, pass 6 of 6 — coverage and polish
+Branch first-person, 8831e10 through 0153050. Local commits only.
+
+PER-MAP COVERAGE (ALL 12 MAPS, 360° STANDS AND ALL 21 CROSSINGS)
+
+  Every map was driven in headless Chrome across 64 stands (4 directions each,
+  256 frames inspected on contact sheets), plus all 21 portal and interior
+  crossings with motion on to verify arrival facing and crossing glide kind.
+
+  - doorstep (22×19, 6 stands × 4 dirs, 5 ref views): Shore, Lophius gap,
+    Fern clearing, Furca lane, basin and barred Silentium gate all read
+    clearly at near, mid and far. Minor note left untouched: deep-interior
+    wood blocks behind outer trees read as dark vertical planes from tight
+    angles, preserved to keep untouched baseline views stable.
+  - doorstep_pier (12×11, 3 stands × 4 dirs, 1 -> 3 ref views): Gate back
+    into the wood, Portitor beside the pier, and the jetty end read cleanly.
+    Added two views (gate back and pier end).
+  - shallows (44×30, 9 stands × 4 dirs + gate checks, 19 -> 20 ref views):
+    Landing, pier, village road, Roundel, cottage/study porches, Baiulus
+    nook and east crossroads hold up well. Caught two real defects:
+    (1) On the barred Sky door at (3,7), the porch lintel at y+1.16 occluded
+    the lower half of the Gravitas sigil board behind it at y+1.03. Moved
+    the door sigil board to the front face of the porch lintel (y+1.17,
+    z 1.00–1.46) so all three Gravitas slabs read cleanly below the HUD bar;
+    added 'the Sky door, barred'.
+    (2) Returning from Stone Country to (40,5) whipped Left into a cliff
+    wall instead of Down along the road (three bare tiles beat one road tile).
+    Weighted road tiles (4 vs 1) in Lens.arriving so short road legs win.
+  - cottage (12×10, 4 stands × 4 dirs, 4 ref views): Rafters, wainscoting,
+    quilt, bedposts, low cache shelf and desk read as an inhabited room.
+    Noted without changing map data: cottage.map's legacy NPC entry
+    cottage_desk (nautilus-cairn) still renders its sprite intersecting the
+    3D desk solid at (9,3); kept intact so cottage.map entities and the
+    committed 'the low shelf and the desk' reference stay untouched.
+  - cairn_study (12×10, 3 stands × 4 dirs, 2 -> 3 ref views): High shelves,
+    bound notes, jar, shrine arch and Nautilus Cairn read well. Caught a
+    crossing-facing defect: walking north through the front door whipped
+    Left into a bookcase because Nautilus at step 4 cut the ahead score to 3.
+    Fixed lookAfter to face straight into interior rooms when the step ahead
+    is open; added 'Nautilus Cairn before the study shrine'.
+  - grown (46×32, 6 stands × 4 dirs, 5 ref views): Parasol groves, fruiting
+    shelves, ferns, brambles with terracotta buds, Drosera, Radix and the
+    glass Conservatory exterior read unmistakably as Grown Country.
+  - conservatory (14×10, 3 stands × 4 dirs, 1 -> 3 ref views): Leaded glass
+    walls, skylight ceiling and indoor fern beds look distinct, but every T
+    planter block wore the study's bookcase skin (books with terracotta
+    spines under potted fern urns). Added a slatted bench skin for
+    Conservatory planters and added two views (bench planters and shrine).
+  - stone (46×30, 6 stands × 4 dirs + Arcus stand, 5 ref views): Spires,
+    rockfalls, Chorus, Arcus and market stalls read well, except the house
+    flood-fill from the Folded Loom Vault door at (29,2) flooded the entire
+    46×30 outer mountain perimeter, putting shingled cottage roofs on every
+    cliff in Stone Country and suppressing perimeter rockfalls. Bounded the
+    house flood-fill to standalone buildings (<= 40 tiles) and gave cliff-cut
+    vault doors a rock-topped doorway skin (vaultDoor).
+  - loom_vault (24×16, 4 stands × 4 dirs + galleries, 2 -> 4 ref views):
+    Folded diamond walls, diagonal lattice ceiling, Libra, Textrix and
+    Tessera read clearly at every depth. Caught the same interior-arrival
+    facing defect as Cairn Study (entering whipped Left into the shadowed
+    corner wall), fixed in lookAfter; added west and east gallery views.
+  - deep (42×32, 7 stands × 4 dirs, 2 -> 5 ref views): Dark cavern air,
+    vents, kelp, Cetus, Sopor, Talpa and timber crossings read strongly,
+    except two visual lies: (1) Deep rock used (u*3 + v*7) % 97 < 2, drawing
+    parallel diagonal white-dot stripes across black walls up close; replaced
+    with wave-modulated dark basalt strata and vertical joints. (2) Dark mist
+    (D) used three smooth bright-highlighted spheres that read as shiny round
+    boulders; replaced with two varied low, layered wispy banks (mist0/mist1)
+    with ragged dither breakup. Added three Deep views (Cetus, pier, shore).
+  - sky (46×32, 6 stands × 4 dirs, 2 -> 5 ref views): Floating islands,
+    varied cloud banks, gaps, Claviger, Custos, Excubitor and Grus read with
+    clear near/mid/far scale. Added three views (Claviger, Excubitor, Grus).
+  - quiet_rim (34×30, 7 stands × 4 dirs + crescent stands, 3 -> 5 ref views):
+    Pale still air, paired slotted piers, Reticulum bridge, Cervus and Mola
+    under the Crown Basin arch hold up across all stands. Caught an alignment
+    defect: the four fork towers sat off-center at y+1.5 on their 3×2 piers;
+    centered them at y+1.0. Added east monolith pier and Reticulum views.
+
+COMMITTED REFERENCE VIEWS (51 -> 67)
+
+  43 of the 51 prior views in game/tests/eye.json match bit-for-bit at rest.
+  Exactly 8 moved, each for a named defect fix above:
+  - the pass to the vault (stone): perimeter cliffs and vault door are rock,
+    not shingled cottage eaves.
+  - along the bed of spires (stone): far cliff perimeter no longer wears eaves.
+  - market day (stone): north cliff behind market stalls is rock, not eaves.
+  - a stall on market day (stone): north cliff behind stall is rock, not eaves.
+  - under leaded glass (conservatory): fern planters are slatted benches,
+    not bookcases.
+  - the black vents across the kelp (deep): Deep rock is basaltic strata,
+    not diagonal modulo stripes.
+  - the mist beside the crossing (deep): Deep rock fixed and mist banks are
+    layered wisps instead of smooth round spheres.
+  - looking back from the basin (quiet_rim): fork towers centered on 3×2 piers.
+
+  Added 16 new views across the thin regions (67 total, all pixel-exact and
+  visually inspected): the Sky door, barred; the Far Side, looking back
+  through the gate; the end of the Far Side pier; potted ferns on the
+  Conservatory bench; the Conservatory shrine and ferns; Nautilus Cairn
+  before the study shrine; Textrix in the west gallery; Tessera in the east
+  gallery; Cetus Marl over the dark silt; the timber pier of the Deep; the
+  Deep shore and ferry; Claviger on the Sky ridge; Excubitor at the Rim gate;
+  Grus past the high shrine; the east monolith pier; Reticulum across the
+  still bridge.
+
+NEW-PLAYER PATH (DOORSTEP -> BOAT -> FIRST MAINLAND HOUR)
+
+  Played end-to-end with real first-person turns and steps. The ten-line
+  crossing, Lophius meeting, Fern choice, Furca distinctive lesson, basin,
+  Far Side journal, mid-sentence mainland landing and staggered Tide Village
+  conversations hold their one-concept order except two leaks fixed in Rust:
+  - In battle.rs, Act -> Inspect on Hippocampus Fern (doorstep::FERN) printed
+    "It is of Silentium, and Somnus and Gravitas strike it hard." before
+    Furca Rutile introduced distinctives on the next encounter. Omitted that
+    third line on doorstep::FERN only.
+  - In raising.rs, taking a stat lesson (e.g. HP, the first option at the
+    Doorstep basin) also teaches the creature its native road, but the toast
+    only reported the stat gain, leaving a new player unsure whether the gate
+    was now open. When a stat lesson teaches a creature's native road for the
+    first time, the toast now appends verbatim: " Learned <Distinctive>."
+    (e.g. "Hippocampus Fern: HP 29→34 (1/5). Learned Silentium.").
+
+COMMITS AND SIZE
+
+  1421f9d  Face into rooms and follow short road stretches on arrival
+  f653143  Fix Sky porch sigil occlusion, Stone cliffs, Conservatory planters,
+           Deep mist and Rim pier alignment
+  6d51dee  Hold distinctives out of Fern Inspect and announce native road on
+           stat lessons
+  0153050  Hold 16 new first-person reference views across thin regions and
+           update moved baselines
+
+  No new art assets or strip downloads. All 80 creature strips pass their
+  byte caps. strata-country.js grew from 60,570 to 62,098 bytes raw (+1,528 B;
+  19,341 -> 19,750 bytes gzip, +409 B). strata-lens.js: 16,536 -> 16,550 B.
+  Rebuilt game/web/strata.wasm: 646,064 -> 646,292 bytes (+228 B).
+
+PAIRED FRAME COST VS 8831e10
+
+  game/perf/frame.mjs with the first 600 commands of the seed-42 befriend
+  trace, alternating an archive of 8831e10 with HEAD, three rounds (medians,
+  microseconds per command / frame):
+
+                         8831e10    pass 6     delta
+  call, all                 1147      1146      -1 µs
+  drawn, all                1333      1307     -26 µs
+  drawn, overworld          1301      1292      -9 µs
+  drawn, dialogue           1620      1516    -104 µs
+  drawn, battle              931       914     -17 µs
+  walk, main thread         1960      1978     +18 µs (+0.9%)
+  walk, frames/s             495       490      -5 fps
+  cross, main thread        1039      1033      -6 µs (-0.6%)
+  cross, frames/s            918       922      +4 fps
+
+INVARIANTS AND FINAL GATES
+
+  - Seed-42 walkthrough: 1,126 turns, 12 beats, victory (ashore after 82).
+  - --matrix 42 7 1234 and --matrix 42 7 1234 --heed: 18 + 18 runs, all 12
+    beats and all five endings per seed (The Chord Held, The Struck Bell,
+    The Tide on Loan, The Open Quiet, The Traded Quilt).
+  - Pre-arc saves: save schema untouched; saves.rs (5 tests) and
+    a_save_from_before_the_day_wakes_into_one pass cleanly.
+  - Cargo: 93 passed, 0 failed in game/.
+  - Node: node --test --test-concurrency=1 game/tests/*.test.js
+    208 passed, 0 failed, 0 cancelled, 0 skipped.
+  - Headless Chrome pass on game.html at 1440px and 390px in light and dark,
+    screenshots visually inspected: zero horizontal overflow, zero console
+    errors, reduced motion holds still, theme persists across navigation.
+  - No site HTML or llms copy changed; AGENTS.md updated to 67 views.
+
 Strata first-person arc, pass 5 of 5 — skeptical review
 Branch first-person, 440de61 through fc963d4. Local commits only.
 
