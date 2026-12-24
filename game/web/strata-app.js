@@ -9,6 +9,7 @@
   var textCanvas = document.getElementById('strata-text');
   var tctx = textCanvas && textCanvas.getContext ? textCanvas.getContext('2d') : null;
   var SAVE_KEY = 'strata-save-v1';
+  var TRAIL_KEY = 'strata-trail-v1';
   var VIEW_W = 480;
   var VIEW_H = 320;
   var TILE = 32;
@@ -911,6 +912,7 @@
       var json = engine.save();
       if (json) {
         localStorage.setItem(SAVE_KEY, json);
+        localStorage.setItem(TRAIL_KEY, JSON.stringify(trail));
         hasSavedGame = true;
         if (!quiet && statusEl) {
           statusEl.textContent = 'Saved.';
@@ -926,10 +928,43 @@
     return false;
   }
 
+  // Where this journey has been, for the Journal's map: every place, and every way walked
+  // between two of them, with the turn it was first seen. The save knows the five great
+  // roads. The rest is kept beside it, and the game is never told.
+  var trail = { seed: -1, seen: {} };
+  function way(a, b) { return [a, b].sort().join('~'); }
+  function tread(key) {
+    if (!(key in trail.seen)) trail.seen[key] = view.turn;
+  }
+
+  function recallTrail() {
+    var kept = trail;
+    if (kept.seed !== view.seed) {
+      try { kept = JSON.parse(localStorage.getItem(TRAIL_KEY)); } catch (e) {}
+    }
+    trail = { seed: view.seed, seen: {} };
+    if (kept && kept.seed === view.seed && kept.seen) {
+      Object.keys(kept.seen).forEach(function (key) {
+        // An earlier save of the same journey has not been there yet.
+        if (kept.seen[key] <= view.turn) trail.seen[key] = kept.seen[key];
+      });
+    }
+    tread('shallows');
+    // A save with nothing beside it still shows what could only have been done there.
+    var walked = JSON.parse(engine.save()).run.walked || [];
+    GRAPH_EDGES.forEach(function (edge) {
+      var into = edge[0];
+      if (!edge[2] || !(into === view.map.id || walked.includes(into) || view.flags.some(function (f) { return edge[2].includes(f); }))) return;
+      tread(into);
+      tread(way(into, edge[1]));
+    });
+  }
+
   function restore(raw) {
     var loaded = raw && engine.load(raw);
     if (!loaded) return null;
     view = loaded;
+    recallTrail();
     stopDissolve();
     stopBattleMotion();
     if (arrival) arrival.run(false);
@@ -969,6 +1004,12 @@
     var evs = res.events.events;
     if (beforeMode === 'title' || evs.includes('new_game')) statusEl.textContent = '';
     view = res.view;
+    if (evs.includes('new_game')) trail = { seed: view.seed, seen: {} };
+    if (view.map.id !== beforeMap || evs.includes('new_game')) {
+      tread(view.map.id);
+      // Stepped through a gate, and not carried off or traced at the desk
+      if (cmd.Move && beforeMode === 'overworld') tread(way(beforeMap, view.map.id));
+    }
     if ((beforeMode === 'title' || beforeMode === 'victory') !== (view.mode === 'title' || view.mode === 'victory')) startLoop();
     if (Boolean(was && was.battle) !== Boolean(view.battle)) {
       stopBattleMotion();
@@ -3361,7 +3402,7 @@
     return '<span class="game-meter" aria-hidden="true"><span class="game-meter-fill' + (accent ? ' is-accent' : '') + '" style="width:' + pct + '%"></span></span>';
   }
 
-  // Stratified 10-node world graph matching the real map portals
+  // The ten places of the world, where the map draws them once they have been seen
   var GRAPH_NODES = [
     // Feet on the chart. Lift the caps and the roads together.
     { id: 'quiet_rim', label: 'Quiet Rim', x: 178, y: 80, h: 22, anchor: 'middle' },
@@ -3375,26 +3416,28 @@
     { id: 'conservatory', label: 'Conservatory', x: 288, y: 234, h: 8, anchor: 'start' },
     { id: 'deep', label: 'Deep', x: 178, y: 254, h: 6, anchor: 'end', chime: 'Chime of Deep' }
   ];
+  // The far end first, then the near one, and what is only ever done at the far end. The
+  // last way opens from the Rim, and nothing but walking it shows that it was walked.
   var GRAPH_EDGES = [
-    ['quiet_rim', 'sky', 'excubitor_open'],
-    ['sky', 'shallows'],
-    ['cottage', 'shallows'],
-    ['shallows', 'cairn_study'],
-    ['shallows', 'stone'],
-    ['stone', 'loom_vault'],
-    ['shallows', 'grown'],
-    ['grown', 'conservatory'],
-    ['shallows', 'deep'],
-    ['quiet_rim', 'shallows', 'mola_awake', true]
+    ['sky', 'shallows', []],
+    ['quiet_rim', 'sky', []],
+    ['cottage', 'shallows', ['cottage_chest', 'lingered']],
+    ['cairn_study', 'shallows', ['study_chest', 'mentor_met']],
+    ['stone', 'shallows', []],
+    ['loom_vault', 'stone', ['vault_chest', 'vault_secret_chest', 'tessera_done', 'libra_settled', 'trade_3_done']],
+    ['grown', 'shallows', []],
+    ['conservatory', 'grown', ['conservatory_chest', 'spore_taken']],
+    ['deep', 'shallows', []],
+    ['quiet_rim', 'shallows']
   ];
 
+  // Only where this journey has been. What it has not seen is absent, not outlined.
   function worldGraphHtml(v) {
     var byId = {};
-    var flags = v.flags || [];
     var chimes = v.chimes || [];
-    var supports = GRAPH_NODES.map(function (n) {
-      var h = n.id === 'quiet_rim' && !flags.includes('excubitor_open') ? 34 : n.h;
-      var x = topX(n.x, h), y = topY(n.y, h);
+    var been = GRAPH_NODES.filter(function (n) { return n.id in trail.seen; });
+    var supports = been.map(function (n) {
+      var x = topX(n.x, n.h), y = topY(n.y, n.h);
       byId[n.id] = { x: x, y: y };
       var side = x < n.x ? 12 : -12;
       return '<g class="strata-pier"><path d="M' + (x - 12) + ' ' + y +
@@ -3403,17 +3446,13 @@
         'H' + (n.x + side) + 'Z"/></g>';
     }).join('');
     var edges = GRAPH_EDGES.map(function (ed) {
+      if (!(way(ed[0], ed[1]) in trail.seen)) return '';
       var a = byId[ed[0]], b = byId[ed[1]];
-      var req = ed[2];
-      var onlyWhen = ed[3];
-      var open = !req || flags.indexOf(req) >= 0;
-      if (onlyWhen && !open) return '';
       var span = 'M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y;
-      return '<g class="strata-edge' + (open ? '' : ' is-locked') + '">' +
-        (open ? '<path transform="translate(0 2)" d="' + span + '"/>' : '') +
-        '<path d="' + span + '"/></g>';
+      return '<g class="strata-edge" data-way="' + way(ed[0], ed[1]) + '">' +
+        '<path transform="translate(0 2)" d="' + span + '"/><path d="' + span + '"/></g>';
     }).join('');
-    var nodes = GRAPH_NODES.map(function (n) {
+    var nodes = been.map(function (n) {
       var here = v.map.id === n.id;
       var lit = n.chime && chimes.indexOf(n.chime) >= 0;
       var cls = 'strata-node' + (here ? ' is-here' : '') + (lit ? ' is-lit' : '');
@@ -3429,7 +3468,9 @@
         '<text x="' + tx + '" y="' + ty + '" text-anchor="' + n.anchor + '">' + n.label + '</text>' +
         '</g>';
     }).join('');
-    return '<svg class="strata-graph" viewBox="0 0 400 270" role="img" aria-label="World routes — currently at ' + v.map.name + '">' +
+    return '<svg class="strata-graph" viewBox="0 0 400 270" role="img" aria-label="World routes. Been to: ' + been.map(function (n) {
+      return n.label + (n.chime && chimes.indexOf(n.chime) >= 0 ? ' (its chime awake)' : '');
+    }).join(', ') + '. Here: ' + v.map.name + '.">' +
       '<defs><pattern id="route-weave" width="4" height="4" patternUnits="userSpaceOnUse">' +
       '<path fill="currentColor" d="M0 0h2v2H0zM2 2h2v2H2z"/></pattern></defs>' +
       supports + edges + nodes + '</svg>';

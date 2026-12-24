@@ -462,11 +462,11 @@ turn a building because a creature can, and spend no more strips at the title.
 
 ### Routes, reading surfaces, and crossings
 
-- **Routes on piers.** The Journal's ten-node world graph projects each place on
-  a Bayer-woven pier through the country's lens, joined by bridged spans. The
-  Quiet Rim stands higher behind a dashed span until Excubitor opens the way,
-  lowering onto a continuous span, and waking Mola opens the separate return
-  span.
+- **Routes on piers.** The Journal's map stands each place on a Bayer-woven pier
+  through the country's lens, joined by bridged spans. It begins as one pier on
+  empty paper. A place rises when you first set foot in it, and a span is laid
+  when you walk it. The Rim's own way home is one of these: open once Mola wakes,
+  drawn once it is walked. The page keeps this beside the save, never in it.
 - **Seated reading surfaces, legibility first.** Opaque reading surfaces — the
   overworld top bar (with a slightly deeper, gently breathing seat beneath the
   lead sigil), toasts, dialogue boxes, the battle log, and the menu panel and
@@ -688,9 +688,9 @@ How it is kept, in `game/web/strata-score.js`:
   hard or soft matchups rather than prose. Dialogue cards show the speaker's
   sigil and a 1-bit glyph in place of wordy prompts. Party cards pair sprites
   with distinctive sigils, hairline HP and Bond bars, and five lesson pips. The
-  Journal draws the world as a 10-node 1-bit graph matching the real portals,
-  marking the current node in terracotta and awakened chime layers with solid
-  pips; locked edges stay dashed until opened.
+  Journal draws the places you have been, of the world's ten, as a 1-bit graph
+  matching the real portals, marking the current node in terracotta and awakened
+  chime layers with solid pips. Nothing on it hints at the rest.
 - **The chart** — the five distinctives in five rows and five columns, one step from the
   Bestiary's index or from a card's own distinctive, which it then marks in terracotta. It
   is a table with its numbers in it. A cell struck hard is solid ink and every other cell is

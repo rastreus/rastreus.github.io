@@ -243,31 +243,75 @@ test('a country goes on past its edge, and a gate reached from behind hides no o
   assert.deepEqual(page.errors, []);
 });
 
-test('Rim descends to a continuous span before the separate return opens', async () => {
+test('the map shows only where this journey has been', async () => {
   const page = await openGame({ still: true, width: 390, touch: true });
-  const chart = flags => page.run(flags => {
-    const save = JSON.parse(StrataGame.save());
-    save.flags = flags;
-    save.mode = 'Overworld';
-    StrataGame.load(JSON.stringify(save));
+  const chart = () => page.run(() => {
+    const was = StrataGame.save();
     StrataGame.choose('journal');
     const graph = document.querySelector('.strata-graph');
-    return {
-      y: +graph.querySelector('[data-node="quiet_rim"] .strata-cap').getAttribute('y'),
-      locked: graph.querySelectorAll('.is-locked').length,
-      spans: graph.querySelectorAll('.strata-edge path:first-child:not(:only-child)').length,
+    const seen = {
+      places: [...graph.querySelectorAll('.strata-node')].map(n => n.dataset.node).sort(),
+      piers: graph.querySelectorAll('.strata-pier').length,
+      ways: [...graph.querySelectorAll('.strata-edge')].map(e => e.dataset.way).sort(),
+      said: graph.getAttribute('aria-label'),
       fits: [...graph.querySelectorAll('text')].every(label => {
         const box = label.getBBox();
         return box.x >= 0 && box.x + box.width <= graph.viewBox.baseVal.width && box.y >= 0;
       })
     };
-  }, flags);
-  const high = await chart([]);
-  const low = await chart(['excubitor_open']);
-  const back = await chart(['excubitor_open', 'mola_awake']);
-  assert.ok(high.y < low.y && low.y === back.y);
-  assert.deepEqual([high, low, back].map(c => [c.locked, c.spans, c.fits]),
-    [[1, 8, true], [0, 9, true], [0, 10, true]]);
+    StrataGame.load(was);
+    return seen;
+  });
+  const set = (player, more = {}) => page.run((player, more) => {
+    const save = JSON.parse(StrataGame.save());
+    return Boolean(StrataGame.load(JSON.stringify({ ...save, ...more, player: { ...save.player, ...player } })));
+  }, player, more);
+
+  assert.deepEqual(await chart(), {
+    places: ['shallows'], piers: 1, ways: [], fits: true, said: 'World routes. Been to: Tide Village. Here: Tide Village.'
+  });
+
+  // Through the cottage door and out again
+  await set({ x: 13, y: 4 });
+  await page.run(() => { StrataGame.step({ Move: 'Up' }); });
+  assert.equal(await page.run('StrataGame.view().map.id'), 'cottage');
+  const home = await chart();
+  assert.deepEqual([home.places, home.piers, home.ways], [['cottage', 'shallows'], 2, ['cottage~shallows']]);
+
+  // It outlasts the page, beside a save that says nothing of it; another journey starts blank.
+  const saved = await page.run('StrataGame.persist() && StrataGame.save()');
+  assert.doesNotMatch(saved, /trail/);
+  await page.go('game.html');
+  await page.until('window.StrataGame');
+  await page.run('StrataGame.choose("continue")');
+  assert.deepEqual((await chart()).places, ['cottage', 'shallows']);
+  await page.run('StrataGame.begin(42)');
+  assert.deepEqual((await chart()).places, ['shallows']);
+  // An earlier save of one journey has not been where a later one has
+  await page.run('StrataGame.load(' + JSON.stringify(saved) + ')');
+  const early = JSON.parse(saved);
+  early.turn = 0;
+  Object.assign(early.player, { map_id: 'shallows', x: 13, y: 5 });
+  await page.run('StrataGame.load(' + JSON.stringify(JSON.stringify(early)) + ')');
+  assert.deepEqual((await chart()).places, ['shallows']);
+
+  // A journey from before there was a map is read off what it has done, and no further.
+  await page.run('localStorage.removeItem("strata-trail-v1")');
+  const late = JSON.parse(saved);
+  Object.assign(late, { seed: 7, flags: ['threshold_crossed', 'chime_growth', 'spore_taken', 'mola_awake'] });
+  await page.run('StrataGame.load(' + JSON.stringify(JSON.stringify(late)) + ')');
+  const read = await chart();
+  assert.deepEqual([read.places, read.ways, read.fits], [
+    ['conservatory', 'cottage', 'grown', 'shallows'],
+    ['conservatory~grown', 'cottage~shallows', 'grown~shallows'], true]);
+
+  // The Rim's own way home is open once Mola wakes, but is drawn only when it has been walked.
+  assert.ok(await set({ map_id: 'quiet_rim', x: 13, y: 4 }, { flags: ['threshold_crossed', 'excubitor_open', 'mola_awake'] }));
+  assert.ok(!(await chart()).ways.includes('quiet_rim~shallows'));
+  await page.run(() => { StrataGame.step({ Move: 'Up' }); });
+  assert.equal(await page.run('StrataGame.view().map.id'), 'shallows');
+  const round = await chart();
+  assert.ok(round.ways.includes('quiet_rim~shallows') && round.ways.includes('quiet_rim~sky') && round.fits);
   assert.deepEqual(page.errors, []);
 });
 
@@ -290,6 +334,7 @@ test('HUD reflects active distinctive, chime stones, and world graph', async () 
     const save = JSON.parse(StrataGame.save());
     save.player.chimes = ['Growth', 'Deep'];
     save.player.map_id = 'deep';
+    save.flags.push('chime_growth', 'chime_deep');
     const fern = RastreusPieces.findIndex(p => p.id === 'hippocampus-fern');
     save.party = [{
       species_id: fern, level: 2, bond_xp: 5, hp: 30, max_hp: 30,
@@ -309,14 +354,14 @@ test('HUD reflects active distinctive, chime stones, and world graph', async () 
   });
   assert.deepEqual(hud, { region: 'the-deep', distinctive: 'silentium', place: 'The Deep', lit: 2, sigil: true });
 
-  // Journal world graph shows 10 nodes with current map marked
+  // The Journal's map marks where you stand, and the chimes that are awake
   await page.run(() => StrataGame.choose('journal'));
   const graph = await page.run(() => ({
     nodes: document.querySelectorAll('.strata-graph .strata-node').length,
     here: [...document.querySelectorAll('.strata-graph .strata-node.is-here')].map(el => el.dataset.node),
     lit: [...document.querySelectorAll('.strata-graph .strata-node.is-lit')].map(el => el.dataset.node).sort()
   }));
-  assert.deepEqual(graph, { nodes: 10, here: ['deep'], lit: ['deep', 'grown'] });
+  assert.deepEqual(graph, { nodes: 3, here: ['deep'], lit: ['deep', 'grown'] });
 
   // Party card shows distinctive sigil, HP/Bond meters, and 5 lesson pips
   await page.run(() => StrataGame.choose('party'));

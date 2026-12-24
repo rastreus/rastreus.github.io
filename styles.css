@@ -2192,9 +2192,8 @@ footer details a { color: var(--ink-soft); }
 .strata-pier { fill: url(#route-weave); stroke: var(--ink); }
 .strata-cap { fill: var(--bg); stroke: var(--ink); }
 .strata-edge { stroke: var(--ink); stroke-width: 6; }
-.strata-edge:not(.is-locked) path:first-child { stroke-width: 8; }
-.strata-edge:not(.is-locked) path:last-child { stroke: var(--bg); stroke-width: 2; }
-.strata-edge.is-locked { stroke-width: 2; stroke-dasharray: 4 4; }
+.strata-edge path:first-child { stroke-width: 8; }
+.strata-edge path:last-child { stroke: var(--bg); stroke-width: 2; }
 .strata-node-box {
   fill: var(--bg);
   stroke: var(--ink);
