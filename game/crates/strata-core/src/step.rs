@@ -18,6 +18,8 @@ pub enum Command {
     NewGame,
     Move(crate::state::Dir),
     Confirm,
+    /// Reach in this direction without changing the last step saved by the game.
+    Interact(crate::state::Dir),
     Cancel,
     OpenMenu,
     MenuTab(usize),
@@ -84,7 +86,8 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
         }
         Mode::Overworld => match cmd {
             Command::Move(dir) => handle_move(state, world, dir, &mut res),
-            Command::Confirm => handle_interact(state, world, &mut res),
+            Command::Confirm => handle_interact(state, world, None, &mut res),
+            Command::Interact(dir) => handle_interact(state, world, Some(dir), &mut res),
             Command::OpenMenu => {
                 state.mode = Mode::Menu;
                 state.menu_tab = 0;
@@ -287,9 +290,9 @@ fn handle_move(
     }
 }
 
-fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
+fn handle_interact(state: &mut GameState, world: &World, aim: Option<crate::state::Dir>, res: &mut StepResult) {
     let map = world.map(&state.player.map_id);
-    let (dx, dy) = state.player.facing.delta();
+    let (dx, dy) = aim.unwrap_or(state.player.facing).delta();
     let fx = state.player.x + dx;
     let fy = state.player.y + dy;
 
@@ -319,15 +322,17 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
         return;
     }
 
-    // Standing next to any NPC (forgiving touch UX)
-    for (ax, ay) in [(0, -1), (0, 1), (-1, 0), (1, 0)] {
-        let beside = folk::person_at(state, map, state.player.x + ax, state.player.y + ay);
-        if let Some(npc_id) = beside.map(|p| p.id.to_string()) {
-            if let Some(s) = start_npc_dialogue(state, &npc_id) {
-                res.sounds.push(s.to_string());
-                res.events.push(format!("talk:{npc_id}"));
+    // Only undirected Confirm may pick a neighbour outside the traveller's view.
+    if aim.is_none() {
+        for (ax, ay) in [(0, -1), (0, 1), (-1, 0), (1, 0)] {
+            let beside = folk::person_at(state, map, state.player.x + ax, state.player.y + ay);
+            if let Some(npc_id) = beside.map(|p| p.id.to_string()) {
+                if let Some(s) = start_npc_dialogue(state, &npc_id) {
+                    res.sounds.push(s.to_string());
+                    res.events.push(format!("talk:{npc_id}"));
+                }
+                return;
             }
-            return;
         }
     }
 

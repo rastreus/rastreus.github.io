@@ -165,7 +165,17 @@ const INPUTS = {
     size: {}, ask: (page, way) => page.press('Arrow' + way)
   },
   'the deck': {
-    size: PHONE, ask: (page, way) => page.click('[data-deck="' + way.toLowerCase() + '"]')
+    size: PHONE, ask: async (page, way) => {
+      const point = await page.run(way => {
+        const button = document.querySelector('[data-deck="' + way.toLowerCase() + '"]');
+        button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        const r = button.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }, way);
+      await page.tell('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await page.tell('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.run(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    }
   },
   'a controller': {
     size: {},
@@ -228,6 +238,27 @@ test('the game plays the same whether she looks about or not', async () => {
     return [go(false), go(true)];
   });
   assert.deepEqual(looked, plain);
+});
+
+test('Confirm reaches ahead without walking, turning the save or talking behind her', async () => {
+  const page = await start({ still: true });
+  for (const [x, y, way, result] of [
+    [9, 11, 'Up', 'sign'], [4, 4, 'Up', 'Rested.'], [15, 18, 'Down', 'overworld']
+  ]) {
+    await stand(page, x, y, way);
+    const before = await page.run('JSON.parse(StrataGame.save())');
+    await page.press('Enter');
+    const after = await page.run('JSON.parse(StrataGame.save())');
+    assert.deepEqual([after.player.x, after.player.y, after.player.facing, after.turn],
+      [x, y, before.player.facing, before.turn + 1]);
+    assert.equal(await page.run('StrataGame.view().dialogue?.id || StrataGame.view().toast || StrataGame.view().mode'), result);
+    assert.equal(await page.run('StrataGame.heading()'), way);
+    await page.run('ashore(42)');
+  }
+  await stand(page, 14, 9, 'Up', 'shallows', { clock: 100 });
+  await page.run('StrataGame.choose("interact")');
+  assert.equal(await page.run('StrataGame.view().dialogue.speaker'), 'Nodus Gneiss');
+  assert.deepEqual(page.errors, []);
 });
 
 test('what she speaks to is what she faces, and she meets its eye', async () => {

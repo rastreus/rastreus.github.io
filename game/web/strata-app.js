@@ -1221,17 +1221,9 @@
     render();
   }
 
-  // Confirm is about what is ahead. If that is someone, or a cache, and the game last stepped
-  // another way, walking into it is the same meeting and the same one turn.
+  // Only an explicit interaction needs a target. A look never reaches the engine.
   function act() {
-    var to = Lens.STEPS[heading];
-    var ahead = view.map.entities.some(function (e) {
-      return e.active && (e.kind === 'npc' || e.kind === 'prop' || e.kind === 'chest') && e.x === view.player_x + to[0] && e.y === view.player_y + to[1];
-    });
-    var here = tileAt(view.player_x, view.player_y) === 'H' || view.map.entities.some(function (e) {
-      return e.active && e.kind === 'mark' && e.x === view.player_x && e.y === view.player_y;
-    });
-    dispatch(ahead && !here && titled(view.facing) !== heading ? { Move: heading } : 'Confirm');
+    dispatch({ Interact: heading });
   }
 
   // After the game has moved: which way that leaves her looking (and the gate beside her on a crossing)
@@ -1241,7 +1233,7 @@
     } else if (view.map.id !== was.map.id) {
       var gate = view.map.entities.filter(function (e) { return e.kind === 'portal'; })
         .map(function (e) { return Lens.wayTo(e.x - view.player_x, e.y - view.player_y); }).find(Boolean);
-      if (gate) heading = Lens.arriving(gate, function (dx, dy) { return going(view.player_x + dx, view.player_y + dy); });
+      heading = gate ? Lens.arriving(gate, function (dx, dy) { return going(view.player_x + dx, view.player_y + dy); }) : titled(view.facing);
       return gate || null;
     } else if (was.mode === 'overworld') {
       var speaker = view.mode === 'dialogue' && view.dialogue && view.map.entities.find(function (e) {
@@ -2200,7 +2192,7 @@
     if (view.mode === 'title') {
       if (hasSavedGame) add('continue', 'Continue', loadSavedGame);
     } else if (view.mode === 'overworld') {
-      add('interact', 'Interact', send('Confirm'), { accent: true });
+      add('interact', 'Interact', act, { accent: true });
       add('party', 'Party', send({ MenuTab: 0 }));
       add('bag', 'Bag', send({ MenuTab: 1 }));
       add('bestiary', 'Bestiary', openDex, { aside: true });
