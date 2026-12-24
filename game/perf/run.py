@@ -80,6 +80,12 @@ def measure(target):
                 samples.append(seconds)
             warm = output
         data[name] = samples
+    # What a browser waits for after each command: the step, the view and its JSON.
+    trace = target / "trace.json"
+    read(cli, "--run", "befriend", "--seed", "42", "--trace", trace)
+    bundle = target / "wasm" / triple / "release/strata_wasm.wasm"
+    rounds = [json.loads(read("node", "perf/view.mjs", bundle, trace)) for _ in range(3)]
+    data["browser_us"] = {k: [r[k]["median"] for r in rounds] for k in ("init", "step")}
     # Compare the same opening, including the prompt, without interactive input.
     if "--describe" in read(cli, "--help"):
         data["opening_bytes"] = [
@@ -105,6 +111,8 @@ if args.slice:
                     f'paths {b["matched"]} matches, +{b["bytes"]} B, batch of 1 / 256 '
                     f'{b["ns"]["1"]:.0f} / {b["ns"]["256"]:.0f} ns, packing {b["pack_ns"]:.0f}, '
                     f'Rust {b["rust_ns"]:.0f}, Rust packed {b["packed_ns"]:.0f}')
+browser = f'browser step {median(d["browser_us"]["step"]):.1f} µs, opening {median(d["browser_us"]["init"]):.0f}'
+slice_result = browser if slice_result == "—" else f"{browser}; {slice_result}"
 opening = " → ".join(map(str, d.get("opening_bytes", []))) or "—"
 new_run = median(d["steps"]["new_run_ns"])
 play = (median(d["steps"]["ns"]) * 3763 - new_run) / 3762
