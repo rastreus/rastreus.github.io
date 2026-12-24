@@ -279,3 +279,48 @@ fn the_desk_traces_only_what_has_been_walked() {
     let mut old = Game::from_save_json(&raw.to_string()).unwrap();
     assert_eq!(desk(&mut old), ["leave", "trace:grown"]);
 }
+
+/// Whoever is asked, at whatever point, sends the parcel to where it is wanted.
+#[test]
+fn directions_follow_the_parcel_in_hand() {
+    use strata_core::KeyItem::*;
+    let mut g = fresh();
+    for f in ["called_to_adventure", "refusal_seen", "mentor_met", "threshold_crossed"] {
+        g.state.set_flag(f);
+    }
+    let last = |g: &mut Game, npc: &str| {
+        start_npc_dialogue(&mut g.state, npc);
+        let d = g.state.dialogue.clone().unwrap();
+        g.step(Command::Cancel);
+        (d.id, d.lines.last().unwrap().clone())
+    };
+    let four = [Chime::Growth, Chime::Stone, Chime::Deep, Chime::Sky];
+    for (parcel, wanted_by) in [
+        (None, "Conservatory"),
+        (Some(GlimmerSpore), "Corvus"),
+        (Some(FlintSpark), "Agaricus"),
+        (Some(AmberBead), "Textrix"),
+        (Some(WovenOarCloth), "Portitor"),
+        (Some(OpalPenny), "Claviger waits"),
+    ] {
+        g.state.player.key_items = parcel.into_iter().collect();
+        if let Some(p) = parcel {
+            assert!(p.desc().contains(wanted_by.split(' ').next().unwrap()), "{}", p.desc());
+        }
+        g.state.player.chimes.clear();
+        assert!(last(&mut g, "nautilus_mentor").1.contains(wanted_by));
+        // The first meeting at the last door already speaks of the key.
+        let (id, line) = last(&mut g, "excubitor_npc");
+        assert_eq!(id, "excubitor_locked");
+        assert!(line.contains("Claviger"), "{line}");
+        g.state.player.chimes.extend(four);
+        assert!(last(&mut g, "nautilus_mentor").1.contains(wanted_by));
+        assert!(last(&mut g, "excubitor_npc").1.contains(wanted_by));
+    }
+    g.state.player.key_items = [HematiteKey].into_iter().collect();
+    g.state.set_flag("trading_complete");
+    assert!(last(&mut g, "nautilus_mentor").1.contains("Take Claviger's key to Excubitor"));
+    g.state.player.chimes.clear();
+    assert!(last(&mut g, "nautilus_mentor").1.contains("in your pocket"));
+    assert!(!last(&mut g, "excubitor_npc").1.contains("Claviger"));
+}

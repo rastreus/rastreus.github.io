@@ -83,6 +83,24 @@ pub fn battle_action_for(tag: &str) -> Option<&'static str> {
     })
 }
 
+/// Where the parcel in hand goes next. Everyone who gives directions reads them here.
+fn next_exchange(state: &GameState) -> &'static str {
+    let hand = |k| state.has_key(k);
+    if hand(KeyItem::OpalPenny) {
+        "Claviger waits in the Sky for your Opal Penny."
+    } else if hand(KeyItem::WovenOarCloth) {
+        "Portitor needs that cloth at the village pier."
+    } else if hand(KeyItem::AmberBead) {
+        "Textrix in the Folded Loom Vault can weave that bead into a fare."
+    } else if hand(KeyItem::FlintSpark) {
+        "Agaricus in the Grown Country has a cold kettle."
+    } else if hand(KeyItem::GlimmerSpore) {
+        "Corvus in Tide Village collects just such a dust."
+    } else {
+        "Begin with a Glimmer Spore in the Conservatory. Even a key must grow from something."
+    }
+}
+
 pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'static str> {
     let d = match npc_id {
         "roundel_shrine" => {
@@ -213,25 +231,35 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("grant_mentor_gift"),
                 )
             } else if state.player.chimes.len() < 4 {
+                let key = if state.has_flag("trading_complete") {
+                    "\"Four chimes lift the latch. Claviger's key is in your pocket already.\"".to_string()
+                } else {
+                    format!("\"Four chimes lift the latch. Claviger keeps the key. {}\"", next_exchange(state))
+                };
                 make_dialogue(
                     "mentor_progress",
                     "Nautilus Cairn",
                     Some("nautilus-cairn"),
                     vec![
                         "\"Your ledger looks sharper already. Keep listening to the layers.\"",
-                        "\"Four chimes lift the latch. Claviger keeps the key. Begin with a spore in the Conservatory.\"",
+                        &key,
                     ],
                     vec![],
                     Some("heal_all"),
                 )
             } else {
+                let key = if state.has_flag("trading_complete") {
+                    "\"Take Claviger's key to Excubitor in the Sky.\"".to_string()
+                } else {
+                    format!("\"The latch is lifted. Claviger still keeps the key. {}\"", next_exchange(state))
+                };
                 make_dialogue(
                     "mentor_ready",
                     "Nautilus Cairn",
                     Some("nautilus-cairn"),
                     vec![
                         "\"All four chimes! The middle river stone just vibrated off its mark.\"",
-                        "\"Take Claviger's key to Excubitor in the Sky.\"",
+                        &key,
                     ],
                     vec![],
                     Some("heal_all"),
@@ -751,7 +779,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Claviger Hematite",
                     Some("claviger-hematite"),
                     vec![
-                        "\"Clink! I keep a Strata Charm for whoever brings an Opal Penny from Portitor Lignite.\"",
+                        "\"Clink! Excubitor's lock takes a key of mine. Bring me an Opal Penny from Portitor Lignite, and there's a Strata Charm in it too.\"",
                     ],
                     vec![],
                     None,
@@ -799,21 +827,9 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             if state.player.chimes.len() >= 4 && !state.has_flag("excubitor_open")
                 && !state.has_flag("trading_complete")
             {
-                let line = if state.has_key(KeyItem::OpalPenny) {
-                    "Claviger waits here in the Sky for your Opal Penny."
-                } else if state.has_key(KeyItem::WovenOarCloth) {
-                    "Portitor needs that cloth at the village pier."
-                } else if state.has_key(KeyItem::AmberBead) {
-                    "Textrix in the Folded Loom Vault can weave that bead into a fare."
-                } else if state.has_key(KeyItem::FlintSpark) {
-                    "Agaricus in the Grown Country has a cold kettle."
-                } else if state.has_key(KeyItem::GlimmerSpore) {
-                    "Corvus in Tide Village collects just such a dust."
-                } else {
-                    "Begin with a Glimmer Spore in the Conservatory. Even a key must grow from something."
-                };
+                let line = format!("\"{}\"", next_exchange(state));
                 make_dialogue("excubitor_key", "Excubitor Porphyry", Some("excubitor-porphyry"),
-                    vec!["The four notes lift the latch. The lock still waits for Claviger's key.", line], vec![], None)
+                    vec!["The four notes lift the latch. The lock still waits for Claviger's key.", &line], vec![], None)
             } else if state.player.chimes.len() >= 4 {
                 state.set_flag("excubitor_open");
                 state.advance_beat(StoryBeat::ApproachInmostCave);
@@ -822,7 +838,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Excubitor Porphyry",
                     Some("excubitor-porphyry"),
                     vec![
-                        "Growth. Stone. Deep. Sky. The latch lifts. Claviger's smallest key turns of its own accord.",
+                        "Growth. Stone. Deep. Sky. The latch lifts. Claviger's key turns of its own accord.",
                         "The little door in Excubitor Porphyry's flank swings ajar, revealing a warm stone stair upward.",
                         "\"Beyond lies the Quiet Rim.\"",
                     ],
@@ -837,11 +853,16 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     2 => "\"Two chimes ring together! Halfway there—find the last two guardians.\"",
                     _ => "\"Three chimes echo bright! Just one guardian left to awaken.\"",
                 };
+                // Both halves of the door are promised at once, so neither is a surprise.
+                let mut lines = vec![line];
+                if !state.has_flag("trading_complete") {
+                    lines.push("\"The notes lift only the latch. The lock wants a key of Claviger's.\"");
+                }
                 make_dialogue(
                     "excubitor_locked",
                     "Excubitor Porphyry",
                     Some("excubitor-porphyry"),
-                    vec![line],
+                    lines,
                     vec![],
                     None,
                 )
