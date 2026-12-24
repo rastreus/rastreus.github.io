@@ -24,7 +24,7 @@ const STANDS = {
   'before the cottage': [13, 6, 'Up'],
   'Corvus Flint, one tile off': [15, 18, 'Up'],
   'Corvus Flint, from the other side': [15, 16, 'Down'],
-  'over the rushes': [11, 16, 'Right'],
+  'the middle road, looking east': [11, 16, 'Right'],
   'the shore, from the head of the pier': [15, 22, 'Down'],
   'the end of the pier, barred': [14, 27, 'Down'],
   'the bridge, and the hills over the water': [26, 11, 'Right'],
