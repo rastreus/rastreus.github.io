@@ -19,7 +19,7 @@ os.environ["PATH"] = os.pathsep.join([os.environ["PATH"], f"{HOME}/.cargo/bin", 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("label", type=str)
 parser.add_argument("--native", default="release", help="Cargo profile for CLI")
-parser.add_argument("--slice", action="store_true", help="also evaluate Blood Wasm")
+parser.add_argument("--slice", action="store_true", help="also check and time the Blood ports")
 args = parser.parse_args()
 if not args.label.replace("-", "").isalnum():
     parser.error("use letters, digits and hyphens")
@@ -51,8 +51,10 @@ def measure(target):
     cli_s, _ = timed(*native)
     cli = target / "cli" / args.native / "strata-cli"
     read(*native, "--example", "steps")
-    step = json.loads(read(cli.parent / "examples/steps"))
-    assert step["commands"] == 3763
+    # One process replays for some 10 ms, and a single slow one once moved this by 40%.
+    replays = [json.loads(read(cli.parent / "examples/steps")) for _ in range(9)]
+    assert all(r["commands"] == 3763 for r in replays)
+    step = dict(commands=3763, **{k: [median(r[k]) for r in replays] for k in ("ns", "new_run_ns")})
     data = dict(wasm=len(wasm), gzip=len(gzip.compress(wasm, 9, mtime=0)),
                 shipped_match=wasm == Path("web/strata.wasm").read_bytes(),
                 wasm_s=wasm_s, cli_s=cli_s, steps=step)
@@ -98,7 +100,11 @@ d.update(label=args.label, revision=read("git", "rev-parse", "HEAD"),
 slice_result = "—"
 if args.slice:
     s = d["slice"] = json.loads(read("sh", "blood/diff.sh"))
-    slice_result = f'{s["matched"]} matches, +{s["bytes"]} B, {s["ns"]:.2f} ns/call'
+    b = d["paths"] = json.loads(read("sh", "blood/diff.sh", "paths"))
+    slice_result = (f'{s["matched"]} matches, +{s["bytes"]} B, {s["ns"]:.2f} ns/call; '
+                    f'paths {b["matched"]} matches, +{b["bytes"]} B, batch of 1 / 256 '
+                    f'{b["ns"]["1"]:.0f} / {b["ns"]["256"]:.0f} ns, packing {b["pack_ns"]:.0f}, '
+                    f'Rust {b["rust_ns"]:.0f}, Rust packed {b["packed_ns"]:.0f}')
 opening = " → ".join(map(str, d.get("opening_bytes", []))) or "—"
 new_run = median(d["steps"]["new_run_ns"])
 play = (median(d["steps"]["ns"]) * 3763 - new_run) / 3762

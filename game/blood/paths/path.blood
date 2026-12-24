@@ -1,0 +1,80 @@
+namespace paths
+
+// One byte to a tile, packed by crates/strata-cli/examples/paths.rs.
+const FREE: u8 = 1
+const DOOR: u8 = 2
+const GOAL: u8 = 4
+
+// A tile already reached in this search. The caller's bits stay untouched.
+const SEEN: u8 = 8
+
+const NO_WAY: u8 = 0
+
+/// The first step of the shortest walk to a goal: 1 up, 2 down, 3 left, 4 right, or 0 when
+/// there is none. Ties go to the earlier direction. Doors can be goals but are never walked
+/// through. `queue` needs two bytes for each tile and `first` one.
+pub fn first_step(mut tiles: [u8], width: u64, start: u64, mut queue: [u16], mut first: [u8]) -> u8 {
+    let size = tiles.len()
+    tiles[start] = tiles[start] | SEEN
+    first[start] = NO_WAY
+    queue[0] = start.to_u16()
+    let head: u64 = 0
+    let tail: u64 = 1
+    while head < tail {
+        let at = queue[head].to_u64()
+        head += 1
+        let x = at % width
+        for way in 1..5 {
+            let inside = match way {
+                1 => at >= width,
+                2 => at + width < size,
+                3 => x > 0,
+                _ => x + 1 < width,
+            }
+            if !inside { continue }
+            let next = match way {
+                1 => at - width,
+                2 => at + width,
+                3 => at - 1,
+                _ => at + 1,
+            }
+            let tile = tiles[next]
+            if (tile & (FREE | SEEN)) != FREE { continue }
+            tiles[next] = tile | SEEN
+            let step = if at == start { way.to_u8() } else { first[at] }
+            if (tile & GOAL) != 0 { return step }
+            if (tile & DOOR) == 0 {
+                first[next] = step
+                queue[tail] = next.to_u16()
+                tail += 1
+            }
+        }
+    }
+    NO_WAY
+}
+
+/// Answers many searches in one call. Each has three `heads` (width, tile count, start) and
+/// its tiles follow the last one's in `tiles`. Returns how many were answered.
+@export("first_steps")
+pub fn first_steps(
+    heads: [u32],
+    mut tiles: [u8],
+    mut queue: [u16],
+    mut first: [u8],
+    mut out: [u8],
+) -> u32 {
+    let from: u64 = 0
+    let count = heads.len() / 3
+    for i in 0..count {
+        let size = heads[i * 3 + 1].to_u64()
+        out[i] = first_step(
+            mut tiles[from..from + size],
+            heads[i * 3].to_u64(),
+            heads[i * 3 + 2].to_u64(),
+            mut queue,
+            mut first,
+        )
+        from += size
+    }
+    count.to_u32()
+}

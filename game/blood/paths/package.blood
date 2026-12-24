@@ -1,0 +1,1 @@
+Package { name: "paths", ffi: Ffi { symbols: ["first_steps"] } }
