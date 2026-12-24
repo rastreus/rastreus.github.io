@@ -160,7 +160,7 @@
       return plot('road' + n + '.' + key + (ch === 'H' ? 'H' : ''), function (box) {
         // A clean track with a broken verge of small stones, and a rut here and there
         for (var k = 0; k < 6; k++) {
-          var at = 2 + k * 11 + (own >> k) % 4, long = 5 + (own >> k + 2) % 5, inset = (own >> k + 4) % 3;
+          var at = 2 + k * 11 + (own >>> k) % 4, long = 5 + (own >>> k + 2) % 5, inset = (own >>> k + 4) % 3;
           if (n & 1) box(at, inset, long, 3, INK);
           if (n & 4) box(at + 2, 61 - inset, long, 3, INK);
           if (n & 8) box(inset, at, 3, long, INK);
@@ -325,56 +325,71 @@
     return out;
   }
 
-  // What grows is threads: drawn stroke by stroke, from the root up
-  var GROWTH = {
-    rush: function (line, k) { for (var i = 0; i < 9; i++) line(8 + i * 4 + toss(i + k) * 3, 0, (i - 4) * 1.6 + 4 * toss(i * 3 + k) - 2, 14 + 12 * toss(i * 5 + k), i % 4 === 1 ? 2 : 1, INK); },
-    fern: function (line, k) {
-      for (var i = 0; i < 7; i++) {
-        var lean = (i - 3) * 4.5, tall = 13 + 11 * toss(i * 5 + k);
-        line(24 + (i - 3) * 2, 0, lean, tall, 1, INK);
-        for (var j = 4; j < tall; j += 3) {
-          var x = 24 + (i - 3) * 2 + lean * j / tall, reach = 5 * (1 - j / tall) + 1;
-          line(x, j, reach, 2, 1, INK);
-          line(x, j, -reach, 2, 1, INK);
+  // Stems are strings of overlapping beads in the same 64 cells to a tile as carve.
+  // Walk only the cells touched by each bead, keeping the front surface and its normal.
+  function cutStems(model, side) {
+    var w = model.width, h = model.height, tone = new Uint8Array(w * h).fill(NONE), near = new Float32Array(w * h);
+    var a = side * 2 * Math.PI / SIDES, c = Math.cos(a), s = Math.sin(a);
+    model.beads.forEach(function (b) {
+      var x = w / 2 + b.x * c + b.y * s, d = b.x * s - b.y * c, r = b.r;
+      for (var v = Math.max(0, Math.floor(b.z - r)); v < h && v < b.z + r; v++) {
+        var up = v + 0.5 - b.z;
+        for (var u = Math.max(0, Math.floor(x - r)); u < w && u < x + r; u++) {
+          var right = u + 0.5 - x, square = r * r - up * up - right * right;
+          if (square < 0) continue;
+          var front = Math.sqrt(square), at = v * w + u, depth = (d - front) / FINE;
+          if (tone[at] !== NONE && near[at] <= depth) continue;
+          near[at] = depth;
+          tone[at] = b.warm ? WARM : Math.round(16 - 11 * Lens.lit(right / r, up / r, front / r));
         }
       }
-    },
-    kelp: function (line, k) {
-      for (var i = 0; i < 6; i++) for (var j = 0, x = 8 + i * 6; j < 18 + 10 * toss(i * 5 + k); j += 3) {
-        var to = 8 + i * 6 + 2.4 * Math.sin(j * 0.4 + i + k);
-        line(x, j, to - x, 3, 2, INK);
-        if (j % 6 === 0) line(to, j, i % 2 ? 4 : -4, 2, 1, INK);
-        x = to;
+    });
+    return { wide: w, high: h, tone: tone, near: near };
+  }
+
+  function growth(name, seed) {
+    var beads = [], thorn = name === 'bramble';
+    function join(p, q, r, tip, warm) {
+      var n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]));
+      for (var j = 0; j <= n; j++) {
+        var t = j / (n || 1);
+        beads.push({ x: p[0] + (q[0] - p[0]) * t, y: p[1] + (q[1] - p[1]) * t,
+          z: p[2] + (q[2] - p[2]) * t, r: r + (tip - r) * t, warm: warm });
       }
-    },
-    tuft: function (line, k) { for (var i = 0; i < 15; i++) line(6 + i * 2.6, 0, (i - 7) * 0.5 + 2, 8 + 12 * toss(i * 3 + k), 1, i % 3 ? INK : 8); },
-    bramble: function (line, k) {
-      for (var i = 0; i < 6; i++) {
-        var x = 6 + i * 7, way = i % 2 ? 1 : -1;
-        for (var j = 0; j < 40; j += 4) {
-          var bend = way * 9 * Math.sin(j / 40 * Math.PI) + way * j * 0.2;
-          line(x + bend, j, way * 1.5, 5, 3, INK);
-          if (j % 8 === 4) line(x + bend, j, -way * 5, 3, 1, INK);
+    }
+    var count = thorn ? 5 : name === 'tuft' ? 12 : 8;
+    for (var i = 0; i < count; i++) {
+      var a = i * 2.4 + seed, c = Math.cos(a), s = Math.sin(a);
+      var tall = (thorn ? 42 : name === 'tuft' ? 17 : 24) * (0.66 + toss(i * 5 + seed) * 0.5);
+      var reach = 5 + toss(i + seed) * (thorn ? 21 : 13);
+      var p = [c * 4, s * 4, 0];
+      for (var j = 1; j <= 7; j++) {
+        var t = j / 7, bend = name === 'kelp' ? 3 * Math.sin(i + j) : thorn ? 8 * Math.sin(a + t * 5) : 0;
+        var length = 4 + reach * t, z = tall * t;
+        if (thorn || name === 'fern') z += 0.37 * tall * Math.sin(t * Math.PI);
+        var q = [length * c - bend * s, length * s + bend * c, z];
+        var radius = thorn ? 2.1 - t : name === 'kelp' ? 1.6 : 0.92;
+        join(p, q, radius, radius * (j === 7 ? 0.55 : 1));
+        if (name === 'fern' || thorn && j % 2) {
+          var spread = (thorn ? 7 : 5) * (1 - 0.65 * t);
+          for (var k = -1; k <= 1; k += 2) join(q, [q[0] - s * k * spread, q[1] + c * k * spread, z + 3], 1.3, 0.55);
         }
-        if ((i + k) % 3 === 0) line(x + way * 8, 38, 0, 4, 4, WARM);
+        p = q;
       }
+      if (thorn && (i + seed) % 3 === 0) join(p, p, 2.6, 2.6, true);
+      if (name === 'rush' && i % 3 === 0) join(p, [p[0], p[1], p[2] + 5], 1.6, 1.3);
     }
-  };
-  function strew(name, k) {
-    var wide = 48, high = 48, out = { wide: wide, high: high, tone: new Uint8Array(wide * high).fill(NONE), near: new Float32Array(wide * high) };
-    if (name === 'shard') { // Stone grows too, but as stone: small spires, lit like any solid
-      var parts = [];
-      for (var i = 0; i < 4; i++) parts.push(post((toss(i + k) - 0.5) * 0.5, (toss(i * 3 + k) - 0.5) * 0.3, 0, 0.2 + 0.24 * toss(i * 5 + k), 0.09, 0.005, plus(5)));
-      return carve({ wide: 0.75, high: 0.75, parts: parts }, 0);
-    }
-    GROWTH[name](function (x, y, dx, dy, pen, value) {
-      var steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy), 1));
-      for (var s = 0; s <= steps; s++) {
-        var u = Math.round(x + dx * s / steps), v = Math.round(y + dy * s / steps);
-        for (var p = 0; p < pen; p++) if (u + p >= 0 && u + p < wide && v >= 0 && v < high) out.tone[v * wide + u + p] = value;
-      }
-    }, k);
-    return out;
+    return { width: thorn ? 80 : 52, height: thorn ? 60 : 36, thin: true, beads: beads };
+  }
+
+  ['rush', 'fern', 'kelp', 'tuft', 'bramble'].forEach(function (name) {
+    for (var k = 0; k < (name === 'bramble' ? 6 : 3); k++) MODELS[name + k] = growth(name, k);
+  });
+  for (var k = 0; k < 4; k++) {
+    var spires = [];
+    for (var j = 0; j < 5; j++) spires.push(post((toss(j + k) - 0.5) * 0.5, (toss(j * 3 + k) - 0.5) * 0.3,
+      0, 0.2 + 0.24 * toss(j * 5 + k), 0.09, 0.005, plus(5)));
+    MODELS['shard' + k] = { wide: 0.84, high: 0.48, parts: spires, thin: true };
   }
 
   // Half the size each time. What is mostly air is air.
@@ -399,12 +414,12 @@
   }
   var cuts = {};
   function cutOf(name, side) {
-    var key = name + side, made = cuts[key];
+    var key = name + ':' + side, made = cuts[key];
     if (made) return made;
-    var first = MODELS[name] ? carve(MODELS[name], side) : strew(name, side);
+    var model = MODELS[name], first = model.beads ? cutStems(model, side) : carve(model, side);
     var second = halved(first);
     made = [first, second, halved(second)];
-    made.thin = !MODELS[name] || Boolean(MODELS[name].thin);
+    made.thin = Boolean(model.thin);
     return (cuts[key] = made);
   }
 
@@ -480,15 +495,23 @@
         if (deepIn) {
           block[i] = 1.3 + (own % 7) * 0.09;
           skins[i] = skinOf('wood', world.land);
-        } else stand(i, 'tree' + own % 3, x + 0.5 + ((own >> 3) % 5 - 2) * 0.05, y + 0.5 + ((own >> 6) % 5 - 2) * 0.05,
-          { side: (own >> 9) % SIDES, size: 0.88 + ((own >> 13) % 5) * 0.06, shade: 0.4 });
+        } else stand(i, 'tree' + own % 3, x + 0.5 + ((own >>> 3) % 5 - 2) * 0.05, y + 0.5 + ((own >>> 6) % 5 - 2) * 0.05,
+          { side: (own >>> 9) % SIDES, size: 0.88 + ((own >>> 13) % 5) * 0.06, shade: 0.4 });
       } else if (ch === '"') {
-        for (n = 0; n < 4; n++) stand(i, land.plant, x + 0.24 + 0.52 * (n % 2) + 0.16 * (toss((own >> n) % 13) - 0.5), y + 0.24 + 0.52 * (n >> 1) + 0.16 * (toss((own >> n + 4) % 13) - 0.5),
-          { side: (own >> n * 2) % 4, size: 0.9 + 0.35 * toss((own >> n * 3) % 13), sway: land.plant === 'shard' ? 0 : 1, crop: true });
+        for (n = 0; n < 4; n++) {
+          var seed = hashOf(own, n);
+          stand(i, land.plant + seed % (land.plant === 'shard' ? 4 : 3),
+            x + 0.16 + 0.5 * (n % 2) + 0.18 * toss(seed & 15), y + 0.16 + 0.5 * (n >> 1) + 0.18 * toss(seed >>> 4 & 15),
+            { side: seed >>> 8 & 15, size: 0.85 + 0.38 * toss(seed >>> 12 & 15), sway: land.plant === 'shard' ? 0 : 1, crop: true });
+        }
       } else if (ch === 'B') {
-        if (walks.indexOf('Vine Step') < 0) for (n = 0; n < 4; n++) stand(i, 'bramble', x + 0.25 + 0.5 * (n % 2), y + 0.25 + 0.5 * (n >> 1), { side: (own >> n) % 4, size: 1.15 });
+        if (walks.indexOf('Vine Step') < 0) for (n = 0; n < 3; n++) {
+          var root = hashOf(n, own);
+          stand(i, 'bramble' + root % 6, x + 0.16 + n * 0.34, y + 0.2 + 0.6 * toss(root & 15),
+            { side: root >>> 5 & 15, size: 0.85 + 0.45 * toss(root >>> 9 & 15), shade: 0.18 });
+        }
       } else if (ch === 'D') {
-        if (walks.indexOf('Lantern Lure') < 0) for (n = 0; n < 2; n++) stand(i, 'mist', x + 0.3 + 0.4 * n, y + 0.7 - 0.4 * n, { side: own >> n * 3 & 15, sway: 0.5 });
+        if (walks.indexOf('Lantern Lure') < 0) for (n = 0; n < 2; n++) stand(i, 'mist', x + 0.3 + 0.4 * n, y + 0.7 - 0.4 * n, { side: own >>> n * 3 & 15, sway: 0.5 });
       } else if (ch === '=') {
         [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
           if ('~V'.indexOf(world.at(x + d[0], y + d[1])) >= 0) stand(i, 'pile', x + 0.5 + d[0] * 0.45, y + 0.5 + d[1] * 0.45);
@@ -664,7 +687,7 @@
   }
 
   // A cut laid where it stands: `x` its middle column, `foot` its ground row, `size` cells to a tile
-  function lay(cut, depth, x, foot, size, lean, rows) {
+  function lay(cut, depth, x, foot, size, scale, lean, rows) {
     var grain = size > 36 ? 0 : size > 15 ? 1 : 2, from = cut[grain], fine = FINE >> grain;
     var fade = Lens.bandOf(depth) * 32, k = fine / size, solid = cut.thin ? 2 : 1;
     var half = from.wide / 2 / k, tall = Math.min(from.high / k, rows || Infinity);
@@ -678,8 +701,8 @@
       for (var c = x0; c < x1; c++, i++, u += k) {
         var t = from.tone[src + (u | 0)];
         if (t === NONE) continue;
-        var d = depth + from.near[src + (u | 0)];
-        if (d >= deep[i]) continue;
+        var d = depth + scale * from.near[src + (u | 0)];
+        if (d < Lens.NEAR || d >= deep[i]) continue;
         tone[i] = thin[fade + t];
         deep[i] = d;
         kind[i] = solid;
@@ -737,9 +760,9 @@
     if (depth < 0.3 || depth > FAR) return;
     var side = Lens.aside(eye, thing.x, thing.y), size = REACH / depth * thing.size;
     if (Math.abs(side) > depth + 1) return;
-    var cut = MODELS[thing.name] ? Lens.viewOf(eye, thing.x, thing.y, Math.PI - thing.side / SIDES * 2 * Math.PI, SIDES) : thing.side;
+    var cut = Lens.viewOf(eye, thing.x, thing.y, Math.PI - thing.side / SIDES * 2 * Math.PI, SIDES);
     var lean = thing.sway && time ? thing.sway * size * 0.05 * Math.sin(time * 1.3 + thing.x * 0.7 + thing.y * 0.4) : 0;
-    lay(cutOf(thing.name, cut), depth, Lens.column(side, depth), Lens.row(eye, 0, depth), size, lean, trodden ? size * 0.16 : 0);
+    lay(cutOf(thing.name, cut), depth, Lens.column(side, depth), Lens.row(eye, 0, depth), size, thing.size, lean, trodden ? size * 0.16 : 0);
   }
 
   // Everything that stands, and everything that is not always there: caches, stones, shut ways
