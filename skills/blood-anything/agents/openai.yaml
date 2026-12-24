@@ -1,4 +1,0 @@
-interface:
-  display_name: "Blood Anything"
-  short_description: "Convert functions and verify native Blood ports"
-  default_prompt: "Use $blood-anything to find a suitable function, port it to Blood, and check it against the original without switching callers."
