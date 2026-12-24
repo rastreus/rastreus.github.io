@@ -1,0 +1,91 @@
+{
+  "wasm": 606571,
+  "gzip": 212590,
+  "shipped_match": true,
+  "wasm_s": 6.568983041972388,
+  "cli_s": 13.145218749996275,
+  "steps": {
+    "commands": 3763,
+    "ns": [
+      400.16821684825936,
+      383.5370714855169,
+      369.2644166888121,
+      365.30029231995746,
+      366.98325803879885,
+      359.3433430773319,
+      358.4685091682168,
+      357.2726547967048,
+      355.0581982460803
+    ]
+  },
+  "victory": {
+    "battles_won_befriend": 25,
+    "battles_won_fight": 0,
+    "beats_visited": 12,
+    "befriended": 18,
+    "level": 9,
+    "mode": "victory",
+    "party_size": 3,
+    "seed": 42,
+    "seen": 18,
+    "trading_complete": true,
+    "turns": 1138
+  },
+  "walk": [
+    0.05101154203293845,
+    0.051178415946196765,
+    0.05157841695472598,
+    0.049588542024139315,
+    0.05050470802234486,
+    0.049644083017483354,
+    0.051007832982577384
+  ],
+  "matrix_endings": [
+    "The Chord Held",
+    "The Open Quiet",
+    "The Struck Bell",
+    "The Tide on Loan",
+    "The Traded Quilt"
+  ],
+  "matrix": [
+    1.9272307920036837,
+    1.934768625011202,
+    1.9328254999709316
+  ],
+  "heed_endings": [
+    "The Chord Held",
+    "The Open Quiet",
+    "The Struck Bell",
+    "The Tide on Loan",
+    "The Traded Quilt"
+  ],
+  "heed": [
+    1.9009921660181135,
+    1.891024542041123,
+    1.9080415419884957
+  ],
+  "label": "walkable",
+  "revision": "f04e38f45a2c9d9fe734f5273aa3e1a1d85d360c",
+  "host": "macOS-27.3-arm64-arm-64bit",
+  "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "native": "speed",
+  "python": "3.11.7",
+  "cargo": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/strata-core\",\n    \"crates/strata-wasm\",\n    \"crates/strata-cli\",\n]\n\n[profile.release]\nopt-level = \"z\"\nlto = true\ncodegen-units = 1\nstrip = true\n\n# The graph proofs play thousands of runs; unoptimised they take minutes.\n[profile.dev]\nopt-level = 2\n\n# Native pilots and CLI benchmarks favour speed. Keep browser release small.\n[profile.speed]\ninherits = \"release\"\nopt-level = 3\n",
+  "slice": {
+    "matched": 544,
+    "bytes": 2555,
+    "node": "v24.18.0",
+    "samples": [
+      9.991804227941172,
+      4.329733455882351,
+      4.32414154411765,
+      2.7076056985294126,
+      2.676585477941173,
+      2.6769687499999955,
+      2.671683823529408,
+      2.6847049632352906,
+      2.6838235294117663
+    ],
+    "ns": 2.6847049632352906
+  }
+}
