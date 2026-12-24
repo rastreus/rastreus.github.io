@@ -1,133 +1,103 @@
-Blood climb, Round 6 — last-candidate round (agy / Gemini Neon)
-Branch: blood-climb (inherited head 318c792). Not pushed.
+Strata on one screen
+Branch: single-screen (from 660cd70). Not pushed.
 
-Verdict: PLATEAU CONFIRMED. Round 5's frame-path gains and pixel-exactness hold under
-audit (with one count correction: 11,851 pictures total, including the 2,348 at canvas
-3x, not 14,199). The last untried candidate — removing the unseen paint per step — was
-measured and rejected: it breaks pixel-exactness in pixels.mjs, adds +1 frame (16.7 ms
-at 60 Hz) of latency to held touch/gamepad steps, and saves only 1.1% of total draws at
-normal 60 Hz walking pace unless eye motion also skips its first painted frame. No code
-was changed. The climb closes here.
+All five defects are fixed. The law is in DESIGN.md under "One screen", as the first
+commit. Only presentation changed: no Rust, no Wasm, no save format.
 
-1. Audit of Round 5
+1. What changed, by defect
 
-Re-ran Round 5's own committed harnesses comparing Round 4 (2fec37b) vs Round 5 (318c792)
-on trace-befriend42.json.
+1 Text twice (a5951f1). The plain-text block under the frame is gone. The picture says
+  it, and one visually hidden live region repeats it for screen readers. The words are
+  drawn larger on a phone, where they are now the only visible copy. A long battle log
+  used to be cut off in the frame, with the block below hiding the fact; it now fits.
 
-frame.mjs (3 alternating rounds, default COMMANDS=600, medians):
+2 Panels below the frame (8bd421a, 42867b3). Party, Bag, Journal and the menu's Bestiary
+  page cover the picture down to the command strip. The full Bestiary (index, card,
+  chart) is also a page inside the frame. It was a drawer over the whole site, and the
+  on-screen buttons could not reach it; now they work it.
 
-                                         2fec37b   318c792   delta   R5 reported
-  drawn step, overworld (us)               2,603     1,232    -53%   2,668 -> 1,296 (-51%)
-  drawn step, dialogue (us)                2,564     1,491    -42%   2,689 -> 1,561 (-42%)
-  drawn step, whole mix (us)               2,525     1,253    -50%   2,596 -> 1,316 (-49%)
-  walking, main thread a frame (us)        2,370     1,720    -27%   2,439 -> 1,743 (-29%)
-  walking, frames a second                   411       562    +37%     399 ->   572 (+43%)
-  crossing, main thread a frame (us)       1,546       975    -37%   1,567 -> 1,004 (-36%)
-  crossing, frames a second                  605       973    +61%     597 ->   943 (+58%)
+3 Loose controls (1f68927). Save, Sound, Controller, Full Screen and Close are a row of
+  the menu's strip. Controller and Full Screen are on the title too. "Saved." shows for
+  three seconds in the corner of the picture. The settings open inside the frame.
 
-All Round 5 performance gains reproduce closely (~1-5% run-to-run host variance, matching
-ratios across every metric).
+4 The map (769ad2b). A place or road appears once this journey has been there. Nothing
+  else is drawn, outlined or read aloud. The save is unchanged: the trail is kept beside
+  it, in localStorage["strata-trail-v1"].
 
-pixels.mjs (2fec37b vs 318c792, trace-befriend42.json, all 5 cases):
-  still light 1440 (canvas 960):                   3,661 pictures, 0 differ
-  still dark 390 touch, 3x (canvas 960):           1,146 pictures, 0 differ
-  moving light 390 touch, 3x (canvas 960):         2,348 pictures, 0 differ
-  moving dark 1440 (canvas 960):                   2,348 pictures, 0 differ
-  moving light, full screen, canvas at 3 (1440):   2,348 pictures, 0 differ
-  Total:                                          11,851 pictures, 0 differ
+5 The buttons (7d86be9). Screen and buttons are one body. Upright the buttons come right
+  under the picture; sideways they flank it. Checked at 13 sizes from 320x480 to
+  1440x900, in the page and full screen: every button is on the body, none covers the
+  picture, and the whole device is in view once A is pressed.
 
-Correction logged as a new row in game/perf/LEDGER.md:
-- The 2,348 pictures at canvas 3x are part of the 11,851 total (the four canvas-2x cases
-  sum to 9,503; 9,503 + 2,348 = 11,851, not 11,851 + 2,348 = 14,199). Pixel-exactness
-  itself is confirmed: 0 of 11,851 pictures differ.
+Screen reader narration (what is beside you, what stopped you, the L reading) is kept.
+Added: the menu's page, and what the strip points at.
 
-2. Last candidate: the unseen paint per step (NOT ADOPTED)
+2. The frame path (game/perf/frame.mjs, befriend seed 42, 3 alternating rounds, medians)
 
-Where it lives:
-- In game/web/strata-app.js, dispatch(cmd) calls render() synchronously on non-crossing
-  overworld steps. With motion on, renderOverworld() calls follow(), which advances eye
-  by dt=16 ms (from rest) or now - eye.then (while walking) and queues
-  glideRaf = requestAnimationFrame(render).
-- For inputs arriving outside requestAnimationFrame (keydown, initial touch pointerdown),
-  glideRaf runs before the browser composites the next vsync, overwriting the synchronous
-  paint before it is ever displayed (2 draws before Frame 1).
-- In frame.mjs walk() (which steps on every single rAF), glideRaf paints first and walk's
-  step paints second in the same frame (513 draws in 256 frames = 2.004 draws/frame).
-- However, held touch (readDeck) and held gamepad (pollPads) repeats run inside rAF every
-  WALK = 190 ms (strata-pad.js), which is longer than the 140 ms glide. By the time the
-  next repeat fires, glideRaf has already finished ~3 frames earlier, so held touch and
-  gamepad repeats already paint once per frame (0 unseen draws, 0 added latency).
+                               660cd70   7d86be9
+  call, all (us)                   853       855
+  call, overworld                  775       780
+  call, dialogue                 1,252     1,242
+  call, battle                   1,357     1,343
+  drawn, all (us)                1,263     1,254
+  drawn, overworld               1,243     1,244
+  drawn, dialogue                1,497     1,482
+  drawn, battle                  1,029       989
+  walk, frames a second            566       567
+  walk, task / script (us)   1,708/482 1,706/485
+  cross, frames a second           958       951
+  cross, task / script (us)    989/788   998/793
 
-Two implementations were tested in isolated scratch worktrees against 318c792:
+  Every difference is 1% or less, except battle drawn (-4%), whose own rounds vary more
+  than that. No material change.
 
-A. Plain deferral (scheduleRender() in dispatch on non-crossing overworld steps, unifying
-   glideRaf, flushing any pending paint before captureFrame()):
-   - frame.mjs (3 alternating rounds vs 318c792):
-       drawn overworld:  1,284 -> 1,283 us  (0%)
-       drawn dialogue:   1,582 -> 1,592 us  (+0.6%)
-       cross:              996 ->   995 us/frame  (0%)
-       walk (1 step/rAF): 1,753 ->  974 us/frame (-44%), 550 -> 601 fps (+9%),
-                          2.004 -> 1.000 draws/frame
-   - Simulated 60 Hz walking over 2 seconds (16.67 ms/frame):
-       keyboard at WALK=190 ms (11 steps):  92 ->  91 total draws (-1.1%), 11 -> 0 unseen
-       held touch at WALK=190 ms (8 steps): 94 ->  93 total draws (-1.1%), 4 -> 0 unseen,
-                                            7 of 8 step frames unpainted (+16.7 ms latency)
-       fast 80 ms key repeat (25 steps):   143 -> 119 total draws (-16.8%), 25 -> 0 unseen
-     Why 190 ms saves only 1.1%: skipping follow()'s dt=16 ms on keydown shifts the glide
-     start to vsync #1, adding one extra visible glide frame at the tail of every step.
-   - pixels.mjs: FAILS — 1,293 of 2,348 pictures differ in each of the 3 moving cases
-     (3,879 of 11,851 total; [381, 305, 299, 309] across [f0, f1, f2, f3] in moving dark),
-     because f=0 is unpainted and the walk glide shifts by a frame.
-   - depth.test.js: 31/31 passed.
+3. Gates
 
-B. Advance eye via follow() in dispatch without painting, then scheduleRender():
-   - frame.mjs (1 round): walk 1,735 -> 974 us/frame (575 -> 774 fps); drawn/cross flat.
-   - Simulated 60 Hz walking over 2 seconds:
-       keyboard at 190 ms:   92 ->  81 total draws (-12.0%)
-       held touch at 190 ms: 94 ->  83 total draws (-12.0%), STILL 7 of 8 step frames
-                             unpainted (+16.7 ms latency on every held touch/gamepad step)
-       fast 80 ms repeat:   143 -> 118 total draws (-17.5%)
-   - pixels.mjs: STILL FAILS — 476 of 2,348 pictures differ in moving dark
-     ([350, 36, 26, 65] across [f0, f1, f2, f3]), because f=0 is unpainted and bearing()'s
-     first-notice hop timestamp is updated inside drawCreature() at f=0.
+  Node, whole suite, one file at a time: 169 tests, 169 pass, 0 fail, 0 skipped.
+  cargo test: 70 pass, 0 fail.
+  Seed 42: 1,138 turns, 12 beats, victory. Matrix 42 7 1234: all five endings, and again
+    with --heed.
+  Perf oracle: game/perf/run.py, in a clone of 7d86be9, passes every assertion, and the
+    Wasm it builds is byte for byte the one shipped. Blood against Rust: 544 and 241,665
+    matches. It was a check, not a candidate, so LEDGER.md has no new row.
+  Chrome at 1440 and 390, light and dark: overworld, dialogue, Party, and the early
+    Journal map viewed; also title, battle and Bestiary at some of these. No overflow, no
+    console errors. A chosen theme survives going to another page and back.
 
-Disposition: NOT ADOPTED. Code left untouched at 318c792. Neither variant preserves
-pixel-exactness in pixels.mjs, and both add +1 full frame (16.7 ms at 60 Hz) of input
-latency to held touch and gamepad walking (the very mobile path that matters most) while
-saving ~1% at normal 60 Hz cadence without shifting the glide.
+  Failures seen on the way:
+  - Run in parallel with other Chrome work, three Bestiary page tests (gallery.test.js)
+    failed in two runs. That file passes alone, 14 of 14. Not tried on the parent commit.
+  - "a hard blow is far louder than a soft one" (sound.test.js) failed once, then passed
+    three times running here and three on the parent, and in the full suite.
+  - "scrolling past is not playing" (sound.test.js) really broke: its swipe began in the
+    old void, where a button now is. It now swipes the page under the device.
+  - In bestiary.test.js two walks expect other creatures, since the index in the game is
+    now eight across on a desk, not four.
 
-3. Gates (all green, none weakened)
+4. Visible text, verbatim
 
-- Cargo: 70/70 tests pass in game/ (Rust, Wasm, and Blood untouched).
-- Seed-42 walkthrough: 1,138 turns, 12 beats, victory.
-- Matrix (42, 7, 1234): 18 runs, all 5 distinct endings.
-- Node: 164/164 pass, 0 failed, 0 skipped with --test-concurrency=1 (initial parallel run
-  hit 2 Chrome timing flakes in depth.test.js and sound.test.js on unchanged code; clean
-  pass at --test-concurrency=1 per AGENTS.md).
-- No HTML, CSS, JS, Rust, Wasm, Blood, or visible text changed; llms files need no sync.
-- Git tree clean (LEDGER.md and result.txt only), not pushed.
+  Gone from the page: the heading "Strata" (kept for screen readers; the title screen
+    says it), the region name, the text block, the toolbar's "Controller", "Full Screen"
+    and "Exit", and the line under the game "WASD · Enter · Esc · M · B".
+  On the title: "WASD · Enter · Esc · M · B" (only without on-screen buttons),
+    "Controller", "Full Screen".
+  In the menu's strip: "Save", "Sound" or "Muted", "Controller", "Full Screen" or
+    "Small Screen", "Close".
+  Heard only: "Party. On the strip: Party.", "Title. On the strip: Begin.",
+    "World routes. Been to: ... Here: ..."; the key help now ends "M for the menu, where
+    Save, Sound, Controller, and Full Screen are, B for Bestiary, L to hear what is on
+    the map, nearest first".
+  llms.txt, llms-full.txt, README.md, DESIGN.md and AGENTS.md follow.
 
-4. Final Climb Summary — Baseline vs Now (Plateau Confirmed)
+5. Left for the review pass
 
-  Surface / metric                  Baseline                 Now                      Change
-  --------------------------------------------------------------------------------------------
-  Matrix (18 runs, release)         2.800 s                  0.069 s                  40.6x
-  Matrix (18 runs, speed)           1.927 s                  0.041 s                  47.0x (68.3x vs baseline)
-  Walkthrough (seed 42, release)    70.964 ms                8.306 ms                 8.5x
-  Walkthrough (seed 42, speed)      50.764 ms                5.396 ms (~2.6 startup)  9.4x (13.2x vs baseline)
-  Per-step (3,763 cmds, release)    562.5 ns (ctrl 596.9)    236.2 ns (222.5 + 52 us) 2.4x (NewRun 21x)
-  Per-step (3,763 cmds, speed)      362.0 ns (ctrl 368.6)    156.7 ns (147.7 + 34 us) 2.3x (NewRun 22x)
-  Browser step (Wasm, view.mjs)     120.4 us (R2)            10.7 us                  11.3x (-91.1%)
-  game_init (Wasm, view.mjs)        223.9 us (R2)            37 us                    6.1x (-83.5%)
-  Frame path, drawn overworld       3,160 us (R3) /          1,296 us (R5) /          -59% to -61% vs R3
-                                    2,668 us (R4, R6: 2,603) 1,232 us (R6 audit)      -51% to -53% vs R4
-  Frame path, drawn dialogue        2,689 us (R4, R6: 2,564) 1,561 us (R6: 1,491)     -42%
-  Frame path, walk (Task/frame)     2,439 us (R4, R6: 2,370) 1,743 us (R6: 1,720)     -27% to -29%
-  Frame path, cross (Task/frame)    1,567 us (R4, R6: 1,546) 1,004 us (R6: 975)       -36% to -37%
-  Pixel exactness (pixels.mjs)      —                        0 / 11,851 differ        exact
-  Wasm size (raw / gzip -9)         606,571 / 212,590 B      604,383 / 213,187 B      -2,188 B / +597 B
-  CLI opening (--describe)          1,454 B                  155 B                    -89.3%
-  Blood ports (isolated)            —                        544 / 241,665 / 237,689  proven, not adopted
-
-Every measured surface on this design — native CLI, Wasm step and init, Wasm size, and
-the browser frame path — is now at a verified plateau.
+  - No real phone has been tried. Most of all: Full Screen by the A button, which some
+    browsers may refuse until the finger lifts, so the game asks again then.
+  - With a mouse alone, nothing on the picture opens the menu in the open country. It
+    takes M, a controller, or the on-screen buttons.
+  - Saves from before this keep no trail. Their map is filled in from what the save
+    itself records, so a road walked long ago may be missing until walked again.
+  - Panel text does not grow with the picture on a TV-size full screen.
+  - On a phone one Party card fills the page. Down reads on.
+  - The game's own notices are not drawn while the menu is open. That was so before; the
+    hidden region does say them.
