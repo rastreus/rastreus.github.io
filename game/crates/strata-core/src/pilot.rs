@@ -207,7 +207,7 @@ impl Pilot {
         self.story("excubitor_open", "sky", "excubitor_npc")?;
         self.visit("quiet_rim")?;
         self.story("ordeal_won", "quiet_rim", "reticulum_boss")?;
-        self.story("road_back_seen", "quiet_rim", "cervus_npc")?;
+        self.story("road_back_cleared", "quiet_rim", "cervus_npc")?;
         self.explore()?;
         self.story("mola_awake", "quiet_rim", "mola_crown")?;
         self.explore()?;
@@ -486,7 +486,9 @@ impl Pilot {
                 self.step(Command::Confirm)?;
                 continue;
             }
-            let pick = if self.profile == Profile::Random {
+            let pick = if matches!(d.id.as_str(), "field_lesson" | "cottage_desk") {
+                0
+            } else if self.profile == Profile::Random {
                 self.dice.range(0, d.choices.len() as u32 - 1) as usize
             } else {
                 let ids: Vec<&str> = d.choices.iter().map(|c| c.next_id.as_str()).collect();

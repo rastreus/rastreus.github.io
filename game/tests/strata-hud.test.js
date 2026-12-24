@@ -138,6 +138,8 @@ test('house, region and same-map shrine reveal from back to front without delayi
     const crossings = await page.run(() => {
       const save = JSON.parse(StrataGame.save());
       save.flags.push('threshold_crossed');
+      save.party = [{ species_id: 0, level: 1, bond_xp: 0, hp: 20, max_hp: 20,
+        mood: 'Calm', met_in: 'Shallows', roads: ['Sonus'] }];
       const ctx = document.querySelector('#strata-canvas').getContext('2d');
       const draw = ctx.drawImage;
       const raf = window.requestAnimationFrame;

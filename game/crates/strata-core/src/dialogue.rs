@@ -109,7 +109,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     vec![],
                     Some("heal_all"),
                 )
-            } else if state.has_flag("mentor_met") {
+            } else if state.has_flag("mentor_met") && state.has_flag("called_to_adventure") {
                 make_dialogue(
                     "roundel_hum",
                     "Strata Roundel",
@@ -182,7 +182,14 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             make_dialogue("cottage_desk", "Tide Journal", None, lines, vec![], None)
         }
         "nautilus_mentor" => {
-            if !state.has_flag("mentor_met") {
+            if !state.has_flag("called_to_adventure") || !state.has_flag("refusal_seen") {
+                let line = if state.has_flag("called_to_adventure") {
+                    "Go home to your quilt first. A road should know what it costs you to leave."
+                } else {
+                    "The Roundel in the village has been clearing its throat all morning."
+                };
+                make_dialogue("mentor_wait", "Nautilus Cairn", Some("nautilus-cairn"), vec![line], vec![], None)
+            } else if !state.has_flag("mentor_met") {
                 make_dialogue(
                     "mentor_first",
                     "Nautilus Cairn",
@@ -852,7 +859,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             }
         }
         "cervus_npc" => {
-            if state.has_flag("ordeal_won") && !state.has_flag("road_back_seen") {
+            if state.has_flag("ordeal_won") && !state.has_flag("road_back_cleared") && !state.has_flag("mola_awake") {
                 state.advance_beat(StoryBeat::RoadBack);
                 state.set_flag("road_back_seen");
                 make_dialogue(
@@ -892,6 +899,9 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     vec![],
                     None,
                 )
+            } else if !state.has_flag("road_back_cleared") && !state.has_flag("mola_awake") {
+                make_dialogue("mola_shadow", "Mola Strata", Some("mola-strata"),
+                    vec!["A shadow lies across the Chord. Cervus is calling from the road."], vec![], None)
             } else if !state.has_flag("mola_awake") {
                 make_dialogue(
                     "mola_wake_intro",
@@ -921,6 +931,9 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
         _ => return None,
     };
     let mut d = d;
+    if d.id == "cottage_desk" {
+        d.choices = crate::roads::desk(state);
+    }
     let active = graph::graft(state, &mut d);
     open_dialogue(state, d);
     state.run.active = active;

@@ -3249,6 +3249,7 @@
           (i === 0 ? ' <span class="game-lead-dot" aria-label="Leading"></span>' : '') +
           ' <span class="game-muted">Lv.' + c.level + '</span></div>' +
           '<div class="game-card-kind">' + sigilHtml(c.distinctive, 12) + '<span>' + c.distinctive + ' · ' + c.mood + '</span></div>' +
+          (c.roads && c.roads.length ? '<div class="game-muted">Roads · ' + c.roads.join(' · ') + '</div>' : '') +
           '<div class="game-card-meter"><span class="game-muted">HP</span>' + meterHtml(c.hp, c.max_hp, false) + '<span class="game-muted">' + c.hp + '/' + c.max_hp + '</span></div>' +
           '<div class="game-card-meter"><span class="game-muted">Bond</span>' + meterHtml(c.bond_xp, c.bond_next, true) + '<span class="game-muted">Atk ' + c.attack + ' · Def ' + c.defence + '</span></div>' +
           '<div class="game-card-foot"><span class="lesson-pips" aria-label="' + c.lessons + ' of ' + c.lessons_max + ' lessons">' + pips + '</span>' +

@@ -222,28 +222,7 @@ fn handle_move(
 
     // Check portal tile
     if let Some(portal) = map.portal_at(nx, ny) {
-        if let Some(req) = &portal.req_flag {
-            if !state.has_flag(req) {
-                let msg = match req.as_str() {
-                    "excubitor_open" => "Four chimes silent.",
-                    "mola_awake" => "Still asleep.",
-                    _ => "Closed.",
-                };
-                state.toast = Some(msg.to_string());
-                res.sounds.push("cancel".to_string());
-                return;
-            }
-        }
-        let target_map = portal.target_map.clone();
-        let tx = portal.target_x;
-        let ty = portal.target_y;
-        state.player.map_id = target_map.clone();
-        state.player.x = tx;
-        state.player.y = ty;
-        let dest = world.map(&target_map);
-        state.toast = Some(dest.name.clone());
-        res.sounds.push("door".to_string());
-        res.events.push(format!("warp:{target_map}"));
+        cross(state, world, portal, res);
         return;
     }
 
@@ -366,24 +345,22 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
 
     // Standing on a portal lets A step through too
     if let Some(portal) = map.portal_at(state.player.x, state.player.y) {
-        if portal
-            .req_flag
-            .as_deref()
-            .map(|f| state.has_flag(f))
-            .unwrap_or(true)
-        {
-            let target_map = portal.target_map.clone();
-            let tx = portal.target_x;
-            let ty = portal.target_y;
-            state.player.map_id = target_map;
-            state.player.x = tx;
-            state.player.y = ty;
-            res.sounds.push("door".to_string());
-            return;
-        }
+        cross(state, world, portal, res);
+        return;
     }
 
     res.sounds.push("blip".to_string());
+}
+
+fn cross(state: &mut GameState, world: &World, portal: &crate::world::PortalDef, res: &mut StepResult) {
+    if crate::roads::ready(state, portal) {
+        crate::roads::arrive(state, world, portal);
+        res.sounds.push("door".into());
+        res.events.push(format!("warp:{}", portal.target_map));
+    } else {
+        crate::roads::blocked(state, portal);
+        res.sounds.push("blip".into());
+    }
 }
 
 fn open_mark(state: &mut GameState, hub: &'static graph::Hub, res: &mut StepResult) {
@@ -402,6 +379,11 @@ fn answer(
     res: &mut StepResult,
 ) {
     let next_id = d.choices[idx].next_id.clone();
+    if let Some(sound) = crate::roads::answer(state, world, &next_id) {
+        close_dialogue(state);
+        res.sounds.push(sound);
+        return;
+    }
     if next_id == graph::KEEP {
         finish_dialogue(state, world, d.after_action, res);
         return;

@@ -67,6 +67,7 @@ pub struct CompanionView {
     pub attack: i32,
     pub defence: i32,
     pub lessons: u32,
+    pub roads: Vec<String>,
     pub lessons_max: u32,
     pub mood: String,
     pub skill_name: String,
@@ -213,6 +214,7 @@ fn companion_view(c: &Companion) -> CompanionView {
         attack: c.attack(),
         defence: c.defence(),
         lessons: c.lessons_taken(),
+        roads: c.roads.iter().map(|r| r.name().to_string()).collect(),
         lessons_max: LESSONS,
         mood: c.mood.name().to_string(),
         skill_name: sp.skill_name.to_string(),
@@ -264,11 +266,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
         });
     }
     for p in &map.portals {
-        let unlocked = p
-            .req_flag
-            .as_deref()
-            .map(|f| state.has_flag(f))
-            .unwrap_or(true);
+        let unlocked = crate::roads::ready(state, p);
         entities.push(MapEntityView {
             kind: "portal".to_string(),
             id: p.target_map.clone(),

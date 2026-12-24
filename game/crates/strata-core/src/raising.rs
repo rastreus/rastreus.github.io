@@ -79,6 +79,7 @@ impl Companion {
             mood: Mood::Calm,
             met_in: met_in.to_string(),
             lessons: [0; 3],
+            roads: Default::default(),
         };
         c.max_hp = c.stat(Focus::Hp);
         c.hp = c.max_hp;

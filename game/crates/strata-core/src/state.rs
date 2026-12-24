@@ -325,6 +325,8 @@ pub struct Companion {
     /// Lessons taken in each `raising::Focus`.
     #[serde(default)]
     pub lessons: [u32; 3],
+    #[serde(default)]
+    pub roads: BTreeSet<crate::Distinctive>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
