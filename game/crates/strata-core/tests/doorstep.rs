@@ -179,3 +179,28 @@ fn whoever_has_been_before_may_go_straight_across() {
     assert!(read(&mut g, 0).join(" ").contains("and Hippocampus Fern"));
     assert_eq!(g.state.party.len(), 1);
 }
+
+/// On the mainland each new thing waits for the one before it.
+#[test]
+fn nobody_ashore_gets_ahead_of_themselves() {
+    let mut g = Game::ashore(42);
+    let ask = |g: &mut Game, id: &str| {
+        strata_core::dialogue::start_npc_dialogue(&mut g.state, id);
+        read(g, 0).join(" ")
+    };
+    for (id, later) in [("corvus_npc", "Glimmer Spore"), ("strix_npc", "Sopor"), ("portitor_shallows", "Oar-Cloth")] {
+        assert!(!ask(&mut g, id).contains(later), "{id} has an errand for somebody who cannot leave");
+    }
+    for f in ["called_to_adventure", "refusal_seen"] {
+        g.state.set_flag(f);
+    }
+    let mentor = ask(&mut g, "nautilus_mentor");
+    for early in ["Radix", "Chorus", "Cetus", "Custos"] {
+        assert!(!mentor.contains(early), "{early} before there is a road to it");
+    }
+    assert!(mentor.contains("Speak"));
+    g.state.set_flag("threshold_crossed");
+    for (id, now) in [("corvus_npc", "Glimmer Spore"), ("strix_npc", "Sopor"), ("portitor_shallows", "Oar-Cloth"), ("limen_npc", "Four roads")] {
+        assert!(ask(&mut g, id).contains(now), "{id}");
+    }
+}

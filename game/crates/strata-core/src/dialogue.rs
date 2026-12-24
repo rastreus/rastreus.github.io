@@ -222,6 +222,7 @@ fn build_npc_dialogue(
                 };
                 make_dialogue("mentor_wait", "Nautilus Cairn", Some("nautilus-cairn"), vec![line], vec![], None)
             } else if !state.has_flag("mentor_met") {
+                let fern = state.party.iter().any(|c| species_by_id(c.species_id).slug == "hippocampus-fern");
                 make_dialogue(
                     "mentor_first",
                     "Nautilus Cairn",
@@ -229,9 +230,12 @@ fn build_npc_dialogue(
                     vec![
                         "\"Ah. You brought the tide-quiet look on your face,\" says Nautilus Cairn, adjusting three river stones.",
                         "\"Mola Strata dreams beneath all sixty-four shapes. When she sleeps too hard, the layers drift out of tune.\"",
-                        "\"Take the Field Glass, some Tidestones, and Hippocampus Fern.\"",
-                        "\"Four keepers hold the chimes: Radix Peat, Chorus Tufa, Cetus Marl, Custos Pallasite.\"",
-                        "\"After a battle, rest at a basin. A stat lesson teaches your companion its own road.\"",
+                        if fern {
+                            "\"Take the Field Glass and some Tidestones. You have made a friend already, I see. That is the hard part done.\""
+                        } else {
+                            "\"Take the Field Glass, some Tidestones, and Hippocampus Fern.\""
+                        },
+                        "\"The glass shows what a creature is fond of. Some will talk, too, if you think to Speak.\"",
                         "\"Strike if you must—or listen until they answer. Limen Travertine holds the gate.\"",
                     ],
                     vec![],
@@ -322,6 +326,7 @@ fn build_npc_dialogue(
                     Some("limen-travertine"),
                     vec![
                         "\"The threshold stays ajar for you, traveler. Good luck out in the strata.\"",
+                        "\"Four roads, and a keeper at the far end of each. A road asks something of whoever goes in front. Take them in any order.\"",
                     ],
                     vec![],
                     None,
@@ -369,9 +374,12 @@ fn build_npc_dialogue(
                     "corvus_hint",
                     "Corvus Flint",
                     Some("corvus-flint"),
-                    vec![
-                        "\"I trade only in sharp ideas and shiny dust. If you find a Glimmer Spore in the Grown Country's Conservatory, bring it here!\"",
-                    ],
+                    // Nothing is asked for before there is a way to go and get it.
+                    vec![if state.has_flag("threshold_crossed") {
+                        "\"I trade only in sharp ideas and shiny dust. If you find a Glimmer Spore in the Grown Country's Conservatory, bring it here!\""
+                    } else {
+                        "\"I trade only in sharp ideas and shiny dust. You have neither on you. Go somewhere, and come back with some of it on your boots.\""
+                    }],
                     vec![],
                     None,
                 )
@@ -398,6 +406,15 @@ fn build_npc_dialogue(
                     vec![
                         "Strix Burl blinks slowly. Its tree-ring eyes look well-rested.",
                     ],
+                    vec![],
+                    None,
+                )
+            } else if !state.has_flag("threshold_crossed") {
+                make_dialogue(
+                    "strix_early",
+                    "Strix Burl",
+                    Some("strix-burl"),
+                    vec!["\"Hoo. You are new. When Limen has let you by, there is somebody I should like listened to.\""],
                     vec![],
                     None,
                 )
@@ -696,10 +713,12 @@ fn build_npc_dialogue(
                     "portitor_hint",
                     "Portitor Lignite",
                     Some("portitor-lignite"),
-                    vec![
+                    if !state.has_flag("threshold_crossed") {
+                        vec!["\"The water runs between here and the Deep. Not yet, though. See Limen first, about being let out.\""]
+                    } else { vec![
                         "\"The water runs between here and the Deep.\"",
                         "\"Oh—and if you ever spot Woven Oar-Cloth in the Stone Vault, I'll pay you in opal coin.\"",
-                    ],
+                    ] },
                     vec![],
                     None,
                 )
@@ -1133,16 +1152,18 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
                 state.add_key(KeyItem::FieldGlass);
                 state.add_item(ItemKind::Tidestone, 3);
                 state.add_item(ItemKind::SaltBiscuit, 2);
+                let mut joins = false;
                 if let Some(fern) = species_by_slug("hippocampus-fern") {
                     if !state.party.iter().any(|c| c.species_id == fern.id) {
                         let mut c = Companion::new(fern.id, 1, 0, "Cairn Study");
                         c.mood = Mood::Eager;
+                        joins = true;
                         state.party.push(c);
                     }
                     state.mark_befriended(fern.id);
                 }
                 state.heal_all();
-                state.toast = Some("Field Glass · Tidestones · Hippocampus Fern.".to_string());
+                state.toast = Some(if joins { "Field Glass · Tidestones · Hippocampus Fern." } else { "Field Glass · Tidestones." }.to_string());
                 eff.sound = Some("chime");
             }
         }
