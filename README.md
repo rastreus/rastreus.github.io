@@ -9,8 +9,8 @@ Six static HTML pages and a 404. Minimal text, no build step, no framework, no t
 - **Home** (`index.html`) — the way into *Strata*: title, premise, and Play above the Bayer ordered dither canvas, then the four chimes and their keepers
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Moosewear, Norman World, Jpad)
-- **Gallery** (`gallery.html`) — the 80 1-bit pixel pieces as a numbered index with a filter, a card for each, and a zoomable lightbox
-- **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring 64 of the gallery's 80 creatures
+- **Bestiary** (`gallery.html`) — the 80 1-bit pixel pieces as a numbered index with a filter, a card for each, and a zoomable full-screen viewer
+- **Game** (`game.html`) — *Strata*, a 1-bit Rust/WASM RPG starring 64 of the Bestiary's 80 creatures
 - **About** (`about.html`) — Russell's statement, the "rastreus" stanza and a brief plain biography
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 
@@ -23,7 +23,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── index.html          # Home — the way into Strata
 ├── writing.html        # Writings — occasional posts
 ├── links.html          # Links — profiles and projects
-├── gallery.html        # Gallery — the 1-bit pixel pieces
+├── gallery.html        # Bestiary — the 1-bit pixel pieces
 ├── game.html           # Game — Strata 1-bit Rust/WASM RPG
 ├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
 │   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-app.js,
@@ -36,16 +36,16 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller; fetches webmcp.js if wanted
-├── webmcp.js           # Tools for AI agents (WebMCP): two on every page, more on the gallery and the game
+├── webmcp.js           # Tools for AI agents (WebMCP): two on every page, more on the Bestiary and the game
 ├── blink.js            # The creatures blink: eye positions and the lids drawn over them
 ├── dither.js           # Home hero Bayer ordered dither canvas loop
 ├── pieces.mjs          # Writes the pieces' data and lists from Strata's species table: `node pieces.mjs`
 ├── pieces.js           # The eighty pieces as data (written by pieces.mjs; read by the pages and the agent tools)
 ├── views.mjs           # Cuts the strips: `node views.mjs`
 ├── views/              # Solids by layer, shared shapes and the reader for the drawings
-├── dex.js              # The reference: index, filter, and card, for the gallery and the game
-├── gallery.js          # Gallery: the panel, and the lightbox (whole-pixel zoom, pan, swipe, notes, the board and kin)
-├── creature-*.svg      # Seventy-eight gallery creatures (128x128 1-bit SVG masters)
+├── dex.js              # The reference: index, filter, and card, for the Bestiary page and the game
+├── gallery.js          # Bestiary: the panel, and the lightbox (whole-pixel zoom, pan, swipe, notes, the board and kin)
+├── creature-*.svg      # Seventy-eight Bestiary creatures (128x128 1-bit SVG masters)
 ├── avatar.svg          # Mola Strata entity avatar (64x64 1-bit SVG, favicon)
 ├── avatar-256.png      # Mola Strata PNG (256x256, header / touch icon / favicon fallback)
 ├── avatar-512.png      # Mola Strata PNG (512x512, favicon fallback)
@@ -134,10 +134,10 @@ Replace `<div class="row is-soon">` with an `<a>` row (pattern above), remove th
 3. Add it to `sitemap.xml` (canonical `https://rastreus.com/…` URL), `llms.txt`, and `llms-full.txt`.
 4. Written posts are content, not code — they fall under CC BY 4.0 (below).
 
-### Add a gallery piece
+### Add a Bestiary piece
 
 1. Add the art as a square 1-bit SVG, 64 or 128 pixels to a side: pure black on white, `shape-rendering="crispEdges"`, no text.
-2. Add its row at the end of `GALLERY_ONLY` in `game/crates/strata-core/src/species.rs`: the slug is its address, `description` is the gallery's text, and `field_note` is the short form for `llms.txt`. Then run `node pieces.mjs`. The compiled game does not change.
+2. Add its row at the end of `GALLERY_ONLY` in `game/crates/strata-core/src/species.rs`: the slug is its address, `description` is the Bestiary's text, and `field_note` is the short form for `llms.txt`. Then run `node pieces.mjs`. The compiled game does not change.
 3. If it has open eyes, add their boxes to `EYES` in `blink.js`, or it will never blink.
 4. Run `node --test game/tests/*.test.js`. `art.test.js` measures it against every other piece; if it is too close to one, redraw it.
 
@@ -152,7 +152,7 @@ The set is eighty: the game's cast of sixty-four (`ALL_SPECIES`), then sixteen t
 ### Change the home page
 
 - The premise is the Strata Roundel's own line from `game/crates/strata-core/src/dialogue.rs` (`roundel_call`), less the names of the four chimes, which the rows below give. If the game's line changes, change it in `index.html` and `llms-full.txt` too.
-- Each row of the four chimes is one `<li>` in `<ul class="layer-list">`: the layer's name and its keeper's picture, linked to the keeper's gallery address. The keeper's name is the picture's `alt`. Mirror changes in `llms.txt` and `llms-full.txt`.
+- Each row of the four chimes is one `<li>` in `<ul class="layer-list">`: the layer's name and its keeper's picture, linked to the keeper's Bestiary address. The keeper's name is the picture's `alt`. Mirror changes in `llms.txt` and `llms-full.txt`.
 
 ### Change what happens in Strata
 
@@ -186,12 +186,12 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - Each entry in `MODELS` in `views.mjs` is one solid. Its parts live in `views/` by layer. Run `node views.mjs mola-strata` to cut one, pass several IDs to cut a batch, or omit the IDs to cut all of them.
 - A solid can use distances to its parts (`shapes.mjs`) or horizontal sections (`sections.mjs`). For sections, the SVG fixes the outline. The profile supplies the depth, half thickness, rear paint, front marks and relief. Return several sections where parts cross, as in Rota. Both methods use the same lamp, pens and five tones. Prefer distances for anything with a body, a coil, or a cage: sections stretch the front round the sides, and serrate in profile. `drawn` in `build.mjs` lets such a solid be written in the drawing's own pixels; `worn` lays the drawn eyes on it, and `cutout` cuts a ragged thing such as a flame from the drawing as a sheet to bend.
 - Take positions from the drawing. The first cut dissolves out of it. Check the printed overlap and look at the interior marks, holes and back. A perfect outline can still hide a missing eye.
-- All eighty pieces in `pieces.js` have strips. Both dictionaries use `dex.js` to mount the same viewer from `game/web/strata-views.js`. The two curved arrows turn a piece by an eighth. The Gallery picture opens the lightbox and the Bestiary picture also accepts a tap on either half. With reduced motion only a manual step changes the view.
+- All eighty pieces in `pieces.js` have strips. Both dictionaries use `dex.js` to mount the same viewer from `game/web/strata-views.js`. The two curved arrows turn a piece by an eighth. The Bestiary page's picture opens the lightbox and the game drawer's picture also accepts a tap on either half. With reduced motion only a manual step changes the view.
 - `game/tests/depth.test.js` fails if a strip is over its allowance, jumps, leaves its drawing in another outline, turns to a beat of its own, or is not what its model gives. Then watch it turn: "Faux depth" in `DESIGN.md` says what to look for.
 
 ### Change the Bestiary
 
-- `game/web/strata-dex.js` puts the gallery's index and cards (`dex.js`, `pieces.js`) in a drawer over the game. Change either of those and both places follow.
+- `game/web/strata-dex.js` puts the Bestiary's index and cards (`dex.js`, `pieces.js`) in a drawer over the game. Change either of those and both places follow.
 - Its chart, and what each card says of who strikes whom, come from the matrix in `game/crates/strata-core/src/distinctive.rs`, by way of `node pieces.mjs`. Change it there and nowhere else.
 - It only reads the game's view. Opening, looking, and closing must never send a game command: `game/tests/bestiary.test.js` compares the whole save before and after, over every scene.
 - The engine still has a Bestiary page of its own in the menu, since old traces step through it. The page shows it as the count and a button to the drawer.
@@ -223,15 +223,15 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 
 - Colors, type, spacing, and layout live in `styles.css` (`--*-light` / `--*-dark` tokens, assigned to the working tokens by `prefers-color-scheme` and the page's `color-scheme` meta). `dither.js` samples those tokens directly via `rastreus:themechange`.
 - In `styles.css`, transitions live in the Motion section and touch sizes in the final Touch targets section (it must stay last to win the cascade).
-- If you edit the header, footer, or inline theme bootstrap, mirror the change across all six HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page, the gallery, and the game, `.wrap` elsewhere (see `DESIGN.md`).
+- If you edit the header, footer, or inline theme bootstrap, mirror the change across all six HTML pages and `404.html` so chrome stays identical. The one intended difference is the footer's wrapper: `.wrap-wide` on the home page, the Bestiary, and the game, `.wrap` elsewhere (see `DESIGN.md`).
 - Keep it minimal: very little text, quiet and confident. No new external scripts, trackers, or dependencies without a deliberate decision by Russell.
 
 ## Checklist before committing
 
 - [ ] All six pages and the 404 checked in light, dark, and auto mode at desktop and narrow mobile widths (390px and 320px)
 - [ ] Theme persists when navigating between `index.html`, `links.html`, `gallery.html`, `about.html`, and `writing.html`
-- [ ] Gallery: the filter finds by name and number, a piece opens in the panel (a sheet on a phone), and Back closes the sheet
-- [ ] Gallery lightbox opens from the panel's picture, zooms, pans, steps back to the board, and closes by keyboard alone, and focus returns to the panel
+- [ ] Bestiary: the filter finds by name and number, a piece opens in the panel (a sheet on a phone), and Back closes the sheet
+- [ ] Bestiary lightbox opens from the panel's picture, zooms, pans, steps back to the board, and closes cleanly by every route, returning focus and scroll position
 - [ ] Strata: silent until the first touch; Sound/Muted hushes it at once and is remembered after a reload
 - [ ] Strata: the Bestiary opens from the toolbar, B, and a controller, and closes to the same turn, upright and sideways
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`

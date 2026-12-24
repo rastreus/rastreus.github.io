@@ -1,4 +1,4 @@
-/* strata-dex.js — the Bestiary: the gallery's own index and cards (dex.js, pieces.js)
+/* strata-dex.js — the Bestiary: the site's Bestiary index and cards (dex.js, pieces.js)
    in a drawer over the game, with where the player stands with each creature.
    It only reads. Opening it, looking, and closing it send the game nothing, so the
    journey goes on from exactly where it was. */
@@ -70,7 +70,7 @@
   // here, but not met.
   function standing(i) {
     if (!known) return '';
-    if (!known[i]) return 'Only in the gallery';
+    if (!known[i]) return 'Only in the Bestiary';
     return known[i].befriended ? 'Befriended' : known[i].seen ? 'Seen' : 'Not yet seen';
   }
 

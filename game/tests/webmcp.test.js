@@ -12,7 +12,7 @@ const SITE = 'https://rastreus.com/';
 const SHARED = ['get_current_page', 'go_to_page'];
 const PAGES = {
   home: 'index.html', writings: 'writing.html', links: 'links.html',
-  gallery: 'gallery.html', game: 'game.html', about: 'about.html'
+  bestiary: 'gallery.html', game: 'game.html', about: 'about.html'
 };
 
 // A stand-in for document.modelContext that keeps what is registered.
@@ -106,7 +106,7 @@ test('no page names the tools itself, so no visitor fetches them unasked', () =>
 const EXPECTED = {
   '': SHARED, 'index.html': SHARED, 'writing.html': SHARED, 'links.html': SHARED, 'about.html': SHARED,
   'no/such/page': SHARED, 'deep/gallery.html': SHARED,
-  'gallery.html': [...SHARED, 'get_gallery_piece'], 'gallery': [...SHARED, 'get_gallery_piece'],
+  'gallery.html': [...SHARED, 'get_bestiary_piece'], 'gallery': [...SHARED, 'get_bestiary_piece'],
   'game.html': [...SHARED, 'strata_state', 'strata_choose', 'strata_new_game', 'strata_save']
 };
 
@@ -127,7 +127,7 @@ test('schemas and hints', async () => {
   const shape = {
     get_current_page: [none, { readOnlyHint: true }],
     go_to_page: [{ type: 'object', properties: { page: { type: 'string', enum: Object.keys(PAGES) } }, required: ['page'] }, {}],
-    get_gallery_piece: [{ type: 'object', properties: { number: { type: 'integer', minimum: 1, maximum: 80 } } }, { readOnlyHint: true }],
+    get_bestiary_piece: [{ type: 'object', properties: { number: { type: 'integer', minimum: 1, maximum: 80 } } }, { readOnlyHint: true }],
     strata_state: [none, { readOnlyHint: true }],
     strata_choose: [{
       type: 'object', required: ['id'],
@@ -185,42 +185,42 @@ test('go_to_page stays put on the open page or an unknown one', async () => {
   const { call, sent } = await open('game.html');
   assert.equal(await call('go_to_page', { page: 'game' }), 'The game page is already open.');
   for (const input of [{ page: 'shop' }, { page: 'https://example.com' }, {}, undefined]) {
-    isError(await call('go_to_page', input), /home, writings, links, gallery, game, about/);
+    isError(await call('go_to_page', input), /home, writings, links, bestiary, game, about/);
   }
   assert.deepEqual(sent, []);
 });
 
-/* ---------- Gallery ---------- */
+/* ---------- Bestiary ---------- */
 
-test('get_gallery_piece reads the data the gallery page loads', async () => {
+test('get_bestiary_piece reads the data the Bestiary page loads', async () => {
   // As the page does it: pieces.js first, then the tools.
   const page = {};
   page.window = page;
   vm.runInNewContext(read('pieces.js'), page);
   const { RastreusPieces } = page;
   const { call } = await open('gallery.html', { RastreusPieces });
-  assert.deepEqual(await call('get_gallery_piece', { number: 3 }), {
+  assert.deepEqual(await call('get_bestiary_piece', { number: 3 }), {
     number: 3, name: 'Nautilus Cairn',
     description: 'a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones',
     layer: 'Shallows', temperament: 'Ancient', distinctive: 'Gravitas', skill: 'Stone Ledger, reveals what a creature likes and lifts Trust',
     base: { hp: 40, attack: 7, defence: 5 },
     url: SITE + 'gallery.html#nautilus-cairn', art: SITE + 'creature-nautilus-cairn.svg'
   });
-  const list = (await call('get_gallery_piece', {})).split('; ');
+  const list = (await call('get_bestiary_piece', {})).split('; ');
   assert.equal(list.length, 80);
   assert.equal(list[63], '64 Nidus Lonsdaleite');
   assert.equal(list[71], '72 Felis Bitumen');
   assert.equal(list[79], '80 Bradypus Pumice');
   for (let number = 1; number <= 80; number++) {
-    const piece = await call('get_gallery_piece', { number });
+    const piece = await call('get_bestiary_piece', { number });
     const { name, description, layer, temperament } = RastreusPieces[number - 1];
     assert.deepEqual([piece.name, piece.description, piece.layer, piece.temperament], [name, description, layer, temperament]);
     assert.ok(fs.existsSync(path.join(ROOT, new URL(piece.art).pathname)), piece.art);
   }
   for (const number of [0, 81, 1.5, '1', null, NaN]) {
-    isError(await call('get_gallery_piece', { number }), /from 1 to 80/);
+    isError(await call('get_bestiary_piece', { number }), /from 1 to 80/);
   }
-  isError(await (await open('gallery.html')).call('get_gallery_piece', { number: 1 }), /not ready/);
+  isError(await (await open('gallery.html')).call('get_bestiary_piece', { number: 1 }), /not ready/);
 });
 
 /* ---------- Strata ---------- */

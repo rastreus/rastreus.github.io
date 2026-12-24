@@ -1,4 +1,4 @@
-// The Bestiary in a real browser: the gallery's index and cards, over the running game.
+// The Bestiary in a real browser: the Bestiary's index and cards, over the running game.
 // Run: node --test game/tests/bestiary.test.js
 const { describe, test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -153,12 +153,12 @@ test('the pieces the game has not met can be looked up, and are never counted', 
     'The Back Step': ['Giraffa Septaria', 'Canis Vermiculite', 'Bufo Hiddenite', 'Erinaceus Ozokerite', 'Cuculus Quartz', 'Pagurus Kaolin', 'Milvus Aerinite', 'Felis Bitumen'],
     'The Spare Room': ['Helix Coquina', 'Spheniscus Cryolite', 'Equus Wollastonite', 'Crocodilus Phonolite', 'Lepus Mirabilite', 'Cygnus Steatite', 'Anguis Electrum', 'Bradypus Pumice']
   };
-  assert.deepEqual(strays, Object.entries(layers).flatMap(([layer, names]) => names.map(name => [name, 'Only in the gallery', layer, ''])));
+  assert.deepEqual(strays, Object.entries(layers).flatMap(([layer, names]) => names.map(name => [name, 'Only in the Bestiary', layer, ''])));
   assert.match(await page.run('document.querySelector(".dex-tally").textContent'), /^Seen \d+\/64 · Befriended \d+\/64$/);
   assert.deepEqual(page.errors, []);
 });
 
-test('its cards are the gallery’s cards', async () => {
+test('its cards are the Bestiary page’s cards', async () => {
   const cards = async (url, ready, list) => {
     const page = await chrome.open(url);
     await page.until(ready);

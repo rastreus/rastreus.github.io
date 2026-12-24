@@ -11,7 +11,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 
 - Preview: `python3 -m http.server 8000` from the repo root, then open
   `http://localhost:8000`. (Opening files directly breaks root-absolute paths.)
-- Test: `node --test game/tests/*.test.js` (Node only; the gallery, Bestiary, HUD, and sound tests
+- Test: `node --test game/tests/*.test.js` (Node only; the Bestiary page, game Bestiary, HUD, and sound tests
   drive headless Chrome, and are skipped without it), and `cargo test` in `game/`.
   There is no build or lint. Looking is still part of it: see "Definition of done".
 - Deploy: merging to `main` is deploying. Pages republishes within ~2 minutes.
@@ -23,7 +23,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `writing.html` — Writings index (no posts yet).
 - `links.html` — Profiles (X, GitHub) and Projects (Moosewear, Norman World,
   Jpad "Coming later").
-- `gallery.html` — the eighty 1-bit pieces as a numbered index with a filter, and a
+- `gallery.html` — the Bestiary: the eighty 1-bit pieces as a numbered index with a filter, and a
   panel with the card of the one chosen. Without scripts each links to its SVG.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
@@ -51,12 +51,12 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `views.mjs` and `views/` — the creatures that turn, each modelled as one solid by layer. `node views.mjs [id …]`,
   by hand and without packages, cuts the strips in `game/web/views/`. Never edit those by hand;
   `game/tests/depth.test.js` checks them against the models.
-- `dex.js` — the reference: index, filter, card, and chart, read from `pieces.js`. The gallery
-  and the game's Bestiary are both made of it.
-- `gallery.js` — the gallery's panel and piece addresses, and the lightbox behind the
+- `dex.js` — the reference: index, filter, card, and chart, read from `pieces.js`. The Bestiary page
+  and the game's Bestiary drawer are both made of it.
+- `gallery.js` — the Bestiary page's panel and piece addresses, and the full-screen lightbox behind the
   card's picture: zoom, pan, swipe, pinch detent, specimen notes, keyboard shortcuts, and the two steps
   back (the 8×8 board, then Mola Strata made of the set with XOR constellations and
-  a specimen loupe). Gallery only.
+  a specimen loupe). Bestiary page only.
 - `creature-*.svg` — seventy-eight 128×128 1-bit creatures, kin to Mola Strata. The SVG is
   the master: one path line per pixel row.
 - `avatar.svg`, `avatar-256/512/1024.png` — Mola Strata, the site's entity and
@@ -73,7 +73,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 ## How it works
 
 - Every page carries the same header (avatar + wordmark + nav
-  **Writings · Links · Gallery · Game · About**) and the same slim footer (Roundel plate,
+  **Writings · Links · Bestiary · Game · About**) and the same slim footer (Roundel plate,
   Licensing, theme toggle). There is no templating: a chrome change is the
   same edit on every page, plus `404.html`.
 - Theming: each page has an inline `<head>` bootstrap that reads
@@ -134,7 +134,7 @@ happened once and was only caught by audit.
   and dark: no horizontal overflow, no console errors, theme toggle works,
   and the persisted theme survives navigation to another page.
 - `prefers-reduced-motion` respected: the dither renders a still frame, nothing
-  blinks, and pages, themes, and gallery pieces change at once.
+  blinks, and pages, themes, and Bestiary pieces change at once.
 - Screenshots of changed pages actually viewed, not just captured.
 - The sync rule above satisfied; `git status` clean; final report quotes any
   changed visible text verbatim.

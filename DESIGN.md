@@ -94,7 +94,7 @@ the home page's headline — opens About. Home leads with the game, not the man.
 
 Warm paper, near-black ink, one earthy accent, a large serif voice, and 1-bit pixel
 art — a small entity who stands for the owner and sleeps at the heart of the game, a
-slow dithered tide that breathes on the home page, and a gallery where the entity and
+slow dithered tide that breathes on the home page, and a Bestiary where the entity and
 its kin get their full size. Very little text, deliberately: a few plain labels, and
 otherwise the owner's words or the game's. The mood is sophisticated but not corporate, intriguing but not
 cryptic — a front door, not a résumé. If a proposed addition could appear on
@@ -122,7 +122,7 @@ with beings from a slightly adjacent dimension.
 - **Visible before named.** Each distinctive owns a 7×7 1-bit pixel sigil — wave
   bars (*Sonus*), crescent (*Somnus*), three stacked strata slabs (*Gravitas*),
   a hollow kept square (*Silentium*), and a watching eye (*Vigilia*) — plus its
-  own idle breathing posture. Across map, battle, party, Bestiary, and gallery,
+  own idle breathing posture. Across map, battle, party, and Bestiary,
   what a creature is made of should be seen before it is read.
 - **Consequences for craft.**
   - *Atmosphere over exposition.* The played surface shows and sounds rather
@@ -326,7 +326,7 @@ including rests at Crown Basin before Cervus and Mola.
   shaded: Cervus's cloak keeps its own tones (2 to 3 in its paint).
 - **One turn in both dictionaries.** The curved arrows below the picture turn it
   an eighth to either side. The straight ones above change the piece. In the
-  Gallery the picture opens the lightbox. In the Bestiary either half of it can
+  Bestiary page the picture opens the full-screen viewer. In the game's Bestiary drawer either half of it can
   turn the creature too. With reduced motion a step lands at once and holds.
 - **Met from behind.** A wild creature with views has its back to you and turns
   to face you, once, and then rests as drawn. It never holds up a choice. If its
@@ -584,7 +584,7 @@ How it is kept, in `game/web/strata-score.js`:
 
 - **Header** — Mola Strata avatar, a 32px sprite centred in a round 38px
   frame, top-left, beside the italic serif wordmark "rastreus"; nav right:
-  **Writings · Links · Gallery · Game · About**. The current page takes a quiet terracotta
+  **Writings · Links · Bestiary · Game · About**. The current page takes a quiet terracotta
   underline (`aria-current="page"`); tapping it while scrolled returns quietly to
   the top. Up to 560px the
   links leave the header for a hairline-topped bar along the bottom edge, in reach of
@@ -601,7 +601,7 @@ How it is kept, in `game/web/strata-score.js`:
   decoration, still, and drawn in `--ink` through a CSS mask. Its widths (32, 96,
   160px) and the row heights (160, 192px) are multiples of the 32px tile, so it never
   breaks. Each keeper stands at 128px, a whole number of device pixels at 1x, 2x, and
-  3x, blinks like the rest, and links to its gallery plate, where its name is; a keeper opened there is
+  3x, blinks like the rest, and links to its Bestiary plate, where its name is; a keeper opened there is
   the next to swim through the tide above.
 - **Hero dither plate** — the creatures' habitat, under the way in: a framed canvas of 4×4 Bayer ordered dithering in
   whole blocks (10–15px), ink on paper, with rare terracotta crest pixels where
@@ -613,7 +613,7 @@ How it is kept, in `game/web/strata-score.js`:
   the blocks and is gone in 2.6s, pressing and holding gathers the tide into a quiet
   well before releasing a deeper embered crest, and a mouse leaves a faint wake; the
   tide's own pace never changes. And it is lived in: after 24 seconds of watching
-  (or 14 if you visited a creature in the gallery during the current tab session,
+  (or 14 if you visited a creature in the Bestiary during the current tab session,
   which arrives first and alternates with her), Mola Strata swims through from the
   right, one block a frame, scaled to fit whole with clear water above and below on
   every screen, and shuts her real eye once in passing or when tapped (leaving a
@@ -630,8 +630,8 @@ How it is kept, in `game/web/strata-score.js`:
   frame.
 - **The Strata Roundel** — a 128-grid 1-bit composed emblem, preserved as a
   small framed plate in the footer with the caption "Strata Roundel". It is a
-  featured artefact, not the logo; keep it small everywhere but the gallery.
-- **Gallery** — a reference, not a wall (the owner's direction, 2026-12-22: "more like an
+  featured artefact, not the logo; keep it small everywhere but the Bestiary.
+- **Bestiary (page)** — a reference, not a wall (the owner's direction, 2026-12-22: "more like an
   informational Pokédex"). An index of all eighty, each a number (001–080), the piece
   at 64px or the nearest whole size in a hairline frame, and its name in the italic serif:
   eight across from 720px, so a row is a layer (eight of the game's, then the Back Step and the Spare Room), and
@@ -649,13 +649,13 @@ How it is kept, in `game/web/strata-score.js`:
   over 220ms only when motion is allowed. What a creature likes is not on it: in Strata,
   Inspect is how that is learned. Compact in the index is not diminished: the card gives
   the piece its size, and pressing the picture gives it the whole screen (the lightbox).
-- **The Bestiary** — in Strata, the same index and cards in the same drawer, over the game
+- **The Bestiary drawer (in Strata)** — in Strata, the same index and cards in the same drawer, over the game
   at any time, always modal: the game waits behind it, unchanged, and in sight. Four across
   at every width. A small square after a number says how the player stands with a creature:
   hollow in ink for seen, solid terracotta for befriended. The card says it in words, in
   terracotta only when befriended. Over a battle or a conversation it opens at the card of
-  the creature there. All eighty can be read from the start, as they can in the
-  gallery. The last sixteen are not in the game: their cards say "Only in the gallery", and the counts stay out of 64.
+  the creature there. All eighty can be read from the start, as they can on the Bestiary
+  page. The last sixteen are not in the game: their cards say "Only in the Bestiary", and the counts stay out of 64.
   A creature in the party or Sanctuary gains an eighth row, "Yours", showing its level, current stats with gains above base, and lessons taken.
 - **Strata HUD & World** — one quiet 1-bit language across the game's toolbar,
   canvas, party cards, battle stage, Journal, and Bestiary. The toolbar holds
@@ -704,7 +704,7 @@ How it is kept, in `game/web/strata-score.js`:
   (four ages), Scissio Breccia (a splitting), Vesica Borax (a gasbag), Auris Troilite (an
   ear), Lingua Suevite (a tongue), Reticulum Perovskite (a net), Nidus Lonsdaleite (a
   nest). With Mola Strata and the Roundel those make sixty-four, the cast of the game. The
-  last sixteen are strays, only in the gallery. Eight are on the Back Step (the
+  last sixteen are strays, only in the Bestiary. Eight are on the Back Step (the
   owner's direction, 2026-12-22: "unique and distinct and whimsical"). Each crosses an animal
   with something from around the house, and each is one joke: Giraffa Septaria (a giraffe
   bent to fit its picture), Canis Vermiculite (a dachshund and a concertina), Bufo Hiddenite
@@ -757,7 +757,7 @@ How it is kept, in `game/web/strata-score.js`:
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced
   motion it is simply there.
-- **The blink** — whatever has eyes here can blink: the gallery pieces, Mola Strata in
+- **The blink** — whatever has eyes here can blink: the Bestiary pieces, Mola Strata in
   the header and on the 404, Moose and Norm on the Links page. One at a time, every few
   seconds, for 230ms, and only on screen; linger on a piece and it notices you. The lid
   is two flat frames drawn over the art on the art's own pixels, never in the file.
@@ -811,7 +811,7 @@ How it is kept, in `game/web/strata-score.js`:
   the whole row is its button, closed by a framed 7×7 pixel plus
   that becomes a minus when open. Nothing else goes in the footer. It stands in
   the column of the page it closes: the wide stage (`.wrap-wide`) on home,
-  under the four chimes, on the gallery, and on the game; the reading column (`.wrap`) everywhere else. Contents,
+  under the four chimes, on the Bestiary, and on the game; the reading column (`.wrap`) everywhere else. Contents,
   order, and closed height are the same on every page — only the wrapper differs.
   This is deliberate: at 1440 a narrow footer on home lines up with nothing
   above it. Don't unify the widths, and don't split the difference (a wide
@@ -857,7 +857,7 @@ How it is kept, in `game/web/strata-score.js`:
 - Don't add emoji, icon fonts, or stock imagery. The only imagery is the
   site's own 1-bit art and the dither.
 - Don't introduce new colours, typefaces, or rounded shapes; don't speed the
-  dither up; don't make the Roundel prominent outside the gallery; don't let the footer
+  dither up; don't make the Roundel prominent outside the Bestiary; don't let the footer
   grow back into a second page.
 - Don't put the owner's statement back on the home page or in card text; it lives on
   About. A shared link presents the site as

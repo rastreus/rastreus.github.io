@@ -1,4 +1,4 @@
-// The gallery in a real browser: its index, its filter, and the panel for one piece.
+// The Bestiary page in a real browser: its index, its filter, the panel, and the full-screen viewer.
 // Run: node --test game/tests/gallery.test.js
 const { describe, test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -38,7 +38,7 @@ function subset(page, expected) {
 }
 
 // Every test has pages of its own, so they can run side by side.
-describe('gallery', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
+describe('Bestiary page', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
 
 test('the index is compact, and the first piece stands beside it', async () => {
   const page = await chrome.open('gallery.html');

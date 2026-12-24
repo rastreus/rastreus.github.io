@@ -3,7 +3,7 @@
    so nobody else pays for it. Six tools at most on a page, seven in all:
 
      every page   get_current_page, go_to_page
-     gallery      get_gallery_piece
+     bestiary     get_bestiary_piece
      game         strata_state, strata_choose, strata_new_game, strata_save
 
    The game tools go through window.StrataGame (strata-app.js), whose choices are
@@ -18,7 +18,7 @@
     { name: 'home', file: '', purpose: 'The way into Strata, a 1-bit RPG, and its four chimes.' },
     { name: 'writings', file: 'writing.html', purpose: 'Occasional posts.' },
     { name: 'links', file: 'links.html', purpose: 'Russell Dillin’s profiles and projects.' },
-    { name: 'gallery', file: 'gallery.html', purpose: 'Eighty 1-bit pixel pieces, the creatures of Strata among them.' },
+    { name: 'bestiary', file: 'gallery.html', purpose: 'Eighty 1-bit pixel pieces, the creatures of Strata among them.' },
     { name: 'game', file: 'game.html', purpose: 'Play Strata in the browser.' },
     { name: 'about', file: 'about.html', purpose: 'Who Russell Dillin is.' }
   ];
@@ -67,7 +67,7 @@
     },
     {
       name: 'go_to_page',
-      description: 'Opens a page of rastreus.com in this tab. Each page has its own tools: the gallery describes its pieces, and the game can be played.',
+      description: 'Opens a page of rastreus.com in this tab. Each page has its own tools: the Bestiary describes its pieces, and the game can be played.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -86,20 +86,20 @@
     }
   ];
 
-  var gallery = [
+  var bestiaryTools = [
     {
-      name: 'get_gallery_piece',
-      description: 'Tells what is known of a gallery piece by its number: name, description, its part in Strata, address, and artwork file. Without a number, lists all the pieces with theirs. Strata’s creatures are 1 to 64; the rest are only in the gallery.',
+      name: 'get_bestiary_piece',
+      description: 'Tells what is known of a Bestiary piece by its number: name, description, its part in Strata, address, and artwork file. Without a number, lists all the pieces with theirs. Strata’s creatures are 1 to 64; the rest are only in the Bestiary.',
       inputSchema: {
         type: 'object',
         properties: {
-          number: { type: 'integer', minimum: 1, maximum: 80, description: 'The piece’s number, in gallery order. Leave out to list them all.' }
+          number: { type: 'integer', minimum: 1, maximum: 80, description: 'The piece’s number, in Bestiary order. Leave out to list them all.' }
         }
       },
       annotations: { readOnlyHint: true },
       run: function (input) {
         var pieces = window.RastreusPieces; // pieces.js: what the page itself shows
-        if (!pieces) return fail('the gallery is not ready. Call again in a moment.');
+        if (!pieces) return fail('the Bestiary is not ready. Call again in a moment.');
         if (input.number === undefined) {
           return pieces.map(function (piece, i) { return i + 1 + ' ' + piece.name; }).join('; ');
         }
@@ -354,7 +354,7 @@
   // All of a page's tools or none: half a set would mislead an agent.
   async function register() {
     var page = currentPage();
-    var tools = shared.concat(page && page.name === 'gallery' ? gallery : page && page.name === 'game' ? strata : []);
+    var tools = shared.concat(page && page.name === 'bestiary' ? bestiaryTools : page && page.name === 'game' ? strata : []);
     var batch = new AbortController();
     try {
       await Promise.all(tools.map(function (tool) {

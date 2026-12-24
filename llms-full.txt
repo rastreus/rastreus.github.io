@@ -35,9 +35,9 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
 - Jpad — Coming later
 
-## Gallery (`https://rastreus.com/gallery.html`)
+## Bestiary (`https://rastreus.com/gallery.html`)
 
-Eighty pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 80”), or says “Nothing found.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Distinctive, Strikes hard, Struck hard, Skill, and Base. Pressing the picture opens it at full size, to zoom. Strata’s creatures are 001 to 064; the last sixteen, on the Back Step and in the Spare Room, are only in the gallery.
+Eighty pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 80”), or says “Nothing found.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Distinctive, Strikes hard, Struck hard, Skill, and Base. Pressing the picture opens it at full size, to zoom. Strata’s creatures are 001 to 064; the last sixteen, on the Back Step and in the Spare Room, are only in the Bestiary.
 
 <!-- pieces: written by pieces.mjs -->
 - 001 Mola Strata — https://rastreus.com/avatar.svg — a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel. Layer: Shallows. Temperament: Ancient. Distinctive: Somnus. Skill: Tide Breath, heals you and lifts Trust. Base: HP 96, attack 13, defence 7.
@@ -126,7 +126,7 @@ Eighty pieces, numbered, each with its picture and name. A filter, “Name or nu
 
 ### Strata
 
-Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the gallery’s 80 creatures. It has 12 Hero’s Journey beats and 5 endings.
+Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the Bestiary’s 80 creatures. It has 12 Hero’s Journey beats and 5 endings.
 
 The shore covers beats 1–5 through Limen. The four roads span beat 6, with chimes in any order. Carry a Glimmer Spore from the Conservatory to Corvus, then trade with Agaricus, Textrix, Portitor and Claviger. Four chimes and the Hematite Key open Excubitor’s stair for beats 7–12. Optional errands from Nautilus, Physarum and Reticulum open marks in the Shallows, Grown Country and Quiet Rim. Their answers shape loyalty and the ending.
 
@@ -140,7 +140,7 @@ The six outdoor maps span 34×30 to 46×32 tiles. From Tide Village, cross the t
 
 Controls, all of them drawn on the picture as a command strip along its foot: Continue and Begin on the title (Up and Down to choose), answers in the dialogue box, the menu's tabs (Party, Bag, Bestiary, Journal — the Journal holds a 10-node world route graph, a 12 Hero’s Journey beat rail, The Roundel, and Paths) with Save and Sound/Muted; Speak, Fight, Act, Befriend, Skill, Item, Swap, and Flee in battle; Wander and Begin after victory. On the page itself, only Controller (with Reset in its settings) and Full Screen (Exit, once there). On-screen buttons: a D-pad, A, B, Select, and Start.
 
-The toolbar and canvas share one 1-bit HUD language: place name, quiet region, four chime stones (hollow when silent, solid terracotta when awakened), and 7×7 pixel sigils for the five distinctives across the map, battle, dialogue, party cards, Bestiary, and Gallery. Party cards include hairline HP and Bond bars and five lesson pips.
+The toolbar and canvas share one 1-bit HUD language: place name, quiet region, four chime stones (hollow when silent, solid terracotta when awakened), and 7×7 pixel sigils for the five distinctives across the map, battle, dialogue, party cards, and Bestiary. Party cards include hairline HP and Bond bars and five lesson pips.
 
 #### Sound
 
@@ -152,10 +152,10 @@ Each distinctive has a signature, heard when a creature is met, in battle, and w
 
 #### Bestiary
 
-All eighty pieces turn all the way round. On the title, Left and Right turn Mola. Use Turn left and Turn right on a Gallery or Bestiary card. Press the picture in the Gallery to look closer, or tap either half in the Bestiary to turn. Met in the wild, one has its back to you and turns to face you. Under reduced motion they turn only by hand. These are visual changes only.
+All eighty pieces turn all the way round. On the title, Left and Right turn Mola. Use Turn left and Turn right on a Bestiary card. Press the picture on the Bestiary page to look closer, or tap either half in the game’s Bestiary drawer to turn. Met in the wild, one has its back to you and turns to face you. Under reduced motion they turn only by hand. These are visual changes only.
 
 
-The gallery’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Gallery above, with Befriended, Seen, or Not yet seen beside its number (Only in the gallery for 065 to 080, which the game does not have), and “All 80” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
+The Bestiary’s index and cards, in a drawer over the game: a sheet from the foot of a phone, a panel at the right of anything wider. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Bestiary above, with Befriended, Seen, or Not yet seen beside its number (Only in the Bestiary for 065 to 080, which the game does not have), and “All 80” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
 
 “Distinctives” in its bar, or a creature’s own distinctive on its card, opens the chart of the five and what they do to each other. “Each row strikes each column.” A creature’s card draws its Strikes hard and Struck hard from the same chart. In the game’s Bestiary, a creature in the party or Sanctuary adds a “Yours” row with its level, stats (and gains over base), and lessons taken.
 
@@ -238,14 +238,14 @@ Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, be
 | Page | Tool | Input | Answer |
 |---|---|---|---|
 | Every page | `get_current_page` | none | The page’s name, title, address, and purpose, and the name and purpose of each page |
-| Every page | `go_to_page` | `page`: home, writings, links, gallery, game, or about | Opens that page in this tab |
-| Gallery | `get_gallery_piece` | `number`, 1 to 80 (optional) | The piece’s name, description, `layer`, `temperament`, `distinctive`, `skill`, `base` (HP, attack, defence), address, and artwork file. Without a number, every name with its number |
+| Every page | `go_to_page` | `page`: home, writings, links, bestiary, game, or about | Opens that page in this tab |
+| Bestiary | `get_bestiary_piece` | `number`, 1 to 80 (optional) | The piece’s name, description, `layer`, `temperament`, `distinctive`, `skill`, `base` (HP, attack, defence), address, and artwork file. Without a number, every name with its number |
 | Game | `strata_state` | none | The game’s state, as below |
 | Game | `strata_choose` | `id` of an open choice; `steps`, 1 to 20 (optional, for walking) | Takes the choice and gives the state that follows |
 | Game | `strata_new_game` | `seed`, 0 to 999999999 (optional) | Starts a new journey and gives its state. Marked consequential: it replaces the journey in progress, and its first autosave replaces the saved one |
 | Game | `strata_save` | none | Saves the journey in this browser, replacing the last save |
 
-`get_current_page`, `get_gallery_piece`, and `strata_state` only read.
+`get_current_page`, `get_bestiary_piece`, and `strata_state` only read.
 
 #### The state of Strata
 

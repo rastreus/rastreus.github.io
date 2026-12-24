@@ -8,7 +8,7 @@ GitHub: https://github.com/rastreus
 
 /* SITE */
 Purpose: The home of Strata, a 1-bit RPG
-Last update: 2026-12-22
+Last update: 2026-12-23
 Language: English
 Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        and a 404, shared styles.css, theme.js, blink.js, dither.js, dex.js, and gallery.js (plus inline
@@ -24,7 +24,7 @@ Stack: Six static HTML pages (index, writing, links, gallery, game, about)
        fetched only where a browser has the API), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
        and preserved Strata Roundel (roundel.svg, roundel-*.png),
-       seventy-eight more 1-bit creatures for the gallery (creature-*.svg),
+       seventy-eight more 1-bit creatures for the Bestiary (creature-*.svg),
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
 Standards: HTML5, semantic landmarks, JSON-LD (VideoGame / WebSite /
