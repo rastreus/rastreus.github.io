@@ -138,6 +138,26 @@ test('a way that is shut is barred over what is behind it, and a creature stands
   const shut = look(map, 7, 7, 'Up', { extras: Country.shut(map, 7, 5, Array(7).fill('#.#.#.#')) });
   assert.ok(changed(open, shut) > 300);
 
+  // A barred house door's sigil board stands proud of the porch lintel, never hidden behind it
+  const shallows = load('shallows');
+  const skyOpen = look(shallows, 3, 9, 'Up');
+  const skyShut = look(shallows, 3, 9, 'Up', {
+    barred: [[3, 7]],
+    extras: Country.shut(shallows, 3, 7, ['.......', '.#####.', '.......', '.#####.', '.......', '.#####.', '.......'])
+  });
+  let boardPaper = 0;
+  for (let y = 12; y < 48; y++) for (let x = 100; x < 140; x++) {
+    if (skyShut.tone[y * WIDE + x] === 0 && skyOpen.tone[y * WIDE + x] !== 0) boardPaper++;
+  }
+  assert.ok(boardPaper > 100, 'the Gravitas sigil board reads cleanly in front of the Sky porch: ' + boardPaper);
+
+  // Stone Country's perimeter cliff stays rock, and the Conservatory's planters are benches, not bookcases
+  const stone = Country.survey(load('stone'), []);
+  assert.ok(stone.block[stone.index(0, 10)] < 1.45, 'Stone Country outer cliff is rock height, not a house');
+  const cons = Country.survey(load('conservatory'), []);
+  const study = Country.survey(load('cairn_study'), []);
+  assert.notEqual(cons.skin[cons.index(4, 6)], study.skin[study.index(3, 6)], 'Conservatory planters do not wear bookcase shelves');
+
   // A square of ink, in front of a wall and behind it
   const n = 16, drawn = { n, cells: new Uint8Array(n * n).fill(2), bare: 0 }, colours = { paper: 1, ink: 2, warm: 3 };
   const inked = (x, y) => {

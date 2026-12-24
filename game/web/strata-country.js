@@ -52,7 +52,11 @@
     'Stone Country': { high: 1.25, tide: [4, 3.2, 0.7], fleck: [[0, 0, 8, 2], [10, 4, 2, 8], [2, 12, 12, 2]], plant: 'shard', air: 0,
       rock: function (u, v) { return v % 26 < 2 || (u + (v / 26 | 0) * 37) % 90 < 2 ? PAPER : (v / 26 | 0) % 2 ? 6 : 10; } },
     'The Deep': { high: 1.35, tide: [10, 4, 0.35], fleck: [[0, 4, 2, 2], [12, 0, 2, 2], [8, 12, 2, 2]], plant: 'kelp', air: 12,
-      rock: function (u, v) { return (u * 3 + v * 7) % 97 < 2 ? PAPER : 14; } },
+      rock: function (u, v) {
+        var bed = (v + Math.round(4 * wave(u + (v >> 5) * 29, 96))) % 36;
+        var col = (u + (v / 36 | 0) * 41) % 72;
+        return bed < 2 && (u >> 3) % 3 !== 0 ? 8 : col < 2 && bed < 20 ? 16 : (v / 36 | 0) % 2 ? 14 : 12;
+      } },
     'The Sky': { high: 1.05, tide: [1, 3, 0.7], fleck: [[0, 0, 22, 2], [28, 4, 8, 2]], plant: 'tuft', air: 0,
       rock: function (u, v) { return v % 22 < 2 ? INK : 2; } },
     'Quiet Rim': { high: 1.1, tide: [4, 0, 0], fleck: [[0, 0, 2, 2]], plant: 'tuft', air: 4,
@@ -78,6 +82,7 @@
     } }
   };
   function boards(u, v) { return v < 7 ? 12 : v < 9 || v > 92 && v < 97 ? INK : u % 32 < 2 ? 8 : 1; }
+  function bench(u, v) { return v > 32 ? (v > 34 ? INK : 12) : v < 6 ? 12 : u % 16 < 2 ? 10 : 4; }
   function shelves(u, v) {
     var shelf = v % 22, book = (u >> 2) + (v / 22 | 0) * 7;
     if (v < 4 || shelf < 3) return INK;
@@ -135,7 +140,8 @@
     var wall = made.house || made.rock;
     return (skins[key] = skin(
       ROOMS[name] ? ROOMS[name].wall : name === 'rock' ? made.rock : name === 'house' ? eaves(wall) : name === 'door' ? eaves(doorway(false)) :
-      name === 'barred' ? eaves(doorway(true)) : name === 'boards' ? boards : name === 'shelves' ? shelves :
+      name === 'vaultDoor' ? function (u, v) { return v < 66 ? doorway(false)(u, v) : made.rock(u, v); } :
+      name === 'barred' ? eaves(doorway(true)) : name === 'boards' ? boards : name === 'bench' ? bench : name === 'shelves' ? shelves :
       name === 'wood' ? wood : name === 'bed' ? sheer(8) : sheer(5)));
   }
 
@@ -248,6 +254,13 @@
       return Math.min(16, t + 2 + (h === 0 ? 7 : h < 3 ? 3 : h === 6 ? -4 : 0));
     };
   }
+  function wisp(grain) {
+    return function (t, x, y, z) {
+      var h = hashOf(Math.floor(x * grain) + 37, Math.floor(y * grain) * 43 + Math.floor(z * grain * 2) * 89) % 8;
+      if (h === 0 && z > 0.28) return NONE;
+      return Math.max(4, Math.min(12, Math.round(t * 0.45 + 5 + (h < 3 ? 2 : h > 5 ? -2 : 0))));
+    };
+  }
   function plus(n) { return function (t) { return Math.min(16, t + n); }; }
   function mark(m) { return function () { return m; }; }
   var bark = plus(6);
@@ -327,8 +340,13 @@
       box(-0.54, -0.32, 1.06, 0.54, 0.32, 1.13, function (t, x) { return Math.floor((x + 9) * 6) % 2 ? 12 : t; }),
       ball(-0.24, 0, 0.46, 0.14, 0.13, 0.08, plus(4)), ball(0.1, 0.04, 0.45, 0.1, 0.1, 0.08, mark(WARM)), ball(0.32, 0, 0.45, 0.09, 0.09, 0.07, plus(2))] },
     cairn: { wide: 0.7, high: 0.6, tilt: 0.2, parts: [ball(0, 0, 0.09, 0.27, 0.22, 0.1, plus(5)), ball(0.02, 0, 0.25, 0.19, 0.17, 0.08, plus(2)), ball(-0.02, 0, 0.38, 0.11, 0.1, 0.065, mark(WARM))] },
-    // Mist is a solid too: a bank of it, thin at the top
-    mist: { wide: 1.2, high: 0.95, thin: true, parts: [ball(-0.2, 0.1, 0.24, 0.38, 0.34, 0.4, plus(3)), ball(0.24, -0.12, 0.34, 0.32, 0.34, 0.42, plus(3)), ball(0, 0, 0.58, 0.24, 0.24, 0.28, plus(-1))] }
+    // Mist is a solid too: low, layered banks that break into wisps near the top
+    mist0: { wide: 1.8, high: 0.95, thin: true, parts: [
+      ball(-0.18, 0.06, 0.16, 0.56, 0.36, 0.16, wisp(7)), ball(0.22, -0.08, 0.32, 0.52, 0.32, 0.14, wisp(8)),
+      ball(-0.04, 0.02, 0.5, 0.46, 0.28, 0.12, wisp(9)), ball(0.12, 0.05, 0.68, 0.34, 0.22, 0.09, wisp(10))] },
+    mist1: { wide: 1.8, high: 0.95, thin: true, parts: [
+      ball(0.16, 0.08, 0.18, 0.58, 0.34, 0.15, wisp(8)), ball(-0.2, -0.06, 0.36, 0.5, 0.34, 0.15, wisp(7)),
+      ball(0.06, -0.04, 0.56, 0.4, 0.26, 0.11, wisp(9)), ball(-0.1, 0.04, 0.72, 0.28, 0.2, 0.08, wisp(10))] }
   };
 
   // Where a ray, from `o` along `d`, first meets a shape, and which way the shape looks there
@@ -533,17 +551,22 @@
     var walks = abilities || [];
 
     world.isGate = function (x, y) { return !inside && world.at(x, y) === 'd' && world.at(x - 1, y) !== '#' && world.at(x + 1, y) !== '#'; };
-    // The walls that belong to a house: all that join its door. The rest is rock.
-    var house = new Set(), next = [];
+    // The walls that belong to a house: bounded walls that join its door. A doorway cut into a
+    // country's outer cliff is a vault, not a shingled house.
+    var house = new Set();
     tiles.forEach(function (line, y) {
-      for (var x = line.indexOf('d'); x >= 0 && !inside; x = line.indexOf('d', x + 1)) if (!world.isGate(x, y)) next.push([x, y]);
+      for (var x = line.indexOf('d'); x >= 0 && !inside; x = line.indexOf('d', x + 1)) {
+        if (world.isGate(x, y) || house.has(x + ',' + y)) continue;
+        var seen = new Set(), next = [[x, y]];
+        while (next.length) {
+          var p = next.pop(), key = p.join();
+          if (seen.has(key) || !(tiles[p[1]] || '')[p[0]] || '#d'.indexOf(world.at(p[0], p[1])) < 0) continue;
+          seen.add(key);
+          next.push([p[0] - 1, p[1]], [p[0] + 1, p[1]], [p[0], p[1] - 1], [p[0], p[1] + 1]);
+        }
+        if (seen.size <= 40) seen.forEach(function (k) { house.add(k); });
+      }
     });
-    while (next.length) {
-      var p = next.pop(), key = p.join();
-      if (house.has(key) || !(tiles[p[1]] || '')[p[0]] || '#d'.indexOf(world.at(p[0], p[1])) < 0) continue;
-      house.add(key);
-      next.push([p[0] - 1, p[1]], [p[0] + 1, p[1]], [p[0], p[1] - 1], [p[0], p[1] + 1]);
-    }
 
     function stand(i, name, x, y, more) {
       (world.stands[i] || (world.stands[i] = [])).push(Object.assign({ name: name, x: x, y: y, side: 0, size: 1, shade: 0, sway: 0 }, more));
@@ -566,7 +589,7 @@
           } else if (world.land === 'Quiet Rim') {
             block[i] = land.high;
             if (world.at(x - 1, y) !== '#' && world.at(x, y - 1) !== '#') {
-              stand(world.index(x + 1, y + 1), 'fork', x + 1.5, y + 1.5, { lift: block[i], size: 1.32 });
+              stand(world.index(x + 1, y + 1), 'fork', x + 1.5, y + 1.0, { lift: block[i], size: 1.32 });
             }
           } else if (world.land === 'Stone Country' && own % 3 === 0 && !insideRock(x, y)) {
             stand(i, 'fall' + (own & 1), x + 0.5, y + 0.5, { lift: block[i] - 0.12, side: own >>> 4 & 15, size: 0.55 + toss(own & 15) });
@@ -578,7 +601,8 @@
         (world.at(x, y - 1) === '.' || world.at(x + 1, y) === '.')) {
         stand(i, 'scree', x + 0.5, y + 0.5, { side: own >>> 4 & 15, size: 0.45 + 0.55 * toss(own >>> 9 & 15) });
       } else if (ch === 'd' && !inside && !world.isGate(x, y)) {
-        block[i] = HOUSE;
+        var homeDoor = house.has(x + ',' + y);
+        block[i] = homeDoor ? HOUSE : land.high;
         // A porch standing proud of the wall, clear of the barred door.
         if (world.at(x, y + 1) !== '#') {
           stand(i, 'stele', x + 0.06, y + 1.09);
@@ -587,7 +611,7 @@
             return v < 0.24 ? INK : Math.abs(u - 0.5) < 0.055 ? WARM : 6;
           });
         }
-        skins[i] = skinOf('door', world.land);
+        skins[i] = skinOf(homeDoor ? 'door' : 'vaultDoor', world.land);
       } else if (ch === 'Z') {
         block[i] = BED;
         skins[i] = skinOf('bed', world.land);
@@ -605,6 +629,7 @@
           block[i] = 0.36; // the low shelf carrying the cache
         } else if (map.id === 'conservatory') {
           block[i] = 0.57;
+          skins[i] = skinOf('bench', world.land);
           stand(i, 'urn', x + 0.5, y + 0.5, { lift: block[i] });
           stand(i, 'fern' + own % 3, x + 0.5, y + 0.5, { lift: block[i] + 0.47, size: 1.36, side: own & 15 });
         } else if (map.id === 'loom_vault') {
@@ -638,7 +663,7 @@
             { side: root >>> 5 & 15, size: 0.85 + 0.45 * toss(root >>> 9 & 15), shade: 0.18 });
         }
       } else if (ch === 'D') {
-        if (walks.indexOf('Lantern Lure') < 0) for (n = 0; n < 2; n++) stand(i, 'mist', x + 0.3 + 0.4 * n, y + 0.7 - 0.4 * n, { side: own >>> n * 3 & 15, sway: 0.5 });
+        if (walks.indexOf('Lantern Lure') < 0) for (n = 0; n < 2; n++) stand(i, 'mist' + ((own + n) & 1), x + 0.3 + 0.4 * n, y + 0.7 - 0.4 * n, { side: own >>> n * 3 & 15, sway: 0.5 });
       } else if (ch === 'V') {
         // Two broken teeth mark each lip of the gap, leaving the crossing clear.
         [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
@@ -696,7 +721,7 @@
   // reads the same from either side. `sigil` is seven rows of seven.
   function shut(map, x, y, sigil) {
     var door = map.tiles[y][x] === 'd' && (map.tiles[y][x - 1] === '#' || map.tiles[y][x + 1] === '#');
-    var at = door ? y + 1.02 : y + 0.5, out = [];
+    var at = door ? y + 1.16 : y + 0.5, out = [];
     function bar(low, high, paint) { out.push({ span: true, x: x + 0.5, y: at, x0: x + 0.04, y0: at, x1: x + 0.96, y1: at, low: low, high: high, paint: paint }); }
     if (!door) [0.22, 0.46, 0.7].forEach(function (z) { bar(z, z + 0.07, function () { return INK; }); });
     if (!sigil) return out;
