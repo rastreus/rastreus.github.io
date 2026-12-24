@@ -70,6 +70,13 @@ def measure(target):
                 samples.append(seconds)
             warm = output
         data[name] = samples
+    # Compare the same opening, including the prompt, without interactive input.
+    if "--describe" in read(cli, "--help"):
+        data["opening_bytes"] = [
+            len(subprocess.check_output([cli, "--seed", "42", *flags], input=b""))
+            for flags in ([], ["--describe"])
+        ]
+        assert data["opening_bytes"][1] < data["opening_bytes"][0]
     return data
 
 
@@ -84,10 +91,11 @@ slice_result = "—"
 if args.slice:
     s = d["slice"] = json.loads(read("sh", "blood/diff.sh"))
     slice_result = f'{s["matched"]} matches, +{s["bytes"]} B, {s["ns"]:.2f} ns/call'
+opening = " → ".join(map(str, d.get("opening_bytes", []))) or "—"
 row = (f'| [{args.label}]({dest.name}) | {args.native} | {d["wasm"]} | {d["gzip"]} | '
        f'{d["wasm_s"]:.3f} | {d["cli_s"]:.3f} | {median(d["walk"])*1000:.3f} | '
        f'{d["victory"]["turns"]} | {median(d["matrix"]):.3f} | {median(d["heed"]):.3f} | '
-       f'{median(d["steps"]["ns"]):.1f} | {slice_result} |')
+       f'{median(d["steps"]["ns"]):.1f} | {slice_result} | {opening} |')
 with dest.open("x") as f:
     print(json.dumps(d, indent=2), file=f)
 with (HERE / "LEDGER.md").open("a") as f:

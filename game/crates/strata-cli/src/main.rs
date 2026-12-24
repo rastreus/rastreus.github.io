@@ -9,6 +9,7 @@ use strata_core::{ActKind, BattleAction, Command, Dir, Game, ItemKind, Mode, Sto
 
 const HELP: &str = "\
 strata-cli                              play here, by typing (--seed N)
+  --describe                            read nearby tiles instead of the ASCII map
   --walkthrough [--seed N]              the original scripted run
   --census                              node and edge counts of the decision graph
   --graph                               the whole graph as Graphviz source
@@ -65,7 +66,7 @@ fn main() {
             std::fs::write(path, raw).expect("write the trace");
         }
     } else {
-        play(seed);
+        play(seed, has("--describe"));
     }
 }
 
@@ -131,10 +132,10 @@ fn matrix(seeds: &[u64], heeds: bool) {
     }
 }
 
-fn play(seed: u64) {
+fn play(seed: u64, describe: bool) {
     let mut g = Game::new(seed);
     g.step(Command::Confirm);
-    show(&g);
+    show(&g, describe);
     let stdin = io::stdin();
     let mut stdout = io::stdout();
     loop {
@@ -190,11 +191,11 @@ fn play(seed: u64) {
             },
         };
         g.step(cmd);
-        show(&g);
+        show(&g, describe);
     }
 }
 
-fn show(g: &Game) {
+fn show(g: &Game, describe: bool) {
     let v = g.view();
     if let Some(d) = &v.dialogue {
         println!("{}: {}", d.speaker, d.text);
@@ -215,6 +216,30 @@ fn show(g: &Game) {
             println!("  {l}");
         }
         println!("  Seed {}, {} turns", v.seed, v.turn);
+    } else if describe {
+        let map = g.world.map(&v.map.id);
+        println!("{} ({}, {}), facing {}. HP {}/{} SP {}/{} Lv {} | Beat {}/12: {}",
+            v.map.name, v.player_x, v.player_y, v.facing, v.hp, v.max_hp,
+            v.sp, v.max_sp, v.level, v.current_beat_index, v.current_beat_label);
+        for (direction, dx, dy) in [
+            ("North", 0, -1), ("East", 1, 0), ("South", 0, 1), ("West", -1, 0),
+        ] {
+            let (x, y) = (v.player_x + dx, v.player_y + dy);
+            let tile = map.tile(x, y);
+            let mut detail = tile.as_str().replace('_', " ");
+            if !tile.is_walkable(&g.state.player) {
+                detail.push_str(" (blocked)");
+            }
+            for e in v.map.entities.iter().filter(|e| e.x == x && e.y == y) {
+                if e.active || e.kind == "portal" {
+                    detail.push_str(&format!(", {}", e.name));
+                    if !e.active {
+                        detail.push_str(" (locked)");
+                    }
+                }
+            }
+            println!("{direction} {detail}");
+        }
     } else {
         println!("{}", g.render_ascii());
     }
