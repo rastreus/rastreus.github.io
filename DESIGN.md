@@ -394,6 +394,15 @@ turn a building because a creature can, and spend no more strips at the title.
   picture, but their actions too are taken on the strip. The seed is not an
   input: it is received, one quiet line among the endings screen's
   statistics, in the faintest ink the game has.
+- **The country is inhabited.** The walker turns her face to her road —
+  front, back, and a profile each way — and her legs stride while the
+  picture glides after her step; standing still, she blinks. The creatures
+  keep their own time, dealt by the hash of their drawing: some bob, some
+  sway, some hold still. Each hops once when you first come near, then
+  attends while you stand close. The ground's few marks are dealt by the
+  same hash to each tile, so a place keeps its marks. All of it is the
+  picture only — no step, save, or seed knows of it — and under reduced
+  motion none of it moves.
 - **Title to ending.** Every ending stands Mola Strata (turning on the strip
   already fetched at the title) and the Strata Roundel clear of card boxes on a
   projected sanctuary plinth above a calm Bayer tide, holding one curated still

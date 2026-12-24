@@ -259,6 +259,7 @@
   var bayer4 = StrataViews.bayer;
   var titleTurn = StrataViews.viewer('mola-strata', render);
   var arrival = null; // the creature that is turning round to meet you
+  var noticed = {}; // when each creature on the map first noticed you, by map and place
   var arrivedAt = 0;
   var leadTurn = null; // the lead companion in battle
   var leadSlug = '';
@@ -717,11 +718,53 @@
     '....##....##....',
     '................'
   ];
+  // The walker in profile, facing right; left is this, mirrored. The hood's
+  // mass sits behind, the face is a notch of paper at the front with one eye.
+  var HERO_SIDE = [
+    '....#######.....',
+    '...##########...',
+    '...##########...',
+    '...#####...##...',
+    '...#####..#.#...',
+    '...#####...##...',
+    '....########....',
+    '...###.##.###...',
+    '..####.##.####..',
+    '..#..######..#..',
+    '.....######.....',
+    '.....##..##.....',
+    '....###..###....',
+    '....##....##....',
+    '....##....##....',
+    '................'
+  ];
+  // Rows 11-15 while striding, swapped at the hop's own beat: one leg out,
+  // the other lifted, then the reverse. Standing uses the base rows.
+  var HERO_LEGS_FRONT = [
+    ['.....##..##.....', '...###....##....', '...##......#....', '..##............', '................'],
+    ['.....##..##.....', '....##....###...', '....#......##...', '............##..', '................']
+  ];
+  var HERO_LEGS_SIDE = [
+    ['.....##..##.....', '..###.....##....', '..##.......##...', '.##..........#..', '................'],
+    ['.....##..##.....', '....##...###....', '....#......##...', '...........##...', '................']
+  ];
+  // A blink is the eye dots gone for a breath: row 3 facing front, row 4 in profile.
+  var HERO_DOWN_BLINK = '...##......##...';
+  var HERO_SIDE_BLINK = '...#####....#...';
 
-  function drawHero(px, py, facing, bob, headOnly) {
-    var rows = facing === 'up' ? HERO_UP : HERO_DOWN;
+  function drawHero(px, py, facing, bob, headOnly, step, blink) {
+    var side = facing === 'left' || facing === 'right';
+    var rows = facing === 'up' ? HERO_UP : side ? HERO_SIDE : HERO_DOWN;
+    if (step >= 0) {
+      rows = rows.slice(0, 11).concat((side ? HERO_LEGS_SIDE : HERO_LEGS_FRONT)[step]);
+    } else if (blink) {
+      rows = rows.slice();
+      if (side) rows[4] = HERO_SIDE_BLINK;
+      else if (facing === 'down') rows[3] = HERO_DOWN_BLINK;
+    }
     ctx.save();
     ctx.translate(px, py + bob);
+    if (facing === 'left') { ctx.translate(TILE, 0); ctx.scale(-1, 1); }
     if (headOnly) {
       ctx.beginPath();
       ctx.rect(0, -2, TILE, 18);
@@ -1320,6 +1363,12 @@
   }
 
   // The ground itself, and what lies flat on it
+  // One hash for the whole country, so a tile's marks are the same marks
+  // every time you pass: the ground is a place, not a pattern re-rolled.
+  function tileHash(mx, my) {
+    return Math.abs((mx * 73856093) ^ (my * 19349663));
+  }
+
   function drawTile(ch, sx, sy, mapX, mapY, region) {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(sx, sy, TILE, TILE);
@@ -1365,8 +1414,18 @@
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
       ctx.fillStyle = colors.line;
-      ctx.fillRect(sx + 6, sy + 6, 4, 2);
-      ctx.fillRect(sx + 20, sy + 22, 4, 2);
+      // The same two dashes on every tile read as a stamp; the ground hash
+      // deals them afresh to each tile, so the eye travels instead of tiling.
+      var gh = tileHash(mapX, mapY);
+      ctx.fillRect(sx + 4 + (gh % 4) * 3, sy + 5 + ((gh >> 3) % 3) * 4, 4, 2);
+      ctx.fillRect(sx + 18 + ((gh >> 5) % 3) * 3, sy + 20 + ((gh >> 7) % 2) * 5, 4, 2);
+    } else if (ch === '.') {
+      // Bare ground, mostly: one tile in five carries a faint mark of its own.
+      var dh = tileHash(mapX, mapY);
+      if (dh % 5 === 0) {
+        ctx.fillStyle = colors.line;
+        ctx.fillRect(sx + 4 + (dh % 5) * 5, sy + 6 + ((dh >> 4) % 4) * 6, 4, 2);
+      }
     } else if (ch === '=') {
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
@@ -1535,11 +1594,30 @@
       }
     } else if (e.kind === 'npc' && e.svg_file) {
       var sp = getStanding(e.svg_file);
-      var eBob = isReduced ? 0 : (Math.sin(t * 1.2 + i * 1.3) > 0.15 ? 1 : 0);
+      // Each creature keeps its own time. The hash of its drawing names the
+      // rhythm: some bob, some sway, some hold still — and all of them hop
+      // once when you first come near, then attend while you stand close.
+      var ch = 0;
+      for (var ci = 0; ci < e.svg_file.length; ci++) ch = (ch * 31 + e.svg_file.charCodeAt(ci)) | 0;
+      ch = Math.abs(ch);
+      var dist = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
+      var xOff = 0, yOff = 0;
+      if (!isReduced) {
+        var nkey = view.map.id + ':' + i;
+        if (dist <= 2 && noticed[nkey] === undefined) noticed[nkey] = t;
+        if (dist > 3) delete noticed[nkey];
+        var since = noticed[nkey] !== undefined ? t - noticed[nkey] : 99;
+        if (since < 0.35) yOff = -Math.round(2 * Math.sin(Math.PI * since / 0.35));
+        else if (dist > 1) {
+          var phase = (ch % 628) / 100;
+          if (ch % 3 === 0) yOff = Math.round(Math.sin(t * 2.0 + phase));
+          else if (ch % 3 === 1) xOff = Math.round(Math.sin(t * 1.45 + phase));
+        }
+      }
       if (!upper) shade(ex + 6, ey + 24, 30);
       if (sp) {
-        if (upper) ctx.drawImage(sp, 0, 0, 42, 27, ex - 5, ey - 11 + eBob, 42, 27);
-        else ctx.drawImage(sp, ex - 5, ey - 11 + eBob);
+        if (upper) ctx.drawImage(sp, 0, 0, 42, 27, ex - 5 + xOff, ey - 11 + yOff, 42, 27);
+        else ctx.drawImage(sp, ex - 5 + xOff, ey - 11 + yOff);
       } else {
         ctx.fillStyle = colors.ink;
         ctx.fillRect(ex + 10, ey + 10, 12, 12);
@@ -1633,6 +1711,9 @@
     var t = breathTime();
     var land = LAND[map.region] || LAND.Shallows;
     var hop = eye.walking ? -2 * (Math.floor((at[2] + at[3]) / 16) & 1) : isReduced ? 0 : (Math.sin(t * 1.6) > 0 ? 1 : 0);
+    // The stride swaps legs on the hop's own beat; standing still, she blinks.
+    var step = eye.walking ? (Math.floor((at[2] + at[3]) / 16) & 1) : -1;
+    var blink = !isReduced && !eye.walking && (t % 4.3) >= 4.16;
     var heroRow = Math.round(at[3] / TILE + 0.2);
     var nearPortal = null;
     var npcTiles = {};
@@ -1687,7 +1768,7 @@
       });
       if (my === heroRow) {
         shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);
-        if (settled) drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop);
+        if (settled) drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, false, step, blink);
       }
       each(my, function (ch, sx, sy, mx, my) {
         if (ch === 'T' && !map.interior) tree(sx, sy, mx, my);
@@ -1698,7 +1779,7 @@
     if (crossing) finishBand(screen, fraction, first, VIEW_H);
 
     // Let the foreground take the legs, never the face or the scarf.
-    drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, settled);
+    drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, settled, step, blink);
 
     // Compact top HUD bar: place, route edge, micro-bars, 4 chime stones, lead sigil
     ctx.fillStyle = colors.bg;
