@@ -301,7 +301,15 @@ including rests at Crown Basin before Cervus and Mola.
   tall as the way to the next row and no taller, or the bed becomes rope. Nothing
   changes size by how far off it is, because in this view nothing is far off.
 - **A country is known by what it is built of and what grows there.** One entry
-  each in `LAND`: the roof, the face, the growth, and how far wind can move it.
+  each in `LAND`: the roof and the face of its rock, the water and how it moves, the
+  flecks on bare ground, the growth, and how far wind can move it. Open ground is
+  paper, so these must tell one country from another with nobody in the picture.
+- **A house is not rock.** Walls joined to a door take the house's own shingles and
+  courses, where the country has them. A door with no wall beside it is a gate: two
+  posts and a beam, barred until it opens, and low where you reach it from behind.
+- **Land is worn at its corners.** A point between two waters loses its tip, and the
+  edge line stops where the tip did. The Sky has no water under it, so its underside
+  hangs ragged. A road is rounded at its turns, with a broken verge of small stones.
 - **The picture walks after the step.** The game takes a step at once and the
   eye follows within about 140 ms. The screen lies on the ground, not on the
   glass, so it does not crawl as the eye moves. No view, turn, or glide may send
@@ -423,7 +431,10 @@ turn a building because a creature can, and spend no more strips at the title.
   controller's own settings, a status line). A conversation's choices are
   drawn in its box, around the cursor the conversation already keeps. The
   menu's reading surfaces still show their cards, bag, and journal below the
-  picture, but their actions too are taken on the strip. The seed is not an
+  picture, but their actions too are taken on the strip. The cursor belongs to
+  its screen: leave, and it starts again at the first chip, so no menu opens on
+  a meal and no battle on Flee. A chip answers a click of the main button, and
+  never a finger on its way to scroll. The seed is not an
   input: it is received, one quiet line among the endings screen's
   statistics, in the faintest ink the game has.
 - **The country is inhabited.** The walker turns her face to her road —

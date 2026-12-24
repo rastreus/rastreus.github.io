@@ -164,6 +164,45 @@ test('house, region and same-map shrine reveal from back to front without delayi
   }
 });
 
+test('a country goes on past its edge, and a gate reached from behind hides no one', async () => {
+  const page = await openGame({ still: true });
+  const seen = await page.run(() => {
+    const canvas = document.querySelector('#strata-canvas'), ctx = canvas.getContext('2d'), scale = canvas.width / 480;
+    const stand = (map_id, x, y) => {
+      const save = JSON.parse(StrataGame.save());
+      Object.assign(save.player, { map_id, x, y });
+      save.toast = null;
+      if (!StrataGame.load(JSON.stringify(save))) throw Error('refused ' + map_id);
+      StrataGame.view().toast = null;
+      document.dispatchEvent(new Event('rastreus:themechange'));
+      return StrataGame.camera();
+    };
+    // Game pixels with ink in them, out of those in the box
+    const ink = (x, y, w, h) => {
+      let n = 0;
+      for (let v = y; v < y + h; v += 2) for (let u = x; u < x + w; u += 2) {
+        n += ctx.getImageData((u + 1) * scale, (v + 1) * scale, 1, 1).data[0] < 128;
+      }
+      return n / (w * h / 4);
+    };
+    // Stone's massif, along the last lines of the picture
+    let cam = stand('stone', 21, 25);
+    const last = cam.y + cam.rows === StrataGame.view().map.height;
+    const rock = ink(0, 308, 480, 12), inland = ink(0, 264, 480, 24);
+    // Beside the ferry gate in the Deep, whose road comes from the north: from the scarf to the boots
+    cam = stand('deep', 15, 28);
+    const x = (15 - cam.x) * 32, y = (28 - cam.y) * 32;
+    const beside = ink(x, y + 18, 32, 10);
+    cam = stand('deep', 15, 27);
+    const open = ink((15 - cam.x) * 32, (27 - cam.y) * 32 + 18, 32, 10);
+    return { last, rock, inland, beside, open };
+  });
+  assert.ok(seen.last);
+  assert.ok(Math.abs(seen.rock - seen.inland) < 0.05, 'the rock is one mass to the edge of the picture: ' + JSON.stringify(seen));
+  assert.ok(Math.abs(seen.beside - seen.open) < 0.04, 'the walker is whole beside the gate: ' + JSON.stringify(seen));
+  assert.deepEqual(page.errors, []);
+});
+
 test('Rim descends to a continuous span before the separate return opens', async () => {
   const page = await openGame({ still: true, width: 390, touch: true });
   const chart = flags => page.run(flags => {

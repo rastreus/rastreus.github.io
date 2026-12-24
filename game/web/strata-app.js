@@ -1034,42 +1034,118 @@
     for (var v = 0; v < h; v += 2) for (var u = 0; u < w; u += 2) stipple(x + u, y + v, density);
   }
 
-  // What each country is built of: how dark it is on top, and its face, by how far along
-  // it and how far down it. And what grows there: how tall at each cut, how dark at the
-  // root, and how far the wind can move it.
   function toss(n) { return ((n * 7 + (n * n) % 11) % 13) / 12; }
   function wave(n, period) { return Math.abs((n % period) / period * 2 - 1); }
+
+  // One hash for the whole country, so a tile's marks are the same marks every time you
+  // pass: the ground is a place, not a pattern re-rolled. Mixed, or its low bits repeat
+  // every few tiles and the marks fall into rows.
+  function tileHash(mx, my) {
+    var h = Math.imul(mx, 73856093) ^ Math.imul(my, 19349663);
+    h = Math.imul(h ^ (h >>> 13), 1540483477);
+    return (h ^ (h >>> 15)) >>> 0;
+  }
+
+  // Bare rock, seen from above: beds of it, one line to each
+  function strata(u, v) {
+    return (v + 2 * Math.round(7 * wave(u + (v >> 5) * 26, 112))) % 24 < 2 ? 12 : 4;
+  }
+
+  // What each country is made of. `roof` and `face` are how dark its rock is on top and down
+  // the side, by how far along and how far down; `house` the same for what was built there.
+  // `plant` is what grows, `tall` how tall at each cut, `root` how dark at the foot, and
+  // `sway` how far the wind can move it. `tide` is the water's tone, how far it swells, and
+  // how fast. `fleck` is the mark its bare ground carries, here and there.
   var LAND = {
-    'Shallows': { roof: 4, face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; },
+    'Shallows': { roof: strata, face: function (u, v) { return u % 14 === 0 ? 0 : u % 14 === 12 || v < 4 ? 8 : 15; },
+      house: {
+        roof: function (u, v) { // shingles, each course lapped half over the last
+          var across = (u + (v >> 3) % 2 * 8) % 16;
+          return v % 8 === 6 ? (across > 2 && across < 14 ? 16 : 0) : v % 8 === 4 ? (across === 2 || across === 14 ? 16 : 0) : across === 0 ? 16 : 0;
+        },
+        face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; }
+      },
+      tide: [4, 2.5, 0.7], fleck: [[0, 2, 6, 2], [6, 0, 4, 2]],
       plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, root: 4, sway: 1.6 },
-    'Grown Country': { roof: 8, face: function (u, v) { return 14 - ((u * 7 + v * 11) % 13) * 0.8; },
+    'Grown Country': { // Its one building is the Conservatory, and that is glass.
+      roof: function (u, v) { return u % 16 === 0 || v % 16 === 0 ? 16 : (u + v) % 32 > 26 ? 8 : 0; },
+      face: function (u, v) { return u % 8 === 0 || v < 4 ? 16 : (u + v) % 24 > 18 ? 0 : 8; },
+      tide: [4, 2.5, 0.5], fleck: [[0, 4, 2, 4], [4, 0, 2, 8], [8, 2, 2, 6]],
       plant: fern, tall: function (n) { return 10 + 8 * toss(n); }, root: 4, sway: 2.4 },
-    'Stone Country': { roof: 0, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
+    'Stone Country': { roof: strata, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
+      tide: [4, 2.5, 0.7], fleck: [[0, 0, 4, 2], [4, 2, 2, 4], [6, 6, 6, 2]],
       plant: shard, tall: function (n) { return 12 + 12 * toss(n); }, root: 8, sway: 0 },
-    'The Deep': { roof: 12, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
+    'The Deep': { roof: function () { return 12; }, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
+      tide: [8, 4, 0.35], fleck: [[0, 2, 2, 2], [6, 0, 2, 2], [4, 6, 2, 2]],
       plant: kelp, tall: function (n) { return 14 + 12 * wave(n, 5); }, root: 12, sway: 2.2 },
-    'The Sky': { roof: 0, face: function (u, v) { return v < 4 ? 2 : 6; },
+    'The Sky': { roof: function () { return 0; }, face: function (u, v) { return v < 4 ? 2 : 6; },
+      tide: [1, 2.5, 0.7], fleck: [[0, 0, 12, 2], [14, 2, 4, 2]], aloft: true,
       tall: function (n) { return 10 + 9 * Math.sqrt(1 - Math.pow(wave(n, 11), 2)); }, root: 4, sway: 0.8 },
-    'Quiet Rim': { roof: 0, face: function (u, v) { return v === 4 ? 0 : 12; },
+    'Quiet Rim': { roof: function () { return 4; }, face: function (u, v) { return v === 4 ? 0 : 12; },
+      tide: [4, 0, 0], fleck: [[0, 0, 2, 2]], // the basin is still
       tall: function (n) { return n % 7 === 2 ? 18 : 6 * toss(n); }, root: 4, sway: 1 }
   };
   var DOOR = 28;
   var SHELF = 20;
-  function heightOf(ch) {
+  // Past the edge of a room there is nothing. A country goes on as it was at its edge.
+  function edge(mx, my) {
+    var map = view.map;
+    return map.interior ? [mx, my] : [Math.max(0, Math.min(map.width - 1, mx)), Math.max(0, Math.min(map.height - 1, my))];
+  }
+  function tileAt(mx, my) {
+    var at = edge(mx, my);
+    return (view.map.tiles[at[1]] || '')[at[0]] || ' ';
+  }
+  // A door with no wall beside it stands on a road: the way from one country to the next.
+  function isGate(mx, my) {
+    return !view.map.interior && tileAt(mx, my) === 'd' && tileAt(mx - 1, my) !== '#' && tileAt(mx + 1, my) !== '#';
+  }
+  function heightAt(mx, my) {
+    var ch = tileAt(mx, my);
     if (ch === '#') return 18;
     if (ch === 'Z') return 8;
     if (view.map.interior) return ch === 'T' ? SHELF : 0;
     if (ch === 'R') return 14;
-    return ch === 'd' ? DOOR : 0;
+    return ch === 'd' && !isGate(mx, my) ? DOOR : 0;
   }
-  function tileAt(mx, my) {
-    return (view.map.tiles[my] || '')[mx] || ' ';
+  // Water, or a gap in the sky
+  function isOpen(mx, my) {
+    return '~V'.indexOf(tileAt(mx, my)) >= 0;
   }
+
+  // The walls that belong to a house: all that join its door. The rest is rock.
+  var housesOf = new WeakMap();
+  function isHouse(mx, my) {
+    var tiles = view.map.tiles;
+    var walls = housesOf.get(tiles);
+    if (!walls) {
+      walls = new Set();
+      var next = [];
+      tiles.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) if (row[x] === 'd' && !isGate(x, y)) next.push([x, y]);
+      });
+      while (next.length) {
+        var at = next.pop();
+        if (walls.has(at.join()) || edge(at[0], at[1]).join() !== at.join() || '#d'.indexOf(tileAt(at[0], at[1])) < 0) continue;
+        walls.add(at.join());
+        next.push([at[0] - 1, at[1]], [at[0] + 1, at[1]], [at[0], at[1] - 1], [at[0], at[1] + 1]);
+      }
+      housesOf.set(tiles, walls);
+    }
+    return walls.has(edge(mx, my).join());
+  }
+  function isBarred(mx, my) {
+    return view.map.entities.some(function (e) { return e.kind === 'portal' && e.x === mx && e.y === my && !e.active; });
+  }
+
+  // How far across a tile a point is, when the lens has made the tile wider
+  function along(n, from, to) { return Math.min(TILE - 2, 2 * Math.floor((n - from) / (to - from) * TILE / 2)); }
 
   // A standing block: its roof, and those of its sides that can be seen from here
   function block(ch, sx, sy, mx, my, land) {
-    var h = heightOf(ch);
-    var joins = function (dx, dy) { return heightOf(tileAt(mx + dx, my + dy)) >= h; };
+    var h = heightAt(mx, my);
+    if (land.house && isHouse(mx, my)) land = land.house;
+    var joins = function (dx, dy) { return heightAt(mx + dx, my + dy) >= h; };
     var x0 = sx, x1 = sx + TILE, y0 = sy, y1 = sy + TILE;
     var X0 = topX(x0, h), X1 = topX(x1, h), Y0 = topY(y0, h), Y1 = topY(y1, h);
     var i, x, y;
@@ -1090,9 +1166,7 @@
       ctx.fillStyle = colors.ink;
       toned(x, y, 2, foot - y, x === x0 ? 16 : 6);
     }
-    var barred = ch === 'd' && view.map.entities.some(function (e) {
-      return e.kind === 'portal' && e.x === mx && e.y === my && !e.active;
-    });
+    var barred = ch === 'd' && isBarred(mx, my);
     if (south) for (y = Y1; y < y1; y += 2) {
       i = (y - Y1) / (y1 - Y1);
       var l = even(X0 + (x0 - X0) * i);
@@ -1101,7 +1175,7 @@
       ctx.fillRect(l, y, r - l, 2);
       ctx.fillStyle = colors.ink;
       for (x = l; x < r; x += 2) {
-        var u = Math.min(TILE - 2, 2 * Math.floor((x - l) / (r - l) * TILE / 2));
+        var u = along(x, l, r);
         // Sample the fittings on the exposed face, including its lean.
         var v = even(i * h);
         if (ch === 'T' && u >= 4 && u < 28 && v % 10 >= 2 && v % 10 <= 6) {
@@ -1122,7 +1196,10 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
     ctx.fillStyle = colors.ink;
-    toned(X0, Y0, X1 - X0, Y1 - Y0, land.roof);
+    // Fallen rock is bare, so that the way through it can be told from the rest
+    if (ch === '#' || ch === 'd') for (y = Y0; y < Y1; y += 2) for (x = X0; x < X1; x += 2) {
+      stipple(x, y, land.roof(mx * TILE + along(x, X0, X1), my * TILE + along(y, Y0, Y1)));
+    }
     if (!joins(0, -1)) ctx.fillRect(X0, Y0, X1 - X0, 2);
     if (south) ctx.fillRect(X0, Y1 - 2, X1 - X0, 2);
     if (east) ctx.fillRect(X1 - 2, Y0, 2, Y1 - Y0);
@@ -1304,26 +1381,31 @@
     }
   }
 
-  // A trunk, and a round crown lit from the high left
-  var CROWN = [6, 10, 12, 14, 16, 16, 18, 18, 18, 18, 16, 14, 10, 6];
+  // A trunk, and a crown lit from the high left. No two neighbours stand quite in line.
+  var CROWNS = [
+    [6, 10, 12, 14, 16, 16, 18, 18, 18, 18, 16, 14, 10, 6],
+    [4, 8, 10, 12, 14, 14, 16, 16, 16, 14, 14, 12, 8, 4],
+    [4, 6, 8, 10, 10, 12, 12, 14, 14, 16, 16, 16, 14, 8]
+  ];
   function tree(sx, sy, mx, my) {
-    var h = 22 + ((mx + my) % 3) * 2;
-    var cx = topX(sx + 16, h);
-    var cy = topY(sy + 26, h);
+    var own = tileHash(mx, my);
+    var crown = CROWNS[own % 3];
+    var h = 20 + ((own >> 2) % 5) * 2;
+    var x = sx + 12 + ((own >> 5) % 5) * 2;
+    var y = sy + 26 + ((own >> 8) % 3) * 2;
+    var cx = topX(x, h), cy = topY(y - 2, h);
     ctx.fillStyle = colors.ink;
-    for (var y = cy; y < sy + 30; y += 2) {
-      ctx.fillRect(even(cx + (sx + 16 - cx) * (y - cy) / (sy + 30 - cy)) - 4, y, 8, 2);
-    }
-    ctx.fillRect(sx + 8, sy + 28, 16, 2);
-    for (var i = 0; i < CROWN.length; i++) {
-      var w = CROWN[i];
-      y = cy + 2 * i - 14;
+    for (var v = cy; v < y + 2; v += 2) ctx.fillRect(even(cx + (x - cx) * (v - cy) / (y + 2 - cy)) - 4, v, 8, 2);
+    ctx.fillRect(x - 8, y, 16, 2);
+    for (var i = 0; i < crown.length; i++) {
+      var w = crown[i];
+      v = cy + 2 * i - 14;
       ctx.fillStyle = colors.ink;
-      ctx.fillRect(cx - w, y, w * 2, 2);
-      if (i === 0 || i === CROWN.length - 1) continue;
+      ctx.fillRect(cx - w, v, w * 2, 2);
+      if (i === 0 || i === crown.length - 1) continue;
       ctx.fillStyle = colors.bg;
       for (var dx = 2 - w; dx < w - 2; dx += 2) {
-        stipple(cx + dx, y, 16 - Math.abs(dx + 6) / 2 - Math.abs(i - 3) * 1.5);
+        stipple(cx + dx, v, 16 - Math.abs(dx + 6) / 2 - Math.abs(i - 3) * 1.5);
       }
     }
   }
@@ -1346,19 +1428,42 @@
     ctx.fillRect(tip - 4, cap - 2, 8, 2);
   }
 
+  // One upright, lit down its left side
+  function post(x, y, h) {
+    var tip = topX(x, h), top = topY(y, h);
+    for (var v = top; v <= y; v += 2) {
+      var u = even(tip + (x - tip) * (v - top) / (y - top));
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(u - 4, v, 8, 2);
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(u - 2, v, 2, 2);
+    }
+  }
+
+  // The way into the next country: two posts and a beam across the road, warm at its ends,
+  // and barred until it opens. One reached from behind is low, to hide less of who is there.
+  function gate(sx, sy, mx, my) {
+    var y = sy + 26, h = isRoad(mx, my + 1) ? 34 : 22;
+    post(sx, y, h);
+    post(sx + TILE, y, h);
+    var left = topX(sx, h), right = topX(sx + TILE, h), beam = topY(y, h);
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(left - 10, beam - 8, right - left + 20, 8);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(left - 8, beam - 6, right - left + 16, 2);
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(left - 8, beam - 4, 4, 4);
+    ctx.fillRect(right + 4, beam - 4, 4, 4);
+    if (!isBarred(mx, my)) return;
+    ctx.fillStyle = colors.ink;
+    for (var bar = 6; bar <= 22; bar += 8) ctx.fillRect(topX(sx, bar), topY(y, bar), topX(sx + TILE, bar) - topX(sx, bar), 2);
+  }
+
   // An open shrine. The cross on the floor stays visible through the arch.
   function shrine(x, y, half, h) {
     var lintel = topY(y, h);
-    for (var side = -1; side <= 1; side += 2) {
-      var foot = x + side * half, tip = topX(foot, h);
-      for (var v = lintel; v <= y; v += 2) {
-        var u = even(tip + (foot - tip) * (v - lintel) / (y - lintel));
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(u - 4, v, 8, 2);
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(u - 2, v, 2, 2);
-      }
-    }
+    post(x - half, y, h);
+    post(x + half, y, h);
     var mid = topX(x, h);
     var span = topX(x + half, h) - topX(x - half, h);
     var left = topX(x - half, h);
@@ -1377,70 +1482,132 @@
     for (var i = 0; i < 4; i++) toned(even(x) + 4 * i, even(y) + 2 * i, w - 2 * i, 2, 5);
   }
 
-  // One hash for the whole country, so a tile's marks are the same marks
-  // every time you pass: the ground is a place, not a pattern re-rolled.
-  function tileHash(mx, my) {
-    return Math.abs((mx * 73856093) ^ (my * 19349663));
+  // How dark the water is along one line of it. The crest moves over a fixed screen, so
+  // only the density changes.
+  function swell(land, mx, y) {
+    return land.tide[0] + land.tide[1] * Math.sin(breathTime() * land.tide[2] + mx * 0.6 + y * 0.21);
+  }
+
+  function water(sx, sy, mx, my, land) {
+    var x, y;
+    ctx.fillStyle = colors.ink;
+    for (y = 0; y < TILE; y += 2) toned(sx, sy + y, TILE, 2, swell(land, mx, my * TILE + y));
+    // It lies lower than the land, so the bank it is cut from shows
+    if (tileAt(mx, my - 1) === '=') toned(sx, sy, TILE, 6, 12); // the shade of a deck
+    else if (!isOpen(mx, my - 1)) {
+      for (x = 0; x < TILE; x += 2) {
+        // In the sky there is nothing under the land, and its underside hangs ragged
+        var depth = land.aloft ? 10 + even(16 * toss((mx * 16 + x / 2 >> 1) + my * 5)) : topY(sy, -10) - sy;
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(sx + x, sy, 2, depth);
+        ctx.fillStyle = colors.ink;
+        var worn = x < CAPE && isWorn(mx, my - 1, -1, 1) || x >= TILE - CAPE && isWorn(mx, my - 1, 1, 1);
+        for (y = 0; y < depth; y += 2) {
+          var tone = land.aloft ? (y >= depth - 2 ? 16 : 4 + 8 * y / depth) : land.face(mx * TILE + x, y);
+          stipple(sx + x, sy + y, y === 0 && !worn ? 16 : tone);
+        }
+      }
+    }
+    ctx.fillStyle = colors.ink;
+    // Each edge stops short where the land at its end is worn away
+    var a, b;
+    if (!isOpen(mx - 1, my)) {
+      a = isWorn(mx - 1, my, 1, -1) ? CAPE : 0;
+      b = isWorn(mx - 1, my, 1, 1) ? CAPE : 0;
+      ctx.fillRect(sx, sy + a, Math.max(2, topX(sx, -10) - sx), TILE - a - b);
+    }
+    if (!isOpen(mx + 1, my)) {
+      a = isWorn(mx + 1, my, -1, -1) ? CAPE : 0;
+      b = isWorn(mx + 1, my, -1, 1) ? CAPE : 0;
+      var rim = Math.min(sx + TILE - 2, topX(sx + TILE, -10));
+      ctx.fillRect(rim, sy + a, sx + TILE - rim, TILE - a - b);
+    }
+    // The near bank hides its own face. Only its edge is seen.
+    if (!isOpen(mx, my + 1) && tileAt(mx, my + 1) !== '=') {
+      a = isWorn(mx, my + 1, -1, -1) ? CAPE : 0;
+      b = isWorn(mx, my + 1, 1, -1) ? CAPE : 0;
+      ctx.fillRect(sx + a, sy + TILE - 2, TILE - a - b, 2);
+    }
+  }
+
+  // Open land that runs out between two shores has its corner worn off. Which corner is
+  // told by which way it points, [right, down].
+  var CAPE = 12;
+  function isWorn(mx, my, right, down) {
+    return '."'.indexOf(tileAt(mx, my)) >= 0 && isOpen(mx + right, my) && isOpen(mx, my + down) && isOpen(mx + right, my + down);
+  }
+  function capes(sx, sy, mx, my, land) {
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+      if (!isWorn(mx, my, c[0], c[1])) return;
+      for (var v = 0; v < CAPE; v += 2) {
+        var y = c[1] < 0 ? v : TILE - 2 - v;
+        for (var u = 0; u < CAPE - v; u += 2) {
+          var x = c[0] < 0 ? u : TILE - 2 - u;
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(sx + x, sy + y, 2, 2);
+          ctx.fillStyle = colors.ink;
+          stipple(sx + x, sy + y, u + v === CAPE - 2 ? 16 : c[1] > 0 ? land.face(mx * TILE + x, 6) : swell(land, mx, my * TILE + y));
+        }
+      }
+    });
+  }
+
+  function isRoad(mx, my) { return ',=dH'.indexOf(tileAt(mx, my)) >= 0; }
+
+  // A pale track, worn round at its turns, with a broken verge of small stones
+  function road(sx, sy, mx, my) {
+    var own = tileHash(mx, my);
+    ctx.fillStyle = colors.bgSoft;
+    ctx.fillRect(sx, sy, TILE, TILE);
+    var n = !isRoad(mx, my - 1), s = !isRoad(mx, my + 1), w = !isRoad(mx - 1, my), e = !isRoad(mx + 1, my);
+    ctx.fillStyle = colors.bg;
+    for (var v = 0; v < 10; v += 2) {
+      if (n && w) ctx.fillRect(sx, sy + v, 10 - v, 2);
+      if (n && e) ctx.fillRect(sx + TILE - 10 + v, sy + v, 10 - v, 2);
+      if (s && w) ctx.fillRect(sx, sy + TILE - 2 - v, 10 - v, 2);
+      if (s && e) ctx.fillRect(sx + TILE - 10 + v, sy + TILE - 2 - v, 10 - v, 2);
+    }
+    ctx.fillStyle = colors.ink;
+    for (var k = 0; k < 3; k++) {
+      var at = 6 + 8 * k + (own >> 3 * k) % 3 * 2, inset = (own >> 9 + k) % 2 * 2;
+      if (n && own >> k & 1) ctx.fillRect(sx + at, sy + inset, 2, 2);
+      if (s && own >> k + 3 & 1) ctx.fillRect(sx + at + 2, sy + TILE - 2 - inset, 2, 2);
+      if (w && own >> k + 6 & 1) ctx.fillRect(sx + inset, sy + at, 2, 2);
+      if (e && own >> k + 9 & 1) ctx.fillRect(sx + TILE - 2 - inset, sy + at + 2, 2, 2);
+    }
+    ctx.fillStyle = colors.line;
+    ctx.fillRect(sx + 4 + own % 4 * 3, sy + 7 + (own >> 3) % 3 * 4, 4, 2);
+    ctx.fillRect(sx + 16 + (own >> 5) % 3 * 3, sy + 19 + (own >> 7) % 2 * 5, 4, 2);
+  }
+
+  // The road under a gate goes on out of sight
+  function threshold(sx, sy, mx, my) {
+    var fromBelow = isRoad(mx, my + 1);
+    ctx.fillStyle = colors.bgSoft;
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = colors.ink;
+    for (var y = 0; y < TILE; y += 2) toned(sx, sy + y, TILE, 2, (fromBelow ? TILE - y : y) / 2 - 2);
   }
 
   // The ground itself, and what lies flat on it
   function drawTile(ch, sx, sy, mapX, mapY, region) {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(sx, sy, TILE, TILE);
-    if (heightOf(ch) || ch === ' ') return; // past the edge of the map there is nothing
+    if (heightAt(mapX, mapY) || ch === ' ') return;
 
+    var land = LAND[region] || LAND.Shallows;
     if (ch === 'T') {
-      ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(sx, sy, TILE, TILE);
       shade(sx + 14, sy + 26, 20);
-    } else if (ch === '~') {
-      // The crest moves over a fixed screen. Only the density changes.
-      var t = breathTime();
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.ink;
-      for (var wy = 0; wy < TILE; wy += 2) {
-        var swell = Math.sin(t * 0.7 + mapX * 0.6 + (mapY * TILE + wy) * 0.21);
-        toned(sx, sy + wy, TILE, 2, (region === 'The Sky' ? 2 : 4) + 2.5 * swell);
-      }
-      // It lies lower than the land, so the bank it is cut from shows
-      ctx.fillStyle = colors.ink;
-      if (tileAt(mapX, mapY - 1) !== '~') {
-        var depth = topY(sy, -10) - sy;
-        var bank = LAND[region];
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(sx, sy, TILE, depth);
+    } else if (ch === '~') water(sx, sy, mapX, mapY, land);
+    else if (ch === ',') road(sx, sy, mapX, mapY);
+    else if (ch === 'd' && isGate(mapX, mapY)) threshold(sx, sy, mapX, mapY);
+    else if (ch === '.' || ch === '"') { // what grows on the wild ground stands, in growth()
+      var own = tileHash(mapX, mapY);
+      if (ch === '.' && own % 5 === 0) {
         ctx.fillStyle = colors.ink;
-        for (var ly = 0; ly < depth; ly += 2) {
-          for (var lx = 0; lx < TILE; lx += 2) {
-            stipple(sx + lx, sy + ly, ly === 0 ? 16 : bank.face(mapX * TILE + lx, ly));
-          }
-        }
-        ctx.fillStyle = colors.ink;
+        land.fleck.forEach(function (f) { ctx.fillRect(sx + 4 + (own >> 4) % 4 * 2 + f[0], sy + 6 + (own >> 7) % 6 * 2 + f[1], f[2], f[3]); });
       }
-      if (tileAt(mapX - 1, mapY) !== '~') ctx.fillRect(sx, sy, Math.max(2, topX(sx, -10) - sx), TILE);
-      if (tileAt(mapX + 1, mapY) !== '~') {
-        var rim = Math.min(sx + TILE - 2, topX(sx + TILE, -10));
-        ctx.fillRect(rim, sy, sx + TILE - rim, TILE);
-      }
-    } else if (ch === '"') {
-      // Wild grass, spores, rim moss: bare ground here. It stands (growth())
-    } else if (ch === ',') {
-      ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.line;
-      // The same two dashes on every tile read as a stamp; the ground hash
-      // deals them afresh to each tile, so the eye travels instead of tiling.
-      var gh = tileHash(mapX, mapY);
-      ctx.fillRect(sx + 4 + (gh % 4) * 3, sy + 5 + ((gh >> 3) % 3) * 4, 4, 2);
-      ctx.fillRect(sx + 18 + ((gh >> 5) % 3) * 3, sy + 20 + ((gh >> 7) % 2) * 5, 4, 2);
-    } else if (ch === '.') {
-      // Bare ground, mostly: one tile in five carries a faint mark of its own.
-      var dh = tileHash(mapX, mapY);
-      if (dh % 5 === 0) {
-        ctx.fillStyle = colors.line;
-        ctx.fillRect(sx + 4 + (dh % 5) * 5, sy + 6 + ((dh >> 4) % 4) * 6, 4, 2);
-      }
+      capes(sx, sy, mapX, mapY, land);
     } else if (ch === '=') {
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
@@ -1507,9 +1674,9 @@
       for (var x = 0; x < VIEW_W; x += 8) {
         var nx = (x / VIEW_W) * 2 - 1;
         var ny = (y - top) / (VIEW_H - top);
-        var swell = level + ny * rise + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
-        if (swell <= bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16) continue;
-        ctx.fillStyle = swell > 0.94 ? colors.accent : colors.ink;
+        var dark = level + ny * rise + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
+        if (dark <= bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16) continue;
+        ctx.fillStyle = dark > 0.94 ? colors.accent : colors.ink;
         ctx.fillRect(x, y, 8, 8);
       }
     }
@@ -1786,13 +1953,14 @@
         } else if (ch === '=') {
           if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
           if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
-        } else if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
+        } else if (ch === 'd' && isGate(mx, my)) gate(sx, sy, mx, my);
+        else if (heightAt(mx, my)) block(ch, sx, sy, mx, my, land);
         else if (ch === '"') growth(sx, sy + 16, mx, my, land, 0, true);
       });
       map.entities.forEach(function (e) {
         // Restore the far row's faces over high stone walls, never over open shrine arches.
         if (e.active && e.y === my - 1 && e.kind === 'npc' && e.svg_file &&
-            heightOf(tileAt(e.x, my)) > 0 &&
+            heightAt(e.x, my) > 0 &&
             e.x >= left - 1 && e.x <= left + COLS + 1) {
           drawCreature(e, e.x * TILE - at[0], e.y * TILE - at[1], t, true);
         }
@@ -1833,8 +2001,8 @@
       // A deeper seat under the lead. Only the underside breathes.
       var lift = !isReduced && Math.sin(t * 1.2) > 0.35 ? 2 : 0;
       ctx.fillStyle = colors.bg;
-      ctx.fillRect(rightX - 6, 0, 26, 22);
-      ledge(rightX - 6, 22, 26, 4 + lift);
+      ctx.fillRect(rightX - 6, 0, VIEW_W - rightX + 6, 22);
+      ledge(rightX - 6, 22, VIEW_W - rightX + 6, 4 + lift);
       drawSigil(leadKind, rightX, 5, 2, colors.ink);
       rightX -= 8;
     }
