@@ -154,6 +154,23 @@ phone). Strata is a one-screen game, as if it were built for a Game Boy or a Pla
 - **The screen and its buttons are one device**, held in two hands, with no gap to
   reach across.
 
+### Through the traveller's eyes
+
+The law of the country (the owner's direction, 2026-12-24). The overworld is seen in
+first person.
+
+- **The picture is what the traveller sees.** The eye stands where she stands, at her
+  height, and looks the way she faces. She is not in it.
+- **The world is solids under the one lamp.** A tree, a post, a wall is made once and seen
+  from wherever you stand, as a creature is. The lamp is carried, high on the left, so a
+  turn slides the shade over everything.
+- **Depth is dither and scale, never colour or blur.** Near, middle, far: each is smaller,
+  and its weave thinner, until only the country's own air is left. What is near hides what
+  is behind it, whole.
+- **To look is free.** Turning belongs to the picture. The game is not told, no turn is
+  spent, and the save does not know. Forward and back are the game's own steps.
+- **The same place, faced the same way, is the same picture.**
+
 ### The spine and the ribs
 
 The spine is gated, the ribs are not, and every gate is also a gift.
