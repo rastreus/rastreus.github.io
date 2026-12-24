@@ -1,9 +1,0 @@
-[package]
-name = "strata-cli"
-version = "0.1.0"
-edition = "2021"
-license = "MIT"
-
-[dependencies]
-strata-core = { path = "../strata-core" }
-serde_json = "1"
