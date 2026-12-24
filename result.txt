@@ -1,3 +1,89 @@
+Strata first-person arc, pass 3 of 5 — movement feel
+Branch first-person, from 11e339a. Local commits only.
+
+GLIDE AND EASING
+
+  game/web/strata-lens.js now holds the traveller-eye glide controller
+  (ease, easeSlope, PACE, crossingKind, crossingPose, createGlide), used by
+  follow() in game/web/strata-app.js. Steps, quarter-turns, horizon lifts,
+  wall bumps and crossings all run through one C1 front-weighted Hermite
+  curve with zero overshoot and momentum carry across chained presses.
+
+  A forward step takes 150 ms (back-step 165 ms, skew 0.15) with a 1.2-cell
+  mid-stride cadence that settles to zero at rest. A quarter-turn takes
+  165 ms with a brisker start and cushioned lock-on (skew 0.45). Walking
+  into a solid wall or barred gate gives a 0.065-tile check-step recoil
+  over 120 ms. Under prefers-reduced-motion every motion snaps straight to
+  exact rest with zero active timers or RAF callbacks.
+
+CROSSINGS
+
+  Map transitions no longer snap straight to the destination tile behind
+  the far-to-near Bayer dissolve. Using the same glide machinery, each
+  threshold kind enters from behind the landing tile and settles cleanly:
+  - doorway (indoors <-> outdoors): 0.50-tile sill step over 260 ms.
+  - gate (Shallows <-> Grown/Stone): 0.62-tile pass under the beam over
+    280 ms, swinging onto the new road when the road bends off the gate.
+  - boat (Shallows <-> Deep): 0.68-tile landing over 310 ms with a gentle
+    water-swell horizon settle.
+  - climb / descend (Shallows <-> Sky <-> Quiet Rim): 0.64-tile stair step
+    over 300 ms, levelling from +11 cells up (climb) or -11 cells down
+    (descend).
+
+INPUT AUDIT
+
+  Keyboard, touch deck and gamepad continue to share walk() -> Lens.press()
+  for all overworld stepping and turning; no input dispatches a game step
+  on a turn. Stick deadzone (0.50 engage, 0.35 release, 1.25 diagonal lock),
+  touch D-pad arm threshold (1/3 from centre), and repeat paces (190 ms
+  step; 340 ms then 260 ms turn) are verified and preserved.
+
+  Keyboard repeat in strata-app.js now matches controller and touch-deck
+  semantics: first repeat waits pace.first before pace.then, non-direction
+  keys do not repeat when held, and held keys/pads/touch settle across map
+  crossings as well as mode changes so a held direction never marches past
+  a landing tile or back through a doorway.
+
+TESTS AND INVARIANTS
+
+  Added unit tests in game/tests/lens.test.js (+2) covering acceleration,
+  deceleration, chained turns, wall bump, reduced motion and all five
+  crossing kinds. Added headless-Chrome integration tests in
+  game/tests/eye.test.js (+2): a real keyboard walk with turns across
+  Shallows, Cottage (interior) and The Sky (second region) checking six
+  committed reference views from eye.json at rest, plus a sweep across all
+  threshold kinds (doorway, gate, boat, climb, descend) and held-key settle.
+
+  Cargo 70/70. Clean release build of strata-wasm matched game/web/strata.wasm
+  byte for byte. Seed-42 route stays 1,138 turns with 12 beats; the 18-run
+  matrix across seeds 42, 7 and 1234 reached all five endings with 12 beats
+  each. Zero changes to Rust, maps, graph, saves, eye.json, visible text or
+  spoken text. Reviewed crossing frames and game.html at 1440px and 390px
+  in light and dark (no overflow, no console errors, theme persists to About).
+
+FRAME COST
+
+  game/perf/frame.mjs with the first 600 commands of the seed-42 befriend
+  trace, alternating an archive of 11e339a with the final head, three rounds.
+  Drawn overworld step, including canvas readback, in milliseconds
+
+                         Round 1   Round 2   Round 3   Median
+  11e339a                  1.334     1.320     1.344    1.334
+  Movement feel            1.488     1.348     1.360    1.360
+
+  Standalone baseline on 11e339a was 1.281 ms (pass 2 reported 1.349 ms).
+  Walking main-thread time in the paired run went from 2.079 to 2.100 ms
+  per frame (466 -> 461 fps). Shrine crossing main-thread time stayed flat
+  at 1.105 ms per frame (859 -> 858 fps).
+
+FINAL NODE RUN
+
+  node --test --test-concurrency=1 game/tests/*.test.js
+  203 passed, zero failed, cancelled or skipped (was 199 at pass 2).
+  An earlier --test-concurrency=3 run hit a known Chrome scroll-timing flake
+  in untouched gallery.test.js; gallery.test.js passed cleanly on both
+  11e339a and head before the full clean --test-concurrency=1 gate pass.
+
 Strata first-person arc, pass 2 of 5 — world art
 Branch first-person, from 60e1c45. Local commits only.
 
