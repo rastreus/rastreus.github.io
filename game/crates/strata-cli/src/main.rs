@@ -328,7 +328,7 @@ fn show_bag(v: &GameView) {
             "Key items: {}",
             v.key_items
                 .iter()
-                .map(|k| k.name.as_str())
+                .map(|k| k.name)
                 .collect::<Vec<_>>()
                 .join(", ")
         );
@@ -383,7 +383,7 @@ fn show_menu(v: &GameView) {
                     if b.befriended {
                         format!("{}*", b.name)
                     } else {
-                        b.name.clone()
+                        b.name.to_string()
                     }
                 })
                 .collect();
@@ -474,7 +474,7 @@ fn show(g: &Game, describe: bool) {
 
 /// What to call something on the map. An opened cache or a creature that has gone is nothing.
 fn label(e: &MapEntityView) -> Option<String> {
-    match (e.active, e.kind.as_str()) {
+    match (e.active, e.kind) {
         (true, _) => Some(e.name.clone()),
         (false, "portal") => Some(format!("{} (locked)", e.name)),
         _ => None,

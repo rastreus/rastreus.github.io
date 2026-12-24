@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::dialogue::preview_npc_dialogue;
 use crate::distinctive::Force;
@@ -10,40 +10,39 @@ use crate::state::{
 };
 use crate::world::World;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct MapEntityView {
-    pub kind: String,
+    pub kind: &'static str,
     pub id: String,
     pub name: String,
-    pub slug: Option<String>,
-    pub svg_file: Option<String>,
+    pub slug: Option<&'static str>,
+    pub svg_file: Option<&'static str>,
     pub x: i32,
     pub y: i32,
     pub active: bool,
     /// Has a decision waiting beyond its usual conversation.
-    #[serde(default)]
     pub beckons: bool,
     /// The distinctive a barred gate asks of whoever leads.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub asks: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct DecisionView {
-    pub place: String,
-    pub choice: String,
+    pub place: &'static str,
+    pub choice: &'static str,
     pub unpicked: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct EndingView {
-    pub id: String,
-    pub title: String,
+    pub id: &'static str,
+    pub title: &'static str,
     pub lines: Vec<String>,
     pub total: usize,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct MapView {
     pub id: String,
     pub name: String,
@@ -55,13 +54,13 @@ pub struct MapView {
     pub entities: Vec<MapEntityView>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct CompanionView {
     pub species_id: u8,
-    pub slug: String,
-    pub name: String,
-    pub svg_file: String,
-    pub distinctive: String,
+    pub slug: &'static str,
+    pub name: &'static str,
+    pub svg_file: &'static str,
+    pub distinctive: &'static str,
     pub level: u32,
     pub bond_xp: u32,
     pub bond_next: u32,
@@ -70,97 +69,97 @@ pub struct CompanionView {
     pub attack: i32,
     pub defence: i32,
     pub lessons: u32,
-    pub roads: Vec<String>,
+    pub roads: Vec<&'static str>,
     pub lessons_max: u32,
-    pub mood: String,
-    pub skill_name: String,
+    pub mood: &'static str,
+    pub skill_name: &'static str,
     pub met_in: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ItemView {
     pub id: String,
-    pub name: String,
-    pub desc: String,
+    pub name: &'static str,
+    pub desc: &'static str,
     pub qty: u32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct KeyItemView {
-    pub name: String,
-    pub desc: String,
+    pub name: &'static str,
+    pub desc: &'static str,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct BeatView {
     pub index: u8,
-    pub label: String,
-    pub summary: String,
+    pub label: &'static str,
+    pub summary: &'static str,
     pub visited: bool,
     pub current: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct BestiaryItemView {
     pub id: u8,
-    pub slug: String,
-    pub name: String,
-    pub svg_file: String,
+    pub slug: &'static str,
+    pub name: &'static str,
+    pub svg_file: &'static str,
     pub stratum: u8,
-    pub temperament: String,
-    pub distinctive: String,
-    pub field_note: String,
+    pub temperament: &'static str,
+    pub distinctive: &'static str,
+    pub field_note: &'static str,
     pub seen: bool,
     pub befriended: bool,
     pub defeated: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct DialogueView {
     pub id: String,
     pub speaker: String,
     pub speaker_slug: Option<String>,
-    pub speaker_svg: Option<String>,
+    pub speaker_svg: Option<&'static str>,
     pub text: String,
     pub has_more: bool,
     pub choices: Vec<String>,
     pub choice_idx: usize,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct BattleView {
     pub enemy_id: u8,
-    pub enemy_slug: String,
+    pub enemy_slug: &'static str,
     pub enemy_name: String,
-    pub enemy_svg: String,
+    pub enemy_svg: &'static str,
     pub enemy_hp: i32,
     pub enemy_max_hp: i32,
     pub enemy_level: u32,
-    pub temperament: String,
-    pub distinctive: String,
+    pub temperament: &'static str,
+    pub distinctive: &'static str,
     /// How the lead's blows land on it, and its on them: hard, even, or soft.
-    pub strikes: String,
-    pub struck: String,
+    pub strikes: &'static str,
+    pub struck: &'static str,
     pub trust: i32,
     pub trust_needed: i32,
     pub inspected: bool,
-    pub preferred_acts: Vec<String>,
+    pub preferred_acts: Vec<&'static str>,
     pub is_boss: bool,
     pub can_flee: bool,
-    pub outcome: String,
+    pub outcome: &'static str,
     pub log: Vec<String>,
     pub can_speak: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct GameView<B = Vec<BestiaryItemView>> {
-    pub mode: String,
+    pub mode: &'static str,
     pub turn: u64,
     pub seed: u64,
     pub map: MapView,
     pub player_x: i32,
     pub player_y: i32,
-    pub facing: String,
+    pub facing: &'static str,
     pub hp: i32,
     pub max_hp: i32,
     pub sp: i32,
@@ -169,15 +168,15 @@ pub struct GameView<B = Vec<BestiaryItemView>> {
     pub xp: u32,
     pub xp_next: u32,
     pub pebbles: u32,
-    pub abilities: Vec<String>,
-    pub chimes: Vec<String>,
+    pub abilities: Vec<&'static str>,
+    pub chimes: Vec<&'static str>,
     pub party: Vec<CompanionView>,
     pub sanctuary: Vec<CompanionView>,
     pub items: Vec<ItemView>,
     pub key_items: Vec<KeyItemView>,
-    pub act: String,
+    pub act: &'static str,
     pub current_beat_index: u8,
-    pub current_beat_label: String,
+    pub current_beat_label: &'static str,
     pub beats_visited: usize,
     pub beats: Vec<BeatView>,
     pub seen_count: usize,
@@ -196,7 +195,7 @@ pub struct GameView<B = Vec<BestiaryItemView>> {
     pub flags: Vec<String>,
     pub available_actions: Vec<String>,
     /// The Roundel's reading of the run so far.
-    pub hum: String,
+    pub hum: &'static str,
     pub decisions: Vec<DecisionView>,
     pub ending: Option<EndingView>,
     pub endings_total: usize,
@@ -206,10 +205,10 @@ fn companion_view(c: &Companion) -> CompanionView {
     let sp = species_by_id(c.species_id);
     CompanionView {
         species_id: c.species_id,
-        slug: sp.slug.to_string(),
-        name: sp.name.to_string(),
-        svg_file: sp.svg_file.to_string(),
-        distinctive: sp.distinctive.name().to_string(),
+        slug: sp.slug,
+        name: sp.name,
+        svg_file: sp.svg_file,
+        distinctive: sp.distinctive.name(),
         level: c.level,
         bond_xp: c.bond_xp,
         bond_next: c.bond_next(),
@@ -218,10 +217,10 @@ fn companion_view(c: &Companion) -> CompanionView {
         attack: c.attack(),
         defence: c.defence(),
         lessons: c.lessons_taken(),
-        roads: c.roads.iter().map(|r| r.name().to_string()).collect(),
+        roads: c.roads.iter().map(|r| r.name()).collect(),
         lessons_max: LESSONS,
-        mood: c.mood.name().to_string(),
-        skill_name: sp.skill_name.to_string(),
+        mood: c.mood.name(),
+        skill_name: sp.skill_name,
         met_in: c.met_in.clone(),
     }
 }
@@ -237,13 +236,13 @@ fn bestiary_items(state: &GameState) -> Vec<BestiaryItemView> {
             let e = state.bestiary.get(&sp.id);
             BestiaryItemView {
                 id: sp.id,
-                slug: sp.slug.to_string(),
-                name: sp.name.to_string(),
-                svg_file: sp.svg_file.to_string(),
+                slug: sp.slug,
+                name: sp.name,
+                svg_file: sp.svg_file,
                 stratum: sp.stratum,
-                temperament: sp.temperament.name().to_string(),
-                distinctive: sp.distinctive.name().to_string(),
-                field_note: sp.field_note.to_string(),
+                temperament: sp.temperament.name(),
+                distinctive: sp.distinctive.name(),
+                field_note: sp.field_note,
                 seen: e.map(|x| x.seen).unwrap_or(false),
                 befriended: e.map(|x| x.befriended).unwrap_or(false),
                 defeated: e.map(|x| x.defeated).unwrap_or(false),
@@ -317,11 +316,11 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
             _ => true,
         };
         entities.push(MapEntityView {
-            kind: "npc".to_string(),
+            kind: "npc",
             id: npc.id.clone(),
             name: sp.name.to_string(),
-            slug: Some(sp.slug.to_string()),
-            svg_file: Some(sp.svg_file.to_string()),
+            slug: Some(sp.slug),
+            svg_file: Some(sp.svg_file),
             x: npc.x,
             y: npc.y,
             active,
@@ -331,7 +330,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
     }
     for chest in &map.chests {
         entities.push(MapEntityView {
-            kind: "chest".to_string(),
+            kind: "chest",
             id: chest.id.clone(),
             name: "Cache".to_string(),
             slug: None,
@@ -346,7 +345,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
     for p in &map.portals {
         let unlocked = crate::roads::ready(state, p);
         entities.push(MapEntityView {
-            kind: "portal".to_string(),
+            kind: "portal",
             id: p.target_map.clone(),
             name: world.map(&p.target_map).name.clone(),
             slug: None,
@@ -360,7 +359,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
     }
     for (hub, x, y) in graph::open_marks(state) {
         entities.push(MapEntityView {
-            kind: "mark".to_string(),
+            kind: "mark",
             id: hub.id.clone(),
             name: hub.title.clone(),
             slug: None,
@@ -380,8 +379,8 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         .iter()
         .map(|&it| ItemView {
             id: format!("{:?}", it),
-            name: it.name().to_string(),
-            desc: it.desc().to_string(),
+            name: it.name(),
+            desc: it.desc(),
             qty: state.item_count(it),
         })
         .collect();
@@ -391,8 +390,8 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         .key_items
         .iter()
         .map(|&k: &KeyItem| KeyItemView {
-            name: k.name().to_string(),
-            desc: k.desc().to_string(),
+            name: k.name(),
+            desc: k.desc(),
         })
         .collect();
 
@@ -400,8 +399,8 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         .iter()
         .map(|&b| BeatView {
             index: b.index(),
-            label: b.label().to_string(),
-            summary: b.summary().to_string(),
+            label: b.label(),
+            summary: b.summary(),
             visited: state.visited_beats.contains(&b),
             current: state.current_beat == b,
         })
@@ -412,7 +411,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
             .speaker_slug
             .as_deref()
             .and_then(|slug| crate::species::species_by_slug(slug))
-            .map(|sp| sp.svg_file.to_string());
+            .map(|sp| sp.svg_file);
         let has_more = d.line_idx + 1 < d.lines.len();
         DialogueView {
             id: d.id.clone(),
@@ -440,23 +439,23 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         let ours = lead(state).map(|c| species_by_id(c.species_id).distinctive);
         BattleView {
             enemy_id: b.enemy_id,
-            enemy_slug: sp.slug.to_string(),
+            enemy_slug: sp.slug,
             enemy_name: b.enemy_name.clone(),
-            enemy_svg: sp.svg_file.to_string(),
+            enemy_svg: sp.svg_file,
             enemy_hp: b.enemy_hp,
             enemy_max_hp: b.enemy_max_hp,
             enemy_level: b.enemy_level,
-            temperament: sp.temperament.name().to_string(),
-            distinctive: sp.distinctive.name().to_string(),
-            strikes: ours.map_or(Force::Even, |d| d.against(sp.distinctive)).key().to_string(),
-            struck: ours.map_or(Force::Even, |d| sp.distinctive.against(d)).key().to_string(),
+            temperament: sp.temperament.name(),
+            distinctive: sp.distinctive.name(),
+            strikes: ours.map_or(Force::Even, |d| d.against(sp.distinctive)).key(),
+            struck: ours.map_or(Force::Even, |d| sp.distinctive.against(d)).key(),
             trust: b.trust,
             trust_needed,
             inspected: b.inspected,
             preferred_acts: if b.inspected || state.has_key(KeyItem::FieldGlass) {
                 vec![
-                    sp.preferred_acts[0].name().to_string(),
-                    sp.preferred_acts[1].name().to_string(),
+                    sp.preferred_acts[0].name(),
+                    sp.preferred_acts[1].name(),
                 ]
             } else {
                 Vec::new()
@@ -471,7 +470,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
                 BattleOutcome::Defeated => "defeated",
                 BattleOutcome::Parted => "parted",
             }
-            .to_string(),
+            ,
             log: b.log.clone(),
             can_speak: graph::can_speak(state),
         }
@@ -531,7 +530,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
             Mode::Menu => "menu",
             Mode::Victory => "victory",
         }
-        .to_string(),
+        ,
         turn: state.turn,
         seed: state.seed,
         map: MapView {
@@ -546,7 +545,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         },
         player_x: state.player.x,
         player_y: state.player.y,
-        facing: state.player.facing.as_str().to_string(),
+        facing: state.player.facing.as_str(),
         hp: state.player.hp,
         max_hp: state.player.max_hp,
         sp: state.player.sp,
@@ -559,13 +558,13 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
             .player
             .abilities
             .iter()
-            .map(|a: &Ability| a.name().to_string())
+            .map(|a: &Ability| a.name())
             .collect(),
         chimes: state
             .player
             .chimes
             .iter()
-            .map(|c: &Chime| c.name().to_string())
+            .map(|c: &Chime| c.name())
             .collect(),
         party,
         sanctuary,
@@ -573,7 +572,7 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         key_items,
         act: state.current_beat.act().into(),
         current_beat_index: state.current_beat.index(),
-        current_beat_label: state.current_beat.label().to_string(),
+        current_beat_label: state.current_beat.label(),
         beats_visited: state.visited_beats.len(),
         beats,
         seen_count: state.seen_count(),
@@ -592,12 +591,12 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
         flags: state.flags.iter().cloned().collect(),
         available_actions,
         endings_total: graph::graph().endings.len(),
-        hum: graph::hum(state).to_string(),
+        hum: graph::hum(state),
         decisions: graph::journal(state)
             .into_iter()
             .map(|(place, choice, unpicked)| DecisionView {
-                place: place.to_string(),
-                choice: choice.to_string(),
+                place: place,
+                choice: choice,
                 unpicked,
             })
             .collect(),
@@ -607,8 +606,8 @@ fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
             .as_deref()
             .and_then(|id| graph::graph().ending(id))
             .map(|e| EndingView {
-                id: e.id.clone(),
-                title: e.title.clone(),
+                id: &e.id,
+                title: &e.title,
                 lines: e.close.clone(),
                 total: graph::graph().endings.len(),
             }),
