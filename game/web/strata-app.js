@@ -1794,18 +1794,6 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, 24);
     ledge(0, 20, VIEW_W, 4);
-    ctx.textAlign = 'left';
-    ctx.font = '600 11px "Manrope", sans-serif';
-    ctx.fillStyle = colors.ink;
-    var placeText = map.name.toUpperCase();
-    drawText(placeText, 10, 16);
-    if (nearPortal) {
-      var px = 16 + ctx.measureText(placeText).width;
-      ctx.fillStyle = colors.accent;
-      ctx.font = '600 10px "Manrope", sans-serif';
-      drawText('→ ' + nearPortal.name, px, 16);
-    }
-
     // Right: lead sigil, 4 chime stones, HP/SP micro-bars
     var leadKind = view.party && view.party.length > 0 ? view.party[0].distinctive : '';
     var rightX = VIEW_W - 10;
@@ -1837,6 +1825,18 @@
     rightX -= 42;
     drawBar(rightX, 9, 42, 6, view.hp / Math.max(1, view.max_hp), colors.ink);
     drawText(String(view.hp), rightX - 4, 15);
+
+    ctx.textAlign = 'left';
+    ctx.font = '600 11px "Manrope", sans-serif';
+    ctx.fillStyle = colors.ink;
+    var placeText = map.name.toUpperCase();
+    drawText(placeText, 10, 16);
+    if (nearPortal) {
+      var px = 16 + ctx.measureText(placeText).width;
+      ctx.fillStyle = colors.accent;
+      ctx.font = '600 10px "Manrope", sans-serif';
+      drawText('→ ' + nearPortal.name, px, 16, rightX - 30 - px);
+    }
 
     if (view.mode === 'overworld' && view.toast) {
       ctx.font = '500 11px "Manrope", sans-serif';
@@ -2495,7 +2495,17 @@
     ctx.fillStyle = colors.inkSoft;
     var ly = 140;
     (end ? end.lines : [view.ended_note || '']).forEach(function (line) {
-      wrapText(line, 400).forEach(function (l) {
+      // Balance a couplet without adding a line above the statistics.
+      var lines = wrapText(line, 400);
+      if (lines.length === 2) {
+        var width = ctx.measureText(line).width / 2;
+        while (width < 400) {
+          var pair = wrapText(line, width);
+          if (pair.length === 2) { lines = pair; break; }
+          width += 8;
+        }
+      }
+      lines.forEach(function (l) {
         drawText(l, VIEW_W / 2, ly);
         ly += 15;
       });
@@ -2907,6 +2917,9 @@
     }
     var bandH = rows.length * 26 + 6;
     var bandY = VIEW_H - bandH;
+    if (view.mode === 'menu') {
+      menuPanelEl.style.setProperty('--strip-fraction', String(bandH / VIEW_H));
+    }
     if (view.mode === 'victory') {
       // A small plate of its own, so the endings' tide keeps breathing
       // around it on every side.
