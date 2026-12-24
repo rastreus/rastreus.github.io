@@ -1,3 +1,154 @@
+Strata first-person arc, pass 5 of 5 — skeptical review
+Branch first-person, 440de61 through fc963d4. Local commits only.
+
+FACING AND INPUT
+
+  In the overworld, keyboard directions call walk directly. The touch deck
+  and gamepad readers both produce Walk through commandFor. Lens.press
+  returns a null step for either turn at every heading. walk returns through
+  turn before dispatch. turn changes the heading, announces it and redraws.
+  The save keeps the last attempted step. Dialogue and menu directions are
+  separate controls. StrataGame.step({Move: ...}) remains an absolute step.
+
+  The eye tests exercise both full circles and a ninth turn with each input.
+  The deck test used mouse clicks. It now sends Chrome touchStart/touchEnd.
+  No Wasm command, changed view JSON, save or persisted save on those turns.
+  Forward, back, left, back then send exactly east, west and south. The
+  threshold test also holds a turn key, and the pad tests cover repeat pace.
+
+  Fixed a real disagreement on Confirm. A player at (9,11) who last walked
+  east and looks north could miss the sign at (9,10). Looking away from
+  Corvus could start a conversation behind her. A synthetic Move toward
+  a person or chest also overwrote the last step. The Interact chip
+  bypassed act entirely. All now target the tile ahead on interaction
+  alone. Rust retains basin and mark priority underfoot, and keeps the
+  forgiving neighbour search for undirected Confirm. A crossing without
+  a neighbouring portal uses the game's arrival facing. Backing preserves
+  the view unless a meeting or crossing turns it.
+
+THE HOURS AND THE SPINE
+
+  The new walkthrough takes only required meetings on 42, 7 and 1234.
+  It starts on the boat, plays through the island, four roads, trades and
+  Rim, passes the seventh hour boundary and wins with all twelve beats.
+  The clock runs, the pathfinder uses original ground without the new
+  bridge and ordinary walking rejects accidental talk events. No wedding
+  visit, stall, contest, errands or gifts from locals. Automatic lines
+  attached to a keeper still play. A plank can appear without being used.
+
+  The reachability test used to walk through exits and closed caches.
+  It now treats both as obstacles and checks the approaches to portals,
+  before and after Limen and with road abilities. Days 1–3 have one-off
+  placements. Days 4–9 cover all six phases of the repeating two- and
+  three-day schedules. Wedding guests return, the market and contest
+  depart and recur, and no post occupies a mark, spawn or landing.
+
+  A save with clock = 4294967295 loaded successfully, then panicked at
+  folk.rs:69 on one step in the checked build. Unsigned wrap in release
+  would have replayed Day 1. At that limit the counter now reuses its last
+  six days, preserving hour and schedule phase. This trades a six-day
+  adjustment to the displayed day for continuity after 4.29 billion steps.
+  The encounter spacing and plank increments also saturate.
+
+ROUTE AND SAVES
+
+  Counted each CLI walkthrough command by mode before Game::step on
+  659e1b1 and 440de61, then reran --walkthrough --seed 42 on the final
+  build. The claimed total holds. The explanation in pass 4 does not.
+
+                                      659e1b1    current    change
+  Start through landing                     1         82       +81
+  Mainland overworld                      958        902       -56
+  Mainland dialogue                        75         80        +5
+  Mainland wild battles                    70         28       -42
+  Mainland story battles                   34         34         0
+  Victory                                1138       1126       -12
+
+  The old title already cost one turn. The new 82 include four lines
+  on landing. Wild meetings fell from 17 to 7. The mentor lost one
+  line, early Strix took the same two commands, and six routine lines
+  accompanied Corvus, Agaricus, Textrix, Portitor, Strix and Claviger.
+  Shallows overworld commands fell by 57 and Sky gained one.
+
+  Both --matrix 42 7 1234 and the same with --heed finished all 18 runs
+  with 12 beats and all five endings per seed. The Chord Held, The Struck
+  Bell, The Tide on Loan, The Open Quiet and The Traded Quilt all remain.
+
+  Loaded saves produced after every command of the old seed-42 befriend
+  trace in the pre-arc 6e15784 Wasm into the rebuilt Wasm. All 3763 loaded
+  across the ten original maps (3282 overworld, 286 dialogue, 194 battle,
+  one victory). Compared turn, mode, player, party, flags and visited beats
+  after resaving. Legacy hours begin on the next crossing.
+
+INTRO AND VIEWS
+
+  The ten crossing lines give the relationship on line 5 and the objective
+  on line 7. The next line leaves the Stair unexplained. Removed the
+  collection paraphrase and Lophius's second explanation. Changed lines
+  in full, mirrored in the site summaries by subject, with no route change.
+
+  "Befriend them, learn from them, travel with them, or challenge them. They expect to be reckoned with."
+  "I'm fishing. They come and look at the lamp, and we talk."
+
+  The two island paths meet Lophius, ask or challenge Fern, test Fern's
+  Silentium against Furca, learn at the basin and open the journal with
+  Portitor before sailing. The gate can be learned before walking into it.
+  Returning players may skip the island.
+
+  Inspected all 51 rest pictures across 12 maps. Exactly zero old ink
+  counts or depth samples changed. A block count could hide shifted ink
+  and accent changes. The reference test now checks the complete name
+  set, resting camera and a digest of every RGBA pixel below the bar at
+  canonical scale. Phone and dark comparisons retain their palette-aware
+  checks. Renamed the landing reference because the fixture is in the
+  overworld after Hydra speaks. The Doorstep test checks the actual
+  mid-sentence arrival separately.
+
+  In a separate live Chrome pass I turned left and back at every stand,
+  waited for the camera to settle and switched to reduced motion to freeze
+  sway. Sampling 135 ms after requesting the switch gave nine different
+  images with unchanged depth. Waiting for the media query to match and
+  allowing 400 ms for paint gave 51 exact matches and zero console errors.
+  The shorter delay alone does not establish a stable frame.
+
+FRAME BUDGET
+
+  Headless Chrome, three alternating rounds per pair, median microseconds.
+  Seed 42, befriend. The original pass 4 replay sent island commands into
+  Shallows on 659e1b1, so it cannot establish a speedup. Used its own
+  trace with ASHORE=1 COMMANDS=111 for 659e1b1 and the default 600 with
+  the new trace for 440de61. Compared map, position, heading, mode,
+  dialogue ID and battle enemy ID after each command in each pair. The
+  first pair has 87 overworld and 24 dialogue frames, the second 478
+  overworld, 92 dialogue, 29 battle and one menu. Walk and shrine crossing
+  use the same motion-on scripts in both. Compare within each pair.
+
+                             659e1b1   review      440de61   review
+  call, all                     1041     1125         1167     1168
+  drawn, all                    1317     1337         1358     1334
+  drawn, overworld              1266     1292         1329     1314
+  drawn, dialogue               1496     1508         1638     1574
+  drawn, battle                    —        —          928      914
+  walk, main thread             2022     2051         2061     2043
+  walk, frames/s                 481      474          472      476
+  cross, main thread            1031     1058         1059     1060
+  cross, frames/s                926      903          887      901
+
+  Relative to pass 3, walking cost 29 µs more and crossing cost 27 µs
+  more. Relative to pass 4 the changes were -18 and +1 µs. These are
+  small differences in three rounds on a Mac. No phone timing inferred.
+
+FINAL CHECKS AND LIMITS
+
+  cargo test in game/ passed 92 tests. Rebuilt game/web/strata.wasm
+  (646064 bytes). node --test --test-concurrency=1 game/tests/*.test.js
+  passed 208, zero skipped, failed or cancelled. Checked game.html at
+  1440 and 390 in light and dark, inspected screenshots, verified no
+  horizontal overflow or console errors and switched themes through
+  navigation to about.html. No known outstanding spine or rest-frame
+  defect. Touch and gamepad were emulated in Chrome. Physical devices
+  and browser engines other than Chrome remain unverified.
+
 Strata first-person arc, pass 4 of 5 — soul and intro
 Branch first-person, from 659e1b1. Local commits only.
 
