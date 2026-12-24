@@ -399,7 +399,7 @@ test('Bestiary page and game drawer render sigils for all five distinctives', as
   assert.deepEqual(game.errors, []);
 });
 
-test('phone battle commands fit above the transcript and map to canonical choices', async () => {
+test('phone battle commands are in the frame, said once, and map to canonical choices', async () => {
   const page = await openGame({ width: 390, height: 844, touch: true, still: true });
   const checkMatches = () => page.run(() => {
     const offered = StrataGame.choices();
@@ -429,18 +429,60 @@ test('phone battle commands fit above the transcript and map to canonical choice
     };
     StrataGame.load(JSON.stringify(save));
   });
-  assert.ok(await page.run(() => {
+  const once = await page.run(() => {
     const canvas = document.querySelector('#strata-canvas').getBoundingClientRect();
     const text = document.querySelector('#strata-text').getBoundingClientRect();
-    const live = document.querySelector('#strata-live').getBoundingClientRect();
-    return Math.abs(canvas.bottom - text.bottom) < 1 && canvas.bottom <= live.top && live.height > 1;
-  }), 'the full picture and its lettering must fit above the transcript');
+    const live = document.querySelector('#strata-live');
+    const box = live.getBoundingClientRect();
+    return { lettered: Math.abs(canvas.bottom - text.bottom) < 1 && Math.abs(canvas.width - text.width) < 1,
+      unseen: box.width <= 1 && box.height <= 1 && getComputedStyle(live).clipPath === 'inset(50%)',
+      heard: live.textContent, hidden: Boolean(live.closest('[hidden], [aria-hidden="true"], [inert]')), polite: live.getAttribute('aria-live') };
+  });
+  assert.deepEqual(once, { lettered: true, unseen: true, hidden: false, polite: 'polite',
+    heard: 'Hippocampus Fern. HP 42/42. Trust 0/100. Your move: Act.' });
   const bt = await checkMatches();
   assert.deepEqual(bt.buttons, ['Speak', 'Fight', 'Act', 'Befriend', 'Skill', 'Item', 'Flee']);
   for (const id of ['speak', 'fight', 'act', 'befriend', 'skill', 'item', 'flee']) {
     assert.ok(bt.ids.includes(id), `missing battle id ${id}`);
   }
   assert.deepEqual(page.errors, []);
+});
+
+test('on a phone the frame says all of it, at a size to read', async () => {
+  const said = async (size, load) => {
+    const page = await openGame({ still: true, ...size });
+    const seen = await page.run(load => {
+      const save = JSON.parse(StrataGame.save());
+      const words = [], write = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, x, y, most) {
+        words.push({ text, y, size: parseFloat(this.font.match(/([\d.]+)px/)[1]) });
+        return write.call(this, text, x, y, most);
+      };
+      const foe = RastreusPieces[4];
+      Object.assign(save, load === 'battle' ? { mode: 'Battle', battle: {
+        enemy_id: 4, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp, enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 1,
+        trust: 0, tidestone_used: false, inspected: false, ward_turns: 0, soften_turns: 0,
+        is_boss: false, boss_tag: null, can_flee: true, region_name: 'Shallows', turn_in_battle: 1, outcome: 'Ongoing', acted_history: [], spoken: false, told: [],
+        log: ['Rota Pyrite waits in the Sanctuary.', 'It locks into a steady hum and rolls neatly at your heel.', 'Lophius Geode grows to Lv. 9.',
+          'HP 76 to 80, Attack 15 to 16, Defence 7 to 8.', 'Hippocampus Fern grows to Lv. 7.', 'HP 52 to 55, Attack 9 to 10, Defence 6 to 7.']
+      } } : {});
+      StrataGame.load(JSON.stringify(save));
+      if (load === 'talk') for (let i = 0; i < 40 && StrataGame.view().mode !== 'dialogue'; i++) { words.length = 0; StrataGame.step({ Move: 'Right' }); }
+      CanvasRenderingContext2D.prototype.fillText = write;
+      const { battle, dialogue } = StrataGame.view();
+      const want = battle ? battle.log.join(' ') : dialogue.text;
+      const lines = words.filter(w => want.includes(w.text) && w.text.length > 12);
+      return { whole: want.split(' ').every(w => lines.some(l => l.text.includes(w))), foot: Math.max(...lines.map(l => l.y)),
+        size: Math.min(...lines.map(l => l.size)) * document.querySelector('#strata-canvas').getBoundingClientRect().width / 480 };
+    }, load);
+    assert.deepEqual(page.errors, []);
+    return seen;
+  };
+  for (const load of ['talk', 'battle']) {
+    const phone = await said({ width: 390, height: 844, touch: true, scale: 2 }, load);
+    assert.ok(phone.whole && phone.foot < 284 && phone.size > (load === 'talk' ? 11.5 : 9.5), load + ' ' + JSON.stringify(phone));
+    assert.ok((await said({}, load)).whole);
+  }
 });
 
 test('the map can be walked by ear: what stops you, who is near, and L for the rest', async () => {

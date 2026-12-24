@@ -30,9 +30,7 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
     if (view.mode === 'battle' || view.mode === 'dialogue') {
       const live = button('#strata-live');
       check(live.textContent.length, 'Missing transcript');
-      if (matchMedia('(max-width: 560px)').matches) {
-        check(live.offsetHeight > 1, 'Transcript hidden on mobile');
-      }
+      check(live.offsetHeight <= 1, 'The words are shown twice');
     }
     check(document.documentElement.scrollWidth <= innerWidth, 'Overflow in ' + view.mode);
     const save = game.save();

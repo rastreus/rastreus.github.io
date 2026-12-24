@@ -271,6 +271,18 @@
   }
   setScale(2);
 
+  // The words are said once, on the picture, so on a phone they are drawn larger there:
+  // prose comes to about 13 of the screen's own pixels, wherever 1 would be less.
+  var reading = 1;
+  function type(size, most) { return Math.round(size * Math.min(reading, most || 2) * 2) / 2; }
+  function measureReading() {
+    var width = canvas.getBoundingClientRect().width;
+    if (!width) return false;
+    var was = reading;
+    reading = Math.max(1, Math.min(1.4, Math.round(13 / 12 * VIEW_W / width * 20) / 20));
+    return reading !== was;
+  }
+
   // Docked, the stage is whatever room is left, and the picture fits inside it.
   // Where a whole number of screen pixels to each of the game's comes close to
   // filling it, as on a TV, that is the size, so every pixel is the same size.
@@ -278,7 +290,7 @@
     if (getComputedStyle(stageEl).display !== 'grid') {
       canvas.style.width = canvas.style.height = '';
       setScale(2);
-      if (syncTextLayer()) render();
+      if ([measureReading(), syncTextLayer()].includes(true)) render();
       return;
     }
     var dpr = window.devicePixelRatio || 1;
@@ -290,7 +302,7 @@
     canvas.style.height = VIEW_H * fit / dpr + 'px';
     cabinetEl.style.setProperty('--picture-height', canvas.style.height);
     setScale(Math.max(2, Math.round(fit)));
-    if (syncTextLayer()) render();
+    if ([measureReading(), syncTextLayer()].includes(true)) render();
   }
   if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageEl);
   if (reducedQuery && reducedQuery.addEventListener) {
@@ -1106,22 +1118,16 @@
     return said.join(' ');
   }
 
+  // What is drawn on the picture, again, for whoever cannot see it. Nobody sees this copy.
   function announce(stopped) {
     if (!liveEl || !view) return;
-    stageEl.classList.toggle('has-transcript', view.mode === 'dialogue' || view.mode === 'battle');
     if (view.mode === 'dialogue' && view.dialogue) {
       liveEl.textContent = view.dialogue.speaker + ': ' + view.dialogue.text;
-      // Repeat the choices at reading size, marking the cursor.
+      // The choices too, marking the cursor.
       if (view.dialogue.choices.length) {
         liveEl.textContent += ' ' + view.dialogue.choices.map(function (c, i) {
           return (i === view.dialogue.choice_idx ? '› ' : '') + c;
         }).join(' · ');
-      }
-      if (view.dialogue.speaker_svg && !view.battle) {
-        var portrait = new Image(64, 64);
-        portrait.alt = '';
-        portrait.src = view.dialogue.speaker_svg;
-        liveEl.prepend(portrait);
       }
     } else if (view.mode === 'battle' && view.battle) {
       var log = view.battle.log.join(' ');
@@ -2253,7 +2259,7 @@
 
     // SP bar + value
     ctx.textAlign = 'right';
-    ctx.font = '600 9px "Manrope", sans-serif';
+    ctx.font = '600 ' + type(9, 1.25) + 'px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
     rightX -= 36;
     drawBar(rightX, 9, 36, 6, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
@@ -2267,29 +2273,30 @@
     drawText(String(view.hp), rightX - 4, 15);
 
     ctx.textAlign = 'left';
-    ctx.font = '600 11px "Manrope", sans-serif';
+    ctx.font = '600 ' + type(11, 1.25) + 'px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     var placeText = view.map.name.toUpperCase();
     drawText(placeText, 10, 16);
     if (nearPortal) {
       var px = 16 + ctx.measureText(placeText).width;
       ctx.fillStyle = colors.accent;
-      ctx.font = '600 10px "Manrope", sans-serif';
+      ctx.font = '600 ' + type(10, 1.25) + 'px "Manrope", sans-serif';
       drawText('→ ' + nearPortal.name, px, 16, rightX - 30 - px);
     }
 
   }
 
   function renderToast() {
-    ctx.font = '500 11px "Manrope", sans-serif';
+    var size = type(11), line = Math.round(size * 14 / 11);
+    ctx.font = '500 ' + size + 'px "Manrope", sans-serif';
     var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
-    var th = 12 + tl.length * 14;
+    var th = 12 + tl.length * line;
     ledge(10, VIEW_H - 8, VIEW_W - 20, 8);
     panel(10, VIEW_H - 8 - th, VIEW_W - 20, th);
     ctx.textAlign = 'center';
     ctx.fillStyle = colors.ink;
     for (var ti = 0; ti < tl.length; ti++) {
-      drawText(tl[ti], VIEW_W / 2, VIEW_H - th + 9 + ti * 14);
+      drawText(tl[ti], VIEW_W / 2, VIEW_H - th - 2 + size + ti * line);
     }
   }
 
@@ -2302,25 +2309,32 @@
     var bx = 12;
     var bw = VIEW_W - 24;
     var tx = bx + (d.speaker_svg ? 88 : 14);
-    ctx.font = '400 12px "Manrope", sans-serif';
-    var lines = wrapText(d.text, bx + bw - tx - 16);
+    // Set at reading size, or as near it as leaves the speakers in sight above the box.
+    var size, line, lines, rows, bh;
+    for (var r = reading; ; r -= 0.05) {
+      size = Math.round(24 * r) / 2;
+      line = Math.round(16 * r);
+      ctx.font = '400 ' + size + 'px "Manrope", sans-serif';
+      lines = wrapText(d.text, bx + bw - tx - 16);
 
-    // Reserve the selected weight for every answer. Moving the cursor
-    // must never rewrap its neighbours or shift their touch targets.
-    var rows = [];
-    var rx = tx;
-    ctx.font = '600 12px "Manrope", sans-serif';
-    d.choices.forEach(function (label, idx) {
-      var w = Math.min(bx + bw - tx - 16, Math.ceil(ctx.measureText(label).width) + 11);
-      if (!rows.length || rx + w > bx + bw - 16) {
-        rows.push([]);
-        rx = tx;
-      }
-      rows[rows.length - 1].push({ label: label, idx: idx, x: rx, w: w });
-      rx += w + 14;
-    });
+      // Reserve the selected weight for every answer. Moving the cursor
+      // must never rewrap its neighbours or shift their touch targets.
+      rows = [];
+      var rx = tx;
+      ctx.font = '600 ' + size + 'px "Manrope", sans-serif';
+      d.choices.forEach(function (label, idx) {
+        var w = Math.min(bx + bw - tx - 16, Math.ceil(ctx.measureText(label).width) + 11);
+        if (!rows.length || rx + w > bx + bw - 16) {
+          rows.push([]);
+          rx = tx;
+        }
+        rows[rows.length - 1].push({ label: label, idx: idx, x: rx, w: w });
+        rx += w + 14;
+      });
+      bh = Math.max(118, 30 + (1 + lines.length + rows.length) * line);
+      if (bh <= 178 || r < 1.05) break;
+    }
     // Grow upwards from the same foot when prose and choices need more lines.
-    var bh = Math.max(118, 46 + (lines.length + rows.length) * 16);
     var by = VIEW_H - 12 - bh;
     ledge(bx, by + bh, bw, 12);
     panel(bx, by, bw, bh, colors.bg, 2);
@@ -2339,35 +2353,35 @@
     }
 
     ctx.textAlign = 'left';
-    ctx.font = 'italic 600 16px "Cormorant Garamond", Georgia, serif';
+    ctx.font = 'italic 600 ' + line + 'px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.accent;
     var spPiece = d.speaker_slug ? pieceBySlug(d.speaker_slug) : null;
     var nameX = tx;
     if (spPiece && drawSigil(spPiece.distinctive, tx, by + 13, 1.5, colors.accent)) {
       nameX = tx + 15;
     }
-    drawText(d.speaker, nameX, by + 23);
+    drawText(d.speaker, nameX, by + 7 + line);
 
-    ctx.font = '400 12px "Manrope", sans-serif';
+    ctx.font = '400 ' + size + 'px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     for (var i = 0; i < lines.length; i++) {
-      drawText(lines[i], tx, by + 44 + i * 16);
+      drawText(lines[i], tx, by + 28 + (i + 1) * line);
     }
 
     if (rows.length) {
       var cy = by + bh - 12;
       rows.forEach(function (row, ri) {
-        var ry = cy - (rows.length - 1 - ri) * 16;
+        var ry = cy - (rows.length - 1 - ri) * line;
         row.forEach(function (cell) {
           var on = cell.idx === d.choice_idx;
           if (on) {
             ctx.fillStyle = colors.accent;
-            ctx.fillRect(cell.x, ry - 9, 5, 5);
+            ctx.fillRect(cell.x, ry - Math.round(size / 3) - 5, 5, 5);
           }
-          ctx.font = (on ? '600' : '400') + ' 12px "Manrope", sans-serif';
+          ctx.font = (on ? '600 ' : '400 ') + size + 'px "Manrope", sans-serif';
           ctx.fillStyle = on ? colors.accent : colors.ink;
           drawText(cell.label, cell.x + 11, ry, cell.w - 11);
-          targets.push({ x: cell.x, y: ry - 12, w: cell.w, h: 15, press: function () { dispatch({ Select: cell.idx }); } });
+          targets.push({ x: cell.x, y: ry - line + 4, w: cell.w, h: line - 1, press: function () { dispatch({ Select: cell.idx }); } });
         });
       });
     }
@@ -2722,13 +2736,14 @@
 
     grain = savedGrain;
 
+    var small = '600 ' + type(10, 1.25) + 'px "Manrope", sans-serif';
     // Enemy info (left, cleanly clear of the stage pillars)
     ctx.textAlign = 'left';
     ctx.font = 'italic 600 18px "Cormorant Garamond", Georgia, serif';
     ctx.fillStyle = colors.ink;
     drawText(b.enemy_name, 16, 40, 118);
     drawSigil(b.distinctive, 16, 48, 1.5, colors.inkSoft);
-    ctx.font = '600 10px "Manrope", sans-serif';
+    ctx.font = small;
     ctx.fillStyle = colors.inkSoft;
     drawText(b.distinctive + ' · Lv.' + b.enemy_level, 31, 57, 102);
 
@@ -2745,14 +2760,14 @@
     drawBar(16, 113, 114, 8, b.trust / Math.max(1, b.trust_needed), colors.accent);
 
     if (b.preferred_acts && b.preferred_acts.length > 0) {
-      ctx.font = '500 10px "Manrope", sans-serif';
+      ctx.font = '500 ' + type(10, 1.25) + 'px "Manrope", sans-serif';
       ctx.fillStyle = colors.accent;
       drawText(b.preferred_acts.join(' · '), 16, 140, 114);
     }
 
     // Hero HP/SP (top-right, clear of stage) & Lead stats (name above, compact facts beside)
     ctx.textAlign = 'right';
-    ctx.font = '600 10px "Manrope", sans-serif';
+    ctx.font = small;
     ctx.fillStyle = colors.ink;
     drawText('Lv.' + view.level + '  ·  HP ' + view.hp + '/' + view.max_hp, VIEW_W - 16, 32);
     drawBar(VIEW_W - 130, 38, 114, 7, view.hp / Math.max(1, view.max_hp), colors.ink);
@@ -2761,11 +2776,11 @@
     drawBar(VIEW_W - 130, 64, 114, 7, view.sp / Math.max(1, view.max_sp), colors.inkSoft);
 
     if (lead) {
-      ctx.font = '600 10px "Manrope", sans-serif';
+      ctx.font = small;
       ctx.fillStyle = colors.ink;
       drawText(lead.name, VIEW_W - 16, 92, 128);
       var lTextX = 396;
-      ctx.font = '500 9.5px "Manrope", sans-serif';
+      ctx.font = '500 ' + type(9.5, 1.25) + 'px "Manrope", sans-serif';
       ctx.fillStyle = colors.inkSoft;
       var lKindW = Math.min(48, ctx.measureText(lead.distinctive).width);
       drawSigil(lead.distinctive, Math.round(lTextX - 13 - lKindW), 110, 1.5, colors.inkSoft);
@@ -2792,23 +2807,24 @@
 
     // A conversation is drawn over the log, so leave its place empty.
     if (!view.dialogue) {
-      // Battle log panel (its foot leaves room for the command strip)
-      ledge(14, 284, VIEW_W - 28, 8);
-      panel(14, 186, VIEW_W - 28, 98, colors.bgSoft);
-
-      ctx.textAlign = 'left';
-      ctx.font = '400 12px "Manrope", sans-serif';
-      ctx.fillStyle = colors.ink;
-      var y = 212;
-      for (var i = 0; i < b.log.length; i++) {
-        var wlines = wrapText(b.log[i], VIEW_W - 56);
-        for (var j = 0; j < wlines.length; j++) {
-          if (y < 272) {
-            drawText(wlines[j], 26, y);
-            y += 17;
-          }
-        }
+      // Battle log panel (its foot leaves room for the command strip). All of it is said:
+      // a long one is set smaller, and then climbs over the plinth, no higher than the feet.
+      var logSize, logLine, said, logH;
+      for (var r = reading; ; r -= 0.05) {
+        logSize = Math.round(24 * r) / 2;
+        logLine = Math.round(17 * r);
+        ctx.font = '400 ' + logSize + 'px "Manrope", sans-serif';
+        said = b.log.flatMap(function (entry) { return wrapText(entry, VIEW_W - 56); });
+        logH = Math.max(98, 21 + Math.ceil(logSize) + (said.length - 1) * logLine);
+        if (logH <= 98 || (r < 1.2 && logH <= 140) || r < 1.05) break;
       }
+      ledge(14, 284, VIEW_W - 28, 8);
+      panel(14, 284 - logH, VIEW_W - 28, logH, colors.bgSoft);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = colors.ink;
+      said.forEach(function (words, i) {
+        drawText(words, 26, 298 - logH + logSize + i * logLine);
+      });
     }
 
     // Peripheral HUD & log settle in after the creature emerges from depth
@@ -2872,15 +2888,16 @@
     ctx.fillStyle = colors.ink;
     drawText(end ? end.title : 'The strata are awake.', VIEW_W / 2, 118);
 
-    ctx.font = '400 12px "Manrope", sans-serif';
+    ctx.font = '400 ' + type(12, 1.25) + 'px "Manrope", sans-serif';
     ctx.fillStyle = colors.inkSoft;
+    var measure = type(400, 1.12);
     var ly = 140;
     (end ? end.lines : [view.ended_note || '']).forEach(function (line) {
       // Balance a couplet without adding a line above the statistics.
-      var lines = wrapText(line, 400);
+      var lines = wrapText(line, measure);
       if (lines.length === 2) {
         var width = ctx.measureText(line).width / 2;
-        while (width < 400) {
+        while (width < measure) {
           var pair = wrapText(line, width);
           if (pair.length === 2) { lines = pair; break; }
           width += 8;
@@ -2888,12 +2905,12 @@
       }
       lines.forEach(function (l) {
         drawText(l, VIEW_W / 2, ly);
-        ly += 15;
+        ly += Math.round(type(15, 1.25));
       });
       ly += 4;
     });
 
-    ctx.font = '600 10px "Manrope", sans-serif';
+    ctx.font = '600 ' + type(10, 1.25) + 'px "Manrope", sans-serif';
     ctx.fillStyle = colors.accent;
     drawText(
       view.turn + ' TURNS' +
@@ -3070,7 +3087,7 @@
   // drawn on the picture itself as a row of chips on a seated plate, and the
   // keyboard, a controller, the touch deck and a finger on the glass all move
   // the same cursor over them. Nothing that plays the game is a page button.
-  var STRIP_FONT = '600 12px "Manrope", sans-serif';
+  function stripFont() { return '600 ' + type(12, 1.25) + 'px "Manrope", sans-serif'; }
   var hudRow = 0; // which strip row holds the cursor (menu: 0 tabs, 1 its actions)
   var hudSelMem = {}; // context key -> the choice id the cursor last rested on
   // Everything on the picture that can be pressed, as last drawn: { x, y, w, h, press, rest }.
@@ -3198,8 +3215,8 @@
   }
 
   function chipWidth(item) {
-    ctx.font = STRIP_FONT;
-    return Math.ceil(ctx.measureText(item.label).width) + (item.sigil ? 26 : 16);
+    ctx.font = stripFont();
+    return Math.ceil(ctx.measureText(item.label).width) + (item.sigil ? 26 : 16) - (reading > 1 ? 4 : 0);
   }
 
   // Lay one row of chips at height y (chip height 20). When the row is wider
@@ -3207,25 +3224,26 @@
   // edges hide further chips.
   function layoutRow(items, selIdx, y) {
     var widths = items.map(chipWidth);
-    var total = widths.reduce(function (a, b) { return a + b; }, 0) + 8 * Math.max(0, items.length - 1);
+    var gap = reading > 1 ? 5 : 8; // closer where the words are larger
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * Math.max(0, items.length - 1);
     var placed = [];
     var more = { left: false, right: false };
     if (total <= VIEW_W - 16) {
       var x = Math.round((VIEW_W - total) / 2);
       items.forEach(function (c, i) {
         placed.push({ item: c, x: x, y: y, w: widths[i] });
-        x += widths[i] + 8;
+        x += widths[i] + gap;
       });
     } else {
       var focus = Math.max(0, selIdx);
       var selCenter = 0;
-      for (var i = 0; i <= focus && i < items.length; i++) selCenter += widths[i] + 8;
-      selCenter -= 8 + widths[Math.min(focus, items.length - 1)] / 2;
+      for (var i = 0; i <= focus && i < items.length; i++) selCenter += widths[i] + gap;
+      selCenter -= gap + widths[Math.min(focus, items.length - 1)] / 2;
       var offset = Math.max(0, Math.min(total - (VIEW_W - 16), Math.round(selCenter - VIEW_W / 2)));
       var px = 8 - offset;
       items.forEach(function (c, j) {
         if (px + widths[j] > 0 && px < VIEW_W) placed.push({ item: c, x: px, y: y, w: widths[j] });
-        px += widths[j] + 8;
+        px += widths[j] + gap;
       });
       more.left = offset > 0;
       more.right = offset < total - (VIEW_W - 16);
@@ -3246,10 +3264,10 @@
     var ink = selected ? colors.bg : c.disabled ? colors.inkFaint : c.accent ? colors.accent : colors.ink;
     var tx = p.x + p.w / 2;
     if (c.sigil && drawSigil(c.sigil, p.x + 6, p.y + 4, 1.5, ink)) tx += 7;
-    ctx.font = STRIP_FONT;
+    ctx.font = stripFont();
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
-    drawText(c.label, tx, p.y + 14);
+    drawText(c.label, tx, p.y + (reading > 1 ? 15 : 14));
   }
 
   // Draw one row's chips where they were laid, and let them be pressed there.

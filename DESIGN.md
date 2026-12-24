@@ -475,7 +475,9 @@ turn a building because a creature can, and spend no more strips at the title.
   and legibility compete on HUD elements, legibility wins. The words
   themselves ride on their own layer above the picture, rasterised at the
   resolution the screen actually shows: the picture keeps its 480×320 grain,
-  the glyphs do not inherit it. In a crossing the leaving frame's words
+  the glyphs do not inherit it. They are the only copy anyone sees, so on a
+  phone they are set larger, up to 1.4 times, to come out near 13px. A box grows
+  upward from its foot before a word is lost. In a crossing the leaving frame's words
   dissolve with its picture, and the incoming words fade in on the same clock.
 - **Layered crossings.** Moving across houses, regions, and shrines dissolves
   the outgoing frame from the far wall toward the near edge while the incoming

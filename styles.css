@@ -1947,26 +1947,6 @@ footer details a { color: var(--ink-soft); }
   top: 0;
   pointer-events: none;
 }
-/* Keep the choices and command strip in reach. The transcript follows
-   the full picture at reading size. */
-@media (max-width: 560px) {
-  #strata-live img {
-    float: left;
-    margin: 0 0.75rem 0.25rem 0;
-    filter: var(--plate-filter);
-    image-rendering: pixelated;
-  }
-  .game-stage.has-transcript + #strata-live {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    clip-path: none;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.5;
-  }
-}
 .game-btn,
 .game-btn-sm {
   appearance: none;
@@ -2445,16 +2425,6 @@ footer details a { color: var(--ink-soft); }
       min-height: 0;
       border: 0;
       background: none;
-    }
-    @media (max-width: 560px) {
-      /* With the deck beside the picture there is no row below it.
-         Leave the transcript available to assistive technology. */
-      & .game-stage.has-transcript + #strata-live {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        clip-path: inset(50%);
-      }
     }
     & .game-canvas {
       background: var(--plate-bg);
