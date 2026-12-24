@@ -138,3 +138,18 @@ happened once and was only caught by audit.
 - Screenshots of changed pages actually viewed, not just captured.
 - The sync rule above satisfied; `git status` clean; final report quotes any
   changed visible text verbatim.
+
+## Blood climb
+
+Work on `blood-climb`, small topical commits, no push. Read
+`skills/blood/SKILL.md` and `skills/blood-anything/SKILL.md` first.
+Use Blood 0.0.22 in ~/.blood/bin (pre-alpha, no compatibility promise,
+no crypto or TLS). In game/blood run `blood test` while editing, then
+`blood check`, `blood lint` and the Wasm build at the finish gate.
+
+DESIGN.md governs play and presentation. Preserve accessibility and the same
+game. Profile first, port one function at a time, keep Rust as the oracle
+and compare identical inputs. Record controls, failures and candidates with
+`python3 game/perf/run.py LABEL` in game/perf/LEDGER.md. Only adopt measured
+improvements. Repeat to a plateau. Never relax the full Node and Cargo suites,
+seed 42 victory in 1,138 turns with twelve beats, or all five endings.
