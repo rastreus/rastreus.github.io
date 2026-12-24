@@ -158,11 +158,16 @@ A branch earns its length with a meeting, a cache or a way back.
 - **Quiet Rim, 34×30.** Two arcs of thin growth around a still basin.
   Paired stones frame the way through Reticulum to Mola.
 
+A road ends at a gate, never at the side of one: the track turns up into it and
+meets it end on, because the picture shows a gate from the front. You land on the
+road beside the way back. No country has a frame. Its outer ring is more of what is
+there, sea or wood or rock, and the picture carries that on past the edge.
+
 Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
 Keep the cottage and study at 12×10, the conservatory at 14×10 and the
 vault at 24×16. Coming indoors should feel like arriving.
 
-The seed-42 walkthrough takes **816 turns** through all twelve beats,
+The seed-42 walkthrough takes **821 turns** through all twelve beats,
 including rests at Crown Basin before Cervus and Mola.
 
 ## Colors

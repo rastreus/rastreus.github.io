@@ -403,7 +403,7 @@ fn combat_path_wins_boss_battle() {
 fn trading_sequence_flags_sanity() {
     let g = Game::new(1);
     let world = g.world;
-    assert_eq!(world.map("shallows").tile(41, 19), TileKind::Door);
+    assert_eq!(world.map("shallows").tile(40, 18), TileKind::Door);
     assert_eq!(world.map("shallows").tile(40, 4), TileKind::Door);
     assert_eq!(world.map("shallows").tile(3, 7), TileKind::Door);
     assert_eq!(world.map("shallows").tile(14, 28), TileKind::Bridge);
@@ -441,6 +441,51 @@ fn every_outdoor_landmark_has_a_route_without_wild_encounters_or_abilities() {
             .chain(map.portals.iter().map(|p| (p.x, p.y)))
         {
             assert!(adjacent.contains(&pos), "{} at {pos:?}", map.id);
+        }
+    }
+}
+
+#[test]
+fn a_road_runs_up_to_every_gate_and_a_traveller_lands_beside_the_way_back() {
+    let g = Game::new(42);
+    let is_door = |m: &str, x, y| g.world.map(m).portal_at(x, y);
+    for map in g.world.maps.values() {
+        for p in &map.portals {
+            let there = g.world.map(&p.target_map);
+            let (x, y) = (p.target_x, p.target_y);
+            let landing = there.tile(x, y);
+            assert!(landing.is_walkable(&g.state.player) && landing != TileKind::Wild);
+            assert!(is_door(&there.id, x, y).is_none());
+            if there.portals.iter().any(|b| b.target_map == map.id) {
+                let back = [(x, y - 1), (x, y + 1), (x - 1, y), (x + 1, y)]
+                    .iter()
+                    .any(|&(u, v)| is_door(&there.id, u, v).is_some_and(|b| b.target_map == map.id));
+                assert!(back, "{} to {}", map.id, there.id);
+            }
+            if !map.interior {
+                // The picture shows a gate from the front, so its road meets it end on
+                let is_road = |dy| matches!(map.tile(p.x, p.y + dy), TileKind::Path | TileKind::Bridge);
+                assert!(is_road(1) || is_road(-1), "{} at {},{}", map.id, p.x, p.y);
+            }
+        }
+    }
+}
+
+#[test]
+fn no_one_can_stand_on_the_edge_of_a_country() {
+    // The picture carries the land on past its edge, as it was there.
+    let g = Game::new(42);
+    for map in g.world.maps.values().filter(|m| !m.interior) {
+        for y in 0..map.height {
+            for x in 0..map.width {
+                if x == 0 || y == 0 || x == map.width - 1 || y == map.height - 1 {
+                    let edge = map.tile(x, y);
+                    assert!(
+                        matches!(edge, TileKind::Wall | TileKind::Water | TileKind::Tree),
+                        "{} at {x},{y}", map.id
+                    );
+                }
+            }
         }
     }
 }

@@ -6,40 +6,40 @@ wild_pool: filix-malachite,drosera-amber,physarum-ochre,lycoperdon-chalk,clathru
 wild_rate: 22
 spawn: 3,11
 ---
-##############################################
-#TTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTT#
-#TTTTTTTTTTT.....TT..###d##.TTTTTTTTTTTTTTTTT#
-#TTTTTTTTT......."""....,....TTTTTTTTTTTTTTTT#
-#TTTTTTTT........"""....,...........TTTTTTTTT#
-#TTTTTTTT.......""""",,,,,,,,,,........TTTTTT#
-#TTTTTTT.."""...""""",........,..........TTTT#
-#TTTT...."""""..""""",........,,,,,,,,,...TTT#
-#TTT...."""""",,,,,,,,"""""...,"""""".H....TT#
-#TT....."""""",..""""""""""""",""""""",....TT#
-#T......"""""",....""""""""""","""""".,,,,..T#
-#.d,,,,..""""",.....""""""""".,""""".....,..T#
-#.....,.,,,"".,TTT...."""""...,....TTT...,...#
-#....",,,,,,,,,TTT...~~~~~....,...TTTTT..,...#
-#...""""""".,.TTTTT~~~~~~~~~..,,,.TTTTT""....#
-#..""""""""",.TTTTT~~~~~~~~~~...,.TTTTT"""...#
-#T..""""""".,.TTTTT~~~~~~~~~~...,..TTT"""""..#
-#TT.."""""..,..TTT~~~~~~~~~~~...,...""""""".T#
-#TTT........,..TTT.~~~~~~~~,,,,,,,,,""""""".T#
-#TTTT.......,,,,,,"""~~~~~.,.......,.""""".TT#
-#TTTTTT.........","""""""..,."""...,.."""..TT#
-#TTTTTT.....""".","""",,,,,,"""",,,,......TTT#
-#TTTTTT...""""""",""""",,,""""""""".......TTT#
-#TTTTTTT..""""""",""""",,,"""""""""......TTTT#
-#TTTTTTT..""""""",,,,,,,,."""""""""......TTTT#
-#TTTTTTTT..."""....TTTTBBBTTTT""""......TTTTT#
-#TTTTTTTTT..............,....""".......TTTTTT#
-#TTTTTTTTTTT............,.............TTTTTTT#
-#TTTTTTTTTTTTTTTT....,,,,..........TTTTTTTTTT#
-#TTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTT#
-#TTTTTTTTTTTTTTTTTTTT.....TTTTTTTTTTTTTTTTTTT#
-##############################################
+TTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTT.....TT..###d##.TTTTTTTTTTTTTTTTTT
+TTTTTTTTTT......."""....,....TTTTTTTTTTTTTTTTT
+TTTTTTTTT........"""....,...........TTTTTTTTTT
+TTTTTTTTT.......""""",,,,,,,,,,........TTTTTTT
+TTTTTTTT.."""...""""",........,..........TTTTT
+TTTTT...."""""..""""",........,,,,,,,,,...TTTT
+TTTT...."""""",,,,,,,,"""""...,"""""".H....TTT
+TTT....."""""",..""""""""""""",""""""",....TTT
+TT.d...."""""",....""""""""""","""""".,,,,..TT
+T..,,,,..""""",.....""""""""".,""""".....,..TT
+T.....,.,,,"".,TTT...."""""...,....TTT...,...T
+T....",,,,,,,,,TTT...~~~~~....,...TTTTT..,...T
+T...""""""".,.TTTTT~~~~~~~~~..,,,.TTTTT""....T
+T..""""""""",.TTTTT~~~~~~~~~~...,.TTTTT"""...T
+TT..""""""".,.TTTTT~~~~~~~~~~...,..TTT"""""..T
+TTT.."""""..,..TTT~~~~~~~~~~~...,...""""""".TT
+TTTT........,..TTT.~~~~~~~~,,,,,,,,,""""""".TT
+TTTTT.......,,,,,,"""~~~~~.,.......,.""""".TTT
+TTTTTTT.........","""""""..,."""...,.."""..TTT
+TTTTTTT.....""".","""",,,,,,"""",,,,......TTTT
+TTTTTTT...""""""",""""",,,""""""""".......TTTT
+TTTTTTTT..""""""",""""",,,"""""""""......TTTTT
+TTTTTTTT..""""""",,,,,,,,."""""""""......TTTTT
+TTTTTTTTT..."""....TTTTBBBTTTT""""......TTTTTT
+TTTTTTTTTT..............,....""".......TTTTTTT
+TTTTTTTTTTTT............,.............TTTTTTTT
+TTTTTTTTTTTTTTTTT....,,,,..........TTTTTTTTTTT
+TTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTT.....TTTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 ---
-P 2,11 -> shallows:40,19
+P 3,10 -> shallows:40,19
 P 24,2 -> conservatory:6,7
 N 9,13 agaricus_npc agaricus-jasper
 N 24,22 radix_boss radix-peat

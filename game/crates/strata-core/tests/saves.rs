@@ -57,3 +57,24 @@ fn old_country_replants_by_seed_and_keeps_decisions() {
     assert!(loaded.state.run.closed.contains("pier_letter"));
     assert_eq!((loaded.state.player.x, loaded.state.player.y), (7, 11));
 }
+
+#[test]
+fn an_old_save_opens_in_every_map() {
+    let g = Game::new(42);
+    for map in g.world.maps.values() {
+        let mut raw = serde_json::to_value(&g.state).unwrap();
+        raw["run"].as_object_mut().unwrap().remove("map_revision");
+        raw["player"]["map_id"] = map.id.clone().into();
+        // Indoors any floor; outdoors a corner that may be sea by now
+        let old = if map.interior { (map.spawn_x, map.spawn_y - 1) } else { (1, 1) };
+        raw["player"]["x"] = old.0.into();
+        raw["player"]["y"] = old.1.into();
+        let loaded = Game::from_save_json(&raw.to_string()).unwrap();
+        let p = &loaded.state.player;
+        let expected = if map.interior { old } else { (map.spawn_x, map.spawn_y) };
+        assert_eq!((p.map_id.as_str(), p.x, p.y), (map.id.as_str(), expected.0, expected.1));
+        // Once is enough: the save it writes keeps its place
+        let again = Game::from_save_json(&loaded.to_save_json()).unwrap();
+        assert_eq!(again.to_save_json(), loaded.to_save_json());
+    }
+}
