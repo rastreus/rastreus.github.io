@@ -66,7 +66,9 @@ pub fn on_doorstep(s: &GameState) -> bool {
 /// One step has been walked. Says whether the hour turned on it.
 pub fn tick(s: &mut GameState) -> bool {
     let Some(c) = s.run.clock.as_mut() else { return false };
-    *c += 1;
+    // At the save counter's limit reuse the last six days. Both periodic
+    // schedules keep their phase, and the once-only wedding stays in the past.
+    *c = c.checked_add(1).unwrap_or(u32::MAX - 6 * HOURS * HOUR + 1);
     if !c.is_multiple_of(HOUR) {
         return false;
     }
@@ -102,7 +104,7 @@ fn turning(s: &GameState, n: Now) -> Option<&'static str> {
 pub fn crossed(s: &mut GameState, from: &str) {
     s.run.clock.get_or_insert(0);
     if s.player.map_id == "shallows" && matches!(from, "grown" | "stone" | "deep" | "sky") {
-        s.run.planks = (s.run.planks + 1).min(PLANKS);
+        s.run.planks = s.run.planks.saturating_add(1).min(PLANKS);
     }
 }
 

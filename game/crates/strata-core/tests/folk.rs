@@ -139,6 +139,22 @@ fn time_passes_as_you_walk_and_never_as_you_read() {
 }
 
 #[test]
+fn a_long_walk_cannot_restart_the_wedding_or_stop_the_clock() {
+    let mut g = at(42, "shallows", u32::MAX);
+    let before = folk::now(&g.state).unwrap();
+    let mut g = Game::from_save_json(&g.to_save_json()).unwrap();
+    g.step(Command::Move(Dir::Right));
+    assert_eq!(g.state.player.x, 8);
+    let after = folk::now(&g.state).unwrap();
+    assert!(after.wed());
+    assert_eq!((after.hour, after.market(), after.contest()), (before.hour, before.market(), before.contest()));
+    assert_eq!(g.state.run.clock.unwrap() % HOUR, (u32::MAX % HOUR) + 1);
+    g.state.step_counter = u32::MAX;
+    g.step(Command::Move(Dir::Left));
+    assert_eq!(g.state.player.x, 7);
+}
+
+#[test]
 fn the_wedding_happens_whether_or_not_anybody_comes() {
     let mut g = at(42, "shallows", WEDDING - 1);
     assert!(who(&g).contains(&"oniscus".to_string()));

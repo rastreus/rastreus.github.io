@@ -244,7 +244,7 @@ fn handle_move(
 
     state.player.x = nx;
     state.player.y = ny;
-    state.step_counter += 1;
+    state.step_counter = state.step_counter.saturating_add(1);
     res.sounds.push("step".to_string());
 
     if tile == TileKind::Shrine {
