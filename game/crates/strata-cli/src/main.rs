@@ -414,6 +414,7 @@ fn run_walkthrough(seed: u64) -> u64 {
         if g.state.visited_beats.len() > last_beats {
             for b in StoryBeat::ALL {
                 if g.state.visited_beats.contains(&b) && b.index() as usize > last_beats {
+                    assert_eq!(b.index() as usize, last_beats + 1);
                     println!("Beat {:2}/12: {}", b.index(), b.label());
                     last_beats = b.index() as usize;
                 }
@@ -489,13 +490,15 @@ fn run_walkthrough(seed: u64) -> u64 {
     });
     println!("{summary}");
     assert_eq!(g.state.mode, Mode::Victory);
+    assert_eq!(last_beats, 12);
+    assert!(g.state.has_flag("trading_complete"));
     g.state.turn
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn seed_42_walkthrough_takes_821_turns() {
-        assert_eq!(super::run_walkthrough(42), 821);
+    fn seed_42_walkthrough_takes_839_turns() {
+        assert_eq!(super::run_walkthrough(42), 839);
     }
 }

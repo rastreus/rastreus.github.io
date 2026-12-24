@@ -25,6 +25,7 @@ const FILES: &[(&str, &str)] = &[
     ("sky.graph", include_str!("../../assets/graph/sky.graph")),
     ("rim.graph", include_str!("../../assets/graph/rim.graph")),
     ("creatures.graph", include_str!("../../assets/graph/creatures.graph")),
+    ("roads.graph", include_str!("../../assets/graph/roads.graph")),
     ("endings.graph", include_str!("../../assets/graph/endings.graph")),
 ];
 

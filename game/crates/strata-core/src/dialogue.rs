@@ -788,7 +788,25 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             }
         }
         "excubitor_npc" => {
-            if state.player.chimes.len() >= 4 {
+            if state.player.chimes.len() >= 4 && !state.has_flag("excubitor_open")
+                && !state.has_flag("trading_complete")
+            {
+                let line = if state.has_key(KeyItem::OpalPenny) {
+                    "Claviger waits here in the Sky for your Opal Penny."
+                } else if state.has_key(KeyItem::WovenOarCloth) {
+                    "Portitor needs that cloth at the village pier."
+                } else if state.has_key(KeyItem::AmberBead) {
+                    "Textrix in the Folded Loom Vault can weave that bead into a fare."
+                } else if state.has_key(KeyItem::FlintSpark) {
+                    "Agaricus in the Grown Country has a cold kettle."
+                } else if state.has_key(KeyItem::GlimmerSpore) {
+                    "Corvus in Tide Village collects just such a dust."
+                } else {
+                    "Begin with a Glimmer Spore in the Conservatory. Even a key must grow from something."
+                };
+                make_dialogue("excubitor_key", "Excubitor Porphyry", Some("excubitor-porphyry"),
+                    vec!["The four notes lift the latch. The lock still waits for Claviger's key.", line], vec![], None)
+            } else if state.player.chimes.len() >= 4 {
                 state.set_flag("excubitor_open");
                 state.advance_beat(StoryBeat::ApproachInmostCave);
                 make_dialogue(
@@ -796,7 +814,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     "Excubitor Porphyry",
                     Some("excubitor-porphyry"),
                     vec![
-                        "Growth. Stone. Deep. Sky. All four chimes harmonize in a single clear chord.",
+                        "Growth. Stone. Deep. Sky. The latch lifts. Claviger’s smallest key turns of its own accord.",
                         "The little door in Excubitor Porphyry's flank swings ajar, revealing a warm stone stair upward.",
                         "\"Beyond lies the Quiet Rim.\"",
                     ],

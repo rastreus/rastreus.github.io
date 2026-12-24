@@ -214,10 +214,13 @@ pub fn graft(state: &GameState, d: &mut DialogueState) -> Option<(String, String
         if answers.is_empty() {
             continue;
         }
-        d.choices.push(DialogueChoice {
-            label: keep.clone(),
-            next_id: KEEP.to_string(),
-        });
+        // A handoff has no unrecorded answer. Cancel still leaves it for later.
+        if keep != "-" {
+            d.choices.push(DialogueChoice {
+                label: keep.clone(),
+                next_id: KEEP.to_string(),
+            });
+        }
         for (i, c) in answers {
             d.choices.push(DialogueChoice {
                 label: c.label.clone(),

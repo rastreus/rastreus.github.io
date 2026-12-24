@@ -160,7 +160,11 @@ fn setting(hub: &str) -> Option<TileKind> {
 
 /// Lays out this run's marks. Called once per run, and again for a save from older maps.
 pub fn plant(state: &mut GameState, world: &World) {
-    if state.run.planted && state.run.map_revision == MAP_REVISION {
+    // The three errand marks were appended after the last change of terrain.
+    // Replant older layouts in place, without moving the walker.
+    if state.run.planted && state.run.map_revision == MAP_REVISION
+        && state.run.marks.iter().any(|m| m.hub == "spare_rib")
+    {
         return;
     }
     // Decisions and active conversations are keyed by hub, independent of position.

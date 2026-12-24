@@ -204,6 +204,17 @@ impl Pilot {
                 self.visit(map)?;
             }
         }
+        // The free laps may have carried the parcel part or all of the way.
+        for (flag, map, npc) in [
+            ("spore_taken", "conservatory", "spore_pickup"),
+            ("trade_1_done", "shallows", "corvus_npc"),
+            ("trade_2_done", "grown", "agaricus_npc"),
+            ("trade_3_done", "loom_vault", "textrix_npc"),
+            ("trade_4_done", "deep", "portitor_deep"),
+            ("trading_complete", "sky", "claviger_npc"),
+        ] {
+            self.story(flag, map, npc)?;
+        }
         self.story("excubitor_open", "sky", "excubitor_npc")?;
         self.visit("quiet_rim")?;
         self.story("ordeal_won", "quiet_rim", "reticulum_boss")?;

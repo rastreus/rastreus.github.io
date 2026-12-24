@@ -269,11 +269,12 @@ fn all_64_can_be_befriended() {
 
 // ---------- the softlock search ----------
 
-const SPINE: [&str; 14] = [
+const SPINE: [&str; 20] = [
     "called_to_adventure",
     "refusal_seen",
     "mentor_met",
     "threshold_crossed",
+    "spore_taken", "trade_1_done", "trade_2_done", "trade_3_done", "trade_4_done", "trading_complete",
     "chime_growth",
     "chime_stone",
     "chime_deep",
@@ -284,6 +285,15 @@ const SPINE: [&str; 14] = [
     "road_back_cleared",
     "mola_awake",
     "elixir_returned",
+];
+
+const CHAIN: [(&str, &str, &str); 6] = [
+    ("spore_taken", "conservatory", "spore_pickup"),
+    ("trade_1_done", "shallows", "corvus_npc"),
+    ("trade_2_done", "grown", "agaricus_npc"),
+    ("trade_3_done", "loom_vault", "textrix_npc"),
+    ("trade_4_done", "deep", "portitor_deep"),
+    ("trading_complete", "sky", "claviger_npc"),
 ];
 
 const SPINE_FOLK: [(&str, Option<&str>); 12] = [
@@ -383,6 +393,14 @@ fn moves(s: &GameState, world: &World) -> Vec<Move> {
     };
     match s.mode {
         Mode::Overworld => {
+            if s.has_flag("threshold_crossed") {
+                if let Some((_, map, npc)) = CHAIN.iter().find(|(done, _, _)| !s.has_flag(done)) {
+                    let mut n = s.clone();
+                    n.player.map_id = map.to_string();
+                    start_npc_dialogue(&mut n, npc);
+                    out.push(one(true, n));
+                }
+            }
             for (npc, gate) in SPINE_FOLK {
                 if gate.is_none_or(|g| s.has_flag(g)) {
                     let mut n = s.clone();
@@ -393,7 +411,7 @@ fn moves(s: &GameState, world: &World) -> Vec<Move> {
         }
         Mode::Dialogue => {
             if let Some((hub, node)) = graph::active_node(s) {
-                let grafted = matches!(hub.anchor, Anchor::Graft { .. }) && node.id == "start";
+                let grafted = matches!(&hub.anchor, Anchor::Graft { keep, .. } if keep != "-") && node.id == "start";
                 for (i, c) in node.choices.iter().enumerate() {
                     out.push(Move {
                         // A graft may be missing, so never lean on one.
@@ -643,7 +661,12 @@ impl Tour<'_> {
         self.until("called_to_adventure", "shallows", "roundel_shrine");
         self.until("refusal_seen", "cottage", "cottage_bed");
         self.until("mentor_met", "cairn_study", "nautilus_mentor");
-        for m in ["shallows", "cottage", "cairn_study"] {
+        // Sometimes knock on the floor before meeting Baiulus underneath it.
+        let mut shore = ["shallows", "cottage", "cairn_study"];
+        if self.dice.chance(50) {
+            shore.swap(0, 1);
+        }
+        for m in shore {
             self.visit(m, &bosses);
         }
         self.until("threshold_crossed", "shallows", "limen_npc");
@@ -663,10 +686,13 @@ impl Tour<'_> {
         for m in ["grown", "conservatory", "stone", "loom_vault", "deep", "sky", "cairn_study"] {
             self.visit(m, &[]);
         }
+        for (flag, map, npc) in CHAIN {
+            self.until(flag, map, npc);
+        }
         self.until("excubitor_open", "sky", "excubitor_npc");
         self.visit("quiet_rim", &bosses);
         self.until("ordeal_won", "quiet_rim", "reticulum_boss");
-        self.until("road_back_seen", "quiet_rim", "cervus_npc");
+        self.until("road_back_cleared", "quiet_rim", "cervus_npc");
         self.visit("quiet_rim", &["mola_crown"]);
         self.until("mola_awake", "quiet_rim", "mola_crown");
         self.visit("quiet_rim", &[]);
