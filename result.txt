@@ -1,70 +1,183 @@
-Strata review and refactor on sharp-text
+Strata on sharp-text
+====================
 
-The fixes landed in source, on sharp-text, on top of 3d393c4. Not pushed.
-  e675d79  One list of strip targets, and a cursor that forgets with its screen
-  33f90fb  One tide, one slab, one blink; each thing on the ground its own drawing
-  77ac9b9  Rust tidy: the walk between maps, one table of hub settings
-  6ede154  Roads turn up into their gates, no frame round the countries, new route
-  7499176  Each country drawn as its own ground
-  9d3b38b  Words drawn again when their typeface comes late
-  The commit that carries this file changes nothing else.
+The law landed first in e5ba176. The roads and crossings followed in
+2375839, the chain and errands in ec80d05, and native roads, the Journal
+and regression tests in f975526. Nothing pushed.
 
-Gates, on 9d3b38b
-  node --test game/tests/*.test.js    159 passed, 0 failed, 0 skipped (was 154)
-  cargo test in game/                  53 passed, 0 failed, 0 ignored (was 50)
-  The JS files were run side by side, with depth.test.js in two halves.
+The shore ends at Limen. Every route out now requires the threshold.
+The four roads can be walked in any order. Each field lesson belongs to
+the lead. A stat lesson also teaches the creature its native road. Trace
+a learned road at the cottage desk to reach its far landing directly.
+The desk offers only the current lead’s roads, subject to the story locks.
 
-Route, re-derived
-  816 was true of 3d393c4: seed 42, 12 beats, 11 befriended, Victory.
-  It is now 821: 12 beats, 12 befriended, trading complete, Victory.
-  The five turns come from the Grown Country gate alone. It moved from 2,11 to
-  3,10. With the old Grown map put back the route is 816 again. The run now
-  befriends one more creature on the way. 821 is written in DESIGN.md,
-  README.md, and the strata-cli test.
-  No 553 is left in the repository, outside the path data of the drawings.
+Carry the Conservatory spore to Corvus, then trade with Agaricus,
+Textrix, Portitor and Claviger. The five exchanges and the pickup use the
+decision graph. Cancelling leaves the parcel in hand. Excubitor requires
+the completed exchange and all four chimes. An already opened door stays
+open. Cervus can be retried until the shadow clears.
 
-Endings and saves, re-derived
-  --matrix 42 7 1234, plain and with --heed: 36 runs, all 12 beats each, and all
-  five endings in each matrix.
-  15,130 saves written by the build on main (c9d42ac), one at every step of six
-  seed-42 journeys, open in the new build. State and decisions are unchanged,
-  indoor positions are kept, and a second load gives the same save. 0 failures.
+The optional errands begin at Nautilus’s first gift, on speaking again
+to Physarum, and on returning to Reticulum after the Ordeal. Follow the
+new marks in the Shallows, Grown Country and Quiet Rim respectively.
+Each pays 14 Bond, tells a local story and gives the ending a nudge.
+The scripted walkthrough skips all three.
 
-Bugs found and fixed
-  A menu opened again could rest on a meal, and Enter twice spent it.
-  A new battle opened on the last battle's chip.
-  Any mouse button pressed a chip.
-  A stray click on the title began a new journey over a saved one.
-  Down did not read on in the Journal.
-  Two gates in the south hid whoever had just come through them.
-  With reduced motion, a typeface arriving after the first picture was never drawn.
-  That last one, and the tap area of the dialogue box, were found by reading the
-  code. I did not see either happen in play.
+Older saves keep decisions, position and existing exchanges. New marks
+are planted from the same seed. Previously trained companions know
+their native roads. The save version and terrain revision did not change.
 
-The country
-  Rock, houses, water, bare ground, and growth now differ from land to land.
-  Gates stand end on to their roads. Coasts are worn at the corners. The outer ring
-  of each map is more sea, wood, or rock, and goes on past the edge of the picture.
-  DESIGN.md has the rules. New tests hold the roads, the edges, and the way back.
+Verification
+------------
+cargo test in game/ passed 57 tests. The story search checked 15,843
+states. In 391 graph tours the tests reached 523 of 523 nodes, 1,254 of
+1,254 answers and all five endings. The CLI matrices on 42, 7 and 1234
+with and without --heed finished 36 of 36 journeys with all twelve beats.
+node --test game/tests/*.test.js passed 159 tests with none skipped.
+One earlier run timed out on the Gallery address test. The full rerun
+passed without changes to the Gallery or its tests.
+Chrome at 1440 and 390 pixels, light and dark, reduced motion on.
+Viewed all four screenshots of the Sonus lesson. Verified the crossing,
+theme controls and persistence on About, no overflow or console errors.
 
-Browser review
-  Headless Chrome at 1440x900 and 390x844, light and dark, reduced motion. The final
-  pass took 84 screenshots, 21 scenes in each of the four. I looked at a selection
-  covering all ten maps, title, dialogue, menu, and battle, not at every one. I also
-  viewed all five endings at both sizes, whole-map pictures of the six countries,
-  and one crossing with motion on. No overflow and no console errors. Theme choice
-  persists to another page (tested in strata-hud.test.js).
+Seed 42 from cargo run -p strata-cli -- --walkthrough --seed 42
+---------------------------------------------------------------
+Beat  1/12: Ordinary World
+Beat  2/12: Call to Adventure
+Beat  3/12: Refusal of the Call
+Beat  4/12: Meeting the Mentor
+Beat  5/12: Crossing the Threshold
+Beat  6/12: Tests, Allies, Enemies
+Beat  7/12: Approach to the Inmost Cave
+Beat  8/12: The Ordeal
+Beat  9/12: Reward
+Beat 10/12: The Road Back
+Beat 11/12: Resurrection
+Beat 12/12: Return with the Elixir
+{"battles_won_befriend":15,"battles_won_fight":0,"beats_visited":12,"befriended":12,"level":8,"mode":"victory","party_size":3,"seed":42,"seen":12,"trading_complete":true,"turns":840}
 
-Wording
-  No player-facing wording changed. llms.txt and llms-full.txt gained one sentence:
-  "Each road ends at a gate, two posts and a beam, with the next country beyond it."
-  The paragraph on the maps in llms-full.txt was under Bestiary and is now under Strata.
+Player-facing wording changes
+-----------------------------
+The Journal and Party use the following labels. Braces denote live values.
 
-Left open
-  One notice in step.rs reads "Tide Village.", with a full stop. Every crossing names
-  its place without one. That is wording, so it is left as it is.
-  A save made on this unpublished branch before 6ede154 keeps its position and marks
-  as they were. MAP_REVISION stays at 1, because no such map was ever on main.
-  Not tried on a real phone, or in Safari or Firefox.
+I · The shore
+II · The four roads
+III · The stair
+Roads · {learned distinctives}
 
-No artwork, dependency, build step, DNS, or CNAME change.
+At crossings and in the notebook
+A shoot has fallen asleep across the road. It needs someone to take the next watch.
+Keep watch together
+Trace the shoot to Grown
+There is a seam in the cliff just wide enough for a note. Your companion tries one, very low.
+Hum until the seam rings
+Trace the seam to Stone
+The mist comes up to your chin. Each time your companion nods off, the mist does too.
+Share a sleeping breath
+Trace the mist to the Deep
+The wind has picked the road up by both ends. One good heavy foot might hold it down.
+Set your weight together
+Trace the wind to the Sky
+The stair repeats each footfall louder than the last. At the top a great eyelid stirs.
+Practise a silent step
+Trace the stair to the Rim
+Teach {name} {distinctive}? The road will appear in your cottage notebook.
+Step back
+Speak to Excubitor.
+Limen holds all four roads.
+Still asleep.
+Close the notebook
+{distinctive} learned. Step through.
+
+Replaced lines
+Four chimes silent.
+"Once all four Chimes ring, Excubitor Porphyry in the Sky will open its little stair door."
+"Excubitor Porphyry is listening."
+Growth. Stone. Deep. Sky. All four chimes harmonize in a single clear chord.
+
+New spoken lines and hints
+Go home to your quilt first. A road should know what it costs you to leave.
+The Roundel in the village has been clearing its throat all morning.
+"A lesson at rest teaches a companion its own road. At the gates you can teach it others."
+"Four chimes lift the latch. Claviger keeps the key. Begin with a spore in the Conservatory."
+"Take Claviger's key to Excubitor in the Sky."
+Claviger waits here in the Sky for your Opal Penny.
+Portitor needs that cloth at the village pier.
+Textrix in the Folded Loom Vault can weave that bead into a fare.
+Agaricus in the Grown Country has a cold kettle.
+Corvus in Tide Village collects just such a dust.
+Begin with a Glimmer Spore in the Conservatory. Even a key must grow from something.
+The four notes lift the latch. The lock still waits for Claviger's key.
+Growth. Stone. Deep. Sky. The latch lifts. Claviger's smallest key turns of its own accord.
+A shadow lies across the Chord. Cervus is calling from the road.
+
+New graph titles, lines and answers by branch
+
+Six Small Hands
+  Cup it in both hands for Corvus
+  Blow off the loose dust
+
+A Spark for the Kettle
+  Trade palm to beak
+  Leave the spore in the nest
+
+One Drop of Tea
+  Light the kettle without a word
+  Strike the spark on the stove
+
+A Hem for the Sea
+  Thread the bead onto the loom
+  Ask for a double hem
+
+The Boat Blinks
+  Spread the cloth over the sleeping oars
+  Fold it over the watching eye
+
+Exact Fare
+  Spin the penny on the ring
+  Wait for the smallest key to answer
+
+A Name Gone Walking
+  Take the Field Glass
+  Ask about the empty line
+"A name walked off the page last night. It has never been outdoors. Would you look among the marks in the Shallows?"
+  Take a little ink along
+  Leave the ledger open instead
+
+Ink in the Salt
+Your companion noses a wet word out of the salt. Before the first house stood here the village was called Raft.
+  Write Raft on the margin
+  Give it another night out
+It curls up in the furrow of a footprint. Your companion sets a paw beside it, very carefully.
+  Sign with both prints
+  Keep watch till the ink dries
+
+One Maze Left
+  Leave the six to it
+  Count the tracks
+Seven sets. "Our oldest lobe went out to measure the Grown Country. If you find its mark, tell it the answer is six."
+  Carry the answer
+  Let it do the sums
+
+The Measure of the Wood
+A thread of ochre circles the forest. You whisper "six". A small voice says "That was before the trees started walking."
+  Help it count the new paths
+  Cut across the loop
+Your companion finds the thread leads home whichever way you pull it. A tiny knot slips aboard.
+  Give it a ride
+  Trade it a whisker for the map
+
+A Bone Out of Place
+  Carry the Chord on
+  Count the ribs of the lantern
+"There used to be thirteen. One rolled away across the Rim when she first turned in her sleep. Look for a white mark."
+  Take the loose thread
+  Leave room for the light
+
+The First Cradle
+Your companion digs up a curved bone. The inside is worn smooth. Once the whole of Mola fitted in it.
+  Make a cradle of the thread
+  Strike it like a little bell
+It rocks once. A little of the weight of the Chord passes from your hands to the shoulders beside you.
+  Share the load
+  Tie it up in silence
