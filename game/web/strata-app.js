@@ -605,12 +605,12 @@
     var inkRgb = colors.ink.match(/\d+/g);
     var br = +bgRgb[0], bg = +bgRgb[1], bb = +bgRgb[2];
     var ir = +inkRgb[0], ig = +inkRgb[1], ib = +inkRgb[2];
-    var tmp = document.createElement('canvas');
-    tmp.width = tmp.height = 128;
-    var tctx = tmp.getContext('2d', { willReadFrequently: true });
-    tctx.imageSmoothingEnabled = false;
-    tctx.drawImage(src, 0, 0, 128, 128);
-    var from = tctx.getImageData(0, 0, 128, 128).data;
+    var whole = document.createElement('canvas');
+    whole.width = whole.height = 128;
+    var wctx = whole.getContext('2d', { willReadFrequently: true });
+    wctx.imageSmoothingEnabled = false;
+    wctx.drawImage(src, 0, 0, 128, 128);
+    var from = wctx.getImageData(0, 0, 128, 128).data;
     var off = document.createElement('canvas');
     off.width = off.height = 64;
     var octx = off.getContext('2d');
@@ -934,7 +934,8 @@
     var beforeMode = view ? view.mode : '';
     stopDissolve();
     var res = engine.step(cmd);
-    if (view.mode === 'title' || res.events.events.includes('new_game')) statusEl.textContent = '';
+    var evs = res.events.events;
+    if (beforeMode === 'title' || evs.includes('new_game')) statusEl.textContent = '';
     view = res.view;
     if ((beforeMode === 'title' || beforeMode === 'victory') !== (view.mode === 'title' || view.mode === 'victory')) startLoop();
     if (Boolean(was && was.battle) !== Boolean(view.battle)) {
@@ -956,12 +957,11 @@
     var crossing = shrineStep || view.map.id !== beforeMap ||
       (beforeMode !== view.mode && (beforeMode === 'battle' || view.mode === 'battle' || beforeMode === 'title' || view.mode === 'victory'));
     // Auto-save on map transition, story beat advance, or victory
-    var evs = (res.events && res.events.events) || [];
     var shouldSave =
       view.map.id !== lastMapId ||
       view.beats_visited > lastBeatCount ||
       evs.indexOf('victory') >= 0 ||
-      evs.some(function (e) { return e.indexOf('battle_end:') === 0; });
+      evs.some(function (e) { return e.startsWith('battle_end:'); });
     lastMapId = view.map.id;
     lastBeatCount = view.beats_visited;
     if (evs.indexOf('victory') >= 0 && view.ending) recordEnding(view.ending.id);
@@ -1025,6 +1025,10 @@
   function stipple(x, y, density) {
     density = 4 * Math.round(density / 4);
     if (bayer4[(((y + grain[1]) >> 1) & 3) * 4 + (((x + grain[0]) >> 1) & 3)] < density) ctx.fillRect(x, y, 2, 2);
+  }
+  // The same cut with the screen slid along `phase` of its cells, for mist that moves in place
+  function drift(x, y, phase, density, shift) {
+    if (bayer4[(((y + grain[1]) >> 1) & 3) * 4 + ((((x + grain[0]) >> 1) + phase) & 3)] < density) ctx.fillRect(x + shift, y, 2, 2);
   }
   function toned(x, y, w, h, density) {
     for (var v = 0; v < h; v += 2) for (var u = 0; u < w; u += 2) stipple(x + u, y + v, density);
@@ -1373,13 +1377,13 @@
     for (var i = 0; i < 4; i++) toned(even(x) + 4 * i, even(y) + 2 * i, w - 2 * i, 2, 5);
   }
 
-  // The ground itself, and what lies flat on it
   // One hash for the whole country, so a tile's marks are the same marks
   // every time you pass: the ground is a place, not a pattern re-rolled.
   function tileHash(mx, my) {
     return Math.abs((mx * 73856093) ^ (my * 19349663));
   }
 
+  // The ground itself, and what lies flat on it
   function drawTile(ch, sx, sy, mapX, mapY, region) {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(sx, sy, TILE, TILE);
@@ -1493,37 +1497,39 @@
       }
       ctx.fillStyle = colors.accent;
       ctx.fillRect(sx + 14, sy + 14, 4, 4);
-    } else {
-      // '.' ground
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      if ((mapX * 7 + mapY * 13) % 11 === 0) {
-        ctx.fillStyle = colors.line;
-        ctx.fillRect(sx + 10, sy + 16, 4, 2);
-        ctx.fillRect(sx + 12, sy + 14, 2, 2);
+    }
+  }
+
+  // The slow Bayer tide along the foot of the title and of every ending, from `top` down
+  function tide(top, level, rise) {
+    var phase = isReduced ? 1.4 : breathTime() * 0.48;
+    for (var y = top; y < VIEW_H; y += 8) {
+      for (var x = 0; x < VIEW_W; x += 8) {
+        var nx = (x / VIEW_W) * 2 - 1;
+        var ny = (y - top) / (VIEW_H - top);
+        var swell = level + ny * rise + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
+        if (swell <= bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16) continue;
+        ctx.fillStyle = swell > 0.94 ? colors.accent : colors.ink;
+        ctx.fillRect(x, y, 8, 8);
       }
     }
+  }
+
+  // Mola's own blink, while she is her own drawing (the eye is at [16, 28, 23, 32] of 64)
+  function blinkMola(x, y, scale) {
+    if (isReduced || !titleTurn.resting() || breathTime() % 6.6 <= 6.2) return;
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(x + 16 * scale, y + 28 * scale, 8 * scale, 5 * scale);
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(x + 16 * scale, y + 30 * scale, 8 * scale, scale);
   }
 
   function renderTitle() {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    // Slow tide-paced Bayer wave band across bottom
     var t = breathTime();
-    var phase = isReduced ? 1.4 : t * 0.48;
-    for (var y = 216; y < VIEW_H; y += 8) {
-      for (var x = 0; x < VIEW_W; x += 8) {
-        var nx = (x / VIEW_W) * 2 - 1;
-        var ny = (y - 216) / (VIEW_H - 216);
-        var swell = 0.22 + ny * 0.66 + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
-        var th = bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16;
-        if (swell > th) {
-          ctx.fillStyle = swell > 0.94 ? colors.accent : colors.ink;
-          ctx.fillRect(x, y, 8, 8);
-        }
-      }
-    }
+    tide(216, 0.22, 0.66);
 
     var mola = titleTurn.paint(colors) || getSprite('avatar.svg', true);
     var mBob = isReduced ? 0 : Math.round(Math.sin(t * 0.9));
@@ -1532,13 +1538,7 @@
     if (mola) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(mola, 176, 20 + mBob, 128, 128);
-      // Its own blink, while it is its own drawing (the eye is at [16, 28, 23, 32] of 64)
-      if (!isReduced && titleTurn.resting() && t % 6.6 > 6.2) {
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(208, 76 + mBob, 16, 10);
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(208, 80 + mBob, 16, 2);
-      }
+      blinkMola(176, 20 + mBob, 2);
     }
 
     ctx.textAlign = 'center';
@@ -1579,70 +1579,84 @@
     };
   }
 
-  function drawEntity(e, i, ex, ey, t, upper) {
-    if (e.kind === 'chest') {
-      shade(ex + 8, ey + 24, 22);
-      ctx.fillStyle = colors.ink;
-      var lid = topX(ex + 16, 10), rim = topY(ey + 24, 10);
-      for (var y = rim; y <= ey + 24; y += 2) {
-        ctx.fillRect(even(lid + (ex + 16 - lid) * (y - rim) / (ey + 24 - rim)) - 11, y, 22, 2);
-      }
-      ctx.fillRect(lid - 11, rim - 8, 22, 10);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(lid - 9, rim - 6, 18, 4);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(lid - 2, rim - 2, 4, 4);
-    } else if (e.kind === 'mark') {
-      drawMark(ex, ey);
-    } else if (e.kind === 'portal') {
-      if (!view.map.interior && tileAt(e.x, e.y) === 'd') return; // the doorway says it
-      // The gap between the posts stays level, even at the room exit.
-      for (var side = 4; side <= 28; side += 24) {
-        var foot = ex + side;
-        piling(foot, ey + 24);
-        ctx.fillStyle = colors.accent;
-        ctx.fillRect(topX(foot, 16) - 2, topY(ey + 24, 16), 4, 4);
-      }
-    } else if (e.kind === 'npc' && e.svg_file) {
-      var sp = getStanding(e.svg_file);
-      // Each creature keeps its own time. The hash of its drawing names the
-      // rhythm: some bob, some sway, some hold still — and all of them hop
-      // once when you first come near, then attend while you stand close.
-      var ch = 0;
-      for (var ci = 0; ci < e.svg_file.length; ci++) ch = (ch * 31 + e.svg_file.charCodeAt(ci)) | 0;
-      ch = Math.abs(ch);
-      var dist = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
-      var xOff = 0, yOff = 0;
-      if (!isReduced) {
-        var nkey = view.map.id + ':' + i;
-        if (dist <= 2 && noticed[nkey] === undefined) noticed[nkey] = t;
-        if (dist > 3) delete noticed[nkey];
-        var since = noticed[nkey] !== undefined ? t - noticed[nkey] : 99;
-        if (since < 0.35) yOff = -Math.round(2 * Math.sin(Math.PI * since / 0.35));
-        else if (dist > 1) {
-          var phase = (ch % 628) / 100;
-          if (ch % 3 === 0) yOff = Math.round(Math.sin(t * 2.0 + phase));
-          else if (ch % 3 === 1) xOff = Math.round(Math.sin(t * 1.45 + phase));
-        }
-      }
-      if (!upper) shade(ex + 6, ey + 24, 30);
-      if (sp) {
-        if (upper) ctx.drawImage(sp, 0, 0, 42, 27, ex - 5 + xOff, ey - 11 + yOff, 42, 27);
-        else ctx.drawImage(sp, ex - 5 + xOff, ey - 11 + yOff);
-      } else {
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(ex + 10, ey + 10, 12, 12);
-      }
-      if (e.beckons) {
-        // Breathing terracotta pip: there is more to say here than usual
-        var pip = isReduced ? 6 : (Math.sin(t * 2.0 + i) > 0 ? 6 : 4);
-        var inset = (6 - pip) / 2;
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(ex + 26, ey - 14, 10, 10);
-        ctx.fillStyle = colors.accent;
-        ctx.fillRect(ex + 28 + inset, ey - 12 + inset, pip, pip);
-      }
+  function drawChest(x, y) {
+    shade(x + 8, y + 24, 22);
+    ctx.fillStyle = colors.ink;
+    var lid = topX(x + 16, 10), rim = topY(y + 24, 10);
+    for (var v = rim; v <= y + 24; v += 2) {
+      ctx.fillRect(even(lid + (x + 16 - lid) * (v - rim) / (y + 24 - rim)) - 11, v, 22, 2);
     }
+    ctx.fillRect(lid - 11, rim - 8, 22, 10);
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(lid - 9, rim - 6, 18, 4);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(lid - 2, rim - 2, 4, 4);
+  }
+
+  // The gap between the posts stays level, even at the room exit.
+  function drawPosts(x, y) {
+    for (var side = 4; side <= 28; side += 24) {
+      piling(x + side, y + 24);
+      ctx.fillStyle = colors.accent;
+      ctx.fillRect(topX(x + side, 16) - 2, topY(y + 24, 16), 4, 4);
+    }
+  }
+
+  // Each creature keeps its own time. The hash of its drawing names the rhythm: some bob,
+  // some sway, some hold still.
+  var tempers = {};
+  function temper(svgFile) {
+    if (tempers[svgFile] === undefined) {
+      var h = 0;
+      for (var i = 0; i < svgFile.length; i++) h = (h * 31 + svgFile.charCodeAt(i)) | 0;
+      tempers[svgFile] = Math.abs(h);
+    }
+    return tempers[svgFile];
+  }
+
+  // Where that has it now, [right, down]. All of them hop once when you first come near,
+  // then attend while you stand close.
+  function bearing(e, t) {
+    if (isReduced) return [0, 0];
+    var near = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
+    var key = view.map.id + ':' + e.id;
+    if (near <= 2 && noticed[key] === undefined) noticed[key] = t;
+    if (near > 3) delete noticed[key];
+    var since = noticed[key] === undefined ? Infinity : t - noticed[key];
+    if (since < 0.35) return [0, -Math.round(2 * Math.sin(Math.PI * since / 0.35))];
+    if (near <= 1) return [0, 0];
+    var own = temper(e.svg_file), phase = (own % 628) / 100;
+    if (own % 3 === 0) return [0, Math.round(Math.sin(t * 2.0 + phase))];
+    if (own % 3 === 1) return [Math.round(Math.sin(t * 1.45 + phase)), 0];
+    return [0, 0];
+  }
+
+  // `upper` draws only the face and shoulders, for one that a wall would otherwise cover.
+  function drawCreature(e, x, y, t, upper) {
+    var sprite = getStanding(e.svg_file);
+    var at = bearing(e, t);
+    if (!upper) shade(x + 6, y + 24, 30);
+    if (!sprite) {
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(x + 10, y + 10, 12, 12);
+    } else if (upper) ctx.drawImage(sprite, 0, 0, 42, 27, x - 5 + at[0], y - 11 + at[1], 42, 27);
+    else ctx.drawImage(sprite, x - 5 + at[0], y - 11 + at[1]);
+    if (!e.beckons) return;
+    // Breathing terracotta pip: there is more to say here than usual
+    var pip = isReduced ? 6 : (Math.sin(t * 2.0 + temper(e.svg_file) % 7) > 0 ? 6 : 4);
+    var inset = (6 - pip) / 2;
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(x + 26, y - 14, 10, 10);
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(x + 28 + inset, y - 12 + inset, pip, pip);
+  }
+
+  function drawEntity(e, x, y, t) {
+    if (e.kind === 'chest') drawChest(x, y);
+    else if (e.kind === 'mark') drawMark(x, y);
+    else if (e.kind === 'portal') {
+      if (view.map.interior || tileAt(e.x, e.y) !== 'd') drawPosts(x, y); // a doorway says it itself
+    } else if (e.kind === 'npc' && e.svg_file) drawCreature(e, x, y, t);
   }
 
   // A step is taken at once by the game; the picture walks after it.
@@ -1775,16 +1789,16 @@
         } else if (heightOf(ch)) block(ch, sx, sy, mx, my, land);
         else if (ch === '"') growth(sx, sy + 16, mx, my, land, 0, true);
       });
-      map.entities.forEach(function (e, i) {
+      map.entities.forEach(function (e) {
         // Restore the far row's faces over high stone walls, never over open shrine arches.
         if (e.active && e.y === my - 1 && e.kind === 'npc' && e.svg_file &&
             heightOf(tileAt(e.x, my)) > 0 &&
             e.x >= left - 1 && e.x <= left + COLS + 1) {
-          drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t, true);
+          drawCreature(e, e.x * TILE - at[0], e.y * TILE - at[1], t, true);
         }
       });
-      map.entities.forEach(function (e, i) {
-        if (e.active && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, i, e.x * TILE - at[0], e.y * TILE - at[1], t);
+      map.entities.forEach(function (e) {
+        if (e.active && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, e.x * TILE - at[0], e.y * TILE - at[1], t);
       });
       if (my === heroRow) {
         shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);
@@ -1801,7 +1815,13 @@
     // Let the foreground take the legs, never the face or the scarf.
     drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, settled, step, blink);
 
-    // Compact top HUD bar: place, route edge, micro-bars, 4 chime stones, lead sigil
+    renderBar(nearPortal);
+    if (view.mode === 'overworld' && view.toast) renderToast();
+  }
+
+  // The bar across the top: place, the way out nearby, hairline meters, chime stones, lead sigil
+  function renderBar(nearPortal) {
+    var t = breathTime();
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, 24);
     ledge(0, 20, VIEW_W, 4);
@@ -1840,7 +1860,7 @@
     ctx.textAlign = 'left';
     ctx.font = '600 11px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    var placeText = map.name.toUpperCase();
+    var placeText = view.map.name.toUpperCase();
     drawText(placeText, 10, 16);
     if (nearPortal) {
       var px = 16 + ctx.measureText(placeText).width;
@@ -1849,17 +1869,18 @@
       drawText('→ ' + nearPortal.name, px, 16, rightX - 30 - px);
     }
 
-    if (view.mode === 'overworld' && view.toast) {
-      ctx.font = '500 11px "Manrope", sans-serif';
-      var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
-      var th = 12 + tl.length * 14;
-      ledge(10, VIEW_H - 8, VIEW_W - 20, 8);
-      panel(10, VIEW_H - 8 - th, VIEW_W - 20, th);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = colors.ink;
-      for (var ti = 0; ti < tl.length; ti++) {
-        drawText(tl[ti], VIEW_W / 2, VIEW_H - th + 9 + ti * 14);
-      }
+  }
+
+  function renderToast() {
+    ctx.font = '500 11px "Manrope", sans-serif';
+    var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
+    var th = 12 + tl.length * 14;
+    ledge(10, VIEW_H - 8, VIEW_W - 20, 8);
+    panel(10, VIEW_H - 8 - th, VIEW_W - 20, th);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.ink;
+    for (var ti = 0; ti < tl.length; ti++) {
+      drawText(tl[ti], VIEW_W / 2, VIEW_H - th + 9 + ti * 14);
     }
   }
 
@@ -1967,6 +1988,56 @@
     }
   }
 
+  // A low plinth through either lens, the country's or the battle stage's, with its top left
+  // paper so that whoever stands on it keeps a clean foot
+  function slab(lensX, lensY, x0, y0, w, d, h, southTone) {
+    var x1 = x0 + w, y1 = y0 + d;
+    var X0 = lensX(x0, h), X1 = lensX(x1, h), Y0 = lensY(y0, h), Y1 = lensY(y1, h);
+    var i, x, y, l, r;
+    if (X1 < x1) {
+      ctx.fillStyle = colors.ink;
+      for (x = X1; x < x1; x += 2) {
+        i = (x - X1) / Math.max(1, x1 - X1);
+        y = even(Y0 + (y0 - Y0) * i);
+        ctx.fillRect(x, y, 2, Math.max(2, even(Y1 + (y1 - Y1) * i) - y));
+      }
+    }
+    if (x0 < X0) {
+      for (x = x0; x < X0; x += 2) {
+        i = (x - x0) / Math.max(1, X0 - x0);
+        y = even(y0 + (Y0 - y0) * i);
+        var foot = even(y1 + (Y1 - y1) * i);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(x, y, 2, Math.max(2, foot - y));
+        ctx.fillStyle = colors.ink;
+        toned(x, y, 2, Math.max(2, foot - y), x === x0 ? 16 : 4);
+      }
+    }
+    // Solid architectural south face bounded cleanly between projected top and ground foot
+    if (Y1 < y1) {
+      for (y = Y1; y < y1; y += 2) {
+        i = (y - Y1) / Math.max(1, y1 - Y1);
+        l = even(X0 + (x0 - X0) * i);
+        r = even(X1 + (x1 - X1) * i);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(l, y, Math.max(2, r - l), 2);
+        ctx.fillStyle = colors.ink;
+        toned(l, y, Math.max(2, r - l), 2, southTone);
+        ctx.fillRect(l, y, 2, 2);
+        ctx.fillRect(Math.max(l, r - 2), y, 2, 2);
+      }
+      ctx.fillStyle = colors.ink;
+      ctx.fillRect(x0, y1 - 2, w, 2);
+    }
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0));
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), 2);
+    ctx.fillRect(X0, Y1 - 2, Math.max(2, X1 - X0), 2);
+    ctx.fillRect(X0, Y0, 2, Math.max(2, Y1 - Y0));
+    ctx.fillRect(X1 - 2, Y0, 2, Math.max(2, Y1 - Y0));
+  }
+
   function drawBar(x, y, w, h, ratio, color) {
     ctx.fillStyle = colors.bgSoft;
     ctx.fillRect(x, y, w, h);
@@ -2001,55 +2072,6 @@
 
     var savedGrain = grain;
     grain = [even(camX), 0];
-
-    function stageSlab(x0, y0, w, d, h, roofTone, southTone) {
-      var x1 = x0 + w, y1 = y0 + d;
-      var X0 = sX(x0, h), X1 = sX(x1, h), Y0 = sY(y0, h), Y1 = sY(y1, h);
-      var i, x, y, l, r;
-      if (X1 < x1) {
-        ctx.fillStyle = colors.ink;
-        for (x = X1; x < x1; x += 2) {
-          i = (x - X1) / Math.max(1, x1 - X1);
-          y = even(Y0 + (y0 - Y0) * i);
-          ctx.fillRect(x, y, 2, Math.max(2, even(Y1 + (y1 - Y1) * i) - y));
-        }
-      }
-      if (x0 < X0) {
-        for (x = x0; x < X0; x += 2) {
-          i = (x - x0) / Math.max(1, X0 - x0);
-          y = even(y0 + (Y0 - y0) * i);
-          var foot = even(y1 + (Y1 - y1) * i);
-          ctx.fillStyle = colors.bg;
-          ctx.fillRect(x, y, 2, Math.max(2, foot - y));
-          ctx.fillStyle = colors.ink;
-          toned(x, y, 2, Math.max(2, foot - y), x === x0 ? 16 : 4);
-        }
-      }
-      // Solid architectural south face bounded cleanly between projected top and ground foot
-      if (Y1 < y1) {
-        for (y = Y1; y < y1; y += 2) {
-          i = (y - Y1) / Math.max(1, y1 - Y1);
-          l = even(X0 + (x0 - X0) * i);
-          r = even(X1 + (x1 - X1) * i);
-          ctx.fillStyle = colors.bg;
-          ctx.fillRect(l, y, Math.max(2, r - l), 2);
-          ctx.fillStyle = colors.ink;
-          if (southTone > 0) toned(l, y, Math.max(2, r - l), 2, southTone);
-          ctx.fillRect(l, y, 2, 2);
-          ctx.fillRect(Math.max(l, r - 2), y, 2, 2);
-        }
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(x0, y1 - 2, w, 2);
-      }
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0));
-      ctx.fillStyle = colors.ink;
-      if (roofTone > 0) toned(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0), roofTone);
-      ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), 2);
-      ctx.fillRect(X0, Y1 - 2, Math.max(2, X1 - X0), 2);
-      ctx.fillRect(X0, Y0, 2, Math.max(2, Y1 - Y0));
-      ctx.fillRect(X1 - 2, Y0, 2, Math.max(2, Y1 - Y0));
-    }
 
     // Crisp upright column matching shrine() / piling(): solid ink shaft, high-left paper catch-light, flat cap.
     function stagePillar(cx, footY, halfW, h, capH) {
@@ -2100,15 +2122,13 @@
             var edgeFade = Math.min(1, Math.min(mx - mLeft, mRight - mx) / 22);
             var dens = (frac * 9 + (mx > 240 ? 2 : 0)) * edgeFade;
             var q = dens >= 10 ? 12 : dens >= 6 ? 8 : dens >= 2 ? 4 : 0;
-            if (q && bayer4[(((my + grain[1]) >> 1) & 3) * 4 + ((((mx + grain[0]) >> 1) + sPhase) & 3)] < q) {
-              ctx.fillRect(mx + shift, my, 2, 2);
-            }
+            drift(mx, my, sPhase, q, shift);
           }
         }
       } else if (kind === 'Gravitas') {
         // Recessed monolith terrace and raised stone plinth (paper top keeps tentacles crisp)
-        stageSlab(bx - 20, 140, pw + 40, 16, 10, 0, 8);
-        stageSlab(bx - 8, by - 2, pw + 16, 14, 6, 0, 12);
+        slab(sX, sY, bx - 20, 140, pw + 40, 16, 10, 8);
+        slab(sX, sY, bx - 8, by - 2, pw + 16, 14, 6, 12);
       } else if (kind === 'Silentium') {
         // Slender sanctuary stelae framing a wide quiet paper margin
         stagePillar(bx - 16, 148, 4, 30, 4);
@@ -2153,15 +2173,13 @@
         for (var my = baseTop; my < 172; my += 2) {
           var dens = my > 162 ? 8 : 4;
           for (var mx = bx - 14; mx < bx + pw + 14; mx += 2) {
-            if (bayer4[(((my + grain[1]) >> 1) & 3) * 4 + ((((mx + grain[0]) >> 1) - sPhase) & 3)] < dens) {
-              ctx.fillRect(mx, my, 2, 2);
-            }
+            drift(mx, my, -sPhase, dens, 0);
           }
         }
       } else if (kind === 'Gravitas') {
         // Low foreground corner counter-slabs framing the plinth rim
-        stageSlab(bx - 16, 160, 14, 10, 8, 0, 12);
-        stageSlab(bx + pw + 2, 160, 14, 10, 8, 0, 12);
+        slab(sX, sY, bx - 16, 160, 14, 10, 8, 12);
+        slab(sX, sY, bx + pw + 2, 160, 14, 10, 8, 12);
       } else if (kind === 'Silentium') {
         // Quiet low threshold stones anchoring the kept margin
         stagePillar(bx - 16, 170, 4, 8, 4);
@@ -2414,52 +2432,9 @@
     var savedGrain = grain;
     grain = [0, 0];
 
-    // Projected sanctuary plinth under the country's lens (high-left lamp, five Bayer weaves)
-    var x0 = 152, w = 176, y0 = 76, d = 14, h = 6;
-    var x1 = x0 + w, y1 = y0 + d;
-    var X0 = topX(x0, h), X1 = topX(x1, h), Y0 = topY(y0, h), Y1 = topY(y1, h);
-    var i, x, y, l, r;
-    if (X1 < x1) {
-      ctx.fillStyle = colors.ink;
-      for (x = X1; x < x1; x += 2) {
-        i = (x - X1) / Math.max(1, x1 - X1);
-        y = even(Y0 + (y0 - Y0) * i);
-        ctx.fillRect(x, y, 2, Math.max(2, even(Y1 + (y1 - Y1) * i) - y));
-      }
-    }
-    if (x0 < X0) {
-      for (x = x0; x < X0; x += 2) {
-        i = (x - x0) / Math.max(1, X0 - x0);
-        y = even(y0 + (Y0 - y0) * i);
-        var foot = even(y1 + (Y1 - y1) * i);
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(x, y, 2, Math.max(2, foot - y));
-        ctx.fillStyle = colors.ink;
-        toned(x, y, 2, Math.max(2, foot - y), x === x0 ? 16 : 4);
-      }
-    }
-    if (Y1 < y1) {
-      for (y = Y1; y < y1; y += 2) {
-        i = (y - Y1) / Math.max(1, y1 - Y1);
-        l = even(X0 + (x0 - X0) * i);
-        r = even(X1 + (x1 - X1) * i);
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(l, y, Math.max(2, r - l), 2);
-        ctx.fillStyle = colors.ink;
-        toned(l, y, Math.max(2, r - l), 2, 8);
-        ctx.fillRect(l, y, 2, 2);
-        ctx.fillRect(Math.max(l, r - 2), y, 2, 2);
-      }
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(x0, y1 - 2, w, 2);
-    }
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), Math.max(2, Y1 - Y0));
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(X0, Y0, Math.max(2, X1 - X0), 2);
-    ctx.fillRect(X0, Y1 - 2, Math.max(2, X1 - X0), 2);
-    ctx.fillRect(X0, Y0, 2, Math.max(2, Y1 - Y0));
-    ctx.fillRect(X1 - 2, Y0, 2, Math.max(2, Y1 - Y0));
+    // Projected sanctuary plinth under the country's lens
+    slab(topX, topY, 152, 76, 176, 14, 6, 8);
+    var X0 = topX(152, 6), X1 = topX(328, 6), Y1 = topY(90, 6);
     // Terracotta threshold inlay along the plinth's front edge for the four awakened chimes
     ctx.fillStyle = colors.accent;
     ctx.fillRect(X0 + 18, Y1 - 2, Math.max(0, (X1 - X0) - 36), 2);
@@ -2473,12 +2448,7 @@
       var molaKey = titleTurn.ready && titleTurn.ready() ? ('avatar.svg|' + titleTurn.frameKey()) : 'avatar.svg|svg';
       var molaCut = cutoutSprite(molaSrc, molaKey + '|cut|64', 64);
       ctx.drawImage(molaCut, 166, 18, 64, 64);
-      if (!isReduced && titleTurn.resting() && t % 6.6 > 6.2) {
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(166 + 16, 18 + 28, 8, 5);
-        ctx.fillStyle = colors.ink;
-        ctx.fillRect(166 + 16, 18 + 30, 8, 1);
-      }
+      blinkMola(166, 18, 1);
     }
     var roundelSrc = getSprite('roundel.svg', true);
     if (roundelSrc) {
@@ -2531,20 +2501,7 @@
       VIEW_W / 2, 280, VIEW_W - 32
     );
 
-    // Calm slow Bayer tide band along the bottom (matching Title's wave)
-    var phase = isReduced ? 1.4 : t * 0.48;
-    for (y = 296; y < VIEW_H; y += 8) {
-      for (x = 0; x < VIEW_W; x += 8) {
-        var nx = (x / VIEW_W) * 2 - 1;
-        var ny = (y - 296) / (VIEW_H - 296);
-        var swell = 0.24 + ny * 0.64 + 0.16 * Math.sin(nx * 3.4 + phase) + 0.08 * Math.cos(nx * 2.1 - phase * 0.6);
-        var th = bayer4[((y / 8) % 4) * 4 + ((x / 8) % 4)] / 16;
-        if (swell > th) {
-          ctx.fillStyle = swell > 0.94 ? colors.accent : colors.ink;
-          ctx.fillRect(x, y, 8, 8);
-        }
-      }
-    }
+    tide(296, 0.24, 0.64);
   }
 
   function renderScene(progress) {
