@@ -131,6 +131,9 @@
             <div class="game-glass" id="strata-glass">
               <div class="game-menu-panel" id="strata-menu-panel" role="region" hidden></div>
 
+              <!-- The Bestiary (strata-dex.js): the Bestiary's pieces and cards, over the game -->
+              <dialog class="dex-drawer" id="strata-dex" aria-label="Bestiary"></dialog>
+
               <section class="game-pad-panel" id="strata-pad-panel" aria-labelledby="strata-pad-title" hidden>
                 <div class="pad-head">
                   <h2 id="strata-pad-title">Controller</h2>
@@ -174,9 +177,6 @@
           </div>
 
           <p class="sr-only" id="strata-live" aria-live="polite"></p>
-
-          <!-- The Bestiary (strata-dex.js): the Bestiary's pieces and cards, over the game -->
-          <dialog class="dex-drawer" id="strata-dex" aria-label="Bestiary"></dialog>
 
           <div class="game-deck" id="strata-deck" role="group" aria-label="Touch controls" hidden>
             <div class="deck-dpad" id="strata-dpad" role="group" aria-label="Directional pad">

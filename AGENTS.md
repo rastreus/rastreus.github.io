@@ -31,7 +31,7 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
-  more controller for it to read; `strata-dex.js` is the Bestiary drawer, which only reads; `strata-views.js` turns the creatures that have a strip in `views/`; `strata-score.js` is what is heard, as notes, and
+  more controller for it to read; `strata-dex.js` is the game's Bestiary, which only reads; `strata-views.js` turns the creatures that have a strip in `views/`; `strata-score.js` is what is heard, as notes, and
   `strata-audio.js` the instrument and when it may play (no audio files, ever); `pad-*.svg` are the three controller drawings.
 - `about.html` — the owner's statement, the "rastreus" stanza, then three bio
   lines. All are the owner's own words (see Content rules).
@@ -55,7 +55,7 @@ human-facing maintainer guide. Read both before changing anything visual.
   by hand and without packages, cuts the strips in `game/web/views/`. Never edit those by hand;
   `game/tests/depth.test.js` checks them against the models.
 - `dex.js` — the reference: index, filter, card, and chart, read from `pieces.js`. The Bestiary page
-  and the game's Bestiary drawer are both made of it.
+  and the game's Bestiary are both made of it.
 - `gallery.js` — the Bestiary page's panel and piece addresses, and the full-screen lightbox behind the
   card's picture: zoom, pan, swipe, pinch detent, specimen notes, keyboard shortcuts, and the two steps
   back (the 8×8 board, then Mola Strata made of the set with XOR constellations and

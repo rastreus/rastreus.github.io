@@ -1,12 +1,12 @@
 /* strata-dex.js — the Bestiary: the site's Bestiary index and cards (dex.js, pieces.js)
-   in a drawer over the game, with where the player stands with each creature.
+   as a page over the game's screen, with where the player stands with each creature.
    It only reads. Opening it, looking, and closing it send the game nothing, so the
    journey goes on from exactly where it was. */
 (function () {
   var Dex = window.RastreusDex;
   var pieces = window.RastreusPieces;
   var drawer = document.getElementById('strata-dex');
-  if (!Dex || !drawer || !drawer.showModal) return;
+  if (!Dex || !drawer || !drawer.show) return;
 
   var known = null; // the game's own bestiary, once a journey has begun
   var owned = null; // party and sanctuary companions by slug
@@ -143,7 +143,7 @@
     tally.textContent = 'Seen ' + view.seen_count + '/' + view.bestiary.length + ' · Befriended ' + view.befriend_count + '/' + view.bestiary.length;
     var i = facing(view);
     if (i < 0) sound('leaf');
-    drawer.showModal();
+    drawer.show(); // on the glass, inside the frame, with the buttons under it still in reach
     fromList = i < 0;
     if (i >= 0) showCard(i);
     else showList();
@@ -165,9 +165,6 @@
     card.turning(false);
     sound('back');
     changed();
-  });
-  drawer.addEventListener('click', function (e) { // beside the drawer
-    if (e.target === drawer) drawer.close();
   });
   drawer.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

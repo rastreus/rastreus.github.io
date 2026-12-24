@@ -1,7 +1,7 @@
 /* dex.js — the reference to the eighty pieces: an index to look down, a filter to
    find one with, a card that says what is known of it, and a chart of the five
    distinctives. The Bestiary page (gallery.js)
-   and the game's Bestiary drawer (game/web/strata-dex.js) are both made of these parts, and
+   and the game's Bestiary (game/web/strata-dex.js) are both made of these parts, and
    both read pieces.js, so they cannot disagree. */
 (function () {
   var pieces = window.RastreusPieces;

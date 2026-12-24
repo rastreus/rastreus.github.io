@@ -558,7 +558,7 @@ test('narrow rooms have equal margins and the scarf clears the vault wall', { sk
   }
 });
 
-test('Bestiary page and game drawer cards turn all eighty alike under reduced motion', { skip: missing }, async t => {
+test('Bestiary page and game cards turn all eighty alike under reduced motion', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
   async function cards(url) {

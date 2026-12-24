@@ -85,7 +85,7 @@ for (const [scene, reach] of Object.entries(SCENES)) {
     await page.click('#strata-dex .dex-close');
     assert.equal(await page.run(OPEN), false);
     assert.deepEqual(await whole(page), before);
-    assert.equal(await page.run('!document.querySelector("#strata-dex").contains(document.activeElement)'), true, 'focus is not stranded in the closed drawer');
+    assert.equal(await page.run('!document.querySelector("#strata-dex").contains(document.activeElement)'), true, 'focus is not stranded in the closed Bestiary');
     // And the game goes on from there.
     if (scene === 'overworld') {
       await page.press('ArrowLeft');
@@ -100,15 +100,15 @@ test('B opens it, Esc goes from a card to the list to the game', async () => {
   const page = await start();
   await page.press('b');
   assert.deepEqual(await look(page), { open: true, listed: 80, card: null, state: '', focus: 'Mola Strata' });
-  await page.press('ArrowDown');
+  await page.press('ArrowDown'); // eight across, so the ninth
   await page.press('Enter');
   let seen = await look(page);
-  assert.deepEqual([seen.card, seen.state, seen.focus], ['Hippocampus Fern', 'Not yet seen', 'All 80']);
+  assert.deepEqual([seen.card, seen.state, seen.focus], ['Nodus Gneiss', 'Not yet seen', 'All 80']);
   await page.press('ArrowRight');
-  assert.equal((await look(page)).card, 'Saturnia Shale');
+  assert.equal((await look(page)).card, 'Lacuna Chert');
   await page.press('Escape');
   seen = await look(page);
-  assert.deepEqual([seen.open, seen.card, seen.focus], [true, null, 'Saturnia Shale']);
+  assert.deepEqual([seen.open, seen.card, seen.focus], [true, null, 'Lacuna Chert']);
   await page.press('Escape');
   assert.equal((await look(page)).open, false);
   assert.equal(await page.run('sent'), 0);
@@ -279,6 +279,34 @@ test('an agent opens and closes it by the same choices', async () => {
   }), [true, 'bestiary', ['close-bestiary'], false, true, 'overworld', 0]);
 });
 
+test('the on-screen buttons work it, from under the frame', async () => {
+  const page = await start({ ...PHONE, still: true });
+  const tap = button => page.run(name => {
+    const el = document.querySelector(`[data-deck="${name}"]`), box = el.getBoundingClientRect();
+    if (!el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))) throw Error(name + ' is covered');
+    el.click();
+  }, button);
+  const seen = () => page.run(() => {
+    const at = document.activeElement.getBoundingClientRect(), box = document.querySelector('.dex-body').getBoundingClientRect();
+    const frame = document.querySelector('#strata-canvas').getBoundingClientRect(), bar = document.querySelector('.dex-bar').getBoundingClientRect();
+    return at.top >= box.top - 1 && at.bottom <= box.bottom + 1 && Math.abs(bar.top - frame.top) <= 1;
+  });
+  await page.press('b');
+  for (const way of ['down', 'down', 'right']) {
+    await tap(way);
+    assert.ok(await seen(), 'what is pointed at is in the frame, and the frame has not moved');
+  }
+  const { focus } = await look(page);
+  await tap('a');
+  assert.equal((await look(page)).card, focus);
+  await tap('b');
+  assert.equal((await look(page)).listed, 80);
+  await tap('b');
+  assert.equal((await look(page)).open, false);
+  assert.equal(await page.run('sent'), 0);
+  assert.deepEqual(page.errors, []);
+});
+
 test('a controller walks it, and a held direction does not walk on in the game', async () => {
   const page = await start();
   await page.run(() => {
@@ -306,9 +334,9 @@ test('a controller walks it, and a held direction does not walk on in the game',
   assert.equal((await look(page)).open, true);
   await tap(13);
   await tap(15);
-  assert.equal((await look(page)).focus, 'Saturnia Shale');
+  assert.equal((await look(page)).focus, 'Lacuna Chert');
   await tap(0);
-  assert.equal((await look(page)).card, 'Saturnia Shale');
+  assert.equal((await look(page)).card, 'Lacuna Chert');
   await tap(1);
   assert.equal((await look(page)).listed, 80);
   await hold(13, true);
@@ -338,7 +366,8 @@ test('at every size it fits and opens by touch', async () => {
     const list = await page.run(() => {
       const drawer = document.querySelector('#strata-dex');
       const box = drawer.getBoundingClientRect();
-      return { in: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && Math.round(box.bottom) <= innerHeight,
+      const frame = document.querySelector('#strata-canvas').getBoundingClientRect();
+      return { in: ['left', 'top', 'right', 'bottom'].every(side => Math.abs(box[side] - frame[side]) <= 1),
         over: document.documentElement.scrollWidth - innerWidth, wide: drawer.querySelector('.dex-body').scrollWidth - drawer.querySelector('.dex-body').clientWidth,
         moving: document.getAnimations().length };
     });

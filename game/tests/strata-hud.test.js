@@ -370,7 +370,7 @@ test('HUD reflects active distinctive, chime stones, and world graph', async () 
   assert.deepEqual(page.errors, []);
 });
 
-test('Bestiary page and game drawer render sigils for all five distinctives', async () => {
+test('Bestiary page and the game render sigils for all five distinctives', async () => {
   const page = await chrome.open('gallery.html', { still: true });
   await page.until('window.RastreusDex');
   const gal = await page.run(() => {

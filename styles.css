@@ -862,8 +862,8 @@ h1:focus-visible {
 
 /* ---------- The reference (dex.js) ----------
    An index to look down and a card for one piece. The gallery sets them side by
-   side; a small screen, and the game, put the card (and in the game the index) in a
-   drawer: from the foot of a phone, from the right of anything wider. */
+   side; a small screen puts the card in a drawer: from the foot of a phone, from the
+   right of anything wider. The game gives both its one screen. */
 .dex-find {
   position: sticky;
   inset-block-start: 0;
@@ -993,9 +993,58 @@ h1:focus-visible {
   padding-inline: 0.375rem max(0.375rem, env(safe-area-inset-right, 0px));
   padding-top: env(safe-area-inset-top, 0px);
 }
-/* A touch-sized button stands clear of its edges */
-#strata-dex .dex-bar { padding-block: max(0.25rem, env(safe-area-inset-top, 0px)) 0.25rem; }
-.dex-drawer:modal .dex-bar { border-bottom: 1px solid var(--line); }
+.dex-drawer:modal .dex-bar,
+#strata-dex .dex-bar { border-bottom: 1px solid var(--line); }
+/* In the game it is no drawer: it takes over the one screen, on the glass */
+#strata-dex {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border: 0;
+  overflow: clip;
+}
+#strata-dex .dex-bar button { outline-offset: -3px; }
+#strata-dex[open] { display: flex; flex-direction: column; }
+#strata-dex .dex-bar { padding: 0.25rem 0.375rem; }
+#strata-dex .dex-body {
+  padding: 0.75rem;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+#strata-dex .dex-chart thead th { font-size: clamp(0.6875rem, 3.85cqw, 0.9375rem); }
+@supports (width: round(down, 100%, 64px)) {
+  #strata-dex .dex-plate .piece-art { width: max(128px, round(down, min(100%, 66cqh), var(--art-step))); }
+}
+/* A wide screen has room for the picture and the facts side by side */
+@container glass (min-width: 28rem) {
+  #strata-dex .dex-card:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(130px, 46%) minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto) 1fr;
+    column-gap: 1rem;
+  }
+  #strata-dex .dex-plate { grid-row: 1 / -1; align-self: start; position: sticky; top: 0; }
+  #strata-dex .dex-line { margin-top: 0; }
+}
+@container glass (max-width: 30rem) {
+  #strata-dex .dex-bar { padding-block: 0; }
+  #strata-dex .dex-find { position: static; padding-block: 0.25rem; }
+  #strata-dex .dex-entry, #strata-dex .dex-index li { scroll-margin-block: 0.5rem; }
+  #strata-dex .dex-body { padding: 0.5rem; }
+}
+@container glass (max-width: 26rem) {
+  #strata-dex .dex-index { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #strata-dex .dex-chart tr > :first-child { width: 3.25rem; }
+  #strata-dex .dex-chart tbody th { font-size: clamp(0.75rem, 3.85cqw, 0.9375rem); }
+}
+@container glass (max-width: 18rem) {
+  #strata-dex .dex-chart { margin-inline: -0.25rem; }
+  #strata-dex .dex-chart tr > :first-child { width: 3rem; }
+  #strata-dex .dex-chart thead th { letter-spacing: -0.02em; }
+}
 .dex-tool {
   appearance: none;
   flex: none;
@@ -1242,8 +1291,6 @@ button.dex-plate:active .dex-expand {
     border-inline-start-width: 0;
     border-block-start-width: 1px;
   }
-  /* The list and the card take turns in it, so its edge stays where it is */
-  #strata-dex { height: calc(100dvh - 3rem); }
   .dex-bar { padding-top: 0; }
 }
 /* The Bestiary page with room for both */
@@ -1933,7 +1980,7 @@ footer details a { color: var(--ink-soft); }
   position: absolute;
   inset: 0;
   container: glass / size;
-  overflow: hidden;
+  overflow: clip; /* hidden could still be scrolled, by a focus just out of sight */
   pointer-events: none;
 }
 .game-glass > * { pointer-events: auto; }
@@ -2694,6 +2741,11 @@ html:has(.is-theatre) {
       opacity: 0;
       transform: translateX(100%);
     }
+  }
+  #strata-dex {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   .dex-drawer::backdrop {
     opacity: 0;

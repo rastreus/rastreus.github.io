@@ -240,7 +240,7 @@
     }
     if (view.mode === 'overworld') state.map = surroundings(view, game.camera());
     if (view.mode === 'dialogue' && view.dialogue) state.text = view.dialogue.speaker + ': ' + view.dialogue.text;
-    if (state.scene === 'bestiary') state.menu = bestiary(view); // the drawer, over any scene
+    if (state.scene === 'bestiary') state.menu = bestiary(view); // open over any scene
     else if (view.mode === 'menu') state.menu = menuPage(view);
     if (view.mode === 'victory') state.text = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
     // As { id: label }: the shortest form, and it is sent with every answer.

@@ -30,7 +30,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 │                       # strata-score.js (what is heard, as notes), strata-audio.js (what plays it),
 │                       # strata-pad.js (controller mapping), strata-pad-panel.js (its settings), pad-*.svg,
 │                       # strata-touch.js (the on-screen buttons, read as a controller),
-│                       # strata-dex.js (the Bestiary drawer), strata-views.js (the creatures that turn),
+│                       # strata-dex.js (the game's Bestiary), strata-views.js (the creatures that turn),
 │                       # views/ (their strips, written by views.mjs)
 ├── about.html          # About — statement, stanza, and concise bio
 ├── 404.html            # Not found — root-absolute paths throughout
@@ -186,15 +186,15 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - Each entry in `MODELS` in `views.mjs` is one solid. Its parts live in `views/` by layer. Run `node views.mjs mola-strata` to cut one, pass several IDs to cut a batch, or omit the IDs to cut all of them.
 - A solid can use distances to its parts (`shapes.mjs`) or horizontal sections (`sections.mjs`). For sections, the SVG fixes the outline. The profile supplies the depth, half thickness, rear paint, front marks and relief. Return several sections where parts cross, as in Rota. Both methods use the same lamp, pens and five tones. Prefer distances for anything with a body, a coil, or a cage: sections stretch the front round the sides, and serrate in profile. `drawn` in `build.mjs` lets such a solid be written in the drawing's own pixels; `worn` lays the drawn eyes on it, and `cutout` cuts a ragged thing such as a flame from the drawing as a sheet to bend.
 - Take positions from the drawing. The first cut dissolves out of it. Check the printed overlap and look at the interior marks, holes and back. A perfect outline can still hide a missing eye.
-- All eighty pieces in `pieces.js` have strips. Both dictionaries use `dex.js` to mount the same viewer from `game/web/strata-views.js`. The two curved arrows turn a piece by an eighth. The Bestiary page's picture opens the lightbox and the game drawer's picture also accepts a tap on either half. With reduced motion only a manual step changes the view.
+- All eighty pieces in `pieces.js` have strips. Both dictionaries use `dex.js` to mount the same viewer from `game/web/strata-views.js`. The two curved arrows turn a piece by an eighth. The Bestiary page's picture opens the lightbox and the game's picture also accepts a tap on either half. With reduced motion only a manual step changes the view.
 - `game/tests/depth.test.js` fails if a strip is over its allowance, jumps, leaves its drawing in another outline, turns to a beat of its own, or is not what its model gives. Then watch it turn: "Faux depth" in `DESIGN.md` says what to look for.
 
 ### Change the Bestiary
 
-- `game/web/strata-dex.js` puts the Bestiary's index and cards (`dex.js`, `pieces.js`) in a drawer over the game. Change either of those and both places follow.
+- `game/web/strata-dex.js` puts the Bestiary's index and cards (`dex.js`, `pieces.js`) in a page over the game's screen, inside the frame. Change either of those and both places follow.
 - Its chart, and what each card says of who strikes whom, come from the matrix in `game/crates/strata-core/src/distinctive.rs`, by way of `node pieces.mjs`. Change it there and nowhere else.
 - It only reads the game's view. Opening, looking, and closing must never send a game command: `game/tests/bestiary.test.js` compares the whole save before and after, over every scene.
-- The engine still has a Bestiary page of its own in the menu, since old traces step through it. The page shows it as the count and a button to the drawer.
+- The engine still has a Bestiary page of its own in the menu, since old traces step through it. The page shows it as the count and a button to it.
 
 ### Change what is heard
 

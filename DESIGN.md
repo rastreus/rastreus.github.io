@@ -344,7 +344,7 @@ including rests at Crown Basin before Cervus and Mola.
   shaded: Cervus's cloak keeps its own tones (2 to 3 in its paint).
 - **One turn in both dictionaries.** The curved arrows below the picture turn it
   an eighth to either side. The straight ones above change the piece. In the
-  Bestiary page the picture opens the full-screen viewer. In the game's Bestiary drawer either half of it can
+  Bestiary page the picture opens the full-screen viewer. In the game's Bestiary either half of it can
   turn the creature too. With reduced motion a step lands at once and holds.
 - **Met from behind.** A wild creature with views has its back to you and turns
   to face you, once, and then rests as drawn. It never holds up a choice. If its
@@ -673,9 +673,10 @@ How it is kept, in `game/web/strata-score.js`:
   in the index is not diminished: the card gives the piece its size, a small corner expand glyph
   marks the picture as interactive (visible on hover, focus, and touch), and pressing the picture
   gives it the whole screen (the lightbox).
-- **The Bestiary drawer (in Strata)** — in Strata, the same index and cards in the same drawer, over the game
-  at any time, always modal: the game waits behind it, unchanged, and in sight. Four across
-  at every width. A small square after a number says how the player stands with a creature:
+- **The Bestiary (in Strata)** — in Strata, the same index and cards as a page over the one
+  screen, at any time: the game waits under it, unchanged, and the buttons below still work it.
+  Four across on a phone, eight on a desk. Where the screen is wide enough a card
+  sets its picture beside its facts. A small square after a number says how the player stands with a creature:
   hollow in ink for seen, solid terracotta for befriended. The card says it in words, in
   terracotta only when befriended. Over a battle or a conversation it opens at the card of
   the creature there. All eighty can be read from the start, as they can on the Bestiary

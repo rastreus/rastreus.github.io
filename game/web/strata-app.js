@@ -3083,7 +3083,7 @@
     return list;
   }
 
-  // The Bestiary is a drawer over the game (strata-dex.js). The game is told nothing.
+  // The Bestiary is a page over the game (strata-dex.js). The game is told nothing.
   function openDex() {
     if (dex) dex.open(view);
   }
@@ -3567,7 +3567,7 @@
       return out + '</div>';
     }
     if (v.menu_tab === 2) {
-      // The strip's Bestiary chip opens the drawer; this page only counts.
+      // The strip's Bestiary chip opens it; this page only counts.
       return '<p class="game-muted">' + v.seen_count + '/64 seen · ' + v.befriend_count + '/64 befriended</p>';
     }
     var jh = worldGraphHtml(v) + '<p class="game-subhead">' + v.act + '</p>';
@@ -3608,7 +3608,12 @@
     if (cabinetEl) cabinetEl.classList.remove('is-pad');
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // The Bestiary's keys are its own, down to the Esc that has just closed it.
-    if (dex && (dex.isOpen() || (e.target.closest && e.target.closest('#strata-dex')))) return;
+    var inDex = e.target.closest && e.target.closest('#strata-dex');
+    if (dex && dex.isOpen() && !inDex && e.key === 'Escape') {
+      e.preventDefault();
+      dex.back();
+    }
+    if (dex && (dex.isOpen() || inDex)) return;
     if (isTheatre && e.key === 'Escape' && !(padPanel && padPanel.isOpen())) {
       e.preventDefault();
       leaveFull();
@@ -3738,8 +3743,8 @@
     return view ? view.mode : null;
   }
 
-  // DOM focus is only a controller's business inside the two overlays that
-  // are still page furniture — the Bestiary drawer and the Controller
+  // DOM focus is only a controller's business inside the two pages
+  // made of real controls: the Bestiary and the Controller
   // settings. The game itself is worked by the command strip's cursor.
   function padScope() {
     var parts = dex && dex.isOpen() ? [dex.el] : padPanel.isOpen() ? [padPanel.el] : [];
@@ -3757,31 +3762,14 @@
     return scope.indexOf((at && at.closest('.pad-family')) || at);
   }
 
-  function pagePane() {
-    return isTheatre ? cabinetEl : window;
-  }
-
   function scrollPane(pane, dir) {
     pane.scrollBy(0, dir === 'Up' ? -120 : 120);
   }
 
-  // Upright, the buttons lie over the foot of the page. The browser does not know
-  // that, so bring a control out from under them, and move no further than that.
   function focusControl(el) {
     if (!el) return;
-    var isOver = deckEl.offsetHeight > 0 && !(dex && dex.isOpen()); // the drawer lies over the buttons
-    (el.querySelector('input') || el).focus({ preventScroll: isOver });
+    (el.querySelector('input') || el).focus();
   }
-
-  // Tab and assistive navigation need the same clearance as a controller.
-  cabinetEl.addEventListener('focusin', function (e) {
-    if (!deckEl.offsetHeight || deckEl.contains(e.target) || (dex && dex.el.contains(e.target))) return;
-    var foot = deckEl.getBoundingClientRect();
-    var box = e.target.getBoundingClientRect();
-    var top = parseFloat(getComputedStyle(cabinetEl).scrollMarginTop) || 8;
-    if (box.bottom + 8 > foot.top) pagePane().scrollBy({ top: box.bottom + 8 - foot.top, behavior: 'instant' });
-    else if (box.top < top) pagePane().scrollBy({ top: box.top - top, behavior: 'instant' });
-  });
 
   // Where the screen puts a controller's focus: on the choice it already favours.
   function focusFavoured() {
@@ -3798,7 +3786,7 @@
       focusControl(scope[next]);
       if (audio) audio.cue('move', { degree: next % 8 });
     } else if (dir === 'Up' || dir === 'Down') {
-      scrollPane(dex && dex.isOpen() ? dex.body : pagePane(), dir);
+      scrollPane(dex && dex.isOpen() ? dex.body : padPanel.el, dir);
     }
   }
 
@@ -4143,6 +4131,7 @@
     document.addEventListener('strata:dexchange', function () {
       settlePads();
       if (deck) dropDeck();
+      if (view) render(); // the strip comes and goes with it
     });
   }
 
