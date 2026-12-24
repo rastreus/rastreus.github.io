@@ -8,27 +8,23 @@ GitHub: https://github.com/rastreus
 
 /* SITE */
 Purpose: The home of Strata, a 1-bit RPG
-Last update: 2026-12-23
+Last update: 2026-12-24
 Language: English
-Stack: Six static HTML pages (index, writing, links, gallery, game, about)
-       and a 404, shared styles.css, theme.js, blink.js, dither.js, dex.js, and gallery.js (plus inline
-       head bootstrap for FOUC-free theming), a pure-Rust/WASM 1-bit RPG
-       (game/ compiled to static game/web/strata.wasm) with a seeded
-       decision graph and five endings, playable by keyboard,
-       on-screen buttons, or controller (Gamepad API, three original
-       1-bit controller drawings, game/web/pad-*.svg), its soundtrack and
-       effects synthesised with WebAudio (no audio files), Google Fonts
+Stack: Four static HTML pages (index, writing, links, about)
+       and a 404, shared styles.css, theme.js, blink.js and dither.js (plus
+       inline head bootstrap for FOUC-free theming), Google Fonts
        (Cormorant Garamond + Manrope), lightweight canvas Bayer
        dither animation (honors prefers-reduced-motion, pauses
        off-screen/hidden), WebMCP tools for AI agents (webmcp.js,
        fetched only where a browser has the API), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
        and preserved Strata Roundel (roundel.svg, roundel-*.png),
-       seventy-eight more 1-bit creatures for the Bestiary (creature-*.svg),
+       the keepers of the four chimes (creature-*.svg),
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
+       Strata itself is its own site: https://rastreus.com/strata/
 Standards: HTML5, semantic landmarks, JSON-LD (VideoGame / WebSite /
-       WebPage / Person / AboutPage / CollectionPage / ImageGallery),
+       WebPage / Person / AboutPage / CollectionPage),
        Open Graph, Twitter Cards, llms.txt, sitemap.xml, robots.txt
 License: Code MIT; content CC BY 4.0 (credit Russell Dillin)
 

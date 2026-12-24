@@ -7,18 +7,14 @@
   Site pages:
     index.html    Strata: title, premise, way in, the tide, and the four chimes
     links.html    Outbound links and projects
-    gallery.html  Bestiary — the 1-bit pixel pieces: an index, and a card for each
-    game.html     Strata itself, the 1-bit Rust/WASM RPG
     about.html    The owner's statement, the stanza, and a brief plain bio
     writing.html  Occasional posts (currently empty)
+  Strata itself has its own repo and serves /strata/ and /strata/bestiary/.
   Shared assets:
     styles.css    Design tokens, light/dark schemes, layout, header, footer
     theme.js      Footer year + Light/Auto/Dark radiogroup controller
     blink.js      The creatures blink, one at a time (off under reduced motion)
     dither.js     Home hero Bayer ordered dither loop (honors reduced motion)
-    pieces.js     The eighty pieces as data (written by pieces.mjs)
-    dex.js        The reference: index, filter, and card
-    gallery.js    Bestiary: the panel and the full-screen viewer
   Machine-readable companions:
     llms.txt · llms-full.txt · sitemap.xml · robots.txt · humans.txt
   License: code MIT (LICENSE) · written content CC BY 4.0 (LICENSE-CONTENT.md).
@@ -89,13 +85,13 @@
           "url": "https://rastreus.com/",
           "name": "Strata — rastreus.com",
           "description": "The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat.",
-          "dateModified": "2026-12-22",
+          "dateModified": "2026-12-24",
           "isPartOf": { "@id": "https://rastreus.com/#site" },
           "author": { "@id": "https://rastreus.com/#russell" },
           "mainEntity": {
             "@type": "VideoGame",
-            "@id": "https://rastreus.com/game.html#page",
-            "url": "https://rastreus.com/game.html",
+            "@id": "https://rastreus.com/strata/#game",
+            "url": "https://rastreus.com/strata/",
             "name": "Strata"
           }
         },
@@ -148,8 +144,7 @@
         <nav class="site-nav" aria-label="Primary">
           <a href="writing.html">Writings</a>
           <a href="links.html">Links</a>
-          <a href="gallery.html">Bestiary</a>
-          <a href="game.html">Game</a>
+          <a href="/strata/">Strata</a>
           <a href="about.html">About</a>
         </nav>
       </div>
@@ -161,10 +156,10 @@
           <div class="hero-head">
             <h1 id="content" class="hero-title" tabindex="-1">Strata</h1>
             <div class="hero-lead">
-              <!-- The Strata Roundel's own words, from the game (dialogue.rs, roundel_call), less
+              <!-- The Strata Roundel's own words, from the game (dialogue.rs, roundel_call, in Strata's repo), less
                    the chimes' names: the rows below give them -->
               <p class="hero-premise">Mola Strata has slept too deeply. The four chimes have gone flat.</p>
-              <p class="hero-enter"><a class="play-link" href="game.html">Play</a> <span class="hero-kind">A 1-bit RPG</span></p>
+              <p class="hero-enter"><a class="play-link" href="/strata/">Play</a> <span class="hero-kind">A 1-bit RPG</span></p>
             </div>
           </div>
           <div class="dither-figure">
@@ -178,14 +173,13 @@
         </div>
       </div>
 
-      <!-- Sky to Deep: each layer and the keeper of its chime. A keeper opened in the
-           Bestiary is the next to swim through the tide above (dither.js). -->
+      <!-- Sky to Deep: each layer and the keeper of its chime, linked to Strata's Bestiary. -->
       <section class="layers" aria-labelledby="layers-h">
         <div class="wrap-wide">
           <h2 class="list-label" id="layers-h">The four chimes</h2>
           <ul class="layer-list" role="list">
             <li>
-              <a class="layer layer-sky" href="gallery.html#custos-pallasite">
+              <a class="layer layer-sky" href="/strata/bestiary/#custos-pallasite">
                 <span class="layer-bed" aria-hidden="true"></span>
                 <span class="layer-text">
                   <span class="layer-name">The Sky</span>
@@ -194,7 +188,7 @@
               </a>
             </li>
             <li>
-              <a class="layer layer-grown" href="gallery.html#radix-peat">
+              <a class="layer layer-grown" href="/strata/bestiary/#radix-peat">
                 <span class="layer-bed" aria-hidden="true"></span>
                 <span class="layer-text">
                   <span class="layer-name">Grown Country</span>
@@ -203,7 +197,7 @@
               </a>
             </li>
             <li>
-              <a class="layer layer-stone" href="gallery.html#chorus-tufa">
+              <a class="layer layer-stone" href="/strata/bestiary/#chorus-tufa">
                 <span class="layer-bed" aria-hidden="true"></span>
                 <span class="layer-text">
                   <span class="layer-name">Stone Country</span>
@@ -212,7 +206,7 @@
               </a>
             </li>
             <li>
-              <a class="layer layer-deep" href="gallery.html#cetus-marl">
+              <a class="layer layer-deep" href="/strata/bestiary/#cetus-marl">
                 <span class="layer-bed" aria-hidden="true"></span>
                 <span class="layer-text">
                   <span class="layer-name">The Deep</span>
@@ -228,7 +222,7 @@
     <div class="wrap-wide">
       <footer>
         <figure class="roundel-feature">
-          <a class="roundel-link" href="gallery.html#strata-roundel">
+          <a class="roundel-link" href="/strata/bestiary/#strata-roundel">
             <span class="roundel-frame"><img class="roundel-plate" src="roundel-256.png" alt="Strata Roundel, a 1-bit monochrome emblem combining a serrated battened sail, ocean sunfish, stepped basalt, and twin chanterelles" width="48" height="48" loading="lazy" decoding="async" /></span>
             <figcaption class="roundel-caption"><span class="roundel-name">Strata Roundel</span></figcaption>
           </a>

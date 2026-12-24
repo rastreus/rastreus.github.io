@@ -1,7 +1,7 @@
 # rastreus.com — the home of Strata
 
 Source: https://rastreus.com/
-Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-23.
+Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-24.
 
 ## Home (`https://rastreus.com/`)
 
@@ -9,16 +9,16 @@ Retrieved as plain text for language models. This is the complete visible conten
 
 Mola Strata has slept too deeply. The four chimes have gone flat.
 
-Play — https://rastreus.com/game.html
+Play — https://rastreus.com/strata/
 
 A 1-bit RPG
 
 ### The four chimes
 
-- The Sky — https://rastreus.com/gallery.html#custos-pallasite (pictured: Custos Pallasite)
-- Grown Country — https://rastreus.com/gallery.html#radix-peat (pictured: Radix Peat)
-- Stone Country — https://rastreus.com/gallery.html#chorus-tufa (pictured: Chorus Tufa)
-- The Deep — https://rastreus.com/gallery.html#cetus-marl (pictured: Cetus Marl)
+- The Sky — https://rastreus.com/strata/bestiary/#custos-pallasite (pictured: Custos Pallasite)
+- Grown Country — https://rastreus.com/strata/bestiary/#radix-peat (pictured: Radix Peat)
+- Stone Country — https://rastreus.com/strata/bestiary/#chorus-tufa (pictured: Chorus Tufa)
+- The Deep — https://rastreus.com/strata/bestiary/#cetus-marl (pictured: Cetus Marl)
 
 Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.com/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
 
@@ -33,182 +33,8 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 - Moosewear — https://rastreus.github.io/moosewear/
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
+- Strata — A 1-bit RPG — https://rastreus.com/strata/
 - Jpad — Coming later
-
-## Bestiary (`https://rastreus.com/gallery.html`)
-
-Eighty pieces, numbered, each with its picture and name. A filter, “Name or number”, finds them as you type and counts what it found (“3 of 80”), or says “Nothing found.” Choosing one shows its card: the picture large, its number, name, and description, and its part in Strata, as Layer, Temperament, Distinctive, Strikes hard, Struck hard, Skill, and Base. Pressing the picture opens a full-screen viewer with the piece’s number, name, and a top-right Close button, plus previous/next, zoom (`1×` to `6×`, or back to the `1/8×` board and `1/64×` Mola Strata), and specimen notes; exit by Close, Esc, tapping beside the piece, pulling down on touch, or Back. Strata’s creatures are 001 to 064; the last sixteen, on the Back Step and in the Spare Room, are only in the Bestiary.
-
-<!-- pieces: written by pieces.mjs -->
-- 001 Mola Strata — https://rastreus.com/avatar.svg — a sunfish spirit in profile, with a serrated sail for a crest, twin chanterelle horns, one sharp eye, and a stepped basalt keel. Layer: Shallows. Temperament: Ancient. Distinctive: Somnus. Skill: Tide Breath, heals you and lifts Trust. Base: HP 96, attack 13, defence 7.
-- 002 Strata Roundel — https://rastreus.com/roundel.svg — a battened sail, an ocean sunfish, stepped basalt, and twin chanterelles, composed as one emblem. Layer: Shallows. Temperament: Ancient. Distinctive: Sonus. Skill: Seal Echo, raises a ward and lifts Trust. Base: HP 60, attack 8, defence 6.
-- 003 Nautilus Cairn — https://rastreus.com/creature-nautilus-cairn.svg — a chambered nautilus with one heavy-lidded eye and suckered arms, its striped shell balanced on three stacked river stones. Layer: Shallows. Temperament: Ancient. Distinctive: Gravitas. Skill: Stone Ledger, reveals what a creature likes and lifts Trust. Base: HP 40, attack 7, defence 5.
-- 004 Lophius Geode — https://rastreus.com/creature-lophius-geode.svg — a round anglerfish with needle teeth and a crystal for a lure, its flank broken open on a hollow lined with crystals. Layer: Shallows. Temperament: Shy. Distinctive: Vigilia. Skill: Crystal Lure, reveals what a creature likes and lifts Trust. Base: HP 30, attack 8, defence 4.
-- 005 Hippocampus Fern — https://rastreus.com/creature-hippocampus-fern.svg — a ring-plated seahorse with a crest of curled young fronds, fern fins, and a tail wound like a fiddlehead. Layer: Shallows. Temperament: Curious. Distinctive: Silentium. Skill: Frond Curl, heals you and lifts Trust. Base: HP 26, attack 6, defence 4.
-- 006 Saturnia Shale — https://rastreus.com/creature-saturnia-shale.svg — a moth with comb antennae and four eyespots, its wings bedded like shale and slipped along a fault on one side. Layer: Shallows. Temperament: Dreamy. Distinctive: Somnus. Skill: Fault Dust, softens attacks and lifts Trust. Base: HP 28, attack 6, defence 4.
-- 007 Corvus Flint — https://rastreus.com/creature-corvus-flint.svg — a raven knapped from flint in flat rippled facets, standing on a struck stone among the chips. Layer: Shallows. Temperament: Proud. Distinctive: Sonus. Skill: Spark Peck, strikes for damage. Base: HP 29, attack 8, defence 4.
-- 008 Strix Burl — https://rastreus.com/creature-strix-burl.svg — an owl with tree-ring eyes, one half shut, bark-plated wings, and bracket-fungus ears, perched on a log. Layer: Shallows. Temperament: Dreamy. Distinctive: Vigilia. Skill: Ring Gaze, raises a ward and lifts Trust. Base: HP 34, attack 7, defence 5.
-- 009 Nodus Gneiss — https://rastreus.com/creature-nodus-gneiss.svg — a banded stone body tied into a knot with no head and no tail, one heavy-lidded eye open in the grain. Layer: Stone Country. Temperament: Restless. Distinctive: Silentium. Skill: Grain Twist, softens attacks and lifts Trust. Base: HP 34, attack 8, defence 6.
-- 010 Lacuna Chert — https://rastreus.com/creature-lacuna-chert.svg — a being that is only a hollow in the rock, long-headed and three-legged, the bands bending around it and one arm reaching out through the edge. Layer: Stone Country. Temperament: Shy. Distinctive: Silentium. Skill: Edge Reach, strikes for damage. Base: HP 32, attack 9, defence 5.
-- 011 Rota Pyrite — https://rastreus.com/creature-rota-pyrite.svg — two interlocked wheels rimmed with eyes, turning around a striated cube with an eye of its own. Layer: Stone Country. Temperament: Restless. Distinctive: Sonus. Skill: Brass Orbit, strikes for damage. Base: HP 38, attack 9, defence 6.
-- 012 Arcus Karst — https://rastreus.com/creature-arcus-karst.svg — a table of limestone walking on eight thin legs, stone towers on its back and an eye among the stalactites below. Layer: Stone Country. Temperament: Ancient. Distinctive: Gravitas. Skill: Limestone Step, raises a ward and lifts Trust. Base: HP 46, attack 9, defence 7.
-- 013 Medusa Obsidian — https://rastreus.com/creature-medusa-obsidian.svg — a drifting bell of black glass holding a night sky, a crescent where the eye would be, trailing ruffled arms and beaded threads. Layer: Stone Country. Temperament: Dreamy. Distinctive: Somnus. Skill: Night Bell, reveals what a creature likes and lifts Trust. Base: HP 35, attack 10, defence 5.
-- 014 Persona Mica — https://rastreus.com/creature-persona-mica.svg — a mask split into thin sheets that have slid out of line, one eye open and one shut. Layer: Stone Country. Temperament: Curious. Distinctive: Vigilia. Skill: Sheet Slide, softens attacks and lifts Trust. Base: HP 33, attack 8, defence 4.
-- 015 Chorus Tufa — https://rastreus.com/creature-chorus-tufa.svg — ten stone pipes grown from one crust, every mouth open, something looking out of the tallest. Layer: Stone Country. Temperament: Proud. Distinctive: Sonus. Skill: Ten-Pipe Chord, heals you and lifts Trust. Base: HP 62, attack 11, defence 7.
-- 016 Hydra Halite — https://rastreus.com/creature-hydra-halite.svg — a stepped salt crystal with five necks of small cubes, each ending in a cube with one eye. Layer: Stone Country. Temperament: Restless. Distinctive: Sonus. Skill: Salt Chorus, strikes for damage. Base: HP 39, attack 9, defence 6.
-- 017 Talpa Anthracite — https://rastreus.com/creature-talpa-anthracite.svg — a mole of broken coal, eyes shut, a many-fingered star for a nose and two great pale hands held up out of the rubble. Layer: The Deep. Temperament: Dreamy. Distinctive: Somnus. Skill: Rubble Nap, raises a ward and lifts Trust. Base: HP 40, attack 8, defence 7.
-- 018 Cetus Marl — https://rastreus.com/creature-cetus-marl.svg — a whale bedded like the seabed, fossils in its side and sea lilies grown up on its back, one heavy-lidded eye open. Layer: The Deep. Temperament: Ancient. Distinctive: Somnus. Skill: Seabed Song, heals you and lifts Trust. Base: HP 74, attack 12, defence 8.
-- 019 Stilla Calcite — https://rastreus.com/creature-stilla-calcite.svg — two cave beings, one hanging asleep and one risen and watching, their four hands held around a single falling drop. Layer: The Deep. Temperament: Shy. Distinctive: Silentium. Skill: Drop Hold, heals you and lifts Trust. Base: HP 36, attack 8, defence 6.
-- 020 Oniscus Basalt — https://rastreus.com/creature-oniscus-basalt.svg — a giant sea louse seen from above, its back a pavement of six-sided basalt columns. Layer: The Deep. Temperament: Proud. Distinctive: Gravitas. Skill: Hex Armor, raises a ward and lifts Trust. Base: HP 44, attack 9, defence 8.
-- 021 Catena Opal — https://rastreus.com/creature-catena-opal.svg — a drifting colony strung in one long spiral, a bell with a single eye leading a chain of opal beads and trailing threads. Layer: The Deep. Temperament: Curious. Distinctive: Sonus. Skill: Bead Spiral, reveals what a creature likes and lifts Trust. Base: HP 35, attack 9, defence 5.
-- 022 Sopor Granite — https://rastreus.com/creature-sopor-granite.svg — a granite giant curled asleep under a hill, its back the rise of the ground and pines growing along it. Layer: The Deep. Temperament: Dreamy. Distinctive: Somnus. Skill: Hill Slumber, raises a ward and lifts Trust. Base: HP 58, attack 9, defence 8.
-- 023 Polypus Agate — https://rastreus.com/creature-polypus-agate.svg — eight banded arms curling out from one heavy-lidded eye, ringed like a cut stone. Layer: The Deep. Temperament: Curious. Distinctive: Somnus. Skill: Band Reach, softens attacks and lifts Trust. Base: HP 40, attack 10, defence 6.
-- 024 Fumus Barite — https://rastreus.com/creature-fumus-barite.svg — a being of black smoke leaning out of a vent on the sea floor, half-lidded, tube worms standing on either side. Layer: The Deep. Temperament: Restless. Distinctive: Silentium. Skill: Vent Puff, softens attacks and lifts Trust. Base: HP 38, attack 10, defence 5.
-- 025 Ala Selenite — https://rastreus.com/creature-ala-selenite.svg — a six-winged being of clear crystal, narrow face calm inside a ring, its body a hanging blade. Layer: The Sky. Temperament: Proud. Distinctive: Sonus. Skill: Blade Wing, strikes for damage. Base: HP 44, attack 11, defence 6.
-- 026 Cometes Rime — https://rastreus.com/creature-cometes-rime.svg — a hound of faceted ice, nose down into its fall, one long ear laid back and its mane streaming out as a tail. Layer: The Sky. Temperament: Restless. Distinctive: Gravitas. Skill: Tail Streak, strikes for damage. Base: HP 42, attack 12, defence 5.
-- 027 Ovum Regolith — https://rastreus.com/creature-ovum-regolith.svg — a cratered moon broken open like an egg, two eyes in the dark inside and three clawed fingers over the edge. Layer: The Sky. Temperament: Shy. Distinctive: Somnus. Skill: Shell Peek, raises a ward and lifts Trust. Base: HP 46, attack 9, defence 7.
-- 028 Eclipsis Tektite — https://rastreus.com/creature-eclipsis-tektite.svg — a disc of black glass standing in front of its own fire, two eyes half shut. Layer: The Sky. Temperament: Proud. Distinctive: Silentium. Skill: Corona Glare, strikes for damage. Base: HP 48, attack 12, defence 6.
-- 029 Anulus Chondrite — https://rastreus.com/creature-anulus-chondrite.svg — a small round world of packed stone grains, looking sideways over a tilted ring of rubble. Layer: The Sky. Temperament: Curious. Distinctive: Gravitas. Skill: Ring Tilt, reveals what a creature likes and lifts Trust. Base: HP 41, attack 10, defence 6.
-- 030 Grus Iolite — https://rastreus.com/creature-grus-iolite.svg — a crane in flight, legs trailing, a constellation held in the dark of its raised wing. Layer: The Sky. Temperament: Dreamy. Distinctive: Sonus. Skill: Wing Chart, heals you and lifts Trust. Base: HP 40, attack 10, defence 5.
-- 031 Satelles Kamacite — https://rastreus.com/creature-satelles-kamacite.svg — an iron being adrift, one eye in the dish of its head, two etched panels for wings and four thin legs folded under. Layer: The Sky. Temperament: Curious. Distinctive: Sonus. Skill: Dish Ping, reveals what a creature likes and lifts Trust. Base: HP 43, attack 10, defence 7.
-- 032 Custos Pallasite — https://rastreus.com/creature-custos-pallasite.svg — a tall keeper with a crescent moon for a head, robed in iron set with crystals, holding a small dark sun on a thread. Layer: The Sky. Temperament: Ancient. Distinctive: Vigilia. Skill: Thread Sun, raises a ward and lifts Trust. Base: HP 80, attack 13, defence 8.
-- 033 Agaricus Jasper — https://rastreus.com/creature-agaricus-jasper.svg — an old mushroom under a banded jasper cap, half-lidded in the shade of its gills, a ruff at its neck and its young standing round it. Layer: Grown Country. Temperament: Ancient. Distinctive: Gravitas. Skill: Spore Tea, heals you and lifts Trust. Base: HP 36, attack 7, defence 6.
-- 034 Filix Malachite — https://rastreus.com/creature-filix-malachite.svg — a fern frond still coiled, banded like malachite along its length, one eye awake at the centre of the spiral. Layer: Grown Country. Temperament: Shy. Distinctive: Somnus. Skill: Spiral Peek, heals you and lifts Trust. Base: HP 28, attack 7, defence 5.
-- 035 Radix Peat — https://rastreus.com/creature-radix-peat.svg — a root-mind buried in black peat, folded like a brain around one open eye, roots reaching out past the soil and two small leaves above it. Layer: Grown Country. Temperament: Ancient. Distinctive: Gravitas. Skill: Root Pulse, raises a ward and lifts Trust. Base: HP 56, attack 10, defence 6.
-- 036 Drosera Amber — https://rastreus.com/creature-drosera-amber.svg — a sundew with one eye, every lash a stalk with a bead of amber on it, two sticky arms curled and waiting. Layer: Grown Country. Temperament: Curious. Distinctive: Vigilia. Skill: Bead Snap, softens attacks and lifts Trust. Base: HP 32, attack 9, defence 4.
-- 037 Physarum Ochre — https://rastreus.com/creature-physarum-ochre.svg — a slime mould spreading in six lobes from one corner, an eye in each and one of them shut, its fruit standing on stalks behind it. Layer: Grown Country. Temperament: Curious. Distinctive: Vigilia. Skill: Six-Lobe Spread, reveals what a creature likes and lifts Trust. Base: HP 34, attack 8, defence 5.
-- 038 Lycoperdon Chalk — https://rastreus.com/creature-lycoperdon-chalk.svg — a chalk-white puffball asleep and breathing out, some of the spores in its breath already looking around. Layer: Grown Country. Temperament: Dreamy. Distinctive: Somnus. Skill: Chalk Breath, softens attacks and lifts Trust. Base: HP 30, attack 7, defence 4.
-- 039 Clathrus Cinnabar — https://rastreus.com/creature-clathrus-cinnabar.svg — a cage fungus risen out of its torn egg, something small and dark inside with its fingers on the bars. Layer: Grown Country. Temperament: Shy. Distinctive: Silentium. Skill: Lattice Hold, raises a ward and lifts Trust. Base: HP 33, attack 8, defence 5.
-- 040 Arum Onyx — https://rastreus.com/creature-arum-onyx.svg — a striped hood of banded onyx grown from a corm, two level eyes and a long pale nose in the dark of it. Layer: Grown Country. Temperament: Proud. Distinctive: Silentium. Skill: Hood Shade, softens attacks and lifts Trust. Base: HP 35, attack 9, defence 5.
-- 041 Trigon Beryl — https://rastreus.com/creature-trigon-beryl.svg — an impossible triangle of three straight beams, an eye on each looking along it to the next. Layer: Folded Loom Vault. Temperament: Curious. Distinctive: Vigilia. Skill: Beam Turn, reveals what a creature likes and lifts Trust. Base: HP 38, attack 9, defence 6.
-- 042 Furca Rutile — https://rastreus.com/creature-furca-rutile.svg — a block with a calm face and two shoulders, standing on three legs, a boot on every one. Layer: Folded Loom Vault. Temperament: Proud. Distinctive: Sonus. Skill: Three-Boot March, strikes for damage. Base: HP 40, attack 10, defence 6.
-- 043 Plica Talc — https://rastreus.com/creature-plica-talc.svg — one long strip folded back and forth until it stood up, the last fold a beaked head looking down. Layer: Folded Loom Vault. Temperament: Shy. Distinctive: Silentium. Skill: Paper Fold, softens attacks and lifts Trust. Base: HP 34, attack 8, defence 5.
-- 044 Tessera Slate — https://rastreus.com/creature-tessera-slate.svg — a pavement of sleeping faces, black and white cut to fit each other, one come loose and wide awake. Layer: Folded Loom Vault. Temperament: Restless. Distinctive: Vigilia. Skill: Loose Fit, reveals what a creature likes and lifts Trust. Base: HP 36, attack 9, defence 6.
-- 045 Stella Galena — https://rastreus.com/creature-stella-galena.svg — a many-pointed solid standing on its two longest points, a slit eye in its one flat face. Layer: Folded Loom Vault. Temperament: Proud. Distinctive: Gravitas. Skill: Point Pivot, strikes for damage. Base: HP 42, attack 11, defence 6.
-- 046 Vortex Bismuth — https://rastreus.com/creature-vortex-bismuth.svg — a square stair turning down inside itself, two small eyes at the bottom. Layer: Folded Loom Vault. Temperament: Dreamy. Distinctive: Sonus. Skill: Stair Spiral, softens attacks and lifts Trust. Base: HP 41, attack 10, defence 6.
-- 047 Libra Zircon — https://rastreus.com/creature-libra-zircon.svg — a circle and a square balanced on one beam, each with an eye on the other. Layer: Folded Loom Vault. Temperament: Ancient. Distinctive: Gravitas. Skill: Even Beam, raises a ward and lifts Trust. Base: HP 50, attack 10, defence 7.
-- 048 Umbra Graphite — https://rastreus.com/creature-umbra-graphite.svg — a small plain cube and the shadow it throws, a cube-headed figure bending over to look at it. Layer: Folded Loom Vault. Temperament: Shy. Distinctive: Silentium. Skill: Shade Lean, softens attacks and lifts Trust. Base: HP 36, attack 9, defence 5.
-- 049 Portitor Lignite — https://rastreus.com/creature-portitor-lignite.svg — a hooded ferryman with one eye, poling three small passengers over in a boat that watches the water. Layer: Thresholds. Temperament: Ancient. Distinctive: Gravitas. Skill: Oar Swing, raises a ward and lifts Trust. Base: HP 44, attack 9, defence 6.
-- 050 Textrix Chrysotile — https://rastreus.com/creature-textrix-chrysotile.svg — a weaver who is her own loom, arms for the beam and a warp of stone thread, her eyes shut and the cloth’s eyes open. Layer: Thresholds. Temperament: Dreamy. Distinctive: Somnus. Skill: Stone Warp, heals you and lifts Trust. Base: HP 42, attack 8, defence 6.
-- 051 Limen Travertine — https://rastreus.com/creature-limen-travertine.svg — a seated colossus of banded stone with a doorway for a chest, one eye shut, and another eye looking out of the dark inside. Layer: Thresholds. Temperament: Ancient. Distinctive: Gravitas. Skill: Threshold Knock, raises a ward and lifts Trust. Base: HP 58, attack 11, defence 8.
-- 052 Vigil Dolerite — https://rastreus.com/creature-vigil-dolerite.svg — a caped watcher folded up on top of a stone post, its long arms let down the sides, three eyes on three horizons. Layer: Thresholds. Temperament: Proud. Distinctive: Vigilia. Skill: Three-Horizon Watch, reveals what a creature likes and lifts Trust. Base: HP 46, attack 10, defence 7.
-- 053 Excubitor Porphyry — https://rastreus.com/creature-excubitor-porphyry.svg — a great horned guardian beast, black and set with pale crystals, a small door ajar in its side with a stair going up. Layer: Thresholds. Temperament: Ancient. Distinctive: Vigilia. Skill: Stair Gate, raises a ward and lifts Trust. Base: HP 68, attack 12, defence 8.
-- 054 Cervus Fulgurite — https://rastreus.com/creature-cervus-fulgurite.svg — a stag guide with antlers of forked lightning glass, a flame at every tip, its cloak fading out into light. Layer: Thresholds. Temperament: Proud. Distinctive: Vigilia. Skill: Glass Antler, reveals what a creature likes and lifts Trust. Base: HP 54, attack 11, defence 6.
-- 055 Baiulus Dunite — https://rastreus.com/creature-baiulus-dunite.svg — a bent, bearded giant with a staff, carrying a hill on a strap across its brow and a village on the hill. Layer: Thresholds. Temperament: Ancient. Distinctive: Gravitas. Skill: Hill Shift, heals you and lifts Trust. Base: HP 60, attack 9, defence 8.
-- 056 Claviger Hematite — https://rastreus.com/creature-claviger-hematite.svg — a keeper of keys that is itself a key, a keyhole for a pupil, one hand raised and a ring of small keys in the other. Layer: Thresholds. Temperament: Curious. Distinctive: Sonus. Skill: Key Ring, reveals what a creature likes and lifts Trust. Base: HP 45, attack 10, defence 7.
-- 057 Tripus Taenite — https://rastreus.com/creature-tripus-taenite.svg — three etched iron legs and no body above them, an eye for every knee and a round mouth where they meet, a young one standing underneath. Layer: The Quiet Rim. Temperament: Curious. Distinctive: Vigilia. Skill: Knee Blink, strikes for damage. Base: HP 48, attack 12, defence 6.
-- 058 Instar Olivine — https://rastreus.com/creature-instar-olivine.svg — one being at four ages, each carried inside the last, the eldest with four eyes, then three, then two, and an egg with one. Layer: The Quiet Rim. Temperament: Ancient. Distinctive: Gravitas. Skill: Four Ages, heals you and lifts Trust. Base: HP 52, attack 11, defence 7.
-- 059 Scissio Breccia — https://rastreus.com/creature-scissio-breccia.svg — a being of broken stone becoming two, its halves walking away from each other, one long eye still shared between them. Layer: The Quiet Rim. Temperament: Restless. Distinctive: Vigilia. Skill: Shared Gaze, softens attacks and lifts Trust. Base: HP 50, attack 12, defence 6.
-- 060 Vesica Borax — https://rastreus.com/creature-vesica-borax.svg — a striped gasbag with no face, its senses let down on strings: an eye, an ear, a nose, a hand, and a mouth. Layer: The Quiet Rim. Temperament: Dreamy. Distinctive: Somnus. Skill: String Drift, softens attacks and lifts Trust. Base: HP 46, attack 10, defence 6.
-- 061 Auris Troilite — https://rastreus.com/creature-auris-troilite.svg — a black stem on seven toes with five horns to hear by and no face, a small one-eyed thing speaking into the largest. Layer: The Quiet Rim. Temperament: Shy. Distinctive: Silentium. Skill: Horn Echo, reveals what a creature likes and lifts Trust. Base: HP 48, attack 10, defence 7.
-- 062 Lingua Suevite — https://rastreus.com/creature-lingua-suevite.svg — a round dark thing with five open mouths and two shut, a long tongue out of the topmost with an eye at its tip, looking back. Layer: The Quiet Rim. Temperament: Restless. Distinctive: Sonus. Skill: Tongue Peek, softens attacks and lifts Trust. Base: HP 50, attack 12, defence 6.
-- 063 Reticulum Perovskite — https://rastreus.com/creature-reticulum-perovskite.svg — six eyes joined by twelve bones into an open frame, with nothing inside it but a small dark heart. Layer: The Quiet Rim. Temperament: Ancient. Distinctive: Silentium. Skill: Twelve-Bone Knot, raises a ward and lifts Trust. Base: HP 86, attack 13, defence 8.
-- 064 Nidus Lonsdaleite — https://rastreus.com/creature-nidus-lonsdaleite.svg — a black comb of seven cells with every age of the brood in it at once, egg, grub, and wrapped sleeper, the eldest climbing out on three arms. Layer: The Quiet Rim. Temperament: Ancient. Distinctive: Somnus. Skill: Seven-Cell Hum, heals you and lifts Trust. Base: HP 58, attack 12, defence 7.
-- 065 Giraffa Septaria — https://rastreus.com/creature-giraffa-septaria.svg — a giraffe of cracked stone too tall for its own picture, the neck bent flat along the top edge and down the far side, until it is looking itself in the knees. Layer: The Back Step. Temperament: Curious. Distinctive: Gravitas. Skill: Long Way Round, reveals what a creature likes and lifts Trust. Base: HP 44, attack 9, defence 6.
-- 066 Canis Vermiculite — https://rastreus.com/creature-canis-vermiculite.svg — a dachshund with a concertina for a middle, the front half already setting off with one paw up, the back half still lying down. Layer: The Back Step. Temperament: Restless. Distinctive: Sonus. Skill: Slow Squeeze, softens attacks and lifts Trust. Base: HP 42, attack 9, defence 6.
-- 067 Bufo Hiddenite — https://rastreus.com/creature-bufo-hiddenite.svg — a wide toad with its mouth open and somebody at home in it, reading in an armchair by a lit lamp, the tongue let down to the floor for a stair carpet. Layer: The Back Step. Temperament: Ancient. Distinctive: Silentium. Skill: Open House, heals you and lifts Trust. Base: HP 58, attack 9, defence 8.
-- 068 Erinaceus Ozokerite — https://rastreus.com/creature-erinaceus-ozokerite.svg — a hedgehog with seven striped candles for spines and wax running down its back, looking up at the one that has gone out. Layer: The Back Step. Temperament: Shy. Distinctive: Vigilia. Skill: Small Birthday, raises a ward and lifts Trust. Base: HP 36, attack 8, defence 7.
-- 069 Cuculus Quartz — https://rastreus.com/creature-cuculus-quartz.svg — a cuckoo clock running late on two bird legs, one eye in the middle of its dial, a weight flying out behind and the cuckoo sprung out ahead, calling back for it to hurry. Layer: The Back Step. Temperament: Restless. Distinctive: Sonus. Skill: Quarter Past, strikes for damage. Base: HP 40, attack 12, defence 5.
-- 070 Pagurus Kaolin — https://rastreus.com/creature-pagurus-kaolin.svg — a hermit crab that has moved into a teapot with a house painted on it, the lid worn for a hat, one claw holding a cup under its own spout. Layer: The Back Step. Temperament: Shy. Distinctive: Silentium. Skill: Pour for One, heals you and lifts Trust. Base: HP 48, attack 8, defence 9.
-- 071 Milvus Aerinite — https://rastreus.com/creature-milvus-aerinite.svg — a kite that is both kinds of kite, a hooked beak and fingered wings on four patched panels, a tail of bows, and on the end of the string a mouse who had only meant to hold it. Layer: The Back Step. Temperament: Proud. Distinctive: Gravitas. Skill: Borrowed Wind, reveals what a creature likes and lifts Trust. Base: HP 42, attack 11, defence 5.
-- 072 Felis Bitumen — https://rastreus.com/creature-felis-bitumen.svg — a black cat poured down a flight of stairs, filling every step on the way, its tail still at the top and its face wide awake at the bottom, two more eyes in the cupboard underneath. Layer: The Back Step. Temperament: Dreamy. Distinctive: Gravitas. Skill: Slow Pour, softens attacks and lifts Trust. Base: HP 54, attack 10, defence 8.
-- 073 Helix Coquina — https://rastreus.com/creature-helix-coquina.svg — a snail with a tape measure for a shell, the end of the tape hooked to the flag it set off from, one eye on the road ahead and one looking back to see how far that is. Layer: The Spare Room. Temperament: Curious. Distinctive: Vigilia. Skill: Hard Yards, reveals what a creature likes and lifts Trust. Base: HP 38, attack 7, defence 8.
-- 074 Spheniscus Cryolite — https://rastreus.com/creature-spheniscus-cryolite.svg — a penguin that is a refrigerator, holding its own door open in the dark with the light on and a fish on the middle shelf, trying to remember what it came for. Layer: The Spare Room. Temperament: Dreamy. Distinctive: Somnus. Skill: Midnight Light, heals you and lifts Trust. Base: HP 50, attack 8, defence 9.
-- 075 Equus Wollastonite — https://rastreus.com/creature-equus-wollastonite.svg — a zebra coming undone, its stripes pulled out in one long thread and wound into a ball of wool at its heels, blank from the middle back and only now turning round to look. Layer: The Spare Room. Temperament: Shy. Distinctive: Silentium. Skill: Loose End, softens attacks and lifts Trust. Base: HP 44, attack 9, defence 5.
-- 076 Crocodilus Phonolite — https://rastreus.com/creature-crocodilus-phonolite.svg — a crocodile that is a grand piano, its jaw propped open for a lid and the keys for lower teeth, watching the small bird on the stool who has come to play it. Layer: The Spare Room. Temperament: Proud. Distinctive: Sonus. Skill: Closing Chord, strikes for damage. Base: HP 56, attack 12, defence 7.
-- 077 Lepus Mirabilite — https://rastreus.com/creature-lepus-mirabilite.svg — a rabbit in a starry waistcoat, one ear down, pulling a magician out of a top hat by the hair, wand and moustache and all, and looking to see how you took it. Layer: The Spare Room. Temperament: Proud. Distinctive: Silentium. Skill: Nothing Up My Sleeve, reveals what a creature likes and lifts Trust. Base: HP 42, attack 11, defence 5.
-- 078 Cygnus Steatite — https://rastreus.com/creature-cygnus-steatite.svg — a swan that is a bathtub on two clawed feet, a tap handle on its crown and the water running from its own beak, looked at by a rubber duck across the foam. Layer: The Spare Room. Temperament: Ancient. Distinctive: Somnus. Skill: Long Soak, heals you and lifts Trust. Base: HP 54, attack 8, defence 8.
-- 079 Anguis Electrum — https://rastreus.com/creature-anguis-electrum.svg — a snake that is an extension lead, coiled up in a heap, a plug for a tail and a socket for a mouth, at the moment it finds out that the one fits the other. Layer: The Spare Room. Temperament: Restless. Distinctive: Vigilia. Skill: Closed Circuit, strikes for damage. Base: HP 40, attack 12, defence 4.
-- 080 Bradypus Pumice — https://rastreus.com/creature-bradypus-pumice.svg — a sloth pegged out by the hands on a washing line, between two striped socks that went up the same morning, still dripping, and in no hurry to be dry. Layer: The Spare Room. Temperament: Dreamy. Distinctive: Somnus. Skill: Drip Dry, softens attacks and lifts Trust. Base: HP 52, attack 7, defence 8.
-<!-- /pieces -->
-
-## Game (`https://rastreus.com/game.html`)
-
-### Strata
-
-Strata is a 1-bit Rust/WASM RPG set across the layers around the sleeping Mola Strata, starring 64 of the Bestiary’s 80 creatures. It spans 12 maps (The Doorstep, The Far Side, and the ten mainland places), 12 Hero’s Journey beats, and 5 endings.
-
-A new run opens on Portitor Lignite's boat with ten lines introducing the country, its inhabitants (“You do not catch anybody here. You meet them.”), and the one objective (“What you have come to do is cross the country to the Stair.”). The Doorstep teaches one concept at a time by doing — move, meet, befriend or challenge, feel a distinctive, spend a lesson at a gate, and open the journal — before the boat lands on the mainland mid-sentence on the wedding day. Players who have reached an ending may go straight across. From landing on, steps walked advance a world clock (`Day N · Morning/Noon/Evening`): locals keep routines, speak in conflicting shorthand with no glossary, pass slightly wrong gossip from other countries, and hold missable events (the Day 1 Noon wedding, Stone Country market days, the Grown Country Standing-Still contest, and a bridge built plank by plank across homecomings).
-
-The shore covers beats 1–5 through Limen. The four roads span beat 6, with chimes in any order. Carry a Glimmer Spore from the Conservatory to Corvus, then trade with Agaricus, Textrix, Portitor and Claviger. Four chimes and the Hematite Key open Excubitor’s stair for beats 7–12. Optional errands from Nautilus, Physarum and Reticulum open marks in the Shallows, Grown Country and Quiet Rim. Their answers shape loyalty and the ending.
-
-Each act is named once as it opens, and the Journal keeps the name. A stat lesson at rest teaches the companion its native road. To learn another, befriend or defeat a creature of that distinctive and spend an earned lesson on the road at rest, even after five stat lessons. Crossings require the lead to have learned Vigilia for Grown Country, Sonus for Stone Country, Somnus for the Deep, Gravitas for the Sky and Silentium for the Quiet Rim. A shut way shows the sigil of what it asks, until the lead has learned it. A trained native arrives Eager. A companion who knows the road and is fit can go first. Once walked, a learned road can be traced at the cottage desk to travel it again. The party cards list learned roads.
-
-Arrow keys or WASD: up and down walk forward and back, left and right turn. Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world. (On the title screen, for whoever has keys, this legend is “WASD · Enter · Esc · M · B”.)
-
-In full, beyond what the page says: The country is seen in first person. With the arrow keys or WASD, Up walks the way you face, Down steps back, and Left and Right turn you a quarter. Turning takes no turn of the game. The first letter in the bar is the way you face: N, E, S, or W. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M, and the Bestiary with B. With a screen reader, walking says who or what is within reach and what stopped you, turning says which way you face and what is ahead (“Facing north. Water ahead.”), and L reads out everything on the map, nearest first. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world, and the endings screen hands the seed back to you. Saves stay in this browser, and saving lives in the game's menu, never on the title screen. Everything is said once, inside the frame, in larger type on a phone; a hidden live region repeats it for screen readers. Continue reports “Could not open this save.” if the journey cannot be loaded.
-
-The six main outdoor maps span 34×30 to 46×32 tiles; the Doorstep island and its pier are 22×19 and 12×11. From Tide Village, cross the tidal cut to the forest and stone roads, take the south pier to the Deep or climb west to the Sky and the Quiet Rim. Each road ends at a gate, two posts and a beam, with the next country beyond it. The four interiors stay small.
-
-Controls, all of them drawn on the picture as a command strip along its foot: Continue, Begin, Controller, and Full Screen on the title (Up and Down to choose), answers in the dialogue box, the menu's tabs (Party, Bag — “Nothing yet.” while empty — Bestiary, Journal — the Journal holds a map of the places and roads this journey has been to, of the world’s twelve, the act and, once ashore, the day and hour, a 12 Hero’s Journey beat rail, and, once the Roundel has been met, The Roundel and Paths) with Save, Sound/Muted, Controller (with Reset in its settings), Full Screen (Small Screen, once there), and Close; Speak, Fight, Act, Befriend, Skill, Item, Swap, and Flee in battle; Wander and Begin after victory. The game has no buttons on the page itself. “Saved.” and the like appear in the corner of the picture. On-screen buttons: a D-pad, A, B, Select, and Start.
-
-The game keeps one 1-bit HUD language: place name, four chime stones (shown once the Roundel has been met; hollow when silent, solid terracotta when awakened), and 7×7 pixel sigils for the five distinctives across the map, battle, dialogue, party cards, and Bestiary. Party cards include hairline HP and Bond bars and five lesson pips.
-
-#### Sound
-
-Every sound is synthesised in the browser as it is wanted; there are no audio files. Nothing is heard until the player first touches the game or presses a key in it. The menu says “Sound” or “Muted”. Muted stops all of it and is remembered in this browser, apart from the save.
-
-The accompaniment is made of the four chimes over a slow tide. They begin flat, each by a different amount, and are heard rarely and unevenly. Meeting a chime’s keeper draws it up until it is true. As more are true the phrases grow longer, closer, and even, and once Mola Strata wakes a fifth tone, hers, joins them. Silence is written in: some phrases are held and not played, the tide goes right out for about a quarter of every 53 seconds, and nothing begins while a choice is open. Each of the five endings has its own close. With reduced motion set, there are fewer notes and longer rests.
-
-Each distinctive has a signature, heard when a creature is met, in battle, and when its card is opened in the Bestiary: Sonus, a chime answered a fifth higher; Somnus, two slow low swells, falling a third; Gravitas, stone, settling down a fourth; Silentium, a breath, one stopped note, and a long rest; Vigilia, two high glass notes a step apart. In battle a hard hit is deep and rings, and a soft one is a muffled tap. Steps sound of the ground they fall on, each option has a tone of its own, which rings when it is chosen, and a lesson in A Spare Hour has as many notes as the creature has had lessons.
-
-#### Bestiary
-
-All eighty pieces turn all the way round. On the title, Left and Right turn Mola. Use Turn left and Turn right on a Bestiary card. Press the picture on the Bestiary page to look closer, or tap either half in the game’s Bestiary to turn. Met in the wild, one has its back to you and turns to face you. Under reduced motion they turn only by hand. These are visual changes only.
-
-
-The Bestiary’s index and cards, as a page over the game’s screen, inside the frame. It opens at any time, over any scene. The game waits, and closing it goes on from exactly the same place. “Seen 1/64 · Befriended 0/64” counts this journey, and a mark beside a number shows who has been met. Filter: “Name or number”, or “Nothing found.” Each card is the one in the Bestiary above, with Befriended, Seen, or Not yet seen beside its number (Only in the Bestiary for 065 to 080, which the game does not have), and “All 80” to go back to the list. In a battle or a conversation it opens at the card of the creature there. The menu’s Bestiary page has the same count and “Open the Bestiary”.
-
-“Distinctives” in its bar, or a creature’s own distinctive on its card, opens the chart of the five and what they do to each other. “Each row strikes each column.” A creature’s card draws its Strikes hard and Struck hard from the same chart. In the game’s Bestiary, a creature in the party or Sanctuary adds a “Yours” row with its level, stats (and gains over base), and lessons taken.
-
-<!-- distinctives: written by pieces.mjs -->
-| Strikes | Sonus | Somnus | Gravitas | Silentium | Vigilia |
-| --- | --- | --- | --- | --- | --- |
-| Sonus | ×1 | ×1.5 | ×1.5 | ×0.75 | ×0.75 |
-| Somnus | ×0.75 | ×1 | ×1.5 | ×1.5 | ×0.75 |
-| Gravitas | ×0.75 | ×0.75 | ×1 | ×1.5 | ×1.5 |
-| Silentium | ×1.5 | ×0.75 | ×0.75 | ×1 | ×1.5 |
-| Vigilia | ×1.5 | ×1.5 | ×0.75 | ×0.75 | ×1 |
-
-- Sonus, sound. A note struck, and whatever in you answers it. Over Somnus: Sound wakes the sleeper. Over Gravitas: One true note rings stone open.
-- Somnus, sleep. Sleep, and all that goes on underneath it. Over Gravitas: Asleep, even the heaviest thing is set down. Over Silentium: A sleeping breath is the end of a silence.
-- Gravitas, weight. Heaviness, and the dignity of what bears it. Over Silentium: No quiet takes a weight without a creak. Over Vigilia: Weight settles first on the eyelids.
-- Silentium, silence. Not an absence. A thing that is kept, like a promise. Over Vigilia: A watch with nothing to hear begins to nod. Over Sonus: Silence swallows sound.
-- Vigilia, the watch. The night watch: staying awake so that another need not. Over Sonus: No noise startles the one who waited up for it. Over Somnus: A watch is kept so that sleepers can be woken.
-<!-- /distinctives -->
-
-#### Controller
-
-Connection: “No controller. Connect one, then press any button.”, “Connected: ” and the controller’s name, or “This browser cannot use controllers.” An unfamiliar one adds “Not recognised. Shown as Xbox.” or “Its button order is unknown. Set each button below.” While playing: “Controller connected.” and “Controller disconnected.”
-
-Layout: Auto, PlayStation 5 DualSense, Xbox controller, Nintendo Switch Pro Controller. Each has its own 1-bit drawing, its buttons numbered as in the list.
-
-Touch controls: Auto, On, Off. Auto shows the on-screen buttons on touch devices only.
-
-Choose an action, then press a button. (The left stick always does the same as the four directions, which also move the choice in menus and conversations.)
-
-| | Action | PlayStation 5 DualSense | Xbox controller | Nintendo Switch Pro Controller |
-|---|---|---|---|---|
-| 1 | Forward | D-pad up | D-pad up | D-pad up |
-| 2 | Step back | D-pad down | D-pad down | D-pad down |
-| 3 | Turn left | D-pad left | D-pad left | D-pad left |
-| 4 | Turn right | D-pad right | D-pad right | D-pad right |
-| 5 | Confirm | Cross | A | A |
-| 6 | Back | Circle | B | B |
-| 7 | Menu | Options | Menu | + |
-| 8 | Party | Triangle | Y | X |
-| 9 | Bag | Square | X | Y |
-| 10 | Bestiary | L2 | LT | ZL |
-| 11 | Journal | R2 | RT | ZR |
-| 12 | Previous tab | L1 | LB | L |
-| 13 | Next tab | R1 | RB | R |
-| 14 | Save | L3 | Left stick press | Left stick press |
-| 15 | Sound | R3 | Right stick press | Right stick press |
-| 16 | Controller | Create | View | − |
-
-A chosen action reads “Press a button…”, with “Press a button for Confirm. Esc cancels.” A button already in use trades places: “Confirm is now Square. Bag is now Cross.” Reset answers “Defaults restored.” Close returns to the game. If the browser refuses to store a choice, it says “This browser cannot save it.” or “This browser cannot save the layout.”
-
-The victory screen names the ending reached, its closing lines, the seed, the turns taken, and how many of the five endings this browser has found. The endings are The Chord Held, The Struck Bell, The Open Quiet, The Tide on Loan, and The Traded Quilt. What decides between them is left for the player to find.
 
 ## About (`https://rastreus.com/about.html`)
 
@@ -240,26 +66,9 @@ Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, be
 | Page | Tool | Input | Answer |
 |---|---|---|---|
 | Every page | `get_current_page` | none | The page’s name, title, address, and purpose, and the name and purpose of each page |
-| Every page | `go_to_page` | `page`: home, writings, links, bestiary, game, or about | Opens that page in this tab |
-| Bestiary | `get_bestiary_piece` | `number`, 1 to 80 (optional) | The piece’s name, description, `layer`, `temperament`, `distinctive`, `skill`, `base` (HP, attack, defence), address, and artwork file. Without a number, every name with its number |
-| Game | `strata_state` | none | The game’s state, as below |
-| Game | `strata_choose` | `id` of an open choice; `steps`, 1 to 20 (optional, for walking) | Takes the choice and gives the state that follows |
-| Game | `strata_new_game` | `seed`, 0 to 999999999 (optional) | Starts a new journey and gives its state. Marked consequential: it replaces the journey in progress, and its first autosave replaces the saved one |
-| Game | `strata_save` | none | Saves the journey in this browser, replacing the last save |
+| Every page | `go_to_page` | `page`: home, writings, links, strata, or about | Opens that page in this tab |
 
-`get_current_page`, `get_bestiary_piece`, and `strata_state` only read.
-
-#### The state of Strata
-
-- `scene`: title, overworld, dialogue, battle, menu, victory, settings (the Controller settings are open; take `close-controller`), or bestiary (the Bestiary is open over the game; take `close-bestiary`)
-- `place`, `beat`, `seed`, `turn`, `when` (day and hour, once ashore), `you` (HP, SP, level), and `party` (each with `name`, `distinctive`, `level`, `hp`, `attack`, `defence`, `lessons`, `mood`, and `skill`)
-- `text`: what is being said, or what just happened
-- `map`, in the overworld: the part around you, north at the top whichever way you face, a letter to a tile with a legend, `@` for you, and what is `near`, as steps from you (including placed `table` and `stall` props). `beckons` marks a creature with more to say
-- `battle`: the enemy, its level, HP, temperament, `distinctive`, `strikes`/`struck` (`hard`, `even`, or `soft` for the lead matchup), and trust, what it likes once inspected, and the outcome
-- `menu`: the page of the menu that is open
-- `choices`: what can be done now, as id and label. They are the same choices the buttons show, plus `move-up`, `move-down`, `move-left`, and `move-right`, which are north, south, west, and east. An id lasts only while its choice is open
-
-To play: call `strata_new_game`, or take `continue` if there is a saved journey. Then read `text`, take a choice, and repeat. Walk into a creature to talk, or into a cache to open it. Stand on a stack of stones and take `interact`. A walk stops early if something happens or the way is blocked. Everything is played on the screen, where a person can watch or take over at any time.
+`get_current_page` only reads. Strata has tools of its own, described at https://rastreus.com/strata/llms-full.txt.
 
 ## Licensing
 
