@@ -48,9 +48,11 @@ fn the_crossing_is_ten_lines_and_keeps_its_secrets() {
     assert_eq!(said.len(), 10);
     let all = said.join(" ");
     for must in ["You are new", "They were here first", "You do not catch anybody", "You meet them", "cross the country to the Stair", "Some do."] {
-        assert!(all.contains(must), "never said: {must}");
+        assert_eq!(all.matches(must).count(), 1, "say once: {must}");
     }
-    for secret in ["Mola", "chime", "sleep", "wake", "ending", "Rim", "Roundel"] {
+    assert!(said[4].contains("You do not catch anybody here. You meet them."));
+    assert!(said[6].contains("cross the country to the Stair"));
+    for secret in ["collection", "Mola", "chime", "sleep", "wake", "ending", "Rim", "Roundel"] {
         assert!(!all.contains(secret), "gave away {secret}");
     }
     assert!(said.iter().all(|l| l.chars().count() <= 215));
@@ -69,7 +71,9 @@ fn one_thing_at_a_time_each_by_doing_it() {
         assert_eq!((g.state.player.x, g.state.player.y), (9, 14));
         // Meet: there is one gap, and somebody in it.
         walk(&mut g, "n");
-        assert!(read(&mut g, 0).join(" ").contains("Now we've met"));
+        let meeting = read(&mut g, 0).join(" ");
+        assert!(meeting.contains("Now we've met"));
+        assert!(!meeting.contains("caught") && !meeting.contains("catch"));
         assert_eq!(folk::person_at(&g.state, g.world.map("doorstep"), 9, 13), None);
         // Befriend or challenge, and nothing else is offered.
         walk(&mut g, "nnnnn");

@@ -222,8 +222,9 @@ Wild growth offers a shorter, riskier line. Leave room to pass a keeper.
 A branch earns its length with a meeting, a cache or a way back.
 
 - **The Doorstep & The Far Side, 22×19 and 12×11.** A quiet tutorial island
-  before the boat to the mainland. Ten lines on the crossing keep the Stair and
-  the endings unrevealed and state plainly that entities are met, not caught.
+  before the boat to the mainland. Ten lines on the crossing name the journey to the
+  Stair once, leave its meaning and the endings unrevealed, and say once
+  that you meet the inhabitants instead of catching them.
   One concept at a time, each taught by doing (walk, meet, befriend or
   challenge, feel a distinctive, spend a lesson at a gate, open the journal);
   a player who has reached an ending may go straight across.

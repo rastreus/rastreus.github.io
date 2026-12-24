@@ -21,7 +21,7 @@ const CROSSING: [&str; 10] = [
     "\"The people who live there are part animal and part stone, and a few are mainly an idea. They were here first.\"",
     "\"You are new. It shows. Nobody will mind, though they will mention it.\"",
     "\"You do not catch anybody here. You meet them. Most mean you no harm. Some do.\"",
-    "\"Befriend them, learn from them, travel with them, or challenge them. They expect to be reckoned with. Nobody here is anybody's collection.\"",
+    "\"Befriend them, learn from them, travel with them, or challenge them. They expect to be reckoned with.\"",
     "\"What you have come to do is cross the country to the Stair.\"",
     "\"What the Stair is, I could not tell you. I only do the water.\"",
     "\"First, the Doorstep. It is a small island and in no hurry. I shall be round the other side of it, with the boat.\"",
@@ -66,7 +66,7 @@ pub(crate) fn talk(s: &GameState, id: &str) -> Option<Said> {
         "door_lophius" if !met("door_met") => Said::of("door_meet", &[
             "Somebody round is sitting in the only gap in the trees, with a small lit lamp held out over the grass.",
             "\"Oh! You walked straight into me,\" says Lophius Geode. \"That's right. That's how it's done. Now we've met.\"",
-            "\"I'm fishing. I haven't caught anything. You don't, here. But they come and look at the lamp, and we talk.\"",
+            "\"I'm fishing. They come and look at the lamp, and we talk.\"",
             "\"I'll shift up. There's somebody further on who's been wanting to be asked something.\"",
         ]).then("door_met"),
         "door_lophius" => Said::of("door_fishing", &["Lophius Geode is holding the lamp out over the water. Something in the water is holding one back."]),
