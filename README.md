@@ -28,6 +28,8 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── game/               # Rust workspace (strata-core, strata-wasm, strata-cli) + static web bundle
 │   └── web/            # Compiled strata.wasm, strata-wasm.js, strata-app.js,
 │                       # strata-score.js (what is heard, as notes), strata-audio.js (what plays it),
+│                       # strata-lens.js (where the traveller stands, faces, and what that puts where),
+│                       # strata-country.js (draws the country through that lens),
 │                       # strata-pad.js (controller mapping), strata-pad-panel.js (its settings), pad-*.svg,
 │                       # strata-touch.js (the on-screen buttons, read as a controller),
 │                       # strata-dex.js (the game's Bestiary), strata-views.js (the creatures that turn),

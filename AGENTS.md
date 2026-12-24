@@ -29,7 +29,9 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `gallery.html` — the Bestiary: the eighty 1-bit pieces as a numbered index with a filter, and a
   panel with the card of the one chosen. Without scripts each links to its SVG.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
-  compiled bundle in `game/web/`. `strata-pad.js` there is the controller mapping, tested by
+  compiled bundle in `game/web/`. `strata-lens.js` is the first-person eye and its maths, and `strata-country.js`
+  draws the country through it; the game is never told which way she faces. `game/tests/eye.json` is how twelve
+  places look (`RECORD=1 node --test game/tests/eye.test.js` rewrites it, after looking). `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
   more controller for it to read; `strata-dex.js` is the game's Bestiary, which only reads; `strata-views.js` turns the creatures that have a strip in `views/`; `strata-score.js` is what is heard, as notes, and
   `strata-audio.js` the instrument and when it may play (no audio files, ever); `pad-*.svg` are the three controller drawings.
