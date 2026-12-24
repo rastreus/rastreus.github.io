@@ -12,7 +12,7 @@ after(async () => { if (chrome) await chrome.close(); });
 async function openGame(opts = {}, seed = 42) {
   const page = await chrome.open('game.html', opts);
   await page.until('window.StrataGame');
-  if (seed) await page.run(s => { StrataGame.begin(s); }, seed);
+  if (seed) await page.run(s => { ashore(s); }, seed);
   return page;
 }
 
@@ -39,7 +39,7 @@ test('reduced motion holds still on title, overworld, and battle', async () => {
   assert.equal(t1.anims, 0);
 
   // Overworld
-  await page.run(() => StrataGame.begin(42));
+  await page.run(() => ashore(42));
   await page.pause(150);
   const o1 = await hashCanvas();
   await page.pause(850);
@@ -105,7 +105,7 @@ test('normal motion breathes while idle on title and battle', async () => {
   assert.notEqual(t2, t1, 'title canvas should breathe while idle');
 
   await page.run(() => {
-    StrataGame.begin(42);
+    ashore(42);
     const save = JSON.parse(StrataGame.save());
     const foe = RastreusPieces[17]; // Cetus Marl (Somnus)
     save.mode = 'Battle';
@@ -272,7 +272,7 @@ test('the map shows only where this journey has been', async () => {
   await page.until('window.StrataGame');
   await page.run('StrataGame.choose("continue")');
   assert.deepEqual((await chart()).places, ['cottage', 'shallows']);
-  await page.run('StrataGame.begin(42)');
+  await page.run('ashore(42)');
   assert.deepEqual((await chart()).places, ['shallows']);
   // An earlier save of one journey has not been where a later one has
   await page.run('StrataGame.load(' + JSON.stringify(saved) + ')');
@@ -401,6 +401,7 @@ test('phone battle commands are in the frame, said once, and map to canonical ch
     const save = JSON.parse(StrataGame.save());
     const foe = RastreusPieces[4];
     save.mode = 'Battle';
+    save.flags = ['mentor_met']; // Nautilus tells of Speak, and nobody offers it before that
     save.battle = {
       enemy_id: 4, enemy_name: foe.name, enemy_hp: foe.hp, enemy_max_hp: foe.hp,
       enemy_atk: foe.attack, enemy_def: foe.defence, enemy_level: 1,
@@ -536,7 +537,7 @@ test('a saved title lets Down choose Begin instead of Continue', async () => {
   await page.press('ArrowDown');
   await page.press('Enter');
   assert.equal(await page.run('StrataGame.view().turn'), 0);
-  assert.equal(await page.run('StrataGame.view().mode'), 'overworld');
+  assert.deepEqual(await page.run('[StrataGame.view().mode, StrataGame.view().map.id]'), ['dialogue', 'doorstep'], 'the crossing');
   assert.deepEqual(page.errors, []);
 });
 
@@ -594,6 +595,8 @@ const SIZES = [{}, { dark: true, width: 390, height: 844, touch: true, scale: 2 
 test('every page of the menu takes over the screen, inside the frame, and Down reads on through it', async () => {
   await Promise.all(SIZES.map(async size => {
     const page = await openGame({ still: true, ...size });
+    // Once the Roundel has been met, and the Journal has it and the paths to show
+    await page.run(() => { const save = JSON.parse(StrataGame.save()); StrataGame.load(JSON.stringify({ ...save, flags: ['called_to_adventure'] })); });
     for (const [i, tab] of ['party', 'bag', 'bestiary', 'journal'].entries()) {
       await page.run(i => { StrataGame.step({ MenuTab: i }); }, i);
       const seen = await page.run(() => {
@@ -653,7 +656,7 @@ test('all the game has to show or say is inside the frame', async () => {
     assert.equal(title.includes('WASD · Enter · Esc · M · B'), !size.touch, 'the keys, to whoever has them');
     assert.deepEqual(await outside(), []);
 
-    await page.run('StrataGame.begin(42)');
+    await page.run('ashore(42)');
     assert.deepEqual((await words()).filter(t => /tide village/i.test(t)), ['TIDE VILLAGE', 'Tide Village.'], 'the bar, and the toast of arriving');
     await page.press('m');
     const menu = await words();
@@ -690,7 +693,7 @@ test('the screen and its buttons are one device', async () => {
         await page.pause(300);
       }
       await page.run('document.querySelector(".deck-a").click()');
-      assert.equal(await page.run('StrataGame.view().mode'), 'overworld');
+      assert.equal(await page.run('StrataGame.view().mode'), 'dialogue');
       const seen = await page.run(() => {
         const box = q => document.querySelector(q).getBoundingClientRect();
         const body = box('.game-cabinet'), screen = box('#strata-canvas');
@@ -764,7 +767,7 @@ test('only a click presses a chip, and a kept journey is safe from a stray one',
   assert.equal(await page.run('StrataGame.view().mode'), 'title', 'the art is not Begin while a journey is kept');
   const fresh = await openGame({ still: true }, 0);
   await fresh.click('#strata-canvas');
-  assert.equal(await fresh.run('StrataGame.view().mode'), 'overworld', 'with none kept, anywhere begins');
+  assert.equal(await fresh.run('StrataGame.view().mode'), 'dialogue', 'with none kept, anywhere begins');
   assert.deepEqual([...page.errors, ...fresh.errors], []);
 });
 

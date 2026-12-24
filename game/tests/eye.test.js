@@ -15,7 +15,8 @@ let chrome;
 before(async () => { if (!missing) chrome = await launch(); });
 after(async () => { if (chrome) await chrome.close(); });
 
-// [x, y, the way she faces, map (default shallows)]
+// [x, y, the way she faces, map (default shallows), and the hour or anything else that decides
+// who is about (default none: before there are hours, only the maps' own people are)]
 const STANDS = {
   'the beginning, looking east along the road': [7, 11, 'Right'],
   'the beginning, looking north': [7, 11, 'Up'],
@@ -52,14 +53,29 @@ const STANDS = {
   'looking back from the basin': [16, 17, 'Down', 'quiet_rim'],
   'at the mouth of the Conservatory': [24, 5, 'Up', 'grown'],
   'at the edge of the reeds': [11, 14, 'Left'],
-  'along the bed of spires': [25, 11, 'Right', 'stone']
+  'along the bed of spires': [25, 11, 'Right', 'stone'],
+  'the Doorstep, off the boat': [5, 17, 'Up', 'doorstep'],
+  'Lophius Geode in the gap': [9, 15, 'Up', 'doorstep'],
+  'Hippocampus Fern in the way': [9, 11, 'Up', 'doorstep', { flags: ['door_met'] }],
+  'Furca Rutile across the path': [11, 6, 'Right', 'doorstep', { flags: ['door_met', 'door_fern'] }],
+  'the first gate, barred': [17, 7, 'Down', 'doorstep', { flags: ['door_met', 'door_fern', 'door_note'] }],
+  'the far side, and the boat': [3, 3, 'Down', 'doorstep_pier'],
+  'the landing, mid-sentence': [14, 27, 'Up', 'shallows', { clock: 0 }],
+  'the wedding, from the road': [16, 11, 'Up', 'shallows', { clock: 100 }],
+  'the wedding, among the guests': [15, 10, 'Up', 'shallows', { clock: 100 }],
+  'the plates, that evening': [14, 10, 'Up', 'shallows', { clock: 200 }],
+  'two planks of the bridge': [27, 14, 'Right', 'shallows', { clock: 300, planks: 2 }],
+  'the bridge, finished': [27, 15, 'Right', 'shallows', { clock: 300, planks: 4 }],
+  'market day': [8, 9, 'Up', 'stone', { clock: 300 }],
+  'a stall on market day': [6, 7, 'Up', 'stone', { clock: 300 }],
+  'the Standing-Still': [11, 10, 'Up', 'grown', { clock: 700 }]
 };
 
 async function start(size = {}) {
   const page = await chrome.open('game.html', size);
   await page.until('window.StrataGame');
   await page.run(() => {
-    StrataGame.begin(42);
+    ashore(42);
     window.sent = [];
     const of = JSON.stringify; // every command the page sends the game from here on
     JSON.stringify = function (value) {
@@ -70,12 +86,12 @@ async function start(size = {}) {
   return page;
 }
 
-const stand = (page, x, y, way, map_id = 'shallows') => page.run((x, y, way, map_id) => {
+const stand = (page, x, y, way, map_id = 'shallows', about = {}) => page.run((x, y, way, map_id, { flags = [], ...hours }) => {
   const save = JSON.parse(StrataGame.save());
-  StrataGame.load(JSON.stringify({ ...save, toast: null, player: { ...save.player, map_id, x, y } }));
+  StrataGame.load(JSON.stringify({ ...save, toast: null, flags, run: { ...save.run, clock: null, planks: 0, ...hours }, player: { ...save.player, map_id, x, y } }));
   StrataGame.face(way);
   window.sent = [];
-}, x, y, way, map_id);
+}, x, y, way, map_id, about);
 
 // The ink in each block of twenty cells by twenty, below the bar, and how far off the nearest thing
 // is along the horizon and halfway down to her feet, in tenths of a tile (999 for the open air).
@@ -112,10 +128,11 @@ function held(name, seen) {
 
 describe('Through the traveller’s eyes', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
 
-test('the six countries and four rooms hold their views', async () => {
+test('the island, the six countries and the four rooms hold their views', async () => {
   const page = await start({ still: true });
   await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('views/corvus-flint.png'))");
-  await page.pause(300);
+  for (const at of Object.values(STANDS)) await stand(page, ...at); // everyone's drawing is asked for
+  await page.pause(500);
   const seen = {};
   for (const [name, at] of Object.entries(STANDS)) {
     await stand(page, ...at);
@@ -201,7 +218,7 @@ test('the game plays the same whether she looks about or not', async () => {
   const [plain, looked] = await page.run(() => {
     const ways = ['Right', 'Right', 'Down', 'Left', 'Up', 'Right', 'Right', 'Down', 'Down'];
     const go = look => {
-      StrataGame.begin(42);
+      ashore(42);
       for (const way of ways) {
         if (look) for (const at of ['Up', 'Left', 'Down', 'Right']) StrataGame.face(at);
         StrataGame.step({ Move: way });

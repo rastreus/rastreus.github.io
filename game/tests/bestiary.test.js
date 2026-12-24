@@ -13,7 +13,7 @@ after(async () => { if (chrome) await chrome.close(); });
 async function start(size, seed = 42) {
   const page = await chrome.open('game.html', size);
   await page.until('window.StrataGame');
-  if (seed) await page.run(s => { StrataGame.begin(s); }, seed);
+  if (seed) await page.run(s => { ashore(s); }, seed);
   // Every command the page sends the game from here on is counted.
   await page.run(() => {
     window.sent = 0;

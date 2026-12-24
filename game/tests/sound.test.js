@@ -34,7 +34,7 @@ test('nothing sounds until the player touches the game', async () => {
   assert.equal(await state(page), 'none');
   // An agent, or a test, is not a player.
   await page.run(() => {
-    StrataGame.begin(42);
+    ashore(42);
     for (let i = 0; i < 20; i++) StrataGame.choose('move-right');
     document.querySelector('#strata-canvas').click();
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
@@ -51,7 +51,7 @@ test('a key begins it too', async () => {
   const page = await openGame();
   await page.press('Enter');
   await page.until('StrataAudio.state() === "running"');
-  assert.equal(await page.run('StrataGame.view().mode'), 'overworld');
+  assert.equal(await page.run('StrataGame.view().mode'), 'dialogue');
   await page.until('StrataAudio.clock() > 0.3');
   assert.deepEqual(page.errors, []);
 });
@@ -93,7 +93,7 @@ test('the save knows nothing of sound', async () => {
   for (const muted of [false, true]) {
     const page = await openGame();
     if (muted) await page.run(() => StrataGame.toggleMute());
-    await page.run(() => StrataGame.begin(42));
+    await page.run(() => ashore(42));
     for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'm', 'Escape', 'ArrowRight']) await page.press(key);
     if (!muted) await page.until('StrataAudio.state() === "running"');
     await page.run(() => StrataGame.persist());
@@ -206,6 +206,7 @@ test('an agent’s twenty steps are not twenty footfalls', async () => {
   await page.until('StrataAudio.state() === "running"');
   await page.pause(400);
   const started = await page.run(() => {
+    while (StrataGame.view().mode === 'dialogue') StrataGame.step('Confirm'); // off the boat
     const before = window.starts;
     for (let i = 0; i < 20; i++) StrataGame.choose(i % 2 ? 'move-left' : 'move-right');
     return [before, window.starts - before];
@@ -218,6 +219,7 @@ test('an agent’s twenty steps are not twenty footfalls', async () => {
 test('a browser with no WebAudio plays the game in silence', async () => {
   const page = await openGame({}, () => { delete window.AudioContext; delete window.webkitAudioContext; });
   await page.press('Enter');
+  const told = await page.run(() => { while (StrataGame.view().mode === 'dialogue') StrataGame.step('Confirm'); return StrataGame.view().turn; });
   await page.press('ArrowUp');
   await page.press('b');
   await page.click('#strata-dex .dex-entry');
@@ -225,7 +227,7 @@ test('a browser with no WebAudio plays the game in silence', async () => {
   await page.press('Escape');
   await page.run(() => StrataGame.toggleMute());
   assert.equal(await label(page), 'Muted');
-  assert.equal(await page.run('StrataGame.view().turn'), 1);
+  assert.equal(await page.run('StrataGame.view().turn'), told + 1);
   assert.deepEqual(page.errors, []);
 });
 
@@ -299,7 +301,7 @@ test('as on an iPhone: a finger lifting opens it, from the drawn buttons too', a
   await touch(page, '.deck-a');
   await page.until('StrataAudio.state() === "running"');
   assert.equal(await page.run('phone.type'), 'ambient', 'beside the visitor’s own music');
-  assert.equal(await page.run('StrataGame.view().mode'), 'overworld');
+  assert.equal(await page.run('StrataGame.view().mode'), 'dialogue');
   await touch(page, '.deck-right');
   await touch(page, '.deck-start');
   assert.equal(await page.run('phone.made'), 1, 'one context for all of it');

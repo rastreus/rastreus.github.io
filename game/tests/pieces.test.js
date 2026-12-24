@@ -118,7 +118,7 @@ test('the compiled battle engine matches the chart matrix for every distinctive 
       const def = pieces[defId];
       const patched = {
         ...save,
-        mode: 'Battle',
+        mode: 'Battle', dialogue: null,
         party: [{
           species_id: atkId, level: 1, bond_xp: 0, hp: pieces[atkId].hp, max_hp: pieces[atkId].hp,
           mood: 'Calm', met_in: 'Shallows', lessons: [0, 0, 0]

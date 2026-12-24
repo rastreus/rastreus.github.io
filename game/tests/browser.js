@@ -14,11 +14,13 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   game.begin(trace[0].NewRun.seed);
   check(game.view().seed === trace[0].NewRun.seed, 'Begin ignored the seed');
   const initial = game.save();
+  while (game.view().mode === 'dialogue') game.step('Confirm');
+  const told = game.view().turn;
   button('[data-deck="right"]').click();
-  check(game.view().turn === 0 && game.heading() === 'Down', 'A turn must not reach the game');
+  check(game.view().turn === told && game.heading() === 'Right', 'A turn must not reach the game');
   button('[data-deck="left"]').click();
   button('[data-deck="up"]').click();
-  check(game.view().turn === 1, 'Pad activation must move exactly once');
+  check(game.view().turn === told + 1, 'Pad activation must move exactly once');
   game.choose('party');
   check(game.view().mode === 'menu' && game.view().menu_tab === 0, 'Party did not open its tab');
   check(!game.load('{}') && game.view().mode === 'menu', 'Bad load replaced game');
@@ -72,10 +74,12 @@ async function checkHeldTouch() {
   }
   check(up.offsetWidth && game.view().mode === 'title', 'Start with the buttons showing');
   game.step({ NewRun: { seed: 42, echo: null } });
+  while (game.view().mode === 'dialogue') game.step('Confirm');
+  const told = game.view().turn;
   pad.setPointerCapture = () => {};
   try {
     pointer('pointerdown');
-    check(up.classList.contains('is-down') && game.view().turn === 1, 'Missed press');
+    check(up.classList.contains('is-down') && game.view().turn === told + 1, 'Missed press');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
     check(game.view().mode === 'menu', 'Menu did not open');
     const tab = game.view().menu_tab;
@@ -165,7 +169,7 @@ function checkHandheld(bottomInset = 0) {
     check(rect('.deck-keys').bottom <= innerHeight - bottomInset, 'Keys clipped');
   }
   get('.deck-a').click();
-  check(window.StrataGame.view().mode === 'overworld', 'A did not start');
+  check(window.StrataGame.view().mode === 'dialogue', 'A did not start');
   if (docked) {
     check(rect('.deck-dpad').right <= stage().left && stage().right <= rect('.deck-keys').left,
       'Controls overlap picture');
@@ -208,6 +212,7 @@ async function replayByTools(trace, expectedTitle, expectedTurns) {
       if (state.scene === 'overworld') return 'interact';
       return ids[view.dialogue && view.dialogue.choices.length ? view.dialogue.choice_idx : 0];
     }
+    if (cmd === 'Cancel') return 'close';
     const action = cmd.BattleAction;
     if (action.Act) return ['act', action.Act.toLowerCase()];
     if (action.Item) return ['item', 'use-' + kebab(action.Item)];

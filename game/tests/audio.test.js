@@ -247,6 +247,9 @@ test('whatever the game calls a sound is heard, within bounds, and the game is u
       view = now;
     };
     step({ NewRun: { seed, echo: null } });
+    // Off the boat and into the village, with everything there to walk into
+    const save = JSON.parse(engine.save());
+    view = engine.load(JSON.stringify({ ...save, mode: 'Overworld', dialogue: null, player: { ...save.player, map_id: 'shallows', x: 7, y: 11 } }));
     for (let i = 0; i < 1500; i++) {
       const v = view;
       if (v.mode === 'battle' && v.battle.outcome === 'ongoing') {

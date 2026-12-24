@@ -404,7 +404,7 @@ test('no two of the eighty stay alike as they turn', () => {
 
 // Into the grass of Stone Country until one of its turning creatures comes
 function meet() {
-  StrataGame.begin(42);
+  ashore(42);
   const save = JSON.parse(StrataGame.save());
   for (let k = 1; k < 60; k++) {
     StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'stone', x: 7, y: 18 }, rng: { state: 1e15 + k * 7919e9 } }));
@@ -483,7 +483,7 @@ test('what stands grows as she nears it, the same place is the same picture, and
   const [page, live] = await Promise.all([chrome.open('game.html', { still: true }), chrome.open('game.html')]);
   // On the road below the cottage, looking up it at the door
   const begin = p => p.until('window.StrataGame').then(() => p.run(() => {
-    StrataGame.begin(42);
+    ashore(42);
     const save = JSON.parse(StrataGame.save());
     StrataGame.load(JSON.stringify({ ...save, toast: null, player: { ...save.player, map_id: 'shallows', x: 13, y: 8, facing: 'Up' } }));
   }));
@@ -536,7 +536,7 @@ test('a narrow room is closed on every side, and what is in it is before its wal
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
   const rooms = await page.run(() => {
-    StrataGame.begin(42);
+    ashore(42);
     const save = JSON.parse(StrataGame.save());
     return ['cottage', 'cairn_study', 'conservatory', 'loom_vault'].map(map_id => {
       let looks = 0, out = 0;
@@ -610,7 +610,7 @@ test('each country lifts stone and growth, and growth gives way under whoever st
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { width: 390, touch: true, still: true });
   await page.until('window.StrataGame');
-  await page.run(() => StrataGame.begin(42));
+  await page.run(() => ashore(42));
   await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('views/corvus-flint.png'))");
   // Arrange a small clearing in the presentation copy only. Repaint through the
   // theme listener so no step, random encounter or save can replace the fixture.
@@ -667,7 +667,7 @@ test('Mola is whole under the Crown Basin arch; brambles and mist are solids see
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
-  await page.run(() => StrataGame.begin(42));
+  await page.run(() => ashore(42));
   // Mola stands on row 3 of the Quiet Rim, over the arch of row 4. See her once, so that she is there.
   await page.run(() => {
     const save = JSON.parse(StrataGame.save());
@@ -726,7 +726,7 @@ test('all five distinctives render distinct depth frames without card borders an
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
-  await page.run(() => StrataGame.begin(42));
+  await page.run(() => ashore(42));
   const res = await page.run(async () => {
     const base = JSON.parse(StrataGame.save());
     const c = document.querySelector('#strata-canvas'), s = c.width / 480, ctx = c.getContext('2d');
@@ -798,7 +798,7 @@ test('battle reactions glance and lean without changing save state, and encounte
 
   // 1. Real encounter far -> near crossing
   const enc = await page.run(async () => {
-    StrataGame.begin(42);
+    ashore(42);
     const s = JSON.parse(StrataGame.save());
     s.toast = '';
     let found = null, moveDir = 'Right';
@@ -875,7 +875,7 @@ test('battle log sits on a cut edge, and endings stand Mola and Roundel on a pro
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
   await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('avatar.svg'))");
-  await page.run(() => StrataGame.begin(42));
+  await page.run(() => ashore(42));
   await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('roundel.svg'))");
 
   const stillRes = await page.run(async () => {
@@ -943,7 +943,7 @@ test('battle log sits on a cut edge, and endings stand Mola and Roundel on a pro
   // 3. Normal motion breathes/turns on victory without altering save state
   const live = await chrome.open('game.html', { still: false });
   await live.until('window.StrataGame');
-  await live.run(() => StrataGame.begin(42));
+  await live.run(() => ashore(42));
   const liveRes = await live.run(async () => {
     const vic = JSON.parse(StrataGame.save());
     vic.mode = 'Victory';
@@ -968,7 +968,7 @@ test('she faces the way she walks, every way is another picture, and it glides t
     const page = await browser.open('game.html', { width: 1440, height: 900 });
     await page.until('window.StrataGame');
     const seen = await page.run(async () => {
-      StrataGame.begin(42);
+      ashore(42);
       const c = document.querySelector('#strata-canvas');
       const g = c.getContext('2d');
       const print = () => g.getImageData(0, 60, c.width, c.height - 60).data.reduce((h, n) => (h * 31 + n) % 1000000007, 7);

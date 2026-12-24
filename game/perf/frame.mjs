@@ -67,7 +67,7 @@ async function visit(root) {
     out.drawn = await still.run(replay, trace, true);
     const page = await chrome.open("game.html", { scale: 2 });
     await page.until("window.StrataGame");
-    await page.run(`${stand}; StrataGame.begin(42); stand(9, 9)`);
+    await page.run(`${stand}; ashore(42); stand(9, 9)`);
     await page.pause(500);
     await page.tell("Performance.enable", { timeDomain: "threadTicks" });
     const counters = async () => Object.fromEntries((await page.tell("Performance.getMetrics")).metrics.map(m => [m.name, m.value * 1e6]));

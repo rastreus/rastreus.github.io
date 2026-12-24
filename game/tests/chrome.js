@@ -26,6 +26,26 @@ function serve(root) {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
+// In the page: a journey already on the mainland, on the road into the village with an old
+// save's bag and no hour, so that nobody is about but the maps' own people. Whatever is not
+// about the Doorstep begins here, as `Game::ashore` does for the tests in Rust.
+function ashore(seed) {
+  StrataGame.begin(seed);
+  const save = JSON.parse(StrataGame.save());
+  localStorage.removeItem('strata-trail-v1');
+  Object.assign(save, {
+    mode: 'Overworld', dialogue: null, toast: 'Tide Village.',
+    inventory: { SaltBiscuit: 2, Tidestone: 2, StrataTonic: 1 },
+    player: { ...save.player, map_id: 'shallows', x: 7, y: 11, facing: 'Right' }
+  });
+  // Another journey between, so that this one has not stood on the island
+  StrataGame.load(JSON.stringify({ ...save, seed: save.seed + 1 }));
+  const view = StrataGame.load(JSON.stringify(save));
+  StrataGame.persist();
+  document.querySelector('#strata-status').textContent = '';
+  return view;
+}
+
 // `root` serves another checkout, and `flags` are more of Chrome's own: both for game/perf.
 async function launch({ root = ROOT, flags = [] } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'strata-chrome-'));
@@ -134,6 +154,7 @@ async function launch({ root = ROOT, flags = [] } = {}) {
       const { data } = await tell('Page.captureScreenshot', { format: 'png', captureBeyondViewport: whole });
       fs.writeFileSync(file, Buffer.from(data, 'base64'));
     }
+    await tell('Page.addScriptToEvaluateOnNewDocument', { source: `window.ashore = ${ashore}` });
     await go(url);
     return { site, errors, run, until, go, press, click, shot, pause, tell, type: async text => { for (const c of text) await press(c); } };
   }
