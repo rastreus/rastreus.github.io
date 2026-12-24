@@ -220,7 +220,7 @@ fn handle_move(
 
     let tile = map.tile(nx, ny);
     // Special guard: Limen Travertine stops crossing east until threshold battle is resolved
-    if state.player.map_id == "shallows" && !state.has_flag("threshold_crossed") && nx >= 28 {
+    if nx >= 28 && state.player.map_id == "shallows" && !state.has_flag("threshold_crossed") {
         if let Some(s) = start_npc_dialogue(state, "limen_npc") {
             res.sounds.push(s.to_string());
         }

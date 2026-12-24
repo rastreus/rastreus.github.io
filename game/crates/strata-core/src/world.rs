@@ -176,9 +176,23 @@ pub struct MapDef {
     pub npcs: Vec<NpcDef>,
     pub chests: Vec<ChestDef>,
     pub signs: Vec<SignDef>,
+    entity_bits: Vec<u8>,
 }
 
 impl MapDef {
+    const HAS_NPC: u8 = 1;
+    const HAS_CHEST: u8 = 2;
+    const HAS_PORTAL: u8 = 4;
+    const HAS_SIGN: u8 = 8;
+
+    #[inline]
+    fn entity_bits(&self, x: i32, y: i32) -> u8 {
+        if x < 0 || y < 0 || x >= self.width || y >= self.height {
+            return 0;
+        }
+        self.entity_bits[(y * self.width + x) as usize]
+    }
+
     pub fn tile(&self, x: i32, y: i32) -> TileKind {
         if x < 0 || y < 0 || x >= self.width || y >= self.height {
             return TileKind::Wall;
@@ -187,18 +201,30 @@ impl MapDef {
     }
 
     pub fn portal_at(&self, x: i32, y: i32) -> Option<&PortalDef> {
+        if (self.entity_bits(x, y) & Self::HAS_PORTAL) == 0 {
+            return None;
+        }
         self.portals.iter().find(|p| p.x == x && p.y == y)
     }
 
     pub fn npc_at(&self, x: i32, y: i32) -> Option<&NpcDef> {
+        if (self.entity_bits(x, y) & Self::HAS_NPC) == 0 {
+            return None;
+        }
         self.npcs.iter().find(|n| n.x == x && n.y == y)
     }
 
     pub fn chest_at(&self, x: i32, y: i32) -> Option<&ChestDef> {
+        if (self.entity_bits(x, y) & Self::HAS_CHEST) == 0 {
+            return None;
+        }
         self.chests.iter().find(|c| c.x == x && c.y == y)
     }
 
     pub fn sign_at(&self, x: i32, y: i32) -> Option<&SignDef> {
+        if (self.entity_bits(x, y) & Self::HAS_SIGN) == 0 {
+            return None;
+        }
         self.signs.iter().find(|s| s.x == x && s.y == y)
     }
 
@@ -354,6 +380,25 @@ impl MapDef {
             }
         }
 
+        let mut entity_bits = vec![0u8; tiles.len()];
+        let mut mark = |x: i32, y: i32, bit: u8| {
+            if x >= 0 && y >= 0 && x < width && y < height {
+                entity_bits[(y * width + x) as usize] |= bit;
+            }
+        };
+        for n in &npcs {
+            mark(n.x, n.y, Self::HAS_NPC);
+        }
+        for c in &chests {
+            mark(c.x, c.y, Self::HAS_CHEST);
+        }
+        for p in &portals {
+            mark(p.x, p.y, Self::HAS_PORTAL);
+        }
+        for s in &signs {
+            mark(s.x, s.y, Self::HAS_SIGN);
+        }
+
         Ok(MapDef {
             id,
             name,
@@ -370,6 +415,7 @@ impl MapDef {
             npcs,
             chests,
             signs,
+            entity_bits,
         })
     }
 }

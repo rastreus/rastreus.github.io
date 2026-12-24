@@ -23,6 +23,19 @@ pub fn flag_key(name: &str) -> String {
     format!("g:{name}")
 }
 
+fn has_graph_flag(state: &GameState, name: &str) -> bool {
+    let mut buf = [0u8; 64];
+    if name.len() + 2 <= buf.len() {
+        buf[0] = b'g';
+        buf[1] = b':';
+        buf[2..2 + name.len()].copy_from_slice(name.as_bytes());
+        if let Ok(key) = std::str::from_utf8(&buf[..2 + name.len()]) {
+            return state.has_flag(key);
+        }
+    }
+    state.has_flag(&flag_key(name))
+}
+
 pub fn tally(state: &GameState, lean: Lean) -> i32 {
     state.run.tallies.get(lean.key()).copied().unwrap_or(0) as i32
 }
@@ -70,7 +83,7 @@ fn holds_literal(state: &GameState, lit: &Literal) -> bool {
         }
     };
     let holds = match &lit.term {
-        Term::Flag(f) => state.has_flag(&flag_key(f)),
+        Term::Flag(f) => has_graph_flag(state, f),
         Term::Story(f) => state.has_flag(f),
         Term::Tally(l, n) => cmp(tally(state, *l), *n),
         Term::Leaning(l) => leaning(state) == Some(*l),
@@ -105,7 +118,7 @@ pub fn mark_at(state: &GameState, x: i32, y: i32) -> Option<&'static Hub> {
         .run
         .marks
         .iter()
-        .filter(|m| m.map == state.player.map_id && m.x == x && m.y == y)
+        .filter(|m| m.x == x && m.y == y && m.map == state.player.map_id)
         .filter_map(|m| graph().hub(&m.hub))
         .find(|h| is_open(state, h))
 }
@@ -197,13 +210,24 @@ pub fn open_node(state: &mut GameState, hub: &'static Hub, node_id: &str) {
     state.run.active = Some((hub.id.clone(), node.id.clone()));
 }
 
+fn graft_hubs() -> &'static [&'static Hub] {
+    static GRAFTS: OnceLock<Vec<&'static Hub>> = OnceLock::new();
+    GRAFTS.get_or_init(|| {
+        graph()
+            .hubs
+            .iter()
+            .filter(|h| matches!(h.anchor, Anchor::Graft { .. }))
+            .collect()
+    })
+}
+
 /// Adds the graph's answers to the last line of an ordinary conversation.
 /// Returns where the player now stands in the graph, if anywhere.
 pub fn graft(state: &GameState, d: &mut DialogueState) -> Option<(String, String)> {
     if !d.choices.is_empty() {
         return None;
     }
-    for hub in &graph().hubs {
+    for &hub in graft_hubs() {
         let Anchor::Graft { dialogue, keep } = &hub.anchor else {
             continue;
         };
