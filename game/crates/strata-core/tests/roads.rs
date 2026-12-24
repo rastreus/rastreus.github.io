@@ -290,7 +290,7 @@ fn nautilus_asks_again_after_a_plain_goodbye() {
     assert_eq!(hub(&g).as_deref(), Some("lost_line"));
     choose(&mut g, 0);
     assert!(g.state.has_flag("mentor_met"));
-    // His own lesson comes first. Then the empty line is still empty.
+    // Its own lesson comes first. Then the empty line is still empty.
     start_npc_dialogue(&mut g.state, "nautilus_mentor");
     assert_eq!(hub(&g).as_deref(), Some("mentor_lesson"));
     choose(&mut g, 1);
