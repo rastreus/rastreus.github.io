@@ -68,7 +68,23 @@ const STANDS = {
   'the bridge, finished': [27, 15, 'Right', 'shallows', { clock: 300, planks: 4 }],
   'market day': [8, 9, 'Up', 'stone', { clock: 300 }],
   'a stall on market day': [6, 7, 'Up', 'stone', { clock: 300 }],
-  'the Standing-Still': [11, 10, 'Up', 'grown', { clock: 700 }]
+  'the Standing-Still': [11, 10, 'Up', 'grown', { clock: 700 }],
+  'the Sky door, barred': [3, 9, 'Up', 'shallows', { flags: ['threshold_crossed'] }],
+  'the Far Side, looking back through the gate': [2, 2, 'Up', 'doorstep_pier'],
+  'the end of the Far Side pier': [5, 7, 'Down', 'doorstep_pier', { flags: ['door_journal'] }],
+  'potted ferns on the Conservatory bench': [6, 7, 'Left', 'conservatory'],
+  'the Conservatory shrine and ferns': [6, 4, 'Up', 'conservatory'],
+  'Nautilus Cairn before the study shrine': [5, 4, 'Up', 'cairn_study'],
+  'Textrix in the west gallery': [7, 3, 'Left', 'loom_vault'],
+  'Tessera in the east gallery': [15, 3, 'Right', 'loom_vault'],
+  'Cetus Marl over the dark silt': [20, 19, 'Up', 'deep'],
+  'the timber pier of the Deep': [15, 22, 'Up', 'deep'],
+  'the Deep shore and ferry': [15, 28, 'Down', 'deep'],
+  'Claviger on the Sky ridge': [13, 20, 'Up', 'sky'],
+  'Excubitor at the Rim gate': [21, 5, 'Up', 'sky'],
+  'Grus past the high shrine': [35, 8, 'Right', 'sky'],
+  'the east monolith pier': [16, 8, 'Right', 'quiet_rim'],
+  'Reticulum across the still bridge': [16, 19, 'Up', 'quiet_rim']
 };
 
 async function start(size = {}) {

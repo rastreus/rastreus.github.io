@@ -30,7 +30,7 @@ human-facing maintainer guide. Read both before changing anything visual.
   panel with the card of the one chosen. Without scripts each links to its SVG.
 - `game.html`, `game/` — Strata itself: the page, the Rust workspace, and the
   compiled bundle in `game/web/`. `strata-lens.js` is the first-person eye and its maths, and `strata-country.js`
-  draws the country through it; the game is never told which way she faces. `game/tests/eye.json` holds 51 views
+  draws the country through it; the game is never told which way she faces. `game/tests/eye.json` holds 67 views
   across all twelve maps (`RECORD=1 node --test game/tests/eye.test.js` rewrites it, after looking). `strata-pad.js` there is the controller mapping, tested by
   `node --test game/tests/*.test.js`; `strata-touch.js` makes the on-screen buttons one
   more controller for it to read; `strata-dex.js` is the game's Bestiary, which only reads; `strata-views.js` turns the creatures that have a strip in `views/`; `strata-score.js` is what is heard, as notes, and
