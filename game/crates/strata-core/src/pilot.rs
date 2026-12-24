@@ -824,6 +824,16 @@ fn find_path_with(
     for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
         bfs.seen[(c.y * map.width + c.x) as usize] = gen;
     }
+    // What the player can cross does not change on the way, so each kind of tile is asked once.
+    let (mut asked, mut open) = (0u32, 0u32);
+    let mut walkable = |t: TileKind| {
+        let bit = 1 << t as u32;
+        if asked & bit == 0 {
+            asked |= bit;
+            open |= bit * t.is_walkable(&s.player) as u32;
+        }
+        open & bit != 0
+    };
     bfs.queue.clear();
     bfs.queue.push(start as u16);
     let mut head = 0usize;
@@ -839,8 +849,7 @@ fn find_path_with(
                 continue;
             }
             let ni = (ny * map.width + nx) as usize;
-            if bfs.seen[ni] == gen || (limen && nx >= 28) || !map.tiles[ni].is_walkable(&s.player)
-            {
+            if bfs.seen[ni] == gen || (limen && nx >= 28) || !walkable(map.tiles[ni]) {
                 continue;
             }
             bfs.seen[ni] = gen;
