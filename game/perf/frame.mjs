@@ -1,6 +1,9 @@
 // node game/perf/frame.mjs trace.json CHECKOUT [CHECKOUT ...]
 // The frame path in headless Chrome, with the checkouts taking turns (ROUNDS=3).
 // Write the trace with strata-cli --run befriend --seed 42 --trace trace.json.
+// ASHORE=1 starts each replay on the old village road, outside the timer.
+// Use the 659e1b1 trace with COMMANDS=111 for the shared opening before
+// the mentor's dialogue diverges. Otherwise include NewRun as usual.
 //   call, drawn: its first commands (COMMANDS=600) under reduced motion, µs a command by the
 //     mode it ends in. `call` stops the clock when the command returns. `drawn` reads a pixel
 //     back first, so it holds the drawing the canvas had only queued.
@@ -13,10 +16,14 @@ import { resolve } from "node:path";
 
 const { launch } = createRequire(import.meta.url)("../tests/chrome.js");
 const [file, ...roots] = process.argv.slice(2);
-const trace = JSON.parse(readFileSync(file, "utf8")).slice(0, Number(process.env.COMMANDS || 600));
+const commands = JSON.parse(readFileSync(file, "utf8"));
+const mainland = process.env.ASHORE === "1";
+const seed = mainland ? commands.shift().NewRun.seed : null;
+const trace = commands.slice(0, Number(process.env.COMMANDS || 600));
 const median = list => [...list].sort((a, b) => a - b)[list.length >> 1];
 
-function replay(trace, read) {
+function replay(trace, read, seed) {
+  if (seed !== null) ashore(seed);
   const ctx = document.querySelector("#strata-canvas").getContext("2d");
   const spent = { all: [0, trace.length] };
   for (const cmd of trace) {
@@ -61,10 +68,10 @@ async function visit(root) {
   try {
     const still = await chrome.open("game.html", { still: true });
     await still.until("window.StrataGame");
-    await still.run(replay, trace, true); // the drawings load
+    await still.run(replay, trace, true, seed); // the drawings load
     await still.pause(300);
-    out.call = await still.run(replay, trace, false);
-    out.drawn = await still.run(replay, trace, true);
+    out.call = await still.run(replay, trace, false, seed);
+    out.drawn = await still.run(replay, trace, true, seed);
     const page = await chrome.open("game.html", { scale: 2 });
     await page.until("window.StrataGame");
     await page.run(`${stand}; ashore(42); stand(9, 9)`);
