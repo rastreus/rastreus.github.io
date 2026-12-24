@@ -167,8 +167,9 @@ teaching and comes to it Eager. If one like that waits further back, the gate
 says so and lets them go first. A first lesson at rest also teaches the
 creature its native road. Any companion can learn, even alone, with
 empty pockets and all five stat lessons spent. What it learns stays with
-it. At the cottage desk the same lead can trace a learned road and step
-straight onto it. Change the lead and the page reads differently.
+it. Once a road has been walked, a lead who has learned it can trace it at the
+cottage desk and step straight onto it. The first time is always through the
+gate. Change the lead and the page reads differently.
 
 Give each act a branch close to the spine. Let a small errand leave a
 mark, a piece of local knowledge and a more loyal companion. Its answers

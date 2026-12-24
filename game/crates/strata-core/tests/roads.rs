@@ -250,3 +250,32 @@ fn a_gate_the_story_holds_shut_asks_for_nothing() {
     g.step(Command::Move(Dir::Up));
     assert_ne!(g.state.player.map_id, "grown");
 }
+
+#[test]
+fn the_desk_traces_only_what_has_been_walked() {
+    let mut g = before_the_shoot(&["persona-mica"]);
+    let desk = |g: &mut Game| {
+        start_npc_dialogue(&mut g.state, "cottage_desk");
+        let d = g.state.dialogue.clone().unwrap();
+        g.step(Command::Cancel);
+        d.choices.into_iter().map(|c| c.next_id).collect::<Vec<_>>()
+    };
+    // A lesson at rest teaches the road, but nobody has yet been down it.
+    g.state.party[0].roads.insert(Distinctive::Vigilia);
+    g.state.player.map_id = "cottage".into();
+    assert!(desk(&mut g).is_empty());
+    g.state.player.map_id = "shallows".into();
+    g.step(Command::Move(Dir::Up));
+    assert_eq!(g.state.player.map_id, "grown");
+    g.state.player.map_id = "cottage".into();
+    assert_eq!(desk(&mut g), ["leave", "trace:grown"]);
+
+    // A save from before this was kept shows it by the chime.
+    g.state.set_flag("chime_growth");
+    let mut raw = serde_json::to_value(&g.state).unwrap();
+    raw["run"].as_object_mut().unwrap().remove("walked");
+    raw["player"]["x"] = 5.into();
+    raw["player"]["y"] = 7.into();
+    let mut old = Game::from_save_json(&raw.to_string()).unwrap();
+    assert_eq!(desk(&mut old), ["leave", "trace:grown"]);
+}

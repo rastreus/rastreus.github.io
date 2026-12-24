@@ -1,6 +1,6 @@
 use crate::graph;
 use crate::raising;
-use crate::species::species_by_slug;
+use crate::species::{species_by_id, species_by_slug};
 use crate::state::{
     Ability, Chime, Companion, DialogueChoice, DialogueState, GameState, ItemKind, KeyItem, Mode,
     Mood, StoryBeat,
@@ -179,7 +179,14 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                 lines.push("One page near the back is in your handwriting. You do not remember writing it.");
                 lines.push(&e.echo);
             }
-            make_dialogue("cottage_desk", "Tide Journal", None, lines, vec![], None)
+            let roads = crate::roads::desk(state);
+            let inked = state.party.first().filter(|_| !roads.is_empty()).map(|c| {
+                format!("The last pages are the roads {} knows.", species_by_id(c.species_id).name)
+            });
+            lines.extend(inked.as_deref());
+            let mut d = make_dialogue("cottage_desk", "Tide Journal", None, lines, vec![], None);
+            d.choices = roads;
+            d
         }
         "nautilus_mentor" => {
             if !state.has_flag("called_to_adventure") || !state.has_flag("refusal_seen") {
@@ -950,9 +957,6 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
         _ => return None,
     };
     let mut d = d;
-    if d.id == "cottage_desk" {
-        d.choices = crate::roads::desk(state);
-    }
     let active = graph::graft(state, &mut d);
     open_dialogue(state, d);
     state.run.active = active;

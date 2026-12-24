@@ -80,6 +80,7 @@ impl Game {
             }
             c.refit();
         }
+        roads::recall(&mut state);
         Ok(Self { state, world })
     }
 }

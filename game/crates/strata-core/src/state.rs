@@ -515,6 +515,8 @@ pub struct RunState {
     pub strays: BTreeMap<String, Vec<u8>>,
     pub omens: BTreeMap<String, Omen>,
     pub meetings: u32,
+    /// Countries reached on foot. The desk traces a road only to one of these.
+    pub walked: BTreeSet<String>,
     pub ending: Option<String>,
     /// How the previous run on this device ended. Changes one page of the
     /// Tide Journal and nothing else.

@@ -129,9 +129,41 @@ pub fn blocked(s: &mut GameState, p: &PortalDef) {
     }
 }
 
+/// The roads the desk can trace: the lead has learned them, and somebody has walked
+/// them. The first time to a country is always through its gate.
+fn traced(s: &GameState) -> impl Iterator<Item = &'static Road> + '_ {
+    ROADS
+        .iter()
+        .filter(|r| r.open(s) && r.learned(s) && s.run.walked.contains(r.to))
+}
+
+/// Saves from before the walking was written down show it by where the player stands
+/// and by what could only have been won there.
+pub fn recall(s: &mut GameState) {
+    for r in &ROADS {
+        let won = match r.to {
+            "grown" => "chime_growth",
+            "stone" => "chime_stone",
+            "deep" => "chime_deep",
+            "sky" => "chime_sky",
+            _ => "ordeal_won",
+        };
+        let inside = match s.player.map_id.as_str() {
+            "conservatory" => "grown",
+            "loom_vault" => "stone",
+            at => at,
+        };
+        // There is no other way to the Rim than through the Sky.
+        let past = r.to == "sky" && s.has_flag("excubitor_open");
+        if inside == r.to || s.has_flag(won) || past {
+            s.run.walked.insert(r.to.into());
+        }
+    }
+}
+
 pub fn desk(s: &GameState) -> Vec<DialogueChoice> {
     let mut choices = vec![];
-    for r in ROADS.iter().filter(|r| r.open(s) && r.learned(s)) {
+    for r in traced(s) {
         choices.push(DialogueChoice {
             label: r.trace.into(),
             next_id: format!("trace:{}", r.to),
@@ -164,7 +196,7 @@ pub fn answer(s: &mut GameState, world: &World, id: &str) -> Option<String> {
             learn(s, r.gift);
             Some("chime".into())
         }
-        "trace" if s.player.map_id == "cottage" && r.learned(s) => {
+        "trace" if s.player.map_id == "cottage" && traced(s).any(|t| t.to == to) => {
             let p = world
                 .map(r.from)
                 .portals
@@ -178,6 +210,9 @@ pub fn answer(s: &mut GameState, world: &World, id: &str) -> Option<String> {
 }
 
 pub fn arrive(s: &mut GameState, world: &World, p: &PortalDef) {
+    if let Some(r) = road(s, p) {
+        s.run.walked.insert(r.to.into());
+    }
     s.player.map_id = p.target_map.clone();
     s.player.x = p.target_x;
     s.player.y = p.target_y;
