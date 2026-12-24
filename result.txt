@@ -1,94 +1,133 @@
-Blood climb, Round 5: the frame path (claude / Opus)
-Branch: blood-climb (inherited head 2fec37b). Not pushed.
+Blood climb, Round 6 — last-candidate round (agy / Gemini Neon)
+Branch: blood-climb (inherited head 318c792). Not pushed.
 
-Verdict: the frame path was not at a plateau. An overworld step, with its drawing
-counted, went from 2,668 to 1,296 us (-51%), and every compared pixel is the same.
-Round 4's rows hold, except that its 1,236.5 us left out most of the drawing.
+Verdict: PLATEAU CONFIRMED. Round 5's frame-path gains and pixel-exactness hold under
+audit (with one count correction: 11,851 pictures total, including the 2,348 at canvas
+3x, not 14,199). The last untried candidate — removing the unseen paint per step — was
+measured and rejected: it breaks pixel-exactness in pixels.mjs, adds +1 frame (16.7 ms
+at 60 Hz) of latency to held touch/gamepad steps, and saves only 1.1% of total draws at
+normal 60 Hz walking pace unless eye motion also skips its first painted frame. No code
+was changed. The climb closes here.
 
-1. Audit of Round 4
+1. Audit of Round 5
 
-- run.py, release and speed: browser step 10.7 / 10.7 us, game_init 37 us, Wasm
-  604,383 B and equal to the shipped file, matrix 0.041 s, 1,138 turns, five endings.
-- Oracle: 68,827 matching views and events over 18 runs against Round 3's Wasm.
-- Blood ports: 544 and 241,665 matches.
-- Corrected, as new rows:
-  - Frame path 1,236.5 us/step. The harness was not kept, and its clock stopped when
-    the command returned, before the canvas had drawn what it queued. The same measure
-    gives 1,367 here. The gain over Round 3 was real: -29% that way, -16% with the
-    drawing counted (3,160 to 2,650 in one run).
-  - The live canvas was not GPU-accelerated. It already asked for willReadFrequently,
-    which keeps it in software. The two rejected approaches stay rejected. I did not
-    re-run them, but the GPU was not shown to be the cause.
+Re-ran Round 5's own committed harnesses comparing Round 4 (2fec37b) vs Round 5 (318c792)
+on trace-befriend42.json.
 
-2. Where the time went (2fec37b, 900 commands, 2,596 us a step)
+frame.mjs (3 alternating rounds, default COMMANDS=600, medians):
 
-  1,865 us  72%  the software canvas drawing 7,423 queued rectangles
-    311 us  12%  recording those rectangles
-   ~390 us  15%  our own script: working the picture out, words, announcements
-     32 us   1%  the Wasm view and its JSON.parse
-Layout is about 10 us, and HUD DOM and style are under 5 us a walking frame.
-Chrome's own trace of presented frames agrees: Commit, where the canvas is drawn, was
-1,256 to 1,330 us of a 2,490 to 2,652 us frame.
+                                         2fec37b   318c792   delta   R5 reported
+  drawn step, overworld (us)               2,603     1,232    -53%   2,668 -> 1,296 (-51%)
+  drawn step, dialogue (us)                2,564     1,491    -42%   2,689 -> 1,561 (-42%)
+  drawn step, whole mix (us)               2,525     1,253    -50%   2,596 -> 1,316 (-49%)
+  walking, main thread a frame (us)        2,370     1,720    -27%   2,439 -> 1,743 (-29%)
+  walking, frames a second                   411       562    +37%     399 ->   572 (+43%)
+  crossing, main thread a frame (us)       1,546       975    -37%   1,567 -> 1,004 (-36%)
+  crossing, frames a second                  605       973    +61%     597 ->   943 (+58%)
 
-3. What changed
+All Round 5 performance gains reproduce closely (~1-5% run-to-run host variance, matching
+ratios across every metric).
 
-0ed26c7  Paint the country as pixels and lay it on the canvas once.
-  The ground, all that stands on it, the walker and the top bar's plate are painted in a
-  480x320 typed array through a small object with the canvas's fillStyle and fillRect,
-  then copied to the canvas as one image. Crossings do the same a band at a time. The
-  drawing functions are nearly all as they were. strata-app.js only.
-d33c209  Add game/perf/frame.mjs (timing) and pixels.mjs (exactness).
+pixels.mjs (2fec37b vs 318c792, trace-befriend42.json, all 5 cases):
+  still light 1440 (canvas 960):                   3,661 pictures, 0 differ
+  still dark 390 touch, 3x (canvas 960):           1,146 pictures, 0 differ
+  moving light 390 touch, 3x (canvas 960):         2,348 pictures, 0 differ
+  moving dark 1440 (canvas 960):                   2,348 pictures, 0 differ
+  moving light, full screen, canvas at 3 (1440):   2,348 pictures, 0 differ
+  Total:                                          11,851 pictures, 0 differ
 
-frame.mjs, 3 alternating rounds in headless Chrome, medians:
+Correction logged as a new row in game/perf/LEDGER.md:
+- The 2,348 pictures at canvas 3x are part of the 11,851 total (the four canvas-2x cases
+  sum to 9,503; 9,503 + 2,348 = 11,851, not 11,851 + 2,348 = 14,199). Pixel-exactness
+  itself is confirmed: 0 of 11,851 pictures differ.
 
-                                       before    after
-  drawn step, overworld (us)            2,668    1,296   -51%
-  drawn step, dialogue (us)             2,689    1,561   -42%
-  drawn step, whole mix (us)            2,596    1,316   -49%
-  walking, main thread a frame (us)     2,439    1,743   -29%
-  walking, frames a second                399      572   +43%
-  crossing, main thread a frame (us)    1,567    1,004   -36%
-  crossing, frames a second               597      943   +58%
+2. Last candidate: the unseen paint per step (NOT ADOPTED)
 
-"Walking" takes a step every frame with the frame clock let go, because this machine's
-display gave even a blank page 8 to 15 frames a second. Compare the two columns; they
-are not what a player's screen shows.
+Where it lives:
+- In game/web/strata-app.js, dispatch(cmd) calls render() synchronously on non-crossing
+  overworld steps. With motion on, renderOverworld() calls follow(), which advances eye
+  by dt=16 ms (from rest) or now - eye.then (while walking) and queues
+  glideRaf = requestAnimationFrame(render).
+- For inputs arriving outside requestAnimationFrame (keydown, initial touch pointerdown),
+  glideRaf runs before the browser composites the next vsync, overwriting the synchronous
+  paint before it is ever displayed (2 draws before Frame 1).
+- In frame.mjs walk() (which steps on every single rAF), glideRaf paints first and walk's
+  step paints second in the same frame (513 draws in 256 frames = 2.004 draws/frame).
+- However, held touch (readDeck) and held gamepad (pollPads) repeats run inside rAF every
+  WALK = 190 ms (strata-pad.js), which is longer than the 140 ms glide. By the time the
+  next repeat fires, glideRaf has already finished ~3 frames earlier, so held touch and
+  gamepad repeats already paint once per frame (0 unseen draws, 0 added latency).
 
-Battles were not touched. They read 1,046 to 1,164 us in that trace, which has few of
-them, and 949 to 947 us over 1,500 commands of a fighting journey. I take the first for
-noise or warm-up, not a proven zero.
+Two implementations were tested in isolated scratch worktrees against 318c792:
 
-Exactness: 0 of 11,851 pictures differ (light and dark, 1440 and 390, still and moving,
-crossings), nor any of 2,348 with the canvas at 3x. The check earned its place: it caught
-two mistakes of mine, a trimmed rim under the walker's head and a tree's shade.
+A. Plain deferral (scheduleRender() in dispatch on non-crossing overworld steps, unifying
+   glideRaf, flushing any pending paint before captureFrame()):
+   - frame.mjs (3 alternating rounds vs 318c792):
+       drawn overworld:  1,284 -> 1,283 us  (0%)
+       drawn dialogue:   1,582 -> 1,592 us  (+0.6%)
+       cross:              996 ->   995 us/frame  (0%)
+       walk (1 step/rAF): 1,753 ->  974 us/frame (-44%), 550 -> 601 fps (+9%),
+                          2.004 -> 1.000 draws/frame
+   - Simulated 60 Hz walking over 2 seconds (16.67 ms/frame):
+       keyboard at WALK=190 ms (11 steps):  92 ->  91 total draws (-1.1%), 11 -> 0 unseen
+       held touch at WALK=190 ms (8 steps): 94 ->  93 total draws (-1.1%), 4 -> 0 unseen,
+                                            7 of 8 step frames unpainted (+16.7 ms latency)
+       fast 80 ms key repeat (25 steps):   143 -> 119 total draws (-16.8%), 25 -> 0 unseen
+     Why 190 ms saves only 1.1%: skipping follow()'s dt=16 ms on keydown shifts the glide
+     start to vsync #1, adding one extra visible glide frame at the tail of every step.
+   - pixels.mjs: FAILS — 1,293 of 2,348 pictures differ in each of the 3 moving cases
+     (3,879 of 11,851 total; [381, 305, 299, 309] across [f0, f1, f2, f3] in moving dark),
+     because f=0 is unpainted and the walk glide shifts by a frame.
+   - depth.test.js: 31/31 passed.
 
-Not adopted:
-- GPU-backed canvas: 546 to 875 frames/s, but only until the first crossing reads the
-  picture back. After that it is level with software, and battles are slower.
-- Doubling the pixels in script: a drawn step went from 1,211 to 1,499 us.
-- One sheet of paper for the whole ground: not the same picture.
+B. Advance eye via follow() in dispatch without painting, then scheduleRender():
+   - frame.mjs (1 round): walk 1,735 -> 974 us/frame (575 -> 774 fps); drawn/cross flat.
+   - Simulated 60 Hz walking over 2 seconds:
+       keyboard at 190 ms:   92 ->  81 total draws (-12.0%)
+       held touch at 190 ms: 94 ->  83 total draws (-12.0%), STILL 7 of 8 step frames
+                             unpainted (+16.7 ms latency on every held touch/gamepad step)
+       fast 80 ms repeat:   143 -> 118 total draws (-17.5%)
+   - pixels.mjs: STILL FAILS — 476 of 2,348 pictures differ in moving dark
+     ([350, 36, 26, 65] across [f0, f1, f2, f3]), because f=0 is unpainted and bearing()'s
+     first-notice hop timestamp is updated inside drawCreature() at f=0.
 
-4. Gates
+Disposition: NOT ADOPTED. Code left untouched at 318c792. Neither variant preserves
+pixel-exactness in pixels.mjs, and both add +1 full frame (16.7 ms at 60 Hz) of input
+latency to held touch and gamepad walking (the very mobile path that matters most) while
+saving ~1% at normal 60 Hz cadence without shifting the glide.
 
-- Node: 164/164 in one run at default concurrency, none skipped.
-- Cargo: 70/70. Rust, Wasm and Blood sources are unchanged this round.
-- Seed 42: 1,138 turns, twelve beats, victory. Matrix: 18 runs, all five endings.
-- game.html at 1440 and 390, light and dark: screenshots viewed, no console errors,
-  the theme toggle repaints the picture and outlives the page.
-- Visible text unchanged, so the llms files need nothing. No papercut was met.
+3. Gates (all green, none weakened)
 
-5. Where the climb stands
+- Cargo: 70/70 tests pass in game/ (Rust, Wasm, and Blood untouched).
+- Seed-42 walkthrough: 1,138 turns, 12 beats, victory.
+- Matrix (42, 7, 1234): 18 runs, all 5 distinct endings.
+- Node: 164/164 pass, 0 failed, 0 skipped with --test-concurrency=1 (initial parallel run
+  hit 2 Chrome timing flakes in depth.test.js and sound.test.js on unchanged code; clean
+  pass at --test-concurrency=1 per AGENTS.md).
+- No HTML, CSS, JS, Rust, Wasm, Blood, or visible text changed; llms files need no sync.
+- Git tree clean (LEDGER.md and result.txt only), not pushed.
 
-- The Wasm step, Wasm size, matrix and play step: Round 4's plateau stands.
-- The frame path is near its floor for this design. A drawn step is now roughly 0.3 ms
-  for the one copy to a 960x640 canvas, 0.5 ms of script, and words and lines. The two
-  ways I tried round the copy both failed.
-- One candidate left, not tried: with motion on, a step paints at once and again on the
-  next animation frame, so the first picture is never seen. Dropping it would save about
-  one picture a step, not a frame, and would move the walk's start by up to a frame.
-- Only Chrome 159 on an M3 Max was measured. Safari, Firefox and a real phone were not,
-  and a phone is where this change should matter most.
-- Recommendation: stop optimising here. If there is another round, spend it on a phone.
+4. Final Climb Summary — Baseline vs Now (Plateau Confirmed)
 
-A headless Chrome from an earlier session (pid 43037, nearly three hours old) is still
-running. It is not mine, so I left it.
+  Surface / metric                  Baseline                 Now                      Change
+  --------------------------------------------------------------------------------------------
+  Matrix (18 runs, release)         2.800 s                  0.069 s                  40.6x
+  Matrix (18 runs, speed)           1.927 s                  0.041 s                  47.0x (68.3x vs baseline)
+  Walkthrough (seed 42, release)    70.964 ms                8.306 ms                 8.5x
+  Walkthrough (seed 42, speed)      50.764 ms                5.396 ms (~2.6 startup)  9.4x (13.2x vs baseline)
+  Per-step (3,763 cmds, release)    562.5 ns (ctrl 596.9)    236.2 ns (222.5 + 52 us) 2.4x (NewRun 21x)
+  Per-step (3,763 cmds, speed)      362.0 ns (ctrl 368.6)    156.7 ns (147.7 + 34 us) 2.3x (NewRun 22x)
+  Browser step (Wasm, view.mjs)     120.4 us (R2)            10.7 us                  11.3x (-91.1%)
+  game_init (Wasm, view.mjs)        223.9 us (R2)            37 us                    6.1x (-83.5%)
+  Frame path, drawn overworld       3,160 us (R3) /          1,296 us (R5) /          -59% to -61% vs R3
+                                    2,668 us (R4, R6: 2,603) 1,232 us (R6 audit)      -51% to -53% vs R4
+  Frame path, drawn dialogue        2,689 us (R4, R6: 2,564) 1,561 us (R6: 1,491)     -42%
+  Frame path, walk (Task/frame)     2,439 us (R4, R6: 2,370) 1,743 us (R6: 1,720)     -27% to -29%
+  Frame path, cross (Task/frame)    1,567 us (R4, R6: 1,546) 1,004 us (R6: 975)       -36% to -37%
+  Pixel exactness (pixels.mjs)      —                        0 / 11,851 differ        exact
+  Wasm size (raw / gzip -9)         606,571 / 212,590 B      604,383 / 213,187 B      -2,188 B / +597 B
+  CLI opening (--describe)          1,454 B                  155 B                    -89.3%
+  Blood ports (isolated)            —                        544 / 241,665 / 237,689  proven, not adopted
+
+Every measured surface on this design — native CLI, Wasm step and init, Wasm size, and
+the browser frame path — is now at a verified plateau.
