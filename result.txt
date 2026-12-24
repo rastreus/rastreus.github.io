@@ -1,98 +1,87 @@
-Raise the lead toward the distinctive before the crossing. No threshold teaches its own lesson.
+Round 0                  Baseline       Rust speed     Delta
+Wasm bytes                 606571           606571         0
+gzip bytes                 212590           212590         0
+Clean Wasm build s          6.524            6.536    +0.012
+Clean CLI build s           6.938           13.133    +6.195
+Seed 42 wall ms            70.964           50.764    -28.5%
+Turns / beats             1138/12          1138/12         0
+Matrix s                    2.800            1.927    -31.2%
+Matrix with heed s          2.753            1.897    -31.1%
+Replay ns/step              562.5            362.0    -35.6%
 
-3a865a4 Require the lead to learn the road before the crossing
-977136b Move road lessons to earned rests and require a trained guide at every gate
-9f1dbbe Walk the pilots through training and prove each crossing with a lone companion
+Rust configuration
 
-How the roads work
+The starting workspace already had resolver 2, release LTO, one codegen
+unit, stripping, opt-level "z" and dev opt-level 2. The vendored materials
+advise reviewing overflow and actual build profiles. They prescribe no
+Cargo settings. I kept the browser profile and added an opt-in native
+speed profile inheriting release with opt-level 3. The extra compile time
+buys faster repeated runs. Use this from game/
 
-The board stays up until the lead knows the road. Even a native needs a lesson.
-A fit companion who already knows the road can come forward. A native arrives
-Eager. The first crossing earns the cottage shortcut for trained leads.
+  cargo run --profile speed -p strata-cli -- --matrix 42 7 1234
 
-At rest, spend the lesson earned in battle on a stat or a particular road.
-A stat lesson also teaches the pupil's own road. For another distinctive,
-the Bestiary must record a friend or a victory of that kind. Sight alone
-doesn't count. That meeting stays on record, but each lesson spends an hour.
-Roads remain teachable after all five stat lessons. Resting on the basin
-itself takes priority over conversation with a neighbour.
+The baseline uses the f513916 game sources rebuilt from scratch. A stale
+local binary gave 838 turns. Clean builds gave 1,138 and matched the
+shipped Wasm byte for byte. The native-speed JSON records the pre-commit
+HEAD plus the tested manifest, committed in a28ed17. Build times are
+single observations. See game/perf/LEDGER.md for sampling and raw data.
 
-The Shallows had no regular Gravitas encounter. Arcus Karst now lives there
-alongside Lophius Geode and Strix Burl (Vigilia), Corvus Flint (Sonus),
-Saturnia Shale (Somnus) and Hippocampus Fern (Silentium). Eclipsis Tektite
-supplies Silentium in the Sky before the stair. No seeded visitor is needed.
+First slice
 
-Old saves
+Profiling the release matrix pointed to collection-heavy pathfinding.
+The hottest isolated scalar rule identified was TileKind::is_walkable.
+Blood 0.0.22 compiled game/blood/port.blood to freestanding Wasm. One
+native test passed, check and lint passed, and the Wasm export matched
+the Rust method on all 544 valid tile and inventory pairs. No sampling
+or random seed was needed. Invalid tile codes and unrelated state are
+outside the contract. The blood-anything executable was missing. This
+was a manual translation and live differential check without its CLI gate.
 
-Keep completed roads, including a lead's only gate-taught road. Old saves
-have no record of which lessons came from gates. A stat-trained companion
-still recovers its native road. An unfinished field_lesson closes on load
-at the same square without awarding anything. Story decisions stay in place.
+The module cost 2,555 extra bytes and 2.68 ns per call in a warmed Node
+loop with packed inputs. The accompanying Rust control took 365.3 ns
+per game step. These measure different work. No end-to-end Blood gain
+was established, so the experiment stays off the player path. The web
+bundle, game rules, pages and site text are unchanged.
+
+Next
+
+Profile the speed build. Measure a batched pathfinding boundary against
+the same Rust searches, including inventory packing and data transfer.
+Compare paths and replay results before considering a routing change.
+Repeat controls to distinguish small changes from run-to-run variation.
+
+  python3 game/perf/run.py next-trial --native speed --slice
+
+Player and maintainer changes
+
+Both skills are vendored. AGENTS.md and game/blood/README.md document
+the gates and linker setup. From game/ try the optional text view with
+
+  cargo run --profile speed -p strata-cli -- --describe
+
+The CLI help adds this line
+  --describe                            read nearby tiles instead of the ASCII map
+
+The seed-42 opening replaces the grid with these lines
+Tide Village (7, 11), facing right. HP 42/42 SP 18/18 Lv 1 | Beat 1/12: Ordinary World
+North path
+East path
+South ground
+West path
+
+Nearby entities use their existing names. Terrain may add " (blocked)"
+and portals may add " (locked)". Dialogue, battles, endings and the
+default ASCII view retain their existing output.
 
 Verification
 
-Seed 42 reached victory in 1138 turns (previously 838), trading complete.
-Beat  1/12: Ordinary World
-Beat  2/12: Call to Adventure
-Beat  3/12: Refusal of the Call
-Beat  4/12: Meeting the Mentor
-Beat  5/12: Crossing the Threshold
-Beat  6/12: Tests, Allies, Enemies
-Beat  7/12: Approach to the Inmost Cave
-Beat  8/12: The Ordeal
-Beat  9/12: Reward
-Beat 10/12: The Road Back
-Beat 11/12: Resurrection
-Beat 12/12: Return with the Elixir
+Node passed 163 tests with none skipped, including the headless browser
+tests. Cargo passed 67 tests including the CLI description test. Both
+matrix modes completed all 18 runs apiece, each with twelve beats and
+five distinct endings across the runs. The CLI text mode was tested
+through captured output. No screen reader user study was performed.
 
-The solo test starts afresh before each crossing with all five stat lessons
-spent, no prior qualifying meeting and a non-native lead. It walks the local
-wild ground, fights, trains at the basin and crosses with that same companion.
-The graph covers all 524 nodes and 1256 answers across 139 hubs. All five
-endings were reached and the story search found no dead ends.
-Both CLI matrices passed on 42, 7 and 1234, with and without --heed.
-All 36 runs visited twelve beats. The endings were The Chord Held, The Struck
-Bell, The Tide on Loan, The Open Quiet and The Traded Quilt.
-
-cargo test in game/ passed 66 tests, none ignored.
-node --test game/tests/*.test.js passed 163 tests, none skipped.
-Headless Chrome at 1440 and 390 pixels in light and dark with reduced motion
-showed no horizontal overflow or console errors. The toggle persisted to About.
-Viewed all eight screenshots of the refusal and the full road menu.
-Rebuilt the checked-in WASM. No new dependencies, artwork or CNAME changes.
-
-Player-facing wording, verbatim
-
-Braces below stand for the companion's name, a second companion or the
-distinctive. Quotation marks in dialogue appear in the game.
-
-Added or revised
-"After a battle, rest at a basin. A stat lesson teaches your companion its own road."
-"How do we learn a road?"
-"See the mark on the board? Look for its like in the grass. Even Arcus Karst comes down to Tide Village."
-"Befriend it or beat it. Rest at the basin and choose Learn a road. Gravitas will hold the wind down."
-Thank it and go
-Rest at a basin. Give {name} a lesson in {gift}.
-Win a battle or make a friend, then rest at a basin. Give {name} a lesson in {gift}.
-Befriend or defeat a creature of {gift}, then rest at a basin. Give {name} a lesson in {gift}.
-Walk this road once and you can trace it in your cottage notebook.
-Learn a road
-Sonus
-Somnus
-Gravitas
-Silentium
-Vigilia
-{name} learned {gift}.
-
-Retired
-"A lesson at rest teaches a companion its own road. At the gates you can teach it others."
-{name} needs no teaching. The road will appear in your cottage notebook.
-Teach {name} {gift}? {b} already knows how. The road will appear in your cottage notebook.
-Teach {name} {gift}? The road will appear in your cottage notebook.
-Keep watch together
-Hum until the seam rings
-Share a sleeping breath
-Set your weight together
-Practise a silent step
-{name} is Eager. Step through.
-{gift} learned. Step through.
+The final describe run reduced opening output from 1,454 to 155 bytes
+(89.3% less). It measured 359.5 ns/step, 51.404 ms for the walkthrough
+and 1.928 / 1.904 s for the matrices. All four clean Wasm builds matched
+the checked-in game. No browser performance gain is claimed.
