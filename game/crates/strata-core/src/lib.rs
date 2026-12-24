@@ -80,6 +80,10 @@ impl Game {
             }
             c.refit();
         }
+        // Honour completed lessons in old saves, never an unanswered gate offer.
+        if state.dialogue.as_ref().is_some_and(|d| d.id == "field_lesson") {
+            dialogue::close_dialogue(&mut state);
+        }
         roads::recall(&mut state);
         // An older journey is not told now of an act it has long been in.
         if state.run.act_told == 0 {

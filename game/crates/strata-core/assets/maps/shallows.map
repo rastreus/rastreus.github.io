@@ -2,7 +2,7 @@ id: shallows
 name: Tide Village
 region: Shallows
 interior: false
-wild_pool: hippocampus-fern,lophius-geode,saturnia-shale,corvus-flint,strix-burl
+wild_pool: hippocampus-fern,lophius-geode,saturnia-shale,corvus-flint,strix-burl,arcus-karst
 wild_rate: 18
 spawn: 7,11
 ---

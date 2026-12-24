@@ -1,5 +1,6 @@
 //! How creatures grow: by level, from battles, and by lessons, at a rest.
 
+use crate::Distinctive;
 use crate::dialogue::{close_dialogue, make_dialogue, open_dialogue};
 use crate::species::{species_by_id, SpeciesDef};
 use crate::state::{Companion, GameState, Mode, Mood};
@@ -164,13 +165,24 @@ pub fn rest(state: &mut GameState) {
     state.rested = true;
 }
 
+/// A native road is always within reach. Others need a finished meeting.
+pub fn can_study(s: &GameState, c: &Companion, gift: Distinctive) -> bool {
+    !c.roads.contains(&gift) && (species_by_id(c.species_id).distinctive == gift
+        || s.bestiary.iter().any(|(&id, entry)| (entry.befriended || entry.defeated)
+            && species_by_id(id).distinctive == gift))
+}
+
+fn has_lesson(s: &GameState, c: &Companion) -> bool {
+    c.lessons_taken() < LESSONS || Distinctive::ALL.into_iter().any(|g| can_study(s, c, g))
+}
+
 /// Once the resting is over and the player is on their feet, asks who will practise.
 pub fn after_rest(state: &mut GameState) {
     if !state.rested || state.mode != Mode::Overworld {
         return;
     }
     state.rested = false;
-    if state.lesson_due && state.party.iter().any(|c| c.lessons_taken() < LESSONS) {
+    if state.lesson_due && state.party.iter().any(|c| has_lesson(state, c)) {
         ask_who(state);
     }
 }
@@ -179,7 +191,7 @@ fn ask_who(state: &mut GameState) {
     let ready: Vec<(String, String)> = state
         .party
         .iter()
-        .filter(|c| c.lessons_taken() < LESSONS)
+        .filter(|c| has_lesson(state, c))
         .map(|c| {
             let sp = species_by_id(c.species_id);
             (format!("{}, Lv. {}", sp.name, c.level), format!("lesson:{}", c.species_id))
@@ -198,38 +210,55 @@ fn ask_who(state: &mut GameState) {
     open_dialogue(state, d);
 }
 
-/// Answers to both questions: `lesson:ID`, then `lesson:ID:FOCUS`.
+/// Spend one earned hour on a stat or on a particular road.
 pub fn answer(state: &mut GameState, said: &str) -> Option<&'static str> {
     close_dialogue(state);
+    if !state.lesson_due { return None; }
     if said == "who" {
         ask_who(state);
         return Some("blip");
     }
-    let mut parts = said.split(':').map(str::parse::<usize>);
-    let id = parts.next()?.ok()?;
-    let due = state.lesson_due;
-    let c = state
-        .party
-        .iter_mut()
-        .find(|c| c.species_id as usize == id && due && c.lessons_taken() < LESSONS)?;
-    let sp = species_by_id(c.species_id);
-    let Some(focus) = parts.next().and_then(|f| Focus::ALL.get(f.ok()?).copied()) else {
-        let offers: Vec<(String, String)> = Focus::ALL
-            .into_iter()
-            .map(|f| {
-                (
-                    format!("{}, {} to {}", f.name(), c.stat(f), c.stat(f) + f.gain()),
-                    format!("lesson:{id}:{}", f as usize),
-                )
-            })
-            .collect();
-        let mut choices: Vec<(&str, &str)> = offers.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+    let mut parts = said.split(':');
+    let id = parts.next()?.parse::<u8>().ok()?;
+    let i = state.party.iter().position(|c| c.species_id == id)?;
+    let c = &state.party[i];
+    let sp = species_by_id(id);
+    let roads: Vec<_> = Distinctive::ALL.into_iter().filter(|&g| can_study(state, c, g)).collect();
+    let stat = c.lessons_taken() < LESSONS;
+    let action = parts.next();
+    if action == Some("road") {
+        let name = parts.next()?;
+        let gift = roads.into_iter().find(|g| g.name() == name)?;
+        state.party[i].roads.insert(gift);
+        state.lesson_due = false;
+        state.toast = Some(format!("{} learned {name}.", sp.name));
+        return Some("trust");
+    }
+    if action.is_none() || action == Some("roads") {
+        let mut offers = Vec::new();
+        if stat && action.is_none() {
+            for f in Focus::ALL {
+                offers.push((format!("{}, {} to {}", f.name(), c.stat(f), c.stat(f) + f.gain()),
+                    format!("lesson:{id}:{}", f as usize)));
+            }
+            if !roads.is_empty() {
+                offers.push(("Learn a road".into(), format!("lesson:{id}:roads")));
+            }
+        } else {
+            for g in roads {
+                offers.push((g.name().to_string(), format!("lesson:{id}:road:{}", g.name())));
+            }
+        }
+        let mut choices: Vec<_> = offers.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
         choices.push(("Somebody else", "lesson:who"));
         let line = format!("{} rises and waits.", sp.name);
         let d = make_dialogue("lesson_what", sp.name, Some(sp.slug), vec![&line], choices, None);
         open_dialogue(state, d);
         return Some("blip");
-    };
+    }
+    if !stat { return None; }
+    let focus = *Focus::ALL.get(action?.parse::<usize>().ok()?)?;
+    let c = &mut state.party[i];
     let before = c.stat(focus);
     c.lessons[focus as usize] += 1;
     c.roads.insert(sp.distinctive);

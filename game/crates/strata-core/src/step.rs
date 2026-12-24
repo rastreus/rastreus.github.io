@@ -286,6 +286,17 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     let fx = state.player.x + dx;
     let fy = state.player.y + dy;
 
+    let rest_at_basin = |state: &mut GameState, res: &mut StepResult| {
+        raising::rest(state);
+        state.toast = Some("Rested.".to_string());
+        res.sounds.push("heal".to_string());
+    };
+    // At the basin itself, resting takes precedence over nearby conversation.
+    if map.tile(state.player.x, state.player.y) == TileKind::Shrine {
+        rest_at_basin(state, res);
+        return;
+    }
+
     // Standing on a decision mark
     if let Some(hub) = graph::mark_at(state, state.player.x, state.player.y) {
         open_mark(state, hub, res);
@@ -345,10 +356,8 @@ fn handle_interact(state: &mut GameState, world: &World, res: &mut StepResult) {
     // Facing/standing on shrine or bed
     let ft = map.tile(fx, fy);
     let st = map.tile(state.player.x, state.player.y);
-    if ft == TileKind::Shrine || st == TileKind::Shrine {
-        raising::rest(state);
-        state.toast = Some("Rested.".to_string());
-        res.sounds.push("heal".to_string());
+    if ft == TileKind::Shrine {
+        rest_at_basin(state, res);
         return;
     }
     if ft == TileKind::Bed || st == TileKind::Bed {

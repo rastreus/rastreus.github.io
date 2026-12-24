@@ -224,7 +224,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                         "\"Mola Strata dreams beneath all sixty-four shapes. When she sleeps too hard, the layers drift out of tune.\"",
                         "\"Take the Field Glass, some Tidestones, and Hippocampus Fern.\"",
                         "\"Four keepers hold the chimes: Radix Peat, Chorus Tufa, Cetus Marl, Custos Pallasite.\"",
-                        "\"A lesson at rest teaches a companion its own road. At the gates you can teach it others.\"",
+                        "\"After a battle, rest at a basin. A stat lesson teaches your companion its own road.\"",
                         "\"Strike if you must—or listen until they answer. Limen Travertine holds the gate.\"",
                     ],
                     vec![],

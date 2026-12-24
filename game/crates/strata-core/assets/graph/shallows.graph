@@ -326,6 +326,11 @@ keep Thank it and go
 * "Teach me to win" -> win {strike+1}
 * "Teach me when to stop" -> stop {rest+1}
 * Give back the fourth stone [stone_taken] -> stone {listen+1}
+* "How do we learn a road?" -> roads
+:roads
+> "See the mark on the board? Look for its like in the grass. Even Arcus Karst comes down to Tide Village."
+> "Befriend it or beat it. Rest at the basin and choose Learn a road. Gravitas will hold the wind down."
+* Thank it and go -> end
 :listen
 > "Say nothing for as long as it takes me to finish this sentence," says Nautilus Cairn, and does not finish it.
 * Wait -> end {hush+1, xp+24}

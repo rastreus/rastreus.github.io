@@ -58,10 +58,25 @@ fn each_road_belongs_to_its_lead_and_reappears_at_the_desk() {
         }
         g.step(Command::Move(dir));
         assert_eq!(g.state.dialogue.as_ref().unwrap().speaker, gift.name());
-        choose(&mut g, 1);
-        assert!(g.state.party[0].roads.is_empty());
-        g.step(Command::Move(dir));
+        assert_eq!(g.state.dialogue.as_ref().unwrap().choices.len(), 1);
         choose(&mut g, 0);
+        assert!(g.state.party[0].roads.is_empty());
+
+        // Every road has a local teacher, independent of visitors or other roads.
+        let map = g.world.map(from);
+        let teacher = map.wild_pool.iter().copied()
+            .find(|&id| strata_core::species_by_id(id).distinctive == gift).unwrap();
+        assert!(map.wild_rate > 0);
+        g.state.mark_defeated(teacher);
+        g.state.lesson_due = true;
+        strata_core::raising::rest(&mut g.state);
+        g.step(Command::Cancel);
+        choose(&mut g, 0);
+        choose(&mut g, 3);
+        let index = g.state.dialogue.as_ref().unwrap().choices.iter()
+            .position(|choice| choice.label == gift.name()).unwrap();
+        choose(&mut g, index);
+        assert!(!g.state.lesson_due);
         assert!(g.state.party[0].roads.contains(&gift));
         g = Game::from_save_json(&g.to_save_json()).unwrap();
         g.step(Command::Move(dir));
@@ -210,36 +225,51 @@ fn a_gate_knows_who_was_made_for_it_and_who_waits_behind() {
     let mut g = before_the_shoot(&["hippocampus-fern", "persona-mica"]);
     assert_eq!(asks(&g).as_deref(), Some("Vigilia"));
     g.step(Command::Move(Dir::Up));
-    choose(&mut g, 1);
-    assert_eq!(g.state.party[0].species_id, species_by_slug("persona-mica").unwrap().id);
-    assert_eq!(g.state.party[0].mood, Mood::Eager);
-    assert_eq!(g.state.party.len(), 2);
-    assert!(g.state.party[1].roads.is_empty(), "only the one in front learns");
-    assert_eq!(asks(&g), None);
-    // The gate goes by the lead, so putting the other in front bars it again.
-    g.step(Command::Lead(1));
-    assert_eq!(asks(&g).as_deref(), Some("Vigilia"));
-    g.step(Command::Lead(1));
-    g.step(Command::Move(Dir::Up));
-    assert_eq!(g.state.player.map_id, "grown");
-
-    // One who was made for it is not offered a lesson in what it is.
-    let mut g = before_the_shoot(&["persona-mica", "hippocampus-fern"]);
-    g.step(Command::Move(Dir::Up));
     g.step(Command::Confirm);
     let d = g.view().dialogue.unwrap();
-    assert!(d.text.contains("needs no teaching"), "{}", d.text);
-    assert_eq!(d.choices.len(), 2);
+    assert!(d.text.contains("rest at a basin"));
+    assert_eq!(d.choices.len(), 0); // The notebook promise follows.
+    choose(&mut g, 0);
+    assert!(g.state.party.iter().all(|c| c.roads.is_empty()));
+    g.step(Command::Lead(1));
+    g.step(Command::Move(Dir::Up));
+    choose(&mut g, 0);
+    assert_eq!(asks(&g).as_deref(), Some("Vigilia"));
 
-    // Nobody worn out is sent ahead, and anyone at all can still be taught.
-    let mut g = before_the_shoot(&["hippocampus-fern", "persona-mica"]);
+    g.state.lesson_due = true;
+    strata_core::raising::rest(&mut g.state);
+    g.step(Command::Cancel);
+    choose(&mut g, 0);
+    choose(&mut g, 0);
+    assert_eq!(asks(&g), None);
+    g.step(Command::Lead(1));
     g.state.party[1].hp = 0;
     g.step(Command::Move(Dir::Up));
-    g.step(Command::Confirm);
-    assert_eq!(g.view().dialogue.unwrap().choices.len(), 2);
+    assert_eq!(g.state.dialogue.as_ref().unwrap().choices.len(), 1);
     choose(&mut g, 0);
-    assert_eq!(g.state.party[0].mood, Mood::Calm);
+    g.state.heal_all();
+    g.step(Command::Move(Dir::Up));
+    choose(&mut g, 0);
     assert_eq!(asks(&g), None);
+    g.step(Command::Move(Dir::Up));
+    assert_eq!(g.state.player.map_id, "grown");
+    assert_eq!(g.state.party[0].mood, Mood::Eager);
+}
+
+#[test]
+fn a_gate_taught_save_keeps_the_road_but_an_unanswered_offer_expires() {
+    let mut g = before_the_shoot(&["hippocampus-fern"]);
+    g.step(Command::Move(Dir::Up));
+    let d = g.state.dialogue.as_mut().unwrap();
+    d.id = "field_lesson".into();
+    d.choices[0].next_id = "learn:grown".into();
+    let mut old = Game::from_save_json(&g.to_save_json()).unwrap();
+    assert_eq!(old.state.mode, Mode::Overworld);
+    assert_eq!(asks(&old).as_deref(), Some("Vigilia"));
+    old.state.party[0].roads.insert(Distinctive::Vigilia);
+    let mut kept = Game::from_save_json(&old.to_save_json()).unwrap();
+    kept.step(Command::Move(Dir::Up));
+    assert_eq!(kept.state.player.map_id, "grown");
 }
 
 #[test]
