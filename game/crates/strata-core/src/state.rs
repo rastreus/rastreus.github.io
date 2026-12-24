@@ -493,6 +493,7 @@ pub struct RunState {
     /// Hubs decided, or shut by a decision elsewhere.
     pub closed: BTreeSet<String>,
     pub planted: bool,
+    pub map_revision: u8,
     pub marks: Vec<MarkState>,
     pub decisions: Vec<Decision>,
     /// Hub and node currently open, if any.

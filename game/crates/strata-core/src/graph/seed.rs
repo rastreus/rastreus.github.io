@@ -137,11 +137,16 @@ pub fn mark_ground(map: &MapDef) -> Vec<(i32, i32)> {
         .collect()
 }
 
+pub const MAP_REVISION: u8 = 1;
+
 /// Lays out this run's marks. Called once per run (and once for older saves).
 pub fn plant(state: &mut GameState, world: &World) {
-    if state.run.planted {
+    if state.run.planted && state.run.map_revision == MAP_REVISION {
         return;
     }
+    // Decisions and active conversations are keyed by hub, independent of position.
+    state.run.marks.clear();
+    state.run.map_revision = MAP_REVISION;
     state.run.planted = true;
     let seed = state.seed;
     for map in world.maps.values() {

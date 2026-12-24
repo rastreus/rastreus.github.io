@@ -29,7 +29,7 @@ spawn: 2,11
 #.."""""""""..,,,.."""""""""...#
 ################################
 ---
-P 2,11 -> shallows:28,8
+P 2,11 -> shallows:40,5
 P 15,2 -> loom_vault:11,13
 N 8,10 vigil_npc vigil-dolerite
 N 15,15 chorus_boss chorus-tufa

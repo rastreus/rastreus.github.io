@@ -363,6 +363,7 @@ fn full_walkthrough_befriend_path() {
     assert!(g.state.visited_beats.contains(&StoryBeat::RoadBack));
 
     // Beat 11: Resurrection (Mola Strata wakes!)
+    walk_to(&mut g, 13, 4, false, true); // Rest at Crown Basin.
     talk_npc(&mut g, "mola_crown", None, true);
     assert!(g.state.has_flag("mola_awake"));
     assert!(g.state.visited_beats.contains(&StoryBeat::Resurrection));
@@ -401,8 +402,8 @@ fn combat_path_wins_boss_battle() {
 fn trading_sequence_flags_sanity() {
     let g = Game::new(1);
     let world = g.world;
-    assert_eq!(world.map("shallows").tile(28, 11), TileKind::Door);
-    assert_eq!(world.map("shallows").tile(28, 7), TileKind::Door);
+    assert_eq!(world.map("shallows").tile(41, 19), TileKind::Door);
+    assert_eq!(world.map("shallows").tile(40, 4), TileKind::Door);
     assert_eq!(world.map("shallows").tile(3, 7), TileKind::Door);
-    assert_eq!(world.map("shallows").tile(14, 20), TileKind::Bridge);
+    assert_eq!(world.map("shallows").tile(14, 28), TileKind::Bridge);
 }

@@ -60,6 +60,16 @@ impl Game {
         let mut state: GameState =
             serde_json::from_str(raw).map_err(|e| format!("invalid save json: {e}"))?;
         let world = World::load();
+        // Old outdoor coordinates can now be open water or occupied.
+        if state.run.map_revision < graph::seed::MAP_REVISION {
+            let p = &mut state.player;
+            if let Some(map) = world.maps.get(&p.map_id) {
+                if !map.interior && (0..map.width).contains(&p.x) && (0..map.height).contains(&p.y) {
+                    p.x = map.spawn_x;
+                    p.y = map.spawn_y;
+                }
+            }
+        }
         save::validate(&state, &world)?;
         // Saves from before the graph existed get this run's marks on load.
         graph::seed::plant(&mut state, &world);

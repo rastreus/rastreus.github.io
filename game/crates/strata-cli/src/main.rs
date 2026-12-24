@@ -466,6 +466,7 @@ fn run_walkthrough(seed: u64) -> u64 {
     report(&g);
     talk(&mut g, "cervus_npc", None);
     report(&g);
+    walk(&mut g, 13, 4, false); // Rest at Crown Basin.
     talk(&mut g, "mola_crown", None);
     report(&g);
     warp(&mut g, "shallows");
@@ -491,9 +492,8 @@ fn run_walkthrough(seed: u64) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    /// Re-locked after job 568 (distinctives, raising, boss pressure, and training): 546 -> 553 turns.
     #[test]
-    fn seed_42_walkthrough_takes_553_turns() {
-        assert_eq!(super::run_walkthrough(42), 553);
+    fn seed_42_walkthrough_takes_677_turns() {
+        assert_eq!(super::run_walkthrough(42), 677);
     }
 }

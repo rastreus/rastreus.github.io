@@ -127,7 +127,7 @@ test('house, region and same-map shrine reveal from back to front without delayi
       const raf = window.requestAnimationFrame;
       // Sample the same instants even on a slow runner. Count the outgoing
       // frame's remaining area above and below the middle of the field.
-      return [[13, 4], [28, 8], [4, 4]].map(([x, y]) => {
+      return [[13, 4], [40, 5], [4, 4]].map(([x, y]) => {
         Object.assign(save.player, { x, y });
         StrataGame.load(JSON.stringify(save));
         let tick;

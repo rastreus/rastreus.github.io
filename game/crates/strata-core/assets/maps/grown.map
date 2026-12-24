@@ -29,7 +29,7 @@ spawn: 2,11
 #.."""""""""..,,,.."""""""""...#
 ################################
 ---
-P 2,11 -> shallows:27,11
+P 2,11 -> shallows:40,19
 P 15,2 -> conservatory:6,7
 N 9,11 agaricus_npc agaricus-jasper
 N 15,15 radix_boss radix-peat

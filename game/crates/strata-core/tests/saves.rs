@@ -41,3 +41,19 @@ fn resume_across_scene_changes_without_changing_the_run() {
     }
     assert_eq!(pilot.game.to_save_json(), g.to_save_json());
 }
+
+#[test]
+fn old_country_replants_by_seed_and_keeps_decisions() {
+    let mut g = Game::new(42);
+    let expected = serde_json::to_value(&g.state.run.marks).unwrap();
+    g.state.run.closed.insert("pier_letter".into());
+    let mut raw = serde_json::to_value(&g.state).unwrap();
+    raw["run"].as_object_mut().unwrap().remove("map_revision");
+    raw["run"]["marks"][0]["x"] = 0.into();
+    raw["player"]["x"] = 14.into();
+    raw["player"]["y"] = 2.into();
+    let loaded = Game::from_save_json(&raw.to_string()).unwrap();
+    assert_eq!(serde_json::to_value(&loaded.state.run.marks).unwrap(), expected);
+    assert!(loaded.state.run.closed.contains("pier_letter"));
+    assert_eq!((loaded.state.player.x, loaded.state.player.y), (7, 11));
+}
