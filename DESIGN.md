@@ -159,13 +159,13 @@ what they have already seen.
 
 Teach the lead to keep watch over a shoot (Vigilia, Grown), sound a seam
 (Sonus, Stone), sleep through mist (Somnus, Deep), bear the wind gaps
-(Gravitas, Sky) and keep the stair quiet (Silentium, Rim). Each threshold
-offers its own field lesson. A shut way wears the sigil of what it asks, on a
+(Gravitas, Sky) and keep the stair quiet (Silentium, Rim). Raise the lead toward the
+distinctive before the crossing. No threshold teaches its own lesson. A shut way wears the sigil of what it asks, on a
 board where it can be seen before anyone walks into it, and the board comes
-down when the lead has the answer. One who was made for a road needs no
-teaching and comes to it Eager. If one like that waits further back, the gate
-says so and lets them go first. A first lesson at rest also teaches the
-creature its native road. Any companion can learn, even alone, with
+down when the lead has the answer. One raised to its own road comes
+to it Eager. If one who knows the road waits further back, the gate
+says so and lets them go first. After a meeting, spend the quiet hour at rest on a road
+or a stat. A stat lesson also teaches the creature its native road. Any companion can learn, even alone, with
 empty pockets and all five stat lessons spent. What it learns stays with
 it. Once a road has been walked, a lead who has learned it can trace it at the
 cottage desk and step straight onto it. The first time is always through the
