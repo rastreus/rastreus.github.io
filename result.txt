@@ -1,99 +1,98 @@
-Bestiary rename and interaction rebuild on sharp-text
-=====================================================
+Raise the lead toward the distinctive before the crossing. No threshold teaches its own lesson.
 
-What changed, and the commits that carry it (on top of 72a78c7; nothing pushed)
-  289fe6d  Rename Gallery to Bestiary across site chrome, docs, tools, and tests
-  d9ecf66  Rebuild Bestiary full-screen viewer, sheet transitions, and history sync
-  cfd9566  Expand Bestiary tests for rename, exit routes, scroll/focus return, and rapid transitions
-  The commit that carries this file changes nothing else.
+3a865a4 Require the lead to learn the road before the crossing
+977136b Move road lessons to earned rests and require a trained guide at every gate
+9f1dbbe Walk the pilots through training and prove each crossing with a lone companion
 
-Summary of changes
-  1. Site-wide rename to Bestiary (keeping gallery.html / gallery.js URLs intact):
-     - Top navigation on all seven pages (index, writing, links, gallery, game, about, 404):
-       "Gallery" -> "Bestiary".
-     - Bestiary page title, metadata, JSON-LD name, and <h1>:
-       "Gallery — Russell Dillin" -> "Bestiary — Russell Dillin"; "Gallery" -> "Bestiary".
-     - Game page metadata and in-drawer stray label (game/web/strata-dex.js):
-       "Only in the gallery" -> "Only in the Bestiary"; "64 of the gallery's 80 creatures"
-       -> "64 of the Bestiary's 80 creatures".
-     - WebMCP (webmcp.js): page name "gallery" -> "bestiary", tool "get_gallery_piece"
-       -> "get_bestiary_piece".
-     - Synced DESIGN.md, README.md, AGENTS.md, humans.txt, sitemap.xml, llms.txt,
-       llms-full.txt, and all test files.
-  2. Rebuilt Bestiary full-screen viewer, mobile sheet, and open/close machinery:
-     - Clear entry: added a crisp 7x7 1-bit expand glyph (.dex-expand) on the card picture
-       button (shown on hover, focus, and by default on touch devices), plus tactile active
-       feedback; wrapped the index filter in a semantic <search> landmark.
-     - Obvious, modern full-screen viewer (#lightbox): restructured into a top header bar
-       with piece counter ("018 / 80"), level-1 heading (<h1 id="lightbox-name">), and a
-       framed top-right "Close" button with the 7x7 pixel X glyph; centered whole-pixel
-       artwork stage; and a bottom bar with Previous, Zoom (- / 1x / +), Specimen note (i),
-       and Next in the same logical DOM order at desktop and phone widths (removing CSS
-       order scrambling).
-     - Instant, flash-free open: opening a piece reuses already-decoded DOM images
-       synchronously instead of painting blank white paper and fading/dissolving in.
-     - Reliable exit by every route: Close button, Esc, clicking/tapping the empty stage
-       margin outside the artwork (requiring both press and release outside so drags never
-       dismiss accidentally), touch pull-down (including at 1/8x and 1/64x), and browser Back.
-     - Simplified history and focus/scroll return: replaced four competing boolean flags and
-       the 300ms scrollRestoration timeout with a single depth-tracked history synchronizer
-       (actualDepth / pendingBacks). Rapid close + reopen (including closing a mobile sheet
-       and tapping another creature immediately) no longer races with async popstate or leaks
-       history entries. Setting history.scrollRestoration = 'manual' before pushState prevents
-       Chrome from scrolling to the <li id="..."> fragment or resetting focus to <body> on
-       history.back(), returning to the exact scroll pixel and focusing the card picture
-       (with preventScroll: true) or revealing an off-screen stepped piece.
-     - Smooth top-layer entry and exit transitions for both the full-screen viewer and the
-       mobile sheet/drawer, with zero active animations under prefers-reduced-motion: reduce.
+How the roads work
 
-Interaction decisions from Modern Web Guidance
-  - Native modal <dialog> & light dismiss (dialog, light-dismiss-a-dialog,
-    platform-controls-dismiss-dialog): kept native showModal() for top-layer rendering,
-    inert background, Esc, and platform back-gesture dismissal; added closedby="any" on
-    #lightbox (and dynamically on #dex-panel only while modal, never on desktop's inline
-    non-modal panel so outside clicks cannot close the desktop sidebar), paired with a
-    feature-detected Safari pointerdown/pointerup outside-bounds fallback.
-  - Scroll containment without root overflow hacks (prevent-page-scroll-under-modal-dialog):
-    kept overscroll-behavior: contain on dialog:modal and overflow: hidden +
-    overscroll-behavior: contain on dialog::backdrop; avoided overflow: hidden or
-    position: fixed on html/body.
-  - Top-layer entry & exit animation (animate-to-from-top-layer, motion): replaced entry-only
-    @keyframes with @starting-style, overlay, and separate transition-behavior: allow-discrete
-    declarations for both dialogs and their ::backdrop pseudo-elements inside
-    @media (prefers-reduced-motion: no-preference), plus a feature-detected data-closing
-    exit fallback (canTransitionDisplay + supportsTopLayerExit) for Firefox/Safari.
-  - Declarative closing (declarative-dialog-popover-control): used command="close" and
-    commandfor on the lightbox and sheet Close buttons with a feature-detected click
-    fallback on HTMLButtonElement.prototype.commandForElement.
-  - Accessibility & natural interactions (accessibility, html, natural-interactions):
-    used <h1> for the modal dialog heading, <search> for the filter landmark, visible "Close"
-    label matching its accessible name, initial focus on Close (or stage in board mode,
-    with focus outline drawn cleanly around .lightbox-plate rather than the viewport edge),
-    aligned DOM and visual order across desktop and mobile, enforced aria-disabled in JS,
-    and exposed the card expand cue on hover, keyboard focus, and @media (hover: none).
-    (2d-panning / scroll-axis-lock was gated as volatile and not used; standard
-    touch-action: pan-x pan-y handles zoomed panning cross-browser.)
+The board stays up until the lead knows the road. Even a native needs a lesson.
+A fit companion who already knows the road can come forward. A native arrives
+Eager. The first crossing earns the cottage shortcut for trained leads.
 
-Gates, on cfd9566
-  node --test game/tests/*.test.js    163 passed, 0 failed, 0 skipped (was 160)
-  cargo test in game/                  64 passed, 0 failed, 0 ignored (unchanged)
+At rest, spend the lesson earned in battle on a stat or a particular road.
+A stat lesson also teaches the pupil's own road. For another distinctive,
+the Bestiary must record a friend or a victory of that kind. Sight alone
+doesn't count. That meeting stays on record, but each lesson spends an hour.
+Roads remain teachable after all five stat lessons. Resting on the basin
+itself takes priority over conversation with a neighbour.
 
-Browser verification
-  Headless Chrome pass at 1440x900 and 390x844, light and dark, across all seven HTML pages
-  (index, writing, links, gallery, game, about, 404): zero horizontal overflow, zero console
-  errors, nav reads "Writings · Links · Bestiary · Game · About", theme toggle works and
-  persists across navigation, reduced motion holds 0 active animations.
-  Walked the full Bestiary path on desktop and mobile (open, step via buttons/keys/board/kin,
-  zoom, toggle note, exit by Close button, Esc, outside click, Back, and pull-down) and
-  visually inspected screenshots at 1440 and 390 in light and dark modes.
+The Shallows had no regular Gravitas encounter. Arcus Karst now lives there
+alongside Lophius Geode and Strix Burl (Vigilia), Corvus Flint (Sonus),
+Saturnia Shale (Somnus) and Hippocampus Fern (Silentium). Eclipsis Tektite
+supplies Silentium in the Sky before the stair. No seeded visitor is needed.
 
-Left open
-  - Real hardware check still recommended on iOS Safari and Firefox (the closedby="any",
-    command="close", and top-layer exit data-closing fallbacks are wired and feature-detected,
-    but headless verification ran in Chrome).
-  - The URL filename remains gallery.html (and gallery.js) to preserve existing links,
-    bookmarks, canonical URLs, and deep-link hashes (#nautilus-cairn, #all). If you later
-    want /bestiary.html with a redirect from /gallery.html, that is a separate routing step.
+Old saves
 
-Site laws held: no build step, no new dependencies, artwork files untouched, CNAME untouched,
-llms.txt and llms-full.txt synced, nothing pushed.
+Keep completed roads, including a lead's only gate-taught road. Old saves
+have no record of which lessons came from gates. A stat-trained companion
+still recovers its native road. An unfinished field_lesson closes on load
+at the same square without awarding anything. Story decisions stay in place.
+
+Verification
+
+Seed 42 reached victory in 1138 turns (previously 838), trading complete.
+Beat  1/12: Ordinary World
+Beat  2/12: Call to Adventure
+Beat  3/12: Refusal of the Call
+Beat  4/12: Meeting the Mentor
+Beat  5/12: Crossing the Threshold
+Beat  6/12: Tests, Allies, Enemies
+Beat  7/12: Approach to the Inmost Cave
+Beat  8/12: The Ordeal
+Beat  9/12: Reward
+Beat 10/12: The Road Back
+Beat 11/12: Resurrection
+Beat 12/12: Return with the Elixir
+
+The solo test starts afresh before each crossing with all five stat lessons
+spent, no prior qualifying meeting and a non-native lead. It walks the local
+wild ground, fights, trains at the basin and crosses with that same companion.
+The graph covers all 524 nodes and 1256 answers across 139 hubs. All five
+endings were reached and the story search found no dead ends.
+Both CLI matrices passed on 42, 7 and 1234, with and without --heed.
+All 36 runs visited twelve beats. The endings were The Chord Held, The Struck
+Bell, The Tide on Loan, The Open Quiet and The Traded Quilt.
+
+cargo test in game/ passed 66 tests, none ignored.
+node --test game/tests/*.test.js passed 163 tests, none skipped.
+Headless Chrome at 1440 and 390 pixels in light and dark with reduced motion
+showed no horizontal overflow or console errors. The toggle persisted to About.
+Viewed all eight screenshots of the refusal and the full road menu.
+Rebuilt the checked-in WASM. No new dependencies, artwork or CNAME changes.
+
+Player-facing wording, verbatim
+
+Braces below stand for the companion's name, a second companion or the
+distinctive. Quotation marks in dialogue appear in the game.
+
+Added or revised
+"After a battle, rest at a basin. A stat lesson teaches your companion its own road."
+"How do we learn a road?"
+"See the mark on the board? Look for its like in the grass. Even Arcus Karst comes down to Tide Village."
+"Befriend it or beat it. Rest at the basin and choose Learn a road. Gravitas will hold the wind down."
+Thank it and go
+Rest at a basin. Give {name} a lesson in {gift}.
+Win a battle or make a friend, then rest at a basin. Give {name} a lesson in {gift}.
+Befriend or defeat a creature of {gift}, then rest at a basin. Give {name} a lesson in {gift}.
+Walk this road once and you can trace it in your cottage notebook.
+Learn a road
+Sonus
+Somnus
+Gravitas
+Silentium
+Vigilia
+{name} learned {gift}.
+
+Retired
+"A lesson at rest teaches a companion its own road. At the gates you can teach it others."
+{name} needs no teaching. The road will appear in your cottage notebook.
+Teach {name} {gift}? {b} already knows how. The road will appear in your cottage notebook.
+Teach {name} {gift}? The road will appear in your cottage notebook.
+Keep watch together
+Hum until the seam rings
+Share a sleeping breath
+Set your weight together
+Practise a silent step
+{name} is Eager. Step through.
+{gift} learned. Step through.
