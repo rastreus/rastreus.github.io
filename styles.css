@@ -2282,11 +2282,11 @@ footer details a { color: var(--ink-soft); }
 .deck-mid { grid-area: 2 / 2; }
 .deck-right { grid-area: 2 / 3; }
 .deck-down { grid-area: 3 / 2; }
-.deck-keys {
+.deck-keys { display: grid; gap: 0.25rem; }
+.deck-ab, .deck-pills {
   display: grid;
   grid-template-columns: 60px 60px;
-  gap: 0.25rem 0.75rem;
-  touch-action: none;
+  gap: 0.75rem;
 }
 .deck-btn {
   appearance: none;
@@ -2319,53 +2319,69 @@ footer details a { color: var(--ink-soft); }
 }
 .deck-small svg { width: 48px; }
 
-/* Held upright: the game above, the buttons below, always in the same place. */
-@media (orientation: portrait), (max-width: 479px) {
-  .game-cabinet.has-deck {
-    --available: calc(100svh - var(--nav-bar) - env(safe-area-inset-bottom, 0px)
-      - max(0.5rem, env(safe-area-inset-top, 0px)));
-    min-height: calc(var(--available) - 0.5rem);
-  }
-  /* Keep the whole picture above the sticky deck even with both browser
-     bars visible. The other rows scroll into reach. */
-  .has-deck:not(.is-title, .is-theatre) .game-stage {
-    --space: calc(var(--available) - 165px - 4rem);
-    align-self: center;
-    max-width: max(12rem, var(--space) * 1.5);
-  }
-  .game-deck {
-    position: sticky;
-    bottom: calc(var(--nav-bar) + env(safe-area-inset-bottom, 0px));
-    z-index: 2;
-    margin-top: auto;
-    padding-block: 0.625rem;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-  }
-  /* Before a journey begins, the ways to begin one come first. */
-  .is-title .game-deck { position: static; }
-  @media (max-height: 440px) {
-    .game-deck { position: static; }
-  }
+/* The screen and its buttons are one device: one body, edged in ink, a little
+   heavier along the foot, with the picture let into it. */
+.game-cabinet.has-deck {
+  --edge: 0.4375rem;
+  --chrome: calc(2 * var(--edge) + 2px); /* the body's own share of any width */
+  max-width: none;
+  padding: var(--edge);
+  background: var(--bg-soft);
+  border: 1px solid var(--ink);
+  border-bottom-width: 3px;
+  border-radius: 4px;
 }
 
-/* Held sideways: D-pad at the left hand, buttons at the right, the game between. */
+/* Held upright: the buttons right under the screen, D-pad at the left thumb, A and B
+   at the right, Select and Start between them at the foot. */
+@media (orientation: portrait), (max-width: 479px) {
+  .game-cabinet.has-deck {
+    --available: calc(100svh - var(--nav-bar) - 1rem - env(safe-area-inset-bottom, 0px)
+      - env(safe-area-inset-top, 0px));
+    --device: min(100vw - 1rem, 45rem);
+    --picture: min(var(--device) - var(--chrome), max(12rem, (var(--available) - var(--chrome) - 13.5rem) * 1.5));
+    gap: 0;
+    width: var(--device);
+    margin-inline: calc(50% - var(--device) / 2);
+  }
+  .has-deck .game-stage {
+    align-self: center;
+    width: var(--picture);
+  }
+  .game-deck {
+    display: grid;
+    grid-template: auto auto / auto auto;
+    align-content: space-evenly;
+    gap: 0.5rem 1rem;
+    min-height: min(17.5rem, var(--available) - var(--chrome) - var(--picture) / 1.5);
+    padding: 0.75rem clamp(0.25rem, 2vw, 1.25rem) 0.25rem;
+  }
+  .deck-keys { display: contents; }
+  .deck-ab { justify-self: end; }
+  .deck-pills { grid-column: 1 / -1; justify-self: center; }
+}
+
+/* Held sideways: D-pad at the left hand, buttons at the right, the game between.
+   The body is no longer or taller than they need, but fills a phone. */
 @media (orientation: landscape) and (min-width: 480px) {
   .game-cabinet:is(.has-deck, .is-theatre) {
     --side: 9.25rem;
+    --flank: calc(2 * var(--side) + 1.5rem);
     position: relative;
     display: grid;
     grid-template: minmax(0, 1fr) / var(--side) minmax(0, 1fr) var(--side);
     grid-template-areas: "dpad stage keys";
     gap: 0.5rem 0.75rem;
-    max-width: none;
-    height: calc(100svh - var(--nav-bar)
+  }
+  .game-cabinet.has-deck {
+    --tall: min(48rem, 100svh - var(--nav-bar)
       - max(0.5rem, env(safe-area-inset-top, 0px))
       - max(0.5rem, env(safe-area-inset-bottom, 0px)));
-    max-height: 48rem;
-    margin-inline:
-      calc(max(0.75rem, env(safe-area-inset-left, 0px)) - clamp(1.25rem, 4vw, 3rem))
-      calc(max(0.75rem, env(safe-area-inset-right, 0px)) - clamp(1.25rem, 4vw, 3rem));
+    --wide: calc(100vw - 2 * max(0.75rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+    --device: min(var(--wide), (var(--tall) - var(--chrome)) * 1.5 + var(--flank) + var(--chrome));
+    width: var(--device);
+    height: min(var(--tall), max(24rem, (var(--wide) - var(--flank) - var(--chrome)) / 1.5 + var(--chrome) + 4px));
+    margin-inline: calc(50% - var(--device) / 2);
   }
   .game-cabinet:is(.has-deck, .is-theatre) {
     & .game-stage {
@@ -2411,21 +2427,30 @@ html:has(.is-theatre) {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* There the body is the whole screen, and the two stay together in the middle of it. */
+.game-cabinet.is-theatre.has-deck {
+  background: var(--bg-soft);
+  border: 0;
+  border-radius: 0;
+}
 @media (orientation: portrait), (max-width: 479px) {
-  .game-cabinet.is-theatre { min-height: 0; }
-  .game-cabinet.is-theatre.has-deck { padding-bottom: 0; }
-  .is-theatre .game-deck {
-    bottom: 0;
-    padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+  .game-cabinet.is-theatre {
+    --device: 100vw;
+    --chrome: 1.5rem;
+    justify-content: safe center;
   }
 }
 @media (orientation: landscape) and (min-width: 480px) {
   .game-cabinet.is-theatre {
     position: fixed;
+    width: 100%;
     height: auto;
-    max-height: none;
     margin: 0;
     overflow: hidden;
+  }
+  .game-cabinet.is-theatre.has-deck {
+    grid-template-columns: var(--side) minmax(0, calc((100svh - 1rem) * 1.5)) var(--side);
+    justify-content: center;
   }
 }
 @media (max-width: 360px), (orientation: landscape) and (max-width: 720px) {
@@ -2433,8 +2458,9 @@ html:has(.is-theatre) {
 }
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 720px) {
   .game-cabinet:is(.has-deck, .is-theatre) {
-    --side: 8.25rem;
+    --side: 7.75rem;
   }
+  .deck-ab, .deck-pills { column-gap: 0.25rem; }
 }
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 620px) {
   .game-card { flex-wrap: wrap; }

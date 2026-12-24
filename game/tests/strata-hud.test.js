@@ -685,6 +685,46 @@ test('all the game has to show or say is inside the frame', async () => {
   }));
 });
 
+// The buttons are on the body that holds the screen, right beside it, at every size
+// a touch screen comes in, and the whole of it is in view once the first is pressed.
+test('the screen and its buttons are one device', async () => {
+  const sizes = [[390, 844], [390, 664], [375, 553], [320, 568], [320, 480], [430, 932], [768, 1024],
+    [844, 390], [932, 430], [667, 375], [568, 320], [1024, 768], [1440, 900]];
+  for (const full of [false, true]) {
+    await Promise.all(sizes.map(async ([width, height]) => {
+      const page = await openGame({ still: true, touch: true, scale: 2, width, height }, 0);
+      if (full) {
+        await page.run('StrataGame.press("full-screen")');
+        await page.pause(300);
+      }
+      await page.run('document.querySelector(".deck-a").click()');
+      assert.equal(await page.run('StrataGame.view().mode'), 'overworld');
+      const seen = await page.run(() => {
+        const box = q => document.querySelector(q).getBoundingClientRect();
+        const body = box('.game-cabinet'), screen = box('#strata-canvas');
+        const buttons = [...document.querySelectorAll('.deck-btn')].map(el => el.getBoundingClientRect());
+        const inside = (a, b) => a.left >= b.left && a.top >= b.top && a.right <= b.right && a.bottom <= b.bottom;
+        const nav = getComputedStyle(document.querySelector('.site-nav')).position === 'fixed' && !document.querySelector('.is-theatre') ? box('.site-nav').top : innerHeight;
+        // From the picture to the nearest edge of the D-pad and of A and B
+        const apart = q => { const b = box(q); return Math.max(b.top - screen.bottom, b.left - screen.right, screen.left - b.right); };
+        return {
+          held: [screen, ...buttons].filter(b => !inside(b, body)).length,
+          over: buttons.filter(b => b.left < screen.right && b.right > screen.left && b.top < screen.bottom && b.bottom > screen.top).length,
+          view: body.top >= 0 && Math.floor(body.bottom) <= nav,
+          apart: [apart('.deck-dpad'), apart('.deck-ab')].map(Math.round), wide: Math.round(screen.width),
+          middle: Math.round(Math.abs(body.left + body.right - document.documentElement.clientWidth)),
+          scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth
+        };
+      });
+      const where = [width, height, full ? 'full' : '', JSON.stringify(seen)].join(' ');
+      assert.deepEqual([seen.held, seen.over, seen.view, seen.scroll], [0, 0, true, 0], where);
+      assert.ok(seen.apart.every(gap => gap >= 0 && gap <= Math.max(72, seen.wide / 10)), where);
+      assert.ok(seen.middle <= 1, where);
+      assert.deepEqual(page.errors, []);
+    }));
+  }
+});
+
 test('full screen is a choice on the strip, and so is the way back', async () => {
   for (const size of SIZES) {
     const page = await openGame({ still: true, ...size });

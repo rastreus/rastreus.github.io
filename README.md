@@ -179,7 +179,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - `game/web/strata-touch.js` turns fingers into a Gamepad-shaped object, and `strata-pad.js` reads that like any other controller. A button's meaning on each screen is therefore decided once, in `commandFor`. Never dispatch a game command from the buttons directly. Run `node --test game/tests/*.test.js` after any change.
 - The buttons are drawn inline in `game.html` (`#strata-deck`), three CSS pixels to one drawn pixel. Each has a face, a line, and a mark, and a pressed one swaps ink for paper.
 - They show where the main pointer is a finger. Touch controls, under Controller, turns them on or off anywhere, and is kept in `localStorage["strata-pad-v1"]`.
-- `styles.css` has two layouts: upright, with the buttons held to the foot of the screen, and sideways, with the game docked between them. Check both, on a real phone if you can.
+- `styles.css` puts the screen and its buttons in one body (`.has-deck`), in two layouts: upright, with the buttons right under the picture, and sideways, with the picture between them. Check both, on a real phone if you can.
 
 ### Change a creature that turns
 

@@ -282,8 +282,9 @@ async function touch(page, selector) {
 test('as on an iPhone: scrolling past is not playing', async () => {
   const page = await openGame(PHONE, iphone);
   const at = (x, y) => ({ touchPoints: [{ x, y }] });
-  await page.tell('Input.dispatchTouchEvent', { type: 'touchStart', ...at(200, 420) });
-  for (const y of [390, 340, 280]) await page.tell('Input.dispatchTouchEvent', { type: 'touchMove', ...at(200, y) });
+  const from = await page.run('document.querySelector(".game-cabinet").getBoundingClientRect().bottom + 40'); // the page under the device
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchStart', ...at(200, from) });
+  for (const by of [30, 80, 140]) await page.tell('Input.dispatchTouchEvent', { type: 'touchMove', ...at(200, from - by) });
   await page.tell('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.pause(100);
   assert.equal(await state(page), 'none');

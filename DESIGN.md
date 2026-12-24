@@ -817,13 +817,16 @@ How it is kept, in `game/web/strata-score.js`:
   lower right, pixel letters, three CSS pixels to one drawn pixel, in `--ink` on `--bg`.
   A and B are round in pixels only; nothing here uses a border radius to be a circle. A
   pressed button turns to solid ink, at once and in place. They show on touch devices, and
-  elsewhere only when turned on under Controller. Upright they hold to the foot of the
-  screen; sideways the D-pad docks left, the buttons right, and the game sits centred
-  between them. They never lie over the picture.
+  elsewhere only when turned on under Controller. Screen and buttons are one device: one
+  body on `--bg-soft`, edged in one ink line, three along the foot, with the picture let
+  into it. Upright the buttons come directly under the picture, Select and Start centred
+  at the foot; sideways the D-pad is at the left, the rest at the right, and the picture
+  between them. The body is no larger than they need, and fits the viewport whole. They
+  never lie over the picture, and never drift from it.
 - **Full screen** — the sideways layout with the whole screen to itself: the picture as
   large as it fits, letterboxed in `--bg`. The chip that leaves says Small Screen. Where a whole
   number of screen pixels per game pixel comes close to filling the space, as on a TV, it
-  takes that size. An iPhone cannot give a page the screen, so the game takes the viewport
+  takes that size. With the buttons on, the body is the whole screen. An iPhone cannot give a page the screen, so the game takes the viewport
   instead (theatre mode), upright or sideways.
 - **Lists** — hairline-divided rows; the name in serif, external links closed
   by a text ⇗ (U+21D7). No bullets, no cards, no stock thumbnails — only the

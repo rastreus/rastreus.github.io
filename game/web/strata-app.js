@@ -3407,8 +3407,6 @@
     cabinetEl.dataset.region = slug(view.map.region);
     cabinetEl.dataset.distinctive = curKind ? curKind.toLowerCase() : '';
 
-    cabinetEl.classList.toggle('is-title', view.mode === 'title');
-
     // The menu's page takes over the screen. It shows; the command strip
     // under it is where its actions are taken.
     if (view.mode !== 'menu') {
@@ -3422,8 +3420,7 @@
       menuPanelEl.setAttribute('aria-label', page);
     }
 
-    // A long Journal or battle can leave the picture entirely above the
-    // viewport. Reposition once on return, never on each step.
+    // Bring all of the device on screen as the country comes back, never on each step.
     if (enteringWorld) bringIntoView();
   }
 
