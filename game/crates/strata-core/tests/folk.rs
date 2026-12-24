@@ -45,9 +45,9 @@ fn hear(g: &mut Game, id: &str, pick: usize) -> Vec<String> {
     said
 }
 
-/// Every hour of the first six days.
+/// Three special days, then the full six-day cycle of market and contest.
 fn hours() -> impl Iterator<Item = u32> {
-    (0..18).map(|h| h * HOUR)
+    (0..27).map(|h| h * HOUR)
 }
 
 #[test]
@@ -80,6 +80,12 @@ fn at_every_hour_every_way_is_open_and_everybody_can_be_reached() {
         while let Some((x, y)) = next.pop() {
             for at @ (u, v) in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
                 let taken = if folk_too { folk::person_at(&g.state, map, u, v).is_some() } else { map.npc_at(u, v).is_some() };
+                if map.portal_at(u, v).is_some() || map.chest_at(u, v).is_some() {
+                    continue;
+                }
+                if map.id == "shallows" && !g.state.has_flag("threshold_crossed") && u >= 28 {
+                    continue;
+                }
                 if !taken && folk::tile(&g.state, map, u, v).is_walkable(&g.state.player) && seen.insert(at) {
                     next.push(at);
                 }
@@ -89,9 +95,9 @@ fn at_every_hour_every_way_is_open_and_everybody_can_be_reached() {
     };
     for map in ["shallows", "grown", "stone", "deep", "sky"] {
         for clock in hours() {
-            for gifted in [false, true] {
+            for (crossed, gifted) in [(false, false), (true, false), (true, true)] {
                 let mut g = at(42, map, clock);
-                g.state.set_flag("threshold_crossed");
+                if crossed { g.state.set_flag("threshold_crossed"); }
                 if gifted {
                     g.state.player.abilities.extend([Ability::VineStep, Ability::ResonantTap, Ability::LanternLure, Ability::AetherStep]);
                 }
@@ -102,9 +108,16 @@ fn at_every_hour_every_way_is_open_and_everybody_can_be_reached() {
                 for at in free.iter().filter(|at| !folk.contains(at)) {
                     assert!(busy.contains(at), "{map} at {clock}: someone is in the way of {at:?}");
                 }
+                for p in &m.portals {
+                    let beside = [(p.x + 1, p.y), (p.x - 1, p.y), (p.x, p.y + 1), (p.x, p.y - 1)];
+                    if beside.iter().any(|b| free.contains(b)) {
+                        assert!(beside.iter().any(|b| busy.contains(b)), "{map} at {clock}: blocked {}", p.target_map);
+                    }
+                }
                 for (x, y) in folk {
                     let beside = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
-                    assert!(gifted || beside.iter().any(|b| busy.contains(b)) || m.npc_at(x, y).is_some(),
+                    let normally_reachable = beside.iter().any(|b| free.contains(b));
+                    assert!(beside.iter().any(|b| busy.contains(b)) || (!normally_reachable && m.npc_at(x, y).is_some()),
                         "{map} at {clock}: nobody can get to {x},{y}");
                 }
             }
@@ -242,6 +255,17 @@ fn one_plank_for_each_time_home_and_nobody_needs_any_of_them() {
     (h.state.player.x, h.state.player.y) = (5, 7);
     h.step(Command::Move(Dir::Down));
     assert_eq!((h.state.player.map_id.as_str(), h.state.run.planks), ("shallows", 0));
+}
+
+#[test]
+fn the_market_and_contest_leave_without_a_visit() {
+    for (map, id, start, end) in [("stone", "stall", DAY, DAY + PLATES), ("grown", "arum", 2 * DAY + HOUR, 2 * DAY + PLATES)] {
+        let mut g = at(42, map, start - 1);
+        for t in [start - 1, start, end - 1, end, start + 6 * DAY] {
+            g.state.run.clock = Some(t);
+            assert_eq!(who(&g).iter().any(|p| p == id), t == start || t == end - 1 || t > end);
+        }
+    }
 }
 
 #[test]

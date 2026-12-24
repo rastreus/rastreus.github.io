@@ -193,7 +193,8 @@ fn walk_to(g: &mut Game, target_x: i32, target_y: i32, stop_adjacent: bool, befr
         let path = find_path(g, target_x, target_y, stop_adjacent);
         let step_dir = path[0];
         let map_before = g.state.player.map_id.clone();
-        g.step(Command::Move(step_dir));
+        let result = g.step(Command::Move(step_dir));
+        assert!(!result.events.iter().any(|e| e.starts_with("talk:")), "unexpected meeting: {result:?}");
         if g.state.mode == Mode::Battle {
             resolve_battle(g, befriend_wild);
         } else if g.state.mode == Mode::Dialogue {
@@ -399,6 +400,59 @@ fn full_walkthrough_befriend_path() {
     assert!(g.state.battles_won_befriend >= 6);
     assert!(g.state.has_flag("trading_complete"));
     assert!(g.state.party.len() >= 3);
+}
+
+/// Only the required meetings. The walker uses the original ground, so it never
+/// takes Oniscus's shortcut. The clock and the crowd stay live throughout.
+#[test]
+fn the_spine_alone_finishes_without_stopping_for_the_hours() {
+    for seed in [42, 7, 1234] {
+        let mut g = Game::new(seed);
+        g.step(Command::Confirm);
+        finish_dialogue(&mut g, None);
+        for (map, meetings) in [
+            ("doorstep", "door_lophius door_fern door_furca"),
+            ("doorstep_pier", "door_portitor"),
+            ("shallows", "roundel_shrine"),
+            ("cottage", "cottage_bed"),
+            ("shallows", ""),
+            ("cairn_study", "nautilus_mentor"),
+            ("shallows", "limen_npc"),
+            ("grown", ""),
+            ("conservatory", "spore_pickup"),
+            ("grown", "radix_boss"),
+            ("shallows", "corvus_npc"),
+            ("grown", "agaricus_npc"),
+            ("shallows", ""),
+            ("stone", ""),
+            ("loom_vault", "textrix_npc"),
+            ("stone", "chorus_boss"),
+            ("shallows", ""),
+            ("deep", "cetus_boss portitor_deep"),
+            ("shallows", ""),
+            ("sky", "claviger_npc custos_boss excubitor_npc"),
+            ("quiet_rim", "reticulum_boss cervus_npc mola_crown"),
+            ("shallows", "roundel_shrine"),
+        ] {
+            if g.state.player.map_id != map {
+                take_portal(&mut g, map, true);
+                finish_dialogue(&mut g, None);
+            }
+            for id in meetings.split_whitespace() {
+                if matches!(id, "cervus_npc" | "mola_crown") {
+                    walk_to(&mut g, 16, 4, false, true);
+                }
+                talk_npc(&mut g, id, None, true);
+                if id == "door_portitor" {
+                    g.step(Command::Cancel);
+                }
+            }
+        }
+        assert_eq!(g.state.mode, Mode::Victory, "seed {seed}");
+        assert_eq!(g.state.visited_beats.len(), 12);
+        assert!(g.state.run.clock.unwrap() > 7 * folk::HOUR);
+        assert!(!g.state.has_flag("wedding_seen"));
+    }
 }
 
 #[test]
