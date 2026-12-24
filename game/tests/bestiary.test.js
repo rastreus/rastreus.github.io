@@ -263,8 +263,9 @@ test('the menu’s own Bestiary page leads to it', async () => {
   await page.press('m');
   await page.press('ArrowRight');
   await page.press('ArrowRight');
-  assert.equal(await page.run('StrataGame.view().menu_tab'), 2);
-  await page.click('[data-choice="bestiary"]');
+  // Moving the strip cursor leaves Party open until activation.
+  assert.equal(await page.run('StrataGame.view().menu_tab'), 0);
+  await page.press('Enter');
   assert.equal((await look(page)).listed, 80);
   await page.press('Escape');
   assert.equal(await page.run('StrataGame.view().mode'), 'menu');

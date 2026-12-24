@@ -1829,7 +1829,7 @@
     drawBar(rightX, 9, 42, 6, view.hp / Math.max(1, view.max_hp), colors.ink);
     drawText(String(view.hp), rightX - 4, 15);
 
-    if (view.toast) {
+    if (view.mode === 'overworld' && view.toast) {
       ctx.font = '500 11px "Manrope", sans-serif';
       var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
       var th = 12 + tl.length * 14;
@@ -2565,6 +2565,8 @@
     function turnTo(sub) {
       return function () {
         battleSub = sub;
+        announce();
+        render();
         if (audio) audio.cue(sub === 'root' ? 'back' : 'page');
         syncUI();
       };
@@ -2726,6 +2728,7 @@
     var items = rows[hudRow] || [];
     var remembered = hudSelMem[stripContext() + '|' + hudRow];
     var idx = items.findIndex(function (c) { return c.id === remembered && !c.disabled; });
+    if (idx < 0) idx = items.findIndex(function (c) { return c.active && !c.disabled; });
     if (idx < 0) idx = items.findIndex(function (c) { return c.accent && !c.disabled; });
     if (idx < 0) idx = items.findIndex(function (c) { return !c.disabled; });
     return { items: items, idx: idx };
@@ -2734,6 +2737,8 @@
   function stripMove(dir) {
     var rows = stripRows();
     if (!rows.length) return;
+    // Title choices stack vertically within one plate.
+    if (view.mode === 'title') dir = dir === 'Up' ? 'Left' : 'Right';
     if (dir === 'Up' || dir === 'Down') {
       if (rows.length < 2) return;
       var next = dir === 'Up' ? Math.min(rows.length - 1, hudRow + 1) : Math.max(0, hudRow - 1);
@@ -2778,6 +2783,7 @@
     if (!view) return false;
     if (view.mode === 'battle' && battleSub !== 'root') {
       battleSub = 'root';
+      announce();
       if (audio) audio.cue('back');
       syncUI();
       render();
