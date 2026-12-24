@@ -359,12 +359,12 @@ fn full_walkthrough_befriend_path() {
     assert!(g.state.visited_beats.contains(&StoryBeat::Reward));
 
     // Beat 10: Road Back (Cervus Fulgurite + Eclipsis Tektite)
-    walk_to(&mut g, 13, 4, false, true);
+    walk_to(&mut g, 16, 4, false, true);
     talk_npc(&mut g, "cervus_npc", None, true);
     assert!(g.state.visited_beats.contains(&StoryBeat::RoadBack));
 
     // Beat 11: Resurrection (Mola Strata wakes!)
-    walk_to(&mut g, 13, 4, false, true); // Rest at Crown Basin.
+    walk_to(&mut g, 16, 4, false, true); // Rest at Crown Basin.
     talk_npc(&mut g, "mola_crown", None, true);
     assert!(g.state.has_flag("mola_awake"));
     assert!(g.state.visited_beats.contains(&StoryBeat::Resurrection));

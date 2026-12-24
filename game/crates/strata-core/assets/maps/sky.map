@@ -40,7 +40,7 @@ spawn: 4,26
 ##############################################
 ---
 P 3,26 -> shallows:3,8
-P 21,3 -> quiet_rim:13,18 [excubitor_open]
+P 21,3 -> quiet_rim:16,26 [excubitor_open]
 N 13,19 claviger_npc claviger-hematite
 N 24,14 custos_boss custos-pallasite
 N 20,3 excubitor_npc excubitor-porphyry

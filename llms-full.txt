@@ -146,6 +146,8 @@ Each distinctive has a signature, heard when a creature is met, in battle, and w
 
 #### Bestiary
 
+The six outdoor maps span 34×30 to 46×32 tiles. From Tide Village, cross the tidal cut to the forest and stone roads, take the south pier to the Deep or climb west to the Sky and the Quiet Rim. The four interiors stay small.
+
 All eighty pieces turn all the way round. On the title, Left and Right turn Mola. Use Turn left and Turn right on a Gallery or Bestiary card. Press the picture in the Gallery to look closer, or tap either half in the Bestiary to turn. Met in the wild, one has its back to you and turns to face you. Under reduced motion they turn only by hand. These are visual changes only.
 
 
