@@ -408,3 +408,39 @@ fn trading_sequence_flags_sanity() {
     assert_eq!(world.map("shallows").tile(3, 7), TileKind::Door);
     assert_eq!(world.map("shallows").tile(14, 28), TileKind::Bridge);
 }
+
+#[test]
+fn every_outdoor_landmark_has_a_route_without_wild_encounters_or_abilities() {
+    let g = Game::new(42);
+    for map in g.world.maps.values().filter(|m| !m.interior) {
+        assert!(map.width <= 46 && map.height <= 32);
+        // Start beside the entry door. The eastern fork is tested once
+        // Limen has opened it, with every chest still shut.
+        let start = (map.spawn_x, map.spawn_y);
+        assert!(map.portal_at(start.0, start.1).is_none());
+        let mut queue = VecDeque::from([start]);
+        let mut seen = BTreeSet::from([start]);
+        let mut adjacent = BTreeSet::new();
+        while let Some((x, y)) = queue.pop_front() {
+            for pos @ (u, v) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] {
+                adjacent.insert(pos);
+                let tile = map.tile(u, v);
+                if tile != TileKind::Wild && tile.is_walkable(&g.state.player)
+                    && map.npc_at(u, v).is_none()
+                    && map.chest_at(u, v).is_none()
+                    && map.portal_at(u, v).is_none()
+                    && seen.insert(pos)
+                {
+                    queue.push_back(pos);
+                }
+            }
+        }
+        for pos in map.npcs.iter().map(|n| (n.x, n.y))
+            .chain(map.signs.iter().map(|s| (s.x, s.y)))
+            .chain(map.chests.iter().map(|c| (c.x, c.y)))
+            .chain(map.portals.iter().map(|p| (p.x, p.y)))
+        {
+            assert!(adjacent.contains(&pos), "{} at {pos:?}", map.id);
+        }
+    }
+}

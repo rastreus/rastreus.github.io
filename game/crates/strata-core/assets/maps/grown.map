@@ -4,7 +4,7 @@ region: Grown Country
 interior: false
 wild_pool: filix-malachite,drosera-amber,physarum-ochre,lycoperdon-chalk,clathrus-cinnabar,arum-onyx,agaricus-jasper
 wild_rate: 22
-spawn: 2,11
+spawn: 3,11
 ---
 ##############################################
 #TTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTT#
@@ -27,7 +27,7 @@ spawn: 2,11
 #TTT........,..TTT.~~~~~~~~,,,,,,,,,""""""".T#
 #TTTT.......,,,,,,"""~~~~~.,.......,.""""".TT#
 #TTTTTT.........","""""""..,."""...,.."""..TT#
-#TTTTTT.....""".","""""",,,,"""",,,,......TTT#
+#TTTTTT.....""".","""",,,,,,"""",,,,......TTT#
 #TTTTTT...""""""",""""",,,""""""""".......TTT#
 #TTTTTTT..""""""",""""",,,"""""""""......TTTT#
 #TTTTTTT..""""""",,,,,,,,."""""""""......TTTT#

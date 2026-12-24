@@ -4,7 +4,7 @@ region: Stone Country
 interior: false
 wild_pool: nodus-gneiss,lacuna-chert,rota-pyrite,arcus-karst,medusa-obsidian,persona-mica,hydra-halite
 wild_rate: 22
-spawn: 2,11
+spawn: 3,11
 ---
 ##############################################
 ##############################################

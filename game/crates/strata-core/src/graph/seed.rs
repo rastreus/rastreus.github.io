@@ -157,9 +157,37 @@ pub fn plant(state: &mut GameState, world: &World) {
             {
                 continue;
             }
+            // Keep the setting promised by the conversation. Distance two
+            // leaves a clear tile between a mark and a house or crossing.
+            let landmark = match hub.id.as_str() {
+                "pier_letter" | "wind_toll" => Some(TileKind::Bridge),
+                "tide_pool" | "pole_net" | "drowned_stair" | "minnow_grown" => Some(TileKind::Water),
+                "lit_window" => Some(TileKind::Door),
+                "root_door" | "two_fruits" => Some(TileKind::Tree),
+                "spore_cloud" | "ring_vote" => Some(TileKind::Wild),
+                "half_statue" | "worker_tally" => Some(TileKind::CrackedRock),
+                "dark_offer" => Some(TileKind::DarkMist),
+                "star_gap" => Some(TileKind::SkyGap),
+                "kith_road" | "walker" => Some(TileKind::Path),
+                _ => None,
+            };
+            let mut sites = &ground;
+            let mut nearby;
+            if let Some(tile) = landmark {
+                nearby = ground.clone();
+                nearby.retain(|&(x, y)| {
+                    (-2i32..=2).any(|dx| {
+                        let reach = 2 - dx.abs();
+                        (-reach..=reach).any(|dy| map.tile(x + dx, y + dy) == tile)
+                    })
+                });
+                if !nearby.is_empty() {
+                    sites = &nearby;
+                }
+            }
             // Relax the spacing until something fits.
             for gap in [6, 4, 3, 2, 1] {
-                let open: Vec<(i32, i32)> = ground
+                let open: Vec<(i32, i32)> = sites
                     .iter()
                     .copied()
                     .filter(|&(x, y)| {
