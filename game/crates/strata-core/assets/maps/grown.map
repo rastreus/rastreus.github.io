@@ -6,36 +6,46 @@ wild_pool: filix-malachite,drosera-amber,physarum-ochre,lycoperdon-chalk,clathru
 wild_rate: 22
 spawn: 2,11
 ---
-################################
-#TTTTTT"""""""####"""""""TTTTTT#
-#TT..TT""""""..d.."""""""..TT..#
-#T...,."""""..,,,..""""""...,T.#
-#..""".,.."""".,.""""..,""""...#
-#..""".,.."""".,.""""..,"""".H.#
-#..""",,..,..""",""..,,."""""..#
-#..""",,,.,,..""","..,,,.""""".B
-#...,,,,..,,,.,,,.,,,..,,,,..BBB
-#.."""".."""..,,,.."""..""""...#
-#.."""".."""..,,,.."""..""""...#
-#.,d,,,,,,,,,.,,,,,.,,,,,,,,,,.#
-#.."""".."""..,,,.."""..""""...#
-#.."""".."""..,,,.."""..""""...#
-#...,,,..,,,..,,,..,,,..,,,....#
-#.."""..""""..,,,.."""".."""...#
-#.."""..""""..,,,.."""".."""...#
-#.."""..""""..BBB.."""".."""...#
-#.."""..""""..,,,.."""".."""...#
-#.."""..""""..,,,.."""".."""...#
-#.."""""""""..,,,.."""""""""...#
-################################
+##############################################
+#TTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTT#
+#TTTTTTTTTTT.....TT..###d##.TTTTTTTTTTTTTTTTT#
+#TTTTTTTTT......."""....,....TTTTTTTTTTTTTTTT#
+#TTTTTTTT........"""....,...........TTTTTTTTT#
+#TTTTTTTT.......""""",,,,,,,,,,........TTTTTT#
+#TTTTTTT.."""...""""",........,..........TTTT#
+#TTTT...."""""..""""",........,,,,,,,,,...TTT#
+#TTT...."""""",,,,,,,,"""""...,"""""".H....TT#
+#TT....."""""",..""""""""""""",""""""",....TT#
+#T......"""""",....""""""""""","""""".,,,,..T#
+#.d,,,,..""""",.....""""""""".,""""".....,..T#
+#.....,.,,,"".,TTT...."""""...,....TTT...,...#
+#....",,,,,,,,,TTT...~~~~~....,...TTTTT..,...#
+#...""""""".,.TTTTT~~~~~~~~~..,,,.TTTTT""....#
+#..""""""""",.TTTTT~~~~~~~~~~...,.TTTTT"""...#
+#T..""""""".,.TTTTT~~~~~~~~~~...,..TTT"""""..#
+#TT.."""""..,..TTT~~~~~~~~~~~...,...""""""".T#
+#TTT........,..TTT.~~~~~~~~,,,,,,,,,""""""".T#
+#TTTT.......,,,,,,"""~~~~~.,.......,.""""".TT#
+#TTTTTT.........","""""""..,."""...,.."""..TT#
+#TTTTTT.....""".","""""",,,,"""",,,,......TTT#
+#TTTTTT...""""""",""""",,,""""""""".......TTT#
+#TTTTTTT..""""""",""""",,,"""""""""......TTTT#
+#TTTTTTT..""""""",,,,,,,,."""""""""......TTTT#
+#TTTTTTTT..."""....TTTTBBBTTTT""""......TTTTT#
+#TTTTTTTTT..............,....""".......TTTTTT#
+#TTTTTTTTTTT............,.............TTTTTTT#
+#TTTTTTTTTTTTTTTT....,,,,..........TTTTTTTTTT#
+#TTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTT#
+#TTTTTTTTTTTTTTTTTTTT.....TTTTTTTTTTTTTTTTTTT#
+##############################################
 ---
 P 2,11 -> shallows:40,19
-P 15,2 -> conservatory:6,7
-N 9,11 agaricus_npc agaricus-jasper
-N 15,15 radix_boss radix-peat
-N 26,11 drosera_guard drosera-amber
-C 29,5 grown_chest prism_biscuit:1
-C 15,19 grown_secret_chest tidestone:2
+P 24,2 -> conservatory:6,7
+N 9,13 agaricus_npc agaricus-jasper
+N 24,22 radix_boss radix-peat
+N 35,19 drosera_guard drosera-amber
+C 41,13 grown_chest prism_biscuit:1
+C 21,28 grown_secret_chest tidestone:2
 S 4,10 "Tide Village"
-S 14,3 "The Conservatory"
-S 13,14 "Radix Peat"
+S 23,3 "The Conservatory"
+S 22,21 "Radix Peat"

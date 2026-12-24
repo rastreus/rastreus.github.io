@@ -17,7 +17,7 @@ spawn: 6,8
 #_____d______#
 ##############
 ---
-P 6,8 -> grown:15,3
+P 6,8 -> grown:24,3
 N 4,3 lycoperdon_npc lycoperdon-chalk
 N 9,3 spore_pickup physarum-ochre
 C 11,2 conservatory_chest strata_tonic:2
