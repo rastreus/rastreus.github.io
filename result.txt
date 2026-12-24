@@ -1,3 +1,46 @@
+Strata reclaimed — the game leaves rastreus.com for its own repo
+Branch main, 0b31979 through 796a9f4, and this record. Local commits only.
+
+REMOVED (358 FILES; ALL IN rastreus/strata UNLESS NOTED)
+
+  game/                     233 files: Rust workspace, web bundle, tests, perf, Blood port
+  views/, views.mjs         17: the solids and the cutter that wrote game/web/views/
+  pieces.mjs, pieces.js     the species table's writer and what it wrote
+  dex.js, gallery.js        the index, card and lightbox (Strata's page has bestiary/bestiary.js)
+  creature-*.svg            74 of 78, byte-identical in Strata. The four the home page shows stay.
+  skills/                   30: Blood skills vendored for the port. NOT in rastreus/strata;
+                            they remain in this repo's history at 0b31979.
+  styles.css                2,862 to 1,218 lines: index, card, viewer, cabinet, pad, buttons
+  blink.js                  72 creatures' eyes and the viewer's branches
+  webmcp.js                 the game's four tools and the Bestiary's one; the two site tools stay
+  Navigation, sitemap.xml   the Bestiary and Game entries
+  README, AGENTS, DESIGN, llms*, humans.txt   what described any of it
+
+LEFT BEHIND
+
+  game.html                 noindex signpost to /strata/
+  gallery.html              noindex signpost to /strata/bestiary/, keeping a piece's #address
+
+ADDED
+
+  Links, under Projects: "Strata", "A 1-bit RPG", to /strata/. Navigation: "Strata".
+
+PROOF
+
+  - Reference grep for game.html, gallery.html, game/ and dex.js outside the two stubs and
+    this file: none. The same for every other removed script, generator and creature.
+  - Plain local server on a clean checkout of 796a9f4: every page, both stubs and every
+    companion file 200; the removed paths 404.
+  - Headless Chrome, 6 addresses (the 404 at its own and at a missing one) at 1440, 390 and
+    320, light and dark, with Strata's checkout served at /strata/: no overflow, console
+    errors or broken images. Every internal link opens, and every #address exists.
+  - Signposts forward with and without scripts. Dark persists from Links to About. Creatures
+    blink, and do not under reduced motion. Both agent tools answer on every page.
+  - Stylesheet, old against new, 35 views: no computed style differs on any element.
+  - Untouched: CNAME, avatar, roundel, og-image, marks, dither.js, theme.js, and the home
+    page's dither figure markup.
+
+
 Strata first-person arc, pass 6 of 6 — coverage and polish
 Branch first-person, 8831e10 through 0153050. Local commits only.
 
