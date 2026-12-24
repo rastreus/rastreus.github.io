@@ -56,3 +56,5 @@ flag checks, and plan `prepare` walks with reusable BFS scratch buffers.
 | [r3-cues](r3-cues.json) | speed | 598061 | 210320 | 6.665 | 13.455 | 6.139 | 1138 | 0.043 | 0.044 | 146.8 (137.7 + 34 µs) | — | 1454 → 155 |
 | [r3-cache](r3-cache.json) | speed | 609036 | 213536 | 6.797 | 13.407 | 6.291 | 1138 | 0.043 | 0.044 | 155.8 (146.8 + 34 µs) | — | 1454 → 155 |
 | [r3-kept](r3-kept.json) | speed | 599957 | 210961 | 6.766 | 13.638 | 6.227 | 1138 | 0.044 | 0.044 | 161.5 (152.1 + 36 µs) | browser step 66.9 µs, opening 173 | 1454 → 155 |
+| [r3-borrow](r3-borrow.json) | speed | 598165 | 210464 | 6.535 | 13.322 | 6.033 | 1138 | 0.043 | 0.044 | 153.4 (144.1 + 35 µs) | browser step 58.4 µs, opening 172 | 1454 → 155 |
+| [r3-ask-once](r3-ask-once.json) | speed | 598165 | 210464 | 6.528 | 13.333 | 6.175 | 1138 | 0.040 | 0.041 | 153.2 (144.2 + 34 µs) | browser step 58.1 µs, opening 172 | 1454 → 155 |
