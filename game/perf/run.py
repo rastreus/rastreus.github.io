@@ -1,0 +1,95 @@
+"""Run from any directory. Use a new label for each measurement."""
+import argparse
+import gzip
+import json
+import os
+import platform
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from statistics import median
+
+HERE = Path(__file__).resolve().parent
+os.chdir(HERE.parent)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("label", type=str)
+parser.add_argument("--native", default="release", help="Cargo profile for CLI")
+parser.add_argument("--slice", action="store_true", help="also evaluate Blood Wasm")
+args = parser.parse_args()
+if not args.label.replace("-", "").isalnum():
+    parser.error("use letters, digits and hyphens")
+dest = HERE / (args.label + ".json")
+if dest.exists():
+    parser.error("choose a fresh label")
+
+
+def read(*cmd):
+    return subprocess.check_output(cmd, text=True).strip()
+
+
+def timed(*cmd):
+    start = time.perf_counter()
+    output = read(*cmd)
+    return time.perf_counter() - start, output
+
+
+def measure(target):
+    build = ["cargo", "build", "--locked", "--target-dir", target]
+    triple = "wasm32-unknown-unknown"
+    wasm_s, _ = timed(*build, "--release", "-p", "strata-wasm", "--target", triple)
+    wasm = (target / triple / "release/strata_wasm.wasm").read_bytes()
+    native = [*build, "-p", "strata-cli", "--profile", args.native]
+    cli_s, _ = timed(*native)
+    cli = target / args.native / "strata-cli"
+    read(*native, "--example", "steps")
+    step = json.loads(read(cli.parent / "examples/steps"))
+    assert step["commands"] == 3763
+    data = dict(wasm=len(wasm), gzip=len(gzip.compress(wasm, mtime=0)),
+                shipped_match=wasm == Path("web/strata.wasm").read_bytes(),
+                wasm_s=wasm_s, cli_s=cli_s, steps=step)
+    for name, flags in [("walk", ["--walkthrough", "--seed", "42"]),
+                        ("matrix", ["--matrix", "42", "7", "1234"]),
+                        ("heed", ["--matrix", "42", "7", "1234", "--heed"])]:
+        samples = []
+        for i in range(8 if name == "walk" else 4):
+            seconds, output = timed(cli, *flags)
+            lines = output.splitlines()
+            if name == "walk":
+                w = json.loads(lines[-1])
+                assert (w["seed"], w["turns"], w["beats_visited"], w["mode"]) == (42, 1138, 12, "victory")
+                data["victory"] = w
+            else:
+                rows = [line.split(None, 13) for line in lines[1:]]
+                assert len(rows) == 18 and all(len(r) == 14 and r[3] == "12" for r in rows)
+                data[name + "_endings"] = sorted({r[-1] for r in rows})
+                if name == "matrix":
+                    assert len(data["matrix_endings"]) == 5
+            if i:
+                assert output == warm
+                samples.append(seconds)
+            warm = output
+        data[name] = samples
+    return data
+
+
+if not __debug__:
+    parser.error("enable Python assertions")
+with tempfile.TemporaryDirectory() as tmp:
+    d = measure(Path(tmp))
+d.update(label=args.label, revision=read("git", "rev-parse", "HEAD"),
+         host=platform.platform(), rust=read("rustc", "-V"), native=args.native,
+         python=platform.python_version(), cargo=Path("Cargo.toml").read_text())
+slice_result = "—"
+if args.slice:
+    s = d["slice"] = json.loads(read("sh", "blood/diff.sh"))
+    slice_result = f'{s["matched"]} matches, +{s["bytes"]} B, {s["ns"]:.2f} ns/call'
+row = (f'| [{args.label}]({dest.name}) | {args.native} | {d["wasm"]} | {d["gzip"]} | '
+       f'{d["wasm_s"]:.3f} | {d["cli_s"]:.3f} | {median(d["walk"])*1000:.3f} | '
+       f'{d["victory"]["turns"]} | {median(d["matrix"]):.3f} | {median(d["heed"]):.3f} | '
+       f'{median(d["steps"]["ns"]):.1f} | {slice_result} |')
+with dest.open("x") as f:
+    print(json.dumps(d, indent=2), file=f)
+with (HERE / "LEDGER.md").open("a") as f:
+    print(row, file=f)
+print(row)

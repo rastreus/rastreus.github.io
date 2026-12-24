@@ -1,0 +1,14 @@
+# Strata performance
+
+Run `python3 game/perf/run.py new-label` on an idle host. Each link holds raw
+samples. Clean locked release Wasm then CLI builds share one empty target
+directory per run, with warm Cargo registry. Build seconds are single shots.
+Gzip level 9. CLI process wall times include startup and output capture.
+Discard one warmup, report medians of seven walkthroughs and three matrices per
+mode (six profiles × seeds 42, 7, 1234). Require victory, twelve beats and five
+distinct ordinary matrix endings. Step time is the median of nine in-process
+replays after warmup, 3,763 commands each (Befriend 42 including NewRun).
+Check final save equality outside the timer. Recheck small deltas across runs.
+
+| Run | Native | Wasm B | gzip B | Wasm build s | CLI build s | Walk ms | Turns | Matrix s | Heed s | ns/step | Isolated Blood |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
