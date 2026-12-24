@@ -13,6 +13,9 @@ human-facing maintainer guide. Read both before changing anything visual.
   `http://localhost:8000`. (Opening files directly breaks root-absolute paths.)
 - Test: `node --test game/tests/*.test.js` (Node only; the Bestiary page, game Bestiary, HUD, and sound tests
   drive headless Chrome, and are skipped without it), and `cargo test` in `game/`.
+  The Chrome files time real scrolling and sound, and sometimes fail with nothing changed.
+  Run a failure again with `--test-concurrency=1`, and on the parent commit, before blaming
+  or excusing a change. A gate still needs a clean pass.
   There is no build or lint. Looking is still part of it: see "Definition of done".
 - Deploy: merging to `main` is deploying. Pages republishes within ~2 minutes.
 
