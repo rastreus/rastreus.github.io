@@ -241,6 +241,142 @@ test('Mola is still made of the first sixty-four', async () => {
   assert.deepEqual(page.errors, []);
 });
 
+test('the page is named Bestiary, and the full-screen viewer exits cleanly by every route', async () => {
+  const page = await chrome.open('gallery.html', { width: 1440, height: 900, scale: 2 });
+  assert.deepEqual(await page.run(() => ({
+    title: document.title,
+    h1: document.querySelector('h1').textContent,
+    nav: document.querySelector('.site-nav a[aria-current="page"]').textContent,
+    searchTag: document.querySelector('#dex-find').tagName,
+    expand: Boolean(document.querySelector('.dex-plate .dex-expand'))
+  })), { title: 'Bestiary — Russell Dillin', h1: 'Bestiary', nav: 'Bestiary', searchTag: 'SEARCH', expand: true });
+
+  // Scroll mid-page, open a piece, verify every exit route preserves exact scroll and focus.
+  await page.run(() => document.querySelector('#vesica-borax').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.click('#vesica-borax .dex-entry');
+  const y0 = await page.run(() => Math.round(scrollY));
+
+  const exits = [
+    ['close-btn', () => page.click('[data-act="close"]')],
+    ['esc', () => page.press('Escape')],
+    ['back', () => page.run('history.back()')],
+    ['outside', async () => {
+      // Pressing on the artwork and releasing outside must NOT dismiss.
+      const r = await page.run(() => document.querySelector('#lightbox-art').getBoundingClientRect().toJSON());
+      await page.tell('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.left + r.width / 2, y: r.top + r.height / 2, button: 'left', clickCount: 1 });
+      await page.tell('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 20, y: r.top + 50, button: 'left', clickCount: 1 });
+      assert.equal(await page.run('document.querySelector("#lightbox").open'), true, 'drag from artwork must not dismiss');
+      // Press and release in the empty stage margin closes immediately.
+      await page.tell('Input.dispatchMouseEvent', { type: 'mousePressed', x: 20, y: r.top + 50, button: 'left', clickCount: 1 });
+      await page.tell('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 20, y: r.top + 50, button: 'left', clickCount: 1 });
+    }]
+  ];
+
+  for (const [how, leave] of exits) {
+    await page.click('.dex-plate');
+    const opened = await page.run(() => {
+      const box = document.querySelector('#lightbox');
+      const art = document.querySelector('#lightbox-art');
+      const px = art.getContext('2d').getImageData(0, 0, art.width, art.height).data;
+      let ink = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i] < 128) ink++;
+      return {
+        open: box.open,
+        closedBy: box.getAttribute('closedby'),
+        heading: document.querySelector('#lightbox-name').tagName,
+        num: document.querySelector('#lightbox-num').textContent,
+        name: document.querySelector('#lightbox-name').textContent,
+        focus: document.activeElement.getAttribute('data-act'),
+        hasInk: ink > 0
+      };
+    });
+    assert.deepEqual(opened, {
+      open: true, closedBy: 'any', heading: 'H1',
+      num: '060 / 80', name: 'Vesica Borax', focus: 'close', hasInk: true
+    }, how);
+    await leave();
+    await page.until('!document.querySelector("#lightbox").open');
+    await page.pause(150);
+    const landed = await page.run(() => ({
+      y: Math.round(scrollY),
+      focus: document.activeElement.classList.contains('dex-plate'),
+      sr: history.scrollRestoration,
+      hash: location.hash
+    }));
+    assert.deepEqual(landed, { y: y0, focus: true, sr: 'auto', hash: '#vesica-borax' }, how);
+  }
+
+  // Stepping to an off-screen piece inside the viewer updates and reveals it on close.
+  await page.click('.dex-plate');
+  await page.press('Home');
+  await page.click('[data-act="close"]');
+  await page.until('!document.querySelector("#lightbox").open');
+  await page.pause(150);
+  const revealed = await page.run(() => {
+    const r = document.querySelector('#mola-strata').getBoundingClientRect();
+    return { name: document.querySelector('.dex-name').textContent, hash: location.hash, inView: r.top >= 0 && r.bottom <= innerHeight };
+  });
+  assert.deepEqual(revealed, { name: 'Mola Strata', hash: '#mola-strata', inView: true });
+  assert.deepEqual(page.errors, []);
+});
+
+test('on a phone, pull-down and rapid sheet/viewer transitions never race or lose the place', async () => {
+  // Rapid close sheet + immediately open another piece (must not clobber via stale popstate).
+  const page = await chrome.open('gallery.html', PHONE);
+  await page.click('#cetus-marl .dex-entry');
+  await page.click('.dex-close');
+  await page.click('#radix-peat .dex-entry');
+  await page.pause(250);
+  await subset(page, { open: true, sheet: true, name: 'Radix Peat', hash: '#radix-peat' });
+
+  // Scroll down, open sheet -> lightbox -> step next -> pull down to dismiss -> close sheet.
+  await page.click('.dex-close');
+  await page.until('!document.querySelector("#dex-panel").open');
+  await page.run(() => document.fonts.ready);
+  await page.run(() => document.querySelector('#vesica-borax').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const y0 = await page.run(() => Math.round(scrollY));
+  await page.click('#vesica-borax .dex-entry');
+  await page.click('.dex-plate');
+  await page.click('[data-act="next"]');
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 300, id: 1 }] });
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: 450, id: 1 }] });
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: 620, id: 1 }] });
+  await page.tell('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.until('!document.querySelector("#lightbox").open && document.querySelector(".dex-name").textContent === "Auris Troilite"');
+  await subset(page, { open: true, sheet: true, closer: false, name: 'Auris Troilite', hash: '#auris-troilite' });
+  await page.click('.dex-close');
+  await page.until('!document.querySelector("#dex-panel").open && !location.hash');
+  await page.pause(150);
+  const landed = await page.run(() => {
+    const r = document.querySelector('#auris-troilite').getBoundingClientRect();
+    return {
+      y: Math.round(scrollY),
+      inView: r.top >= 0 && r.bottom <= innerHeight,
+      focus: document.activeElement.closest('li')?.id,
+      sr: history.scrollRestoration
+    };
+  });
+  assert.ok(Math.abs(landed.y - y0) <= 10, `scroll drifted from ${y0} to ${landed.y}`);
+  assert.deepEqual({ inView: landed.inView, focus: landed.focus, sr: landed.sr }, { inView: true, focus: 'auris-troilite', sr: 'auto' });
+  assert.deepEqual(page.errors, []);
+});
+
+test('rapid open and close never leaks browser history entries', async () => {
+  const page = await chrome.open('index.html', { width: 1440, height: 900, scale: 2, still: true });
+  await page.click('.site-nav a[href="gallery.html"]');
+  await page.until('location.pathname.endsWith("gallery.html")');
+  await page.click('#cetus-marl .dex-entry');
+  await page.click('.dex-plate');
+  await page.press('Escape');
+  await page.click('.dex-plate');
+  await page.click('[data-act="close"]');
+  await page.pause(200);
+  assert.equal(await page.run('document.querySelector("#lightbox").open'), false);
+  await page.run('history.back()');
+  await page.until('location.pathname === "/" || location.pathname.endsWith("index.html")');
+  assert.deepEqual(page.errors, []);
+});
+
 test('nothing overflows, and reduced motion moves nothing', async () => {
   const looks = [1440, 1000, 999, 720, 600, 390, 320].flatMap(width => [{ width }, { width, dark: true }]);
   await Promise.all(looks.map(async size => {
@@ -253,6 +389,14 @@ test('nothing overflows, and reduced motion moves nothing', async () => {
     assert.ok(over <= 0, `${size.width}px: ${over}px over`);
     assert.deepEqual(clipped, [], `${size.width}px`);
     assert.equal(moving, 0);
+    // Also verify the open full-screen viewer at this width & theme has zero overflow and zero animations.
+    await page.click('.dex-plate');
+    const lb = await page.run(() => ({
+      open: document.querySelector('#lightbox').open,
+      over: document.querySelector('#lightbox').scrollWidth - document.querySelector('#lightbox').clientWidth,
+      moving: document.getAnimations().length
+    }));
+    assert.deepEqual(lb, { open: true, over: 0, moving: 0 }, `${size.width}px dark=${Boolean(size.dark)}`);
     assert.deepEqual(page.errors, []);
   }));
 });
