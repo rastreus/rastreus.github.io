@@ -137,9 +137,28 @@ pub fn mark_ground(map: &MapDef) -> Vec<(i32, i32)> {
         .collect()
 }
 
+/// Which drawing of the outdoor maps a save was made on. Raise it when published
+/// coordinates stop meaning the same ground.
 pub const MAP_REVISION: u8 = 1;
 
-/// Lays out this run's marks. Called once per run (and once for older saves).
+/// The terrain a mark's conversation speaks of. It is laid within two paces of some,
+/// which leaves a clear tile between a mark and a house or crossing.
+fn setting(hub: &str) -> Option<TileKind> {
+    Some(match hub {
+        "pier_letter" | "wind_toll" => TileKind::Bridge,
+        "tide_pool" | "pole_net" | "drowned_stair" | "minnow_grown" => TileKind::Water,
+        "lit_window" => TileKind::Door,
+        "root_door" | "two_fruits" => TileKind::Tree,
+        "spore_cloud" | "ring_vote" => TileKind::Wild,
+        "half_statue" | "worker_tally" => TileKind::CrackedRock,
+        "dark_offer" => TileKind::DarkMist,
+        "star_gap" => TileKind::SkyGap,
+        "kith_road" | "walker" => TileKind::Path,
+        _ => return None,
+    })
+}
+
+/// Lays out this run's marks. Called once per run, and again for a save from older maps.
 pub fn plant(state: &mut GameState, world: &World) {
     if state.run.planted && state.run.map_revision == MAP_REVISION {
         return;
@@ -157,23 +176,9 @@ pub fn plant(state: &mut GameState, world: &World) {
             {
                 continue;
             }
-            // Keep the setting promised by the conversation. Distance two
-            // leaves a clear tile between a mark and a house or crossing.
-            let landmark = match hub.id.as_str() {
-                "pier_letter" | "wind_toll" => Some(TileKind::Bridge),
-                "tide_pool" | "pole_net" | "drowned_stair" | "minnow_grown" => Some(TileKind::Water),
-                "lit_window" => Some(TileKind::Door),
-                "root_door" | "two_fruits" => Some(TileKind::Tree),
-                "spore_cloud" | "ring_vote" => Some(TileKind::Wild),
-                "half_statue" | "worker_tally" => Some(TileKind::CrackedRock),
-                "dark_offer" => Some(TileKind::DarkMist),
-                "star_gap" => Some(TileKind::SkyGap),
-                "kith_road" | "walker" => Some(TileKind::Path),
-                _ => None,
-            };
             let mut sites = &ground;
             let mut nearby;
-            if let Some(tile) = landmark {
+            if let Some(tile) = setting(&hub.id) {
                 nearby = ground.clone();
                 nearby.retain(|&(x, y)| {
                     (-2i32..=2).any(|dx| {

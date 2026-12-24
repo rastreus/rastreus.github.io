@@ -393,7 +393,8 @@ fn talk(g: &mut Game, npc_id: &str, choice: Option<usize>) {
     }
 }
 
-fn warp(g: &mut Game, target: &str) {
+/// Walks to the way out and through it, meeting whatever is on the road.
+fn go_to(g: &mut Game, target: &str) {
     let p = g
         .world
         .map(&g.state.player.map_id)
@@ -422,46 +423,46 @@ fn run_walkthrough(seed: u64) -> u64 {
     report(&g);
     talk(&mut g, "roundel_shrine", None);
     report(&g);
-    warp(&mut g, "cottage");
+    go_to(&mut g, "cottage");
     talk(&mut g, "cottage_bed", Some(0));
     report(&g);
-    warp(&mut g, "shallows");
-    warp(&mut g, "cairn_study");
+    go_to(&mut g, "shallows");
+    go_to(&mut g, "cairn_study");
     talk(&mut g, "nautilus_mentor", None);
     report(&g);
-    warp(&mut g, "shallows");
+    go_to(&mut g, "shallows");
     talk(&mut g, "strix_npc", None);
     talk(&mut g, "limen_npc", None);
     report(&g);
-    warp(&mut g, "grown");
-    warp(&mut g, "conservatory");
+    go_to(&mut g, "grown");
+    go_to(&mut g, "conservatory");
     talk(&mut g, "spore_pickup", None);
-    warp(&mut g, "grown");
+    go_to(&mut g, "grown");
     talk(&mut g, "radix_boss", None);
-    warp(&mut g, "shallows");
+    go_to(&mut g, "shallows");
     talk(&mut g, "corvus_npc", None);
-    warp(&mut g, "grown");
+    go_to(&mut g, "grown");
     talk(&mut g, "agaricus_npc", None);
-    warp(&mut g, "shallows");
-    warp(&mut g, "stone");
-    warp(&mut g, "loom_vault");
+    go_to(&mut g, "shallows");
+    go_to(&mut g, "stone");
+    go_to(&mut g, "loom_vault");
     talk(&mut g, "textrix_npc", None);
     talk(&mut g, "tessera_npc", Some(0));
-    warp(&mut g, "stone");
+    go_to(&mut g, "stone");
     talk(&mut g, "chorus_boss", None);
-    warp(&mut g, "shallows");
-    warp(&mut g, "deep");
+    go_to(&mut g, "shallows");
+    go_to(&mut g, "deep");
     talk(&mut g, "cetus_boss", None);
     talk(&mut g, "sopor_npc", None);
     talk(&mut g, "portitor_deep", None);
-    warp(&mut g, "shallows");
+    go_to(&mut g, "shallows");
     talk(&mut g, "strix_npc", None);
-    warp(&mut g, "sky");
+    go_to(&mut g, "sky");
     talk(&mut g, "claviger_npc", None);
     talk(&mut g, "custos_boss", None);
     talk(&mut g, "excubitor_npc", None);
     report(&g);
-    warp(&mut g, "quiet_rim");
+    go_to(&mut g, "quiet_rim");
     talk(&mut g, "reticulum_boss", None);
     report(&g);
     walk(&mut g, 16, 4, false);
@@ -470,7 +471,7 @@ fn run_walkthrough(seed: u64) -> u64 {
     walk(&mut g, 16, 4, false); // Rest at Crown Basin.
     talk(&mut g, "mola_crown", None);
     report(&g);
-    warp(&mut g, "shallows");
+    go_to(&mut g, "shallows");
     talk(&mut g, "roundel_shrine", None);
     report(&g);
     let summary = serde_json::json!({
