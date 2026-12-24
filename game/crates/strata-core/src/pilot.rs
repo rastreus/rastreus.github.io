@@ -437,6 +437,7 @@ impl Pilot {
     /// something carried the player to another map on the way.
     fn walk(&mut self, x: i32, y: i32, beside: bool) -> Res<bool> {
         let map = self.game.state.player.map_id.clone();
+        let mut steps: Vec<Dir> = Vec::new();
         loop {
             let p = &self.game.state.player;
             if p.map_id != map {
@@ -452,6 +453,7 @@ impl Pilot {
             }
             if !beside {
                 if let Some(cmd) = prepare(&self.game, x, y) {
+                    steps.clear();
                     self.step(cmd)?;
                     if self.game.state.mode == Mode::Battle {
                         self.fight()?;
@@ -459,12 +461,27 @@ impl Pilot {
                     continue;
                 }
             }
-            let Some(dir) = first_step(&self.game, |u,v,door| if beside {
-                !door && (u-x).abs() + (v-y).abs() == 1
-            } else { (u,v) == (x,y) }) else {
-                return Ok(false);
-            };
+            if steps.is_empty() {
+                let Some(path) = find_path(&self.game, |u, v, door| {
+                    if beside {
+                        !door && (u - x).abs() + (v - y).abs() == 1
+                    } else {
+                        (u, v) == (x, y)
+                    }
+                }) else {
+                    return Ok(false);
+                };
+                steps = path;
+            }
+            let dir = steps.pop().expect("non-empty planned path");
+            let (dx, dy) = dir.delta();
+            let expect = (self.game.state.player.x + dx, self.game.state.player.y + dy);
             self.step(Command::Move(dir))?;
+            if self.game.state.mode != Mode::Overworld
+                || (self.game.state.player.x, self.game.state.player.y) != expect
+            {
+                steps.clear();
+            }
             self.settle()?;
         }
     }
@@ -710,6 +727,68 @@ pub fn prepare(g: &Game, x: i32, y: i32) -> Option<Command> {
     let dir = first_step(g, |x, y, door| !door && map.tile(x, y) == goal)
         .expect("reachable wild ground and basin before the crossing");
     Some(Command::Move(dir))
+}
+
+/// The shortest walk to a tile that `hit` accepts, returned in reverse order so the caller
+/// can `pop()` each step. Follows the exact tie-breaking of `first_step` (Up, Down, Left, Right).
+pub fn find_path(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Vec<Dir>> {
+    let s = &game.state;
+    let map = game.world.map(&s.player.map_id);
+    let w = map.width as usize;
+    let size = map.tiles.len();
+    let limen = s.player.map_id == "shallows" && !s.has_flag("threshold_crossed");
+    let start = (s.player.y * map.width + s.player.x) as usize;
+    let mut seen = vec![false; size];
+    seen[start] = true;
+    for n in &map.npcs {
+        seen[(n.y * map.width + n.x) as usize] = true;
+    }
+    for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
+        seen[(c.y * map.width + c.x) as usize] = true;
+    }
+    let mut is_door = vec![false; size];
+    for p in &map.portals {
+        is_door[(p.y * map.width + p.x) as usize] = true;
+    }
+    let mut parent = vec![0u16; size];
+    let mut via = vec![Dir::Up; size];
+    let mut queue = Vec::with_capacity(size.min(256));
+    queue.push(start as u16);
+    let mut head = 0usize;
+    while head < queue.len() {
+        let cur = queue[head] as usize;
+        head += 1;
+        let x = (cur % w) as i32;
+        let y = (cur / w) as i32;
+        for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+            let (dx, dy) = d.delta();
+            let (nx, ny) = (x + dx, y + dy);
+            if nx < 0 || ny < 0 || nx >= map.width || ny >= map.height {
+                continue;
+            }
+            let ni = (ny * map.width + nx) as usize;
+            if seen[ni] || (limen && nx >= 28) || !map.tiles[ni].is_walkable(&s.player) {
+                continue;
+            }
+            seen[ni] = true;
+            parent[ni] = cur as u16;
+            via[ni] = d;
+            let door = is_door[ni];
+            if hit(nx, ny, door) {
+                let mut path = Vec::new();
+                let mut at = ni;
+                while at != start {
+                    path.push(via[at]);
+                    at = parent[at] as usize;
+                }
+                return Some(path);
+            }
+            if !door {
+                queue.push(ni as u16);
+            }
+        }
+    }
+    None
 }
 
 /// The first move of the shortest walk to a tile that `hit` accepts, given its place and

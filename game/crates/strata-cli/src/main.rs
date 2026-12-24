@@ -1,12 +1,14 @@
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::BTreeMap;
 use std::env;
 use std::io::{self, BufRead, Write};
 
 use strata_core::graph::{self, Anchor};
-use strata_core::pilot::{Pilot, Profile};
+use strata_core::pilot::{find_path, Pilot, Profile};
 use strata_core::species::species_by_id;
 use strata_core::view::MapEntityView;
-use strata_core::{ActKind, BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat, TileKind};
+use strata_core::{
+    ActKind, BattleAction, BattleOutcome, Command, Dir, Game, ItemKind, Mode, StoryBeat, TileKind,
+};
 
 const HELP: &str = "\
 strata-cli                              play here, by typing (--seed N)
@@ -286,92 +288,11 @@ fn look(g: &Game) {
     }
 }
 
-fn walkable(g: &Game, x: i32, y: i32) -> bool {
-    let map = g.world.map(&g.state.player.map_id);
-    if !map.tile(x, y).is_walkable(&g.state.player) || map.npc_at(x, y).is_some() {
-        return false;
-    }
-    if let Some(c) = map.chest_at(x, y) {
-        if !g.state.has_flag(&c.id) {
-            return false;
-        }
-    }
-    if map.portal_at(x, y).is_some() {
-        return false;
-    }
-    if g.state.player.map_id == "shallows" && !g.state.has_flag("threshold_crossed") && x >= 28 {
-        return false;
-    }
-    true
-}
-
-fn path_to(g: &Game, tx: i32, ty: i32, adj: bool) -> Vec<Dir> {
-    let start = (g.state.player.x, g.state.player.y);
-    let goal = |x: i32, y: i32| {
-        if adj {
-            (x - tx).abs() + (y - ty).abs() == 1
-        } else {
-            x == tx && y == ty
-        }
-    };
-    if goal(start.0, start.1) {
-        return Vec::new();
-    }
-    let mut q = VecDeque::new();
-    let mut seen = BTreeSet::new();
-    let mut prev: BTreeMap<(i32, i32), ((i32, i32), Dir)> = BTreeMap::new();
-    q.push_back(start);
-    seen.insert(start);
-    while let Some((cx, cy)) = q.pop_front() {
-        for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-            let (dx, dy) = dir.delta();
-            let (nx, ny) = (cx + dx, cy + dy);
-            if seen.contains(&(nx, ny)) {
-                continue;
-            }
-            let is_goal = goal(nx, ny);
-            if !is_goal && !walkable(g, nx, ny) {
-                continue;
-            }
-            if is_goal && adj && !walkable(g, nx, ny) {
-                continue;
-            }
-            if is_goal
-                && !adj
-                && !g
-                    .world
-                    .map(&g.state.player.map_id)
-                    .tile(nx, ny)
-                    .is_walkable(&g.state.player)
-            {
-                continue;
-            }
-            prev.insert((nx, ny), ((cx, cy), dir));
-            if is_goal {
-                let mut p = Vec::new();
-                let mut cur = (nx, ny);
-                while let Some(&(par, d)) = prev.get(&cur) {
-                    p.push(d);
-                    cur = par;
-                }
-                p.reverse();
-                return p;
-            }
-            seen.insert((nx, ny));
-            q.push_back((nx, ny));
-        }
-    }
-    panic!(
-        "no path on {} from {:?} to ({},{})",
-        g.state.player.map_id, start, tx, ty
-    );
-}
-
 fn finish_dialogue(g: &mut Game, choice: Option<usize>) {
     while g.state.mode == Mode::Dialogue {
-        let v = g.view();
-        let d = v.dialogue.unwrap();
-        if !d.choices.is_empty() {
+        let d = g.state.dialogue.as_ref().unwrap();
+        let at_last = d.line_idx + 1 >= d.lines.len();
+        if at_last && !d.choices.is_empty() {
             g.step(Command::Select(choice.unwrap_or(0).min(d.choices.len() - 1)));
         } else {
             g.step(Command::Confirm);
@@ -381,54 +302,83 @@ fn finish_dialogue(g: &mut Game, choice: Option<usize>) {
 
 fn finish_battle(g: &mut Game) {
     while g.state.mode == Mode::Battle {
-        let v = g.view();
-        let b = v.battle.unwrap();
-        if b.outcome != "ongoing" {
+        let b = g.state.battle.as_ref().unwrap();
+        if b.outcome != BattleOutcome::Ongoing {
             g.step(Command::Confirm);
             break;
         }
-        if v.hp < 26 && g.state.item_count(ItemKind::PrismBiscuit) > 0 {
+        let hp = g.state.player.hp;
+        let sp = g.state.player.sp;
+        let trust = b.trust;
+        let trust_needed = b.trust_needed();
+        let is_boss = b.is_boss;
+        let tidestone_used = b.tidestone_used;
+        let enemy_id = b.enemy_id;
+        if hp < 26 && g.state.item_count(ItemKind::PrismBiscuit) > 0 {
             g.step(Command::BattleAction(BattleAction::Item(
                 ItemKind::PrismBiscuit,
             )));
-        } else if v.hp < 26 && g.state.item_count(ItemKind::SaltBiscuit) > 0 {
+        } else if hp < 26 && g.state.item_count(ItemKind::SaltBiscuit) > 0 {
             g.step(Command::BattleAction(BattleAction::Item(
                 ItemKind::SaltBiscuit,
             )));
-        } else if v.hp < 26 && v.sp >= 4 && !v.party.is_empty() {
+        } else if hp < 26 && sp >= 4 && !g.state.party.is_empty() {
             g.step(Command::BattleAction(BattleAction::Skill));
-        } else if b.trust >= b.trust_needed {
+        } else if trust >= trust_needed {
             g.step(Command::BattleAction(BattleAction::Befriend));
-        } else if g.state.battle.as_ref().is_some_and(|st| st.is_boss && !st.tidestone_used)
+        } else if is_boss
+            && !tidestone_used
             && g.state.item_count(ItemKind::Tidestone) > 0
         {
             g.step(Command::BattleAction(BattleAction::Item(
                 ItemKind::Tidestone,
             )));
         } else {
-            let sp = species_by_id(b.enemy_id);
-            let act = sp.preferred_acts[(b.trust as usize / 10) % 2];
+            let sp = species_by_id(enemy_id);
+            let act = sp.preferred_acts[(trust as usize / 10) % 2];
             g.step(Command::BattleAction(BattleAction::Act(act)));
         }
     }
 }
 
 fn walk(g: &mut Game, tx: i32, ty: i32, adj: bool) {
+    let mut steps: Vec<Dir> = Vec::new();
     loop {
         let cur = (g.state.player.x, g.state.player.y);
         if (adj && (cur.0 - tx).abs() + (cur.1 - ty).abs() == 1) || (!adj && cur == (tx, ty)) {
             return;
         }
         if let Some(cmd) = strata_core::pilot::prepare(g, tx, ty) {
+            steps.clear();
             g.step(cmd);
             if g.state.mode == Mode::Battle {
                 finish_battle(g);
             }
             continue;
         }
-        let dir = path_to(g, tx, ty, adj)[0];
+        if steps.is_empty() {
+            steps = find_path(g, |x, y, door| {
+                if adj {
+                    !door && (x - tx).abs() + (y - ty).abs() == 1
+                } else {
+                    (x, y) == (tx, ty)
+                }
+            })
+            .unwrap_or_else(|| {
+                panic!(
+                    "no path on {} from {:?} to ({},{})",
+                    g.state.player.map_id, cur, tx, ty
+                )
+            });
+        }
+        let dir = steps.pop().unwrap();
+        let (dx, dy) = dir.delta();
+        let expect = (cur.0 + dx, cur.1 + dy);
         let before = g.state.player.map_id.clone();
         g.step(Command::Move(dir));
+        if g.state.mode != Mode::Overworld || (g.state.player.x, g.state.player.y) != expect {
+            steps.clear();
+        }
         if g.state.mode == Mode::Battle {
             finish_battle(g);
         } else if g.state.mode == Mode::Dialogue {
