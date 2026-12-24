@@ -1863,9 +1863,28 @@
     if (!d) return;
 
     var bx = 12;
-    var by = VIEW_H - 130;
     var bw = VIEW_W - 24;
-    var bh = 118;
+    var tx = bx + (d.speaker_svg ? 88 : 14);
+    ctx.font = '400 12px "Manrope", sans-serif';
+    var lines = wrapText(d.text, bx + bw - tx - 16);
+
+    // Reserve the selected weight for every answer. Moving the cursor
+    // must never rewrap its neighbours or shift their touch targets.
+    var rows = [];
+    var rx = tx;
+    ctx.font = '600 12px "Manrope", sans-serif';
+    d.choices.forEach(function (label, idx) {
+      var w = Math.min(bx + bw - tx - 16, Math.ceil(ctx.measureText(label).width) + 11);
+      if (!rows.length || rx + w > bx + bw - 16) {
+        rows.push([]);
+        rx = tx;
+      }
+      rows[rows.length - 1].push({ label: label, idx: idx, x: rx, w: w });
+      rx += w + 14;
+    });
+    // Grow upwards from the same foot when prose and choices need more lines.
+    var bh = Math.max(118, 46 + (lines.length + rows.length) * 16);
+    var by = VIEW_H - 12 - bh;
     ledge(bx, by + bh, bw, 12);
     ctx.fillStyle = colors.bg;
     ctx.fillRect(bx, by, bw, bh);
@@ -1873,7 +1892,6 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(bx, by, bw, bh);
 
-    var tx = bx + 14;
     if (d.speaker_svg) {
       var portrait = getSprite(d.speaker_svg, true);
       ctx.fillStyle = colors.bg;
@@ -1885,7 +1903,6 @@
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(portrait, bx + 10, by + 18, 64, 64);
       }
-      tx = bx + 88;
     }
 
     ctx.textAlign = 'left';
@@ -1900,30 +1917,12 @@
 
     ctx.font = '400 12px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
-    var lines = wrapText(d.text, bx + bw - tx - 16);
-    for (var i = 0; i < Math.min(lines.length, 4); i++) {
+    for (var i = 0; i < lines.length; i++) {
       drawText(lines[i], tx, by + 44 + i * 16);
     }
 
-    // The choices themselves, drawn in the box with the cursor the engine
-    // keeps: arrows move it, Confirm answers. (They used to live only in a
-    // row of page buttons, so a keyboard player cycled them blind.)
-    dialogueChoiceRects = [];
-    if (d.choices && d.choices.length > 0) {
+    if (rows.length) {
       var cy = by + bh - 12;
-      ctx.textAlign = 'left';
-      var rows = [[]];
-      var rx = tx;
-      d.choices.forEach(function (label, idx) {
-        ctx.font = (idx === d.choice_idx ? '600' : '400') + ' 12px "Manrope", sans-serif';
-        var w = Math.ceil(ctx.measureText(label).width) + 11;
-        if (rx + w > bx + bw - 34 && rows[rows.length - 1].length) {
-          rows.push([]);
-          rx = tx;
-        }
-        rows[rows.length - 1].push({ label: label, idx: idx, x: rx, w: w });
-        rx += w + 14;
-      });
       rows.forEach(function (row, ri) {
         var ry = cy - (rows.length - 1 - ri) * 16;
         row.forEach(function (cell) {
@@ -1934,7 +1933,7 @@
           }
           ctx.font = (on ? '600' : '400') + ' 12px "Manrope", sans-serif';
           ctx.fillStyle = on ? colors.accent : colors.ink;
-          drawText(cell.label, cell.x + 11, ry);
+          drawText(cell.label, cell.x + 11, ry, cell.w - 11);
           dialogueChoiceRects.push({ x: cell.x, y: ry - 12, w: cell.w, h: 15, idx: cell.idx });
         });
       });
