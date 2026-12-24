@@ -333,6 +333,102 @@ test('a saved title lets Down choose Begin instead of Continue', async () => {
   assert.deepEqual(page.errors, []);
 });
 
+// Two companions, one of them hungry for the player's biscuits
+const withCompanions = () => {
+  const save = JSON.parse(StrataGame.save());
+  save.party = [14, 4].map(id => ({
+    species_id: id, level: 1, bond_xp: 0, hp: 20, max_hp: 20, mood: 'Calm', met_in: 'Shallows', lessons: [0, 0, 0]
+  }));
+  return save;
+};
+
+test('the strip forgets its place with the screen: no menu opens on a meal, no battle on Flee', async () => {
+  const page = await openGame({ still: true });
+  await page.run(`StrataGame.load(JSON.stringify((${withCompanions})()))`);
+  const bag = () => page.run('JSON.stringify(StrataGame.view().items)');
+  const before = await bag();
+  await page.press('m');
+  await page.press('ArrowUp'); // onto the companions' own row
+  await page.press('Escape');
+  await page.press('m');
+  await page.press('Enter');
+  await page.press('Enter');
+  assert.equal(await bag(), before, 'Enter on a menu just opened spends nothing');
+
+  await page.run('StrataGame.step("Cancel")');
+  const move = () => page.run('document.querySelector("#strata-live").textContent.split("Your move: ")[1]');
+  await page.run(source => {
+    window.fight = () => {
+      StrataGame.load(source);
+      const save = JSON.parse(StrataGame.save());
+      for (let state = 1; state < 400 && StrataGame.view().mode !== 'battle'; state++) {
+        StrataGame.load(JSON.stringify({ ...save, step_counter: 9, rng: { state: state * 7919e9 }, player: { ...save.player, x: 13, y: 7 } }));
+        StrataGame.step({ Move: 'Right' });
+      }
+      return StrataGame.view().mode;
+    };
+  }, await page.run('StrataGame.save()'));
+  assert.equal(await page.run('fight()'), 'battle');
+  assert.equal(await move(), 'Act.');
+  await page.press('ArrowLeft');
+  assert.equal(await move(), 'Fight.');
+  await page.run('StrataGame.choose("speak")');
+  await page.run(() => { while (StrataGame.view().mode === 'dialogue') StrataGame.step(StrataGame.view().dialogue.choices.length ? { Select: 0 } : 'Confirm'); });
+  if (await page.run('StrataGame.view().mode === "battle" && StrataGame.view().battle.outcome === "ongoing"')) {
+    assert.equal(await move(), 'Fight.', 'a word with the creature is still the same battle');
+  }
+  assert.equal(await page.run('fight()'), 'battle');
+  assert.equal(await move(), 'Act.');
+  assert.deepEqual(page.errors, []);
+});
+
+test('Down reads on past the strip, in the page and in the docked menu', async () => {
+  for (const opts of [{ still: true }, { still: true, width: 844, height: 390, touch: true }]) {
+    const page = await openGame(opts);
+    await page.run('StrataGame.choose("journal")');
+    await page.run('window.scrollTo(0, 0)');
+    const at = () => page.run('scrollY + document.querySelector("#strata-menu-panel").scrollTop + document.querySelector(".game-cabinet").scrollTop');
+    const top = await at();
+    await page.press('ArrowDown');
+    await page.press('ArrowDown');
+    await page.until(`scrollY + document.querySelector("#strata-menu-panel").scrollTop + document.querySelector(".game-cabinet").scrollTop > ${top + 100}`);
+    assert.equal(await page.run('StrataGame.view().menu_tab'), 3);
+    assert.deepEqual(page.errors, []);
+  }
+});
+
+test('only a click presses a chip, and a kept journey is safe from a stray one', async () => {
+  const page = await openGame({ still: true });
+  const mouse = async (x, y, button, types) => {
+    const at = await page.run(([x, y]) => {
+      const box = document.querySelector('#strata-canvas').getBoundingClientRect();
+      return { x: box.left + x * box.width / 480, y: box.top + y * box.height / 320 };
+    }, [x, y]);
+    for (const type of types) await page.tell('Input.dispatchMouseEvent', { type, ...at, button, clickCount: 1 });
+  };
+  const tabs = async (button, types) => {
+    for (let x = 60; x < 300; x += 12) {
+      await mouse(x, 305, button, types);
+      if (await page.run('StrataGame.view().menu_tab')) return true;
+    }
+    return false;
+  };
+  await page.press('m');
+  assert.equal(await tabs('right', ['mousePressed', 'mouseReleased']), false, 'another button');
+  assert.equal(await tabs('left', ['mousePressed']), false, 'a press that may yet be a scroll');
+  assert.equal(await tabs('left', ['mousePressed', 'mouseReleased']), true);
+
+  await page.run('StrataGame.persist()');
+  await page.go('game.html');
+  await page.until('window.StrataGame');
+  await mouse(40, 60, 'left', ['mousePressed', 'mouseReleased']);
+  assert.equal(await page.run('StrataGame.view().mode'), 'title', 'the art is not Begin while a journey is kept');
+  const fresh = await openGame({ still: true }, 0);
+  await fresh.click('#strata-canvas');
+  assert.equal(await fresh.run('StrataGame.view().mode'), 'overworld', 'with none kept, anywhere begins');
+  assert.deepEqual([...page.errors, ...fresh.errors], []);
+});
+
 test('game page fits without overflow and persists theme across navigation', async () => {
   for (const [width, height, dark] of [[1440, 900, false], [1440, 900, true], [390, 844, false], [390, 844, true]]) {
     const page = await openGame({ width, height, dark, scale: 2, touch: width < 600, still: true });

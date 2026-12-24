@@ -99,8 +99,7 @@
   }
 
   function beginTextFrame(progress) {
-    stripLayout = null;
-    dialogueChoiceRects = [];
+    targets = [];
     if (!tctx) return;
     syncTextLayer();
     tctx.save();
@@ -171,8 +170,7 @@
   function startDissolve(snapshot, encounter) {
     stopDissolve();
     if (isReduced || !snapshot || document.hidden || !inViewport) return;
-    stripLayout = null;
-    dialogueChoiceRects = [];
+    targets = [];
     prevFrame = snapshot;
     dissolveStart = performance.now();
     function tick(now) {
@@ -912,6 +910,7 @@
     startLoop();
     statusEl.textContent = '';
     battleSub = 'root';
+    forgetCursor();
     lastBeatCount = view.beats_visited;
     lastMapId = view.map.id;
     announce();
@@ -948,6 +947,8 @@
     if (view.mode !== 'battle') {
       battleSub = 'root';
     }
+    // Speaking to a creature is still the same battle.
+    if (view.mode !== beforeMode && !(was && was.battle && view.battle)) forgetCursor();
     var enteringBattle = beforeMode !== 'battle' && view.mode === 'battle';
     var shrineStep = view.mode === 'overworld' && was && beforeMap === view.map.id &&
       (was.player_x !== view.player_x || was.player_y !== view.player_y) &&
@@ -1675,6 +1676,16 @@
     return eye.at.map(even);
   }
 
+  // An opaque reading surface: one flat ground and a ruled edge
+  function panel(x, y, w, h, fill, line) {
+    var inset = line === 2 ? 0 : 0.5;
+    ctx.fillStyle = fill || colors.bg;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = line || 1;
+    ctx.strokeRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
+  }
+
   // The near edge of an opaque reading surface. Project its foot back
   // from the fixed lip, so the type never moves. Grain belongs to the frame.
   function ledge(x, y, width, height) {
@@ -1843,11 +1854,7 @@
       var tl = wrapText(view.toast, VIEW_W - 48).slice(0, 3);
       var th = 12 + tl.length * 14;
       ledge(10, VIEW_H - 8, VIEW_W - 20, 8);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(10, VIEW_H - 8 - th, VIEW_W - 20, th);
-      ctx.strokeStyle = colors.ink;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(10.5, VIEW_H - 8 - th + 0.5, VIEW_W - 21, th - 1);
+      panel(10, VIEW_H - 8 - th, VIEW_W - 20, th);
       ctx.textAlign = 'center';
       ctx.fillStyle = colors.ink;
       for (var ti = 0; ti < tl.length; ti++) {
@@ -1886,11 +1893,7 @@
     var bh = Math.max(118, 46 + (lines.length + rows.length) * 16);
     var by = VIEW_H - 12 - bh;
     ledge(bx, by + bh, bw, 12);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(bx, by, bw, bh);
+    panel(bx, by, bw, bh, colors.bg, 2);
 
     if (d.speaker_svg) {
       var portrait = getSprite(d.speaker_svg, true);
@@ -1934,10 +1937,13 @@
           ctx.font = (on ? '600' : '400') + ' 12px "Manrope", sans-serif';
           ctx.fillStyle = on ? colors.accent : colors.ink;
           drawText(cell.label, cell.x + 11, ry, cell.w - 11);
-          dialogueChoiceRects.push({ x: cell.x, y: ry - 12, w: cell.w, h: 15, idx: cell.idx });
+          targets.push({ x: cell.x, y: ry - 12, w: cell.w, h: 15, press: function () { dispatch({ Select: cell.idx }); } });
         });
       });
     }
+
+    // A tap anywhere on the box turns its page. With choices up, only a choice does.
+    if (!d.choices.length) targets.push({ x: bx, y: by, w: bw, h: bh, press: function () { dispatch('Confirm'); } });
 
     // Quiet 1-bit pixel indicators instead of wordy prompts
     var ix = bx + bw - 22;
@@ -2361,11 +2367,7 @@
     if (!view.dialogue) {
       // Battle log panel (its foot leaves room for the command strip)
       ledge(14, 284, VIEW_W - 28, 8);
-      ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(14, 186, VIEW_W - 28, 98);
-      ctx.strokeStyle = colors.ink;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(14.5, 186.5, VIEW_W - 29, 97);
+      panel(14, 186, VIEW_W - 28, 98, colors.bgSoft);
 
       ctx.textAlign = 'left';
       ctx.font = '400 12px "Manrope", sans-serif';
@@ -2705,8 +2707,21 @@
   var STRIP_FONT = '600 12px "Manrope", sans-serif';
   var hudRow = 0; // which strip row holds the cursor (menu: 0 tabs, 1 its actions)
   var hudSelMem = {}; // context key -> the choice id the cursor last rested on
-  var stripLayout = null; // the chips as last drawn, for pointer hit-testing
-  var dialogueChoiceRects = []; // the dialogue choices as last drawn, likewise
+  // Everything on the picture that can be pressed, as last drawn: { x, y, w, h, press, rest }.
+  // `rest` points the cursor there without pressing it.
+  var targets = [];
+
+  // The cursor remembers its place for as long as a screen is up, and no longer. Kept past
+  // that, a menu would open on the last companion fed, and a battle on the last one's Flee.
+  function forgetCursor() {
+    hudRow = 0;
+    hudSelMem = {};
+  }
+
+  function restOn(item, row) {
+    hudRow = row;
+    hudSelMem[stripContext() + '|' + row] = item.id;
+  }
 
   function stripContext() {
     if (!view) return '';
@@ -2757,9 +2772,12 @@
     // Title choices stack vertically within one plate.
     if (view.mode === 'title') dir = dir === 'Up' ? 'Left' : 'Right';
     if (dir === 'Up' || dir === 'Down') {
-      if (rows.length < 2) return;
-      var next = dir === 'Up' ? Math.min(rows.length - 1, hudRow + 1) : Math.max(0, hudRow - 1);
-      if (next === hudRow) return;
+      var next = hudRow + (dir === 'Up' ? 1 : -1);
+      if (next < 0 || next >= rows.length) {
+        // Past the last row lies what the menu shows, which can be longer than the screen.
+        if (view.mode === 'menu') scrollPane(menuPane(), dir);
+        return;
+      }
       hudRow = next;
     } else {
       var sel = stripSelection(rows);
@@ -2771,7 +2789,7 @@
         if (!sel.items[idx].disabled) break;
       }
       if (idx === sel.idx) return;
-      hudSelMem[stripContext() + '|' + hudRow] = sel.items[idx].id;
+      restOn(sel.items[idx], hudRow);
     }
     if (audio) audio.cue('move', { degree: 2 });
     announce();
@@ -2783,7 +2801,7 @@
     if (!rows.length) return false;
     var sel = stripSelection(rows);
     if (sel.idx < 0) return false;
-    hudSelMem[stripContext() + '|' + hudRow] = sel.items[sel.idx].id;
+    restOn(sel.items[sel.idx], hudRow);
     sel.items[sel.idx].run();
     render();
     return true;
@@ -2868,128 +2886,73 @@
     drawText(c.label, tx, p.y + 14);
   }
 
-  function drawStripRow(items, selIdx, y) {
-    var laid = layoutRow(items, selIdx, y);
-    laid.placed.forEach(function (p) {
-      drawChip(p, items.indexOf(p.item) === selIdx);
+  // Draw one row's chips where they were laid, and let them be pressed there.
+  function drawChips(placed, row, selected) {
+    placed.forEach(function (p) {
+      drawChip(p, row === hudRow && p.item === selected);
+      if (p.item.disabled) return;
+      targets.push({
+        x: p.x, y: p.y, w: p.w, h: 20,
+        rest: function () { restOn(p.item, row); },
+        press: function () { restOn(p.item, row); p.item.run(); }
+      });
     });
-    ctx.fillStyle = colors.inkSoft;
-    if (laid.more.left) {
-      ctx.fillRect(2, y + 8, 2, 4);
-      ctx.fillRect(4, y + 9, 2, 2);
-    }
-    if (laid.more.right) {
-      ctx.fillRect(VIEW_W - 4, y + 8, 2, 4);
-      ctx.fillRect(VIEW_W - 6, y + 9, 2, 2);
-    }
-    return laid.placed;
   }
 
   function renderStrip() {
-    stripLayout = null;
     if (!view || (dex && dex.isOpen()) || (padPanel && padPanel.isOpen())) return;
     var rows = stripRows();
     if (!rows.length || !rows[0].length) return;
     var sel = stripSelection(rows);
+    var selected = sel.items[sel.idx];
     if (view.mode === 'title') {
       // A short list on its own plate, under the name, over the tide.
-      var items = rows[0];
-      var widths = items.map(chipWidth);
+      var widths = rows[0].map(chipWidth);
       var plateW = Math.max.apply(null, widths) + 28;
       var plateX = Math.round((VIEW_W - plateW) / 2);
       var plateY = 198;
-      var plateH = items.length * 26 + 10;
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(plateX, plateY, plateW, plateH);
-      ctx.strokeStyle = colors.ink;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(plateX + 0.5, plateY + 0.5, plateW - 1, plateH - 1);
+      var plateH = rows[0].length * 26 + 10;
+      panel(plateX, plateY, plateW, plateH);
       ledge(plateX, plateY + plateH, plateW, 8);
-      var placedAll = [];
-      items.forEach(function (c, i) {
-        var w = widths[i];
-        var p = { item: c, x: Math.round((VIEW_W - w) / 2), y: plateY + 6 + i * 26, w: w };
-        placedAll.push(p);
-        drawChip(p, i === sel.idx);
-      });
-      stripLayout = { rows: [placedAll] };
+      drawChips(rows[0].map(function (c, i) {
+        return { item: c, x: Math.round((VIEW_W - widths[i]) / 2), y: plateY + 6 + i * 26, w: widths[i] };
+      }), 0, selected);
       return;
     }
     var bandH = rows.length * 26 + 6;
     var bandY = VIEW_H - bandH;
-    if (view.mode === 'menu') {
-      menuPanelEl.style.setProperty('--strip-fraction', String(bandH / VIEW_H));
-    }
     if (view.mode === 'victory') {
       // A small plate of its own, so the endings' tide keeps breathing
       // around it on every side.
-      var vlaid = layoutRow(rows[0], sel.idx, VIEW_H - 5 - 20);
-      if (vlaid.placed.length) {
-        var vlast = vlaid.placed[vlaid.placed.length - 1];
-        var vx = vlaid.placed[0].x - 10;
-        var vw = vlast.x + vlast.w - vx + 10;
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(vx, bandY, vw, bandH - 2);
-        ctx.strokeStyle = colors.ink;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(vx + 0.5, bandY + 0.5, vw - 1, bandH - 3);
-        ledge(vx, bandY, vw, 5);
-        vlaid.placed.forEach(function (p) {
-          drawChip(p, rows[0].indexOf(p.item) === sel.idx);
-        });
-      }
-      stripLayout = { rows: [vlaid.placed] };
+      var placed = layoutRow(rows[0], sel.idx, VIEW_H - 25).placed;
+      var last = placed[placed.length - 1];
+      var x = placed[0].x - 10;
+      var w = last.x + last.w - x + 10;
+      panel(x, bandY, w, bandH - 2);
+      ledge(x, bandY, w, 5);
+      drawChips(placed, 0, selected);
       return;
+    }
+    if (view.mode === 'menu') {
+      menuPanelEl.style.setProperty('--strip-fraction', String(bandH / VIEW_H));
     }
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, bandY, VIEW_W, bandH);
     ledge(0, bandY, VIEW_W, 6);
-    var laidRows = [];
-    for (var r = 0; r < rows.length; r++) {
-      var y = VIEW_H - 5 - 20 - r * 26;
-      var placed = drawStripRow(rows[r], r === hudRow ? sel.idx : -1, y);
-      laidRows.push(placed);
-    }
-    stripLayout = { rows: laidRows };
-  }
-
-  // Point the cursor at a chip without pressing it (a resting mouse).
-  function stripPoint(x, y) {
-    if (!stripLayout) return false;
-    for (var r = 0; r < stripLayout.rows.length; r++) {
-      var placed = stripLayout.rows[r];
-      for (var i = 0; i < placed.length; i++) {
-        var p = placed[i];
-        if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + 20) {
-          if (p.item.disabled) return true;
-          hudRow = view.mode === 'title' ? 0 : r;
-          hudSelMem[stripContext() + '|' + hudRow] = p.item.id;
-          render();
-          return true;
-        }
+    rows.forEach(function (items, r) {
+      var y = VIEW_H - 25 - r * 26;
+      var laid = layoutRow(items, r === hudRow ? sel.idx : -1, y);
+      drawChips(laid.placed, r, selected);
+      ctx.fillStyle = colors.inkSoft;
+      if (laid.more.left) {
+        ctx.fillRect(2, y + 8, 2, 4);
+        ctx.fillRect(4, y + 9, 2, 2);
       }
-    }
-    return false;
-  }
-
-  // Press the chip under a point, if there is one.
-  function stripPress(x, y) {
-    if (!stripLayout) return false;
-    for (var r = 0; r < stripLayout.rows.length; r++) {
-      var placed = stripLayout.rows[r];
-      for (var i = 0; i < placed.length; i++) {
-        var p = placed[i];
-        if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + 20) {
-          if (p.item.disabled) return true;
-          hudRow = view.mode === 'title' ? 0 : r;
-          hudSelMem[stripContext() + '|' + hudRow] = p.item.id;
-          p.item.run();
-          render();
-          return true;
-        }
+      if (laid.more.right) {
+        ctx.fillRect(VIEW_W - 4, y + 8, 2, 4);
+        ctx.fillRect(VIEW_W - 6, y + 9, 2, 2);
       }
-    }
-    return false;
+    });
   }
 
   var lastMode = null;
@@ -3310,44 +3273,37 @@
     }
   });
 
-  // A finger or a mouse on the picture works the strip and the dialogue
-  // choices directly: the controls are in the game, so they are pressed in
-  // the game. (The text layer above the canvas lets every touch through.)
-  function toGamePoint(e) {
+  // A finger or a mouse on the picture works what is drawn there directly: the
+  // controls are in the game, so they are pressed in the game. (The text layer
+  // above the canvas lets every touch through.)
+  function targetAt(e) {
+    if (!view || (dex && dex.isOpen()) || (padPanel && padPanel.isOpen())) return null;
     var rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
-    return {
-      x: (e.clientX - rect.left) * VIEW_W / rect.width,
-      y: (e.clientY - rect.top) * VIEW_H / rect.height
-    };
+    var x = (e.clientX - rect.left) * VIEW_W / rect.width;
+    var y = (e.clientY - rect.top) * VIEW_H / rect.height;
+    return targets.find(function (t) { return x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h; }) || null;
   }
 
-  canvas.addEventListener('pointerdown', function (e) {
-    if (!view || (dex && dex.isOpen()) || (padPanel && padPanel.isOpen())) return;
-    var pt = toGamePoint(e);
-    if (!pt) return;
-    if (view.mode === 'dialogue' && view.dialogue) {
-      for (var i = 0; i < dialogueChoiceRects.length; i++) {
-        var r = dialogueChoiceRects[i];
-        if (pt.x >= r.x && pt.x < r.x + r.w && pt.y >= r.y && pt.y < r.y + r.h) {
-          dispatch({ Select: r.idx });
-          return;
-        }
-      }
-      // A tap on the box turns its page; with choices up, only a choice does.
-      if (!view.dialogue.choices.length &&
-          pt.x >= 12 && pt.x < VIEW_W - 12 && pt.y >= VIEW_H - 130 && pt.y < VIEW_H - 12) {
-        dispatch('Confirm');
-      }
-      return;
-    }
-    stripPress(pt.x, pt.y);
+  // A click, not the first touch: a thumb that lands here to scroll the page, or another
+  // mouse button, has chosen nothing.
+  stageEl.addEventListener('click', function (e) {
+    var target = targetAt(e);
+    if (target) {
+      target.press();
+      render();
+    } else if (view && view.mode === 'title' && !hasSavedGame) startRun(); // a kept journey is left alone
   });
 
   canvas.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse' || !view) return;
-    var pt = toGamePoint(e);
-    if (pt) stripPoint(pt.x, pt.y);
+    var target = e.pointerType === 'mouse' ? targetAt(e) : null;
+    if (!target || !target.rest) return;
+    var was = hudRow + JSON.stringify(hudSelMem);
+    target.rest();
+    if (was !== hudRow + JSON.stringify(hudSelMem)) {
+      announce();
+      render();
+    }
   });
 
   // Controllers. The Gamepad API has no button events, so while one is connected
@@ -3394,6 +3350,15 @@
     return isTheatre ? cabinetEl : window;
   }
 
+  // Docked, the menu's reading surface scrolls by itself. Elsewhere it is part of the page.
+  function menuPane() {
+    return getComputedStyle(menuPanelEl).overflowY === 'auto' ? menuPanelEl : pagePane();
+  }
+
+  function scrollPane(pane, dir) {
+    pane.scrollBy(0, dir === 'Up' ? -120 : 120);
+  }
+
   // Upright, the buttons lie over the foot of the page. The browser does not know
   // that, so bring a control out from under them, and move no further than that.
   function focusControl(el) {
@@ -3427,9 +3392,7 @@
       focusControl(scope[next]);
       if (audio) audio.cue('move', { degree: next % 8 });
     } else if (dir === 'Up' || dir === 'Down') {
-      // Whichever of these is scrolling: the Bestiary, an open menu, or the page.
-      var pane = dex && dex.isOpen() ? dex.body : getComputedStyle(menuPanelEl).overflowY === 'auto' && !menuPanelEl.hidden ? menuPanelEl : pagePane();
-      pane.scrollBy(0, dir === 'Up' ? -120 : 120);
+      scrollPane(dex && dex.isOpen() ? dex.body : pagePane(), dir);
     }
   }
 
@@ -3451,7 +3414,7 @@
       else if (stripBack()) { /* the strip stepped out */ }
       else if (view.mode === 'battle') {
         // Point at Flee, but leave the choice to Confirm.
-        hudSelMem[stripContext() + '|' + hudRow] = 'flee';
+        restOn({ id: 'flee' }, hudRow);
         if (audio) audio.cue('move', { degree: 2 });
         render();
       } else if (view.mode === 'victory') dispatch('Cancel');
@@ -3776,12 +3739,6 @@
   // WebKit can run deferred scripts before the stylesheets have applied.
   // A first sample then gives the same default ink for paper and drawing.
   window.addEventListener('load', refreshColors, { once: true });
-
-  if (stageEl) {
-    stageEl.addEventListener('click', function () {
-      if (view && view.mode === 'title') startRun();
-    });
-  }
 
   function startLoop() {
     if (animTimer) {
