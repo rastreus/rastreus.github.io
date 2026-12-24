@@ -26,23 +26,23 @@ pub use world::{TileKind, World};
 
 pub struct Game {
     pub state: GameState,
-    pub world: World,
+    pub world: &'static World,
 }
 
 impl Game {
     pub fn new(seed: u64) -> Self {
-        let world = World::load();
+        let world = World::shared();
         let mut state = GameState::new(seed);
-        graph::seed::plant(&mut state, &world);
+        graph::seed::plant(&mut state, world);
         Self { state, world }
     }
 
     pub fn step(&mut self, cmd: Command) -> StepResult {
-        step_game(&mut self.state, &self.world, cmd)
+        step_game(&mut self.state, self.world, cmd)
     }
 
     pub fn view(&self) -> GameView {
-        build_view(&self.state, &self.world)
+        build_view(&self.state, self.world)
     }
 
     pub fn view_json(&self) -> String {
@@ -50,7 +50,7 @@ impl Game {
     }
 
     pub fn render_ascii(&self) -> String {
-        render_ascii(&self.state, &self.world)
+        render_ascii(&self.state, self.world)
     }
 
     pub fn to_save_json(&self) -> String {
@@ -60,7 +60,7 @@ impl Game {
     pub fn from_save_json(raw: &str) -> Result<Self, String> {
         let mut state: GameState =
             serde_json::from_str(raw).map_err(|e| format!("invalid save json: {e}"))?;
-        let world = World::load();
+        let world = World::shared();
         // Old outdoor coordinates can now be open water or occupied.
         if state.run.map_revision < graph::seed::MAP_REVISION {
             let p = &mut state.player;
@@ -71,9 +71,9 @@ impl Game {
                 }
             }
         }
-        save::validate(&state, &world)?;
+        save::validate(&state, world)?;
         // Saves from before the graph existed get this run's marks on load.
-        graph::seed::plant(&mut state, &world);
+        graph::seed::plant(&mut state, world);
         for c in state.party.iter_mut().chain(&mut state.sanctuary) {
             if c.lessons_taken() > 0 {
                 c.roads.insert(species_by_id(c.species_id).distinctive);

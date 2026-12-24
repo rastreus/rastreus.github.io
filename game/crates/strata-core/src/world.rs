@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use crate::species::species_by_slug;
 use crate::state::{Ability, KeyItem, Player};
@@ -484,6 +485,12 @@ const RAW_MAPS: &[&str] = &[
 ];
 
 impl World {
+    /// The world maps, parsed once.
+    pub fn shared() -> &'static Self {
+        static WORLD: OnceLock<World> = OnceLock::new();
+        WORLD.get_or_init(Self::load)
+    }
+
     pub fn load() -> Self {
         let mut maps = BTreeMap::new();
         for raw in RAW_MAPS {
