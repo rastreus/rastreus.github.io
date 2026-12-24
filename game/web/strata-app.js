@@ -1134,8 +1134,9 @@
     }
     return walls.has(edge(mx, my).join());
   }
-  function isBarred(mx, my) {
-    return view.map.entities.some(function (e) { return e.kind === 'portal' && e.x === mx && e.y === my && !e.active; });
+  // The way out here, if it is shut
+  function barred(mx, my) {
+    return view.map.entities.find(function (e) { return e.kind === 'portal' && e.x === mx && e.y === my && !e.active; });
   }
 
   // How far across a tile a point is, when the lens has made the tile wider
@@ -1166,7 +1167,7 @@
       ctx.fillStyle = colors.ink;
       toned(x, y, 2, foot - y, x === x0 ? 16 : 6);
     }
-    var barred = ch === 'd' && isBarred(mx, my);
+    var shut = ch === 'd' && barred(mx, my);
     if (south) for (y = Y1; y < y1; y += 2) {
       i = (y - Y1) / (y1 - Y1);
       var l = even(X0 + (x0 - X0) * i);
@@ -1183,7 +1184,7 @@
           if (u % 4 === 0 && v % 10 >= 2 + (u / 2 + mx + my) % 5) ctx.fillRect(x, y, 2, 2);
           ctx.fillStyle = colors.ink;
         } else if (ch === 'd' && v >= 4 && u >= 6 && u < 26) {
-          if (barred && v >= 8 && u >= 10 && u < 22) {
+          if (shut && v >= 8 && u >= 10 && u < 22) {
             stipple(x, y, v === 16 ? 16 : 8);
           } else if (v < 8 || u < 10 || u >= 22) {
             ctx.fillStyle = colors.accent;
@@ -1454,9 +1455,21 @@
     ctx.fillStyle = colors.accent;
     ctx.fillRect(left - 8, beam - 4, 4, 4);
     ctx.fillRect(right + 4, beam - 4, 4, 4);
-    if (!isBarred(mx, my)) return;
+    var shut = barred(mx, my);
+    if (!shut) return;
     ctx.fillStyle = colors.ink;
     for (var bar = 6; bar <= 22; bar += 8) ctx.fillRect(topX(sx, bar), topY(y, bar), topX(sx + TILE, bar) - topX(sx, bar), 2);
+    ask(shut, even((left + right) / 2), beam - 8);
+  }
+
+  // What a shut way asks of the lead, on a board above it, clear of whoever stands below
+  function ask(shut, x, foot) {
+    if (!shut || !shut.asks) return;
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(x - 12, foot - 22, 24, 24);
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(x - 10, foot - 20, 20, 20);
+    drawSigil(shut.asks, x - 7, foot - 17, 2, colors.ink);
   }
 
   // An open shrine. The cross on the floor stays visible through the arch.
@@ -1761,12 +1774,16 @@
   }
 
   // The gap between the posts stays level, even at the room exit.
-  function drawPosts(x, y) {
+  function drawPosts(x, y, e) {
     for (var side = 4; side <= 28; side += 24) {
       piling(x + side, y + 24);
       ctx.fillStyle = colors.accent;
       ctx.fillRect(topX(x + side, 16) - 2, topY(y + 24, 16), 4, 4);
     }
+    if (e.active) return;
+    ctx.fillStyle = colors.ink;
+    for (var bar = 6; bar <= 12; bar += 6) ctx.fillRect(topX(x + 4, bar), topY(y + 24, bar), topX(x + 28, bar) - topX(x + 4, bar), 2);
+    ask(e, x + TILE / 2, y + 52); // you come to the pier's end from behind, so it stands beyond
   }
 
   // Each creature keeps its own time. The hash of its drawing names the rhythm: some bob,
@@ -1822,7 +1839,7 @@
     if (e.kind === 'chest') drawChest(x, y);
     else if (e.kind === 'mark') drawMark(x, y);
     else if (e.kind === 'portal') {
-      if (view.map.interior || tileAt(e.x, e.y) !== 'd') drawPosts(x, y); // a doorway says it itself
+      if (view.map.interior || tileAt(e.x, e.y) !== 'd') drawPosts(x, y, e); // a doorway says it itself
     } else if (e.kind === 'npc' && e.svg_file) drawCreature(e, x, y, t);
   }
 
@@ -1954,7 +1971,10 @@
           if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
           if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
         } else if (ch === 'd' && isGate(mx, my)) gate(sx, sy, mx, my);
-        else if (heightAt(mx, my)) block(ch, sx, sy, mx, my, land);
+        else if (heightAt(mx, my)) {
+          block(ch, sx, sy, mx, my, land);
+          if (ch === 'd') ask(barred(mx, my), topX(sx + TILE / 2, DOOR), topY(sy + TILE, DOOR) - 4);
+        }
         else if (ch === '"') growth(sx, sy + 16, mx, my, land, 0, true);
       });
       map.entities.forEach(function (e) {
@@ -1966,7 +1986,7 @@
         }
       });
       map.entities.forEach(function (e) {
-        if (e.active && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, e.x * TILE - at[0], e.y * TILE - at[1], t);
+        if ((e.active || e.kind === 'portal') && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, e.x * TILE - at[0], e.y * TILE - at[1], t);
       });
       if (my === heroRow) {
         shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);

@@ -235,7 +235,7 @@ function scriptGame({ mode = 'overworld', stored = true } = {}) {
   let seed = 7;
   const companion = {
     name: 'Hippocampus Fern', distinctive: 'Silentium', level: 2, hp: 9, max_hp: 20,
-    attack: 7, defence: 5, lessons: 1, lessons_max: 5, mood: 'Eager', skill_name: 'Fern Veil'
+    attack: 7, defence: 5, lessons: 1, lessons_max: 5, roads: ['Vigilia'], mood: 'Eager', skill_name: 'Fern Veil'
   };
   const view = () => ({
     mode, turn: log.length, seed, toast,
@@ -245,11 +245,12 @@ function scriptGame({ mode = 'overworld', stored = true } = {}) {
         { kind: 'npc', name: 'Nautilus Cairn', x: 5, y: 1, active: true, beckons: true },
         { kind: 'mark', name: 'A secret title', x: 2, y: 1, active: true },
         { kind: 'chest', name: 'Cache', x: 4, y: 1, active: false },
-        { kind: 'portal', name: 'A place not yet seen', x: 5, y: 1, active: true }
+        { kind: 'portal', name: 'A place not yet seen', x: 5, y: 1, active: true },
+        { kind: 'portal', name: 'Another not yet seen', x: 3, y: 1, active: false, asks: 'Sonus' }
       ]
     },
     player_x: x, player_y: 1, facing: 'right', hp: 30, max_hp: 42, sp: 3, max_sp: 18, level: 3,
-    current_beat_index: 2, current_beat_label: 'Call to Adventure', party: [companion],
+    act: 'I · The shore', current_beat_index: 2, current_beat_label: 'Call to Adventure', party: [companion],
     dialogue: talk, battle: null, ending: null
   });
   const run = {
@@ -289,11 +290,11 @@ test('strata_state tells what the player sees, and no more', async () => {
   const call = await play(scriptGame());
   const state = await call('strata_state');
   assert.deepEqual(state, {
-    scene: 'overworld', place: 'Shallows, Tide Village', beat: '2/12 Call to Adventure', seed: 7, turn: 0,
+    scene: 'overworld', place: 'Shallows, Tide Village', act: 'I · The shore', beat: '2/12 Call to Adventure', seed: 7, turn: 0,
     you: { hp: '30/42', sp: '3/18', level: 3 },
     party: [{
       name: 'Hippocampus Fern', distinctive: 'Silentium', level: 2, hp: '9/20',
-      attack: 7, defence: 5, lessons: '1/5', mood: 'Eager', skill: 'Fern Veil'
+      attack: 7, defence: 5, lessons: '1/5', roads: ['Vigilia'], mood: 'Eager', skill: 'Fern Veil'
     }],
     map: {
       position: [1, 1], facing: 'right', rows: ['#######', '#@,"_d#', '#######'],
@@ -302,7 +303,8 @@ test('strata_state tells what the player sees, and no more', async () => {
       },
       near: [
         { where: '4 right', what: 'Nautilus Cairn', beckons: true },
-        { where: '1 right', what: 'stack of stones: stand on it and interact' }
+        { where: '1 right', what: 'stack of stones: stand on it and interact' },
+        { where: '2 right', what: 'barred way, marked Sonus' }
       ]
     },
     choices: { 'move-left': 'MOVE-LEFT', 'move-right': 'MOVE-RIGHT' }

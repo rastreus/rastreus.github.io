@@ -1,6 +1,6 @@
 use strata_core::{
-    dialogue::start_npc_dialogue, state::Companion, Chime, Command, Dir, Distinctive, Game, Mode,
-    StoryBeat,
+    dialogue::start_npc_dialogue, species::species_by_slug, state::Companion, Chime, Command, Dir,
+    Distinctive, Game, Mode, Mood, StoryBeat,
 };
 
 fn fresh() -> Game {
@@ -184,4 +184,69 @@ fn each_errand_opens_a_local_mark_and_pays_bond_without_moving_the_spine() {
         assert_eq!(g.state.visited_beats, before);
         assert_eq!(g.state.current_beat.act(), beat.act());
     }
+}
+
+/// Stands below the gate to the Grown Country, which asks for Vigilia.
+fn before_the_shoot(party: &[&str]) -> Game {
+    let mut g = fresh();
+    g.state.set_flag("threshold_crossed");
+    g.state.party = party
+        .iter()
+        .map(|slug| Companion::new(species_by_slug(slug).unwrap().id, 1, 0, "Shallows"))
+        .collect();
+    let p = &mut g.state.player;
+    (p.map_id, p.x, p.y) = ("shallows".into(), 40, 19);
+    g
+}
+
+fn asks(g: &Game) -> Option<String> {
+    let v = g.view();
+    v.map.entities.into_iter().find(|e| e.id == "grown").unwrap().asks
+}
+
+#[test]
+fn a_gate_knows_who_was_made_for_it_and_who_waits_behind() {
+    // Fern keeps silences. Mica keeps the watch.
+    let mut g = before_the_shoot(&["hippocampus-fern", "persona-mica"]);
+    assert_eq!(asks(&g).as_deref(), Some("Vigilia"));
+    g.step(Command::Move(Dir::Up));
+    choose(&mut g, 1);
+    assert_eq!(g.state.party[0].species_id, species_by_slug("persona-mica").unwrap().id);
+    assert_eq!(g.state.party[0].mood, Mood::Eager);
+    assert_eq!(g.state.party.len(), 2);
+    assert!(g.state.party[1].roads.is_empty(), "only the one in front learns");
+    assert_eq!(asks(&g), None);
+    // The gate goes by the lead, so putting the other in front bars it again.
+    g.step(Command::Lead(1));
+    assert_eq!(asks(&g).as_deref(), Some("Vigilia"));
+    g.step(Command::Lead(1));
+    g.step(Command::Move(Dir::Up));
+    assert_eq!(g.state.player.map_id, "grown");
+
+    // One who was made for it is not offered a lesson in what it is.
+    let mut g = before_the_shoot(&["persona-mica", "hippocampus-fern"]);
+    g.step(Command::Move(Dir::Up));
+    g.step(Command::Confirm);
+    let d = g.view().dialogue.unwrap();
+    assert!(d.text.contains("needs no teaching"), "{}", d.text);
+    assert_eq!(d.choices.len(), 2);
+
+    // Nobody worn out is sent ahead, and anyone at all can still be taught.
+    let mut g = before_the_shoot(&["hippocampus-fern", "persona-mica"]);
+    g.state.party[1].hp = 0;
+    g.step(Command::Move(Dir::Up));
+    g.step(Command::Confirm);
+    assert_eq!(g.view().dialogue.unwrap().choices.len(), 2);
+    choose(&mut g, 0);
+    assert_eq!(g.state.party[0].mood, Mood::Calm);
+    assert_eq!(asks(&g), None);
+}
+
+#[test]
+fn a_gate_the_story_holds_shut_asks_for_nothing() {
+    let mut g = before_the_shoot(&["hippocampus-fern"]);
+    g.state.flags.remove("threshold_crossed");
+    assert_eq!(asks(&g), None);
+    g.step(Command::Move(Dir::Up));
+    assert_ne!(g.state.player.map_id, "grown");
 }

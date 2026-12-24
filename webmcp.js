@@ -155,14 +155,15 @@
     view.map.entities.forEach(function (e) {
       var x = e.x - cam.x;
       var y = e.y - cam.y;
-      if (!e.active || !rows[y] || !rows[y][x]) return;
+      if (!(e.active || e.asks) || !rows[y] || !rows[y][x]) return;
       var thing = { where: away(e.x - view.player_x, e.y - view.player_y) };
       if (e.kind === 'npc') {
         thing.what = e.name;
         if (e.beckons) thing.beckons = true;
       } else if (e.kind === 'chest') thing.what = 'cache';
       else if (e.kind === 'mark') thing.what = 'stack of stones: stand on it and interact';
-      else return; // a way out looks like the tile it is on
+      else if (e.asks) thing.what = 'barred way, marked ' + e.asks;
+      else return; // an open way out looks like the tile it is on
       near.push(thing);
     });
     rows[view.player_y - cam.y][view.player_x - cam.x] = '@';
@@ -211,6 +212,7 @@
     } else {
       Object.assign(state, {
         place: view.map.region + ', ' + view.map.name,
+        act: view.act,
         beat: view.current_beat_index + '/12 ' + view.current_beat_label,
         seed: view.seed,
         turn: view.turn,
@@ -219,7 +221,7 @@
           return {
             name: c.name, distinctive: c.distinctive, level: c.level,
             hp: c.hp + '/' + c.max_hp, attack: c.attack, defence: c.defence,
-            lessons: c.lessons + '/' + c.lessons_max, mood: c.mood, skill: c.skill_name
+            lessons: c.lessons + '/' + c.lessons_max, roads: c.roads, mood: c.mood, skill: c.skill_name
           };
         })
       });

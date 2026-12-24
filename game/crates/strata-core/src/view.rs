@@ -23,6 +23,9 @@ pub struct MapEntityView {
     /// Has a decision waiting beyond its usual conversation.
     #[serde(default)]
     pub beckons: bool,
+    /// The distinctive a barred gate asks of whoever leads.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub asks: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -251,6 +254,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             y: npc.y,
             active,
             beckons: beckons(state, &npc.id),
+            asks: None,
         });
     }
     for chest in &map.chests {
@@ -264,6 +268,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             y: chest.y,
             active: !state.has_flag(&chest.id),
             beckons: false,
+            asks: None,
         });
     }
     for p in &map.portals {
@@ -278,6 +283,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             y: p.y,
             active: unlocked,
             beckons: false,
+            asks: crate::roads::asks(state, p).map(|d| d.name().to_string()),
         });
     }
     for (hub, x, y) in graph::open_marks(state) {
@@ -291,6 +297,7 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             y,
             active: true,
             beckons: true,
+            asks: None,
         });
     }
 

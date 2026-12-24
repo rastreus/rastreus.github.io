@@ -130,6 +130,28 @@ test('normal motion breathes while idle on title and battle', async () => {
   assert.deepEqual(page.errors, []);
 });
 
+test('a barred way shows what it asks of the lead until the lead has it', async () => {
+  const page = await openGame({ still: true });
+  // A gate with posts, a door in a wall, and the end of the pier
+  for (const [x, y, gift] of [[40, 20, 'Vigilia'], [3, 9, 'Gravitas'], [14, 27, 'Somnus']]) {
+    const ink = roads => page.run((x, y, roads) => {
+      const save = JSON.parse(StrataGame.save());
+      save.flags.push('threshold_crossed');
+      Object.assign(save.player, { map_id: 'shallows', x, y });
+      save.party = [{ species_id: 4, level: 1, bond_xp: 0, hp: 20, max_hp: 20, mood: 'Calm', met_in: 'Shallows', lessons: [0, 0, 0], roads }];
+      StrataGame.load(JSON.stringify(save));
+      const c = document.querySelector('#strata-canvas');
+      return [c.toDataURL(), StrataGame.view().map.entities.filter(e => e.asks).map(e => e.asks)];
+    }, x, y, roads);
+    const [barred, asked] = await ink([]);
+    const [open, still] = await ink([gift]);
+    assert.ok(asked.includes(gift));
+    assert.ok(!still.includes(gift));
+    assert.notEqual(barred, open, gift + ' looks the same shut and open');
+  }
+  assert.deepEqual(page.errors, []);
+});
+
 test('house, region and same-map shrine reveal from back to front without delaying a step', async () => {
   for (const still of [false, true]) {
     const page = await openGame({ width: 390, touch: true, still });

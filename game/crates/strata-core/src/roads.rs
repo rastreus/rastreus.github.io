@@ -1,7 +1,8 @@
 //! Field lessons belong to the walker in front. The desk reads the same
 //! roads as the gates, including their landing squares and story locks.
 use crate::dialogue::{make_dialogue, open_dialogue};
-use crate::state::{DialogueChoice, GameState};
+use crate::species::species_by_id;
+use crate::state::{Companion, DialogueChoice, GameState, Mood};
 use crate::world::{PortalDef, World};
 use crate::Distinctive::{self, *};
 
@@ -51,36 +52,73 @@ pub fn ready(s: &GameState, p: &PortalDef) -> bool {
             .all(|r| r.open(s) && r.learned(s))
 }
 
-pub fn blocked(s: &mut GameState, p: &PortalDef) {
-    if let Some(r) = ROADS
+fn road(s: &GameState, p: &PortalDef) -> Option<&'static Road> {
+    ROADS
         .iter()
         .find(|r| r.from == s.player.map_id && r.to == p.target_map)
-    {
+}
+
+/// What a barred gate would have the lead learn. It hangs over the gate, so the
+/// asking is seen before anyone walks into it. Nothing while the story holds it shut.
+pub fn asks(s: &GameState, p: &PortalDef) -> Option<Distinctive> {
+    road(s, p)
+        .filter(|r| r.open(s) && !r.learned(s))
+        .map(|r| r.gift)
+}
+
+fn made_for(c: &Companion, gift: Distinctive) -> bool {
+    species_by_id(c.species_id).distinctive == gift
+}
+
+/// Somebody behind the lead who could take this road as they are.
+fn other(s: &GameState, r: &Road) -> Option<usize> {
+    (1..s.party.len()).find(|&i| {
+        let c = &s.party[i];
+        c.hp > 0 && (c.roads.contains(&r.gift) || made_for(c, r.gift))
+    })
+}
+
+/// The lead takes up a road. One who was made for it is the brighter for being asked.
+fn learn(s: &mut GameState, gift: Distinctive) {
+    let c = &mut s.party[0];
+    let name = species_by_id(c.species_id).name;
+    s.toast = Some(if !c.roads.insert(gift) {
+        format!("{name} leads. Step through.")
+    } else if made_for(c, gift) {
+        c.mood = Mood::Eager;
+        format!("{name} is Eager. Step through.")
+    } else {
+        format!("{} learned. Step through.", gift.name())
+    });
+}
+
+pub fn blocked(s: &mut GameState, p: &PortalDef) {
+    if let Some(r) = road(s, p) {
         if r.open(s) && !s.party.is_empty() {
-            let id = format!("learn:{}", r.to);
-            let name = crate::species_by_id(s.party[0].species_id).name;
-            open_dialogue(
-                s,
-                make_dialogue(
-                    "field_lesson",
-                    r.gift.name(),
-                    None,
-                    vec![
-                        r.line,
-                        &format!(
-                            "Teach {name} {}? The road will appear in your cottage notebook.",
-                            r.gift.name()
-                        ),
-                    ],
-                    vec![(r.practice, &id), ("Step back", "leave")],
-                    None,
-                ),
-            );
+            let name = species_by_id(s.party[0].species_id).name;
+            let gift = r.gift.name();
+            let behind = other(s, r).map(|i| species_by_id(s.party[i].species_id).name);
+            let ask = if made_for(&s.party[0], r.gift) {
+                format!("{name} needs no teaching. The road will appear in your cottage notebook.")
+            } else if let Some(b) = behind {
+                format!("Teach {name} {gift}? {b} already knows how. The road will appear in your cottage notebook.")
+            } else {
+                format!("Teach {name} {gift}? The road will appear in your cottage notebook.")
+            };
+            let (learn, first) = (format!("learn:{}", r.to), format!("first:{}", r.to));
+            let go_first = behind.map(|b| format!("Let {b} go first"));
+            let mut choices = vec![(r.practice, learn.as_str())];
+            if let (Some(label), false) = (&go_first, made_for(&s.party[0], r.gift)) {
+                choices.push((label, &first));
+            }
+            choices.push(("Step back", "leave"));
+            let d = make_dialogue("field_lesson", gift, None, vec![r.line, &ask], choices, None);
+            open_dialogue(s, d);
             return;
         }
         s.toast = Some(
             if r.to == "quiet_rim" {
-                "Speak to Excubitor."
+                "Shut, and warm underneath. Excubitor leans against it."
             } else {
                 "Limen holds all four roads."
             }
@@ -116,8 +154,14 @@ pub fn answer(s: &mut GameState, world: &World, id: &str) -> Option<String> {
     let r = ROADS.iter().find(|r| r.to == to && r.open(s))?;
     match action {
         "learn" if s.player.map_id == r.from => {
-            s.party.first_mut()?.roads.insert(r.gift);
-            s.toast = Some(format!("{} learned. Step through.", r.gift.name()));
+            s.party.first()?;
+            learn(s, r.gift);
+            Some("chime".into())
+        }
+        "first" if s.player.map_id == r.from => {
+            let i = other(s, r)?;
+            s.party.swap(0, i);
+            learn(s, r.gift);
             Some("chime".into())
         }
         "trace" if s.player.map_id == "cottage" && r.learned(s) => {

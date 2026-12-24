@@ -160,7 +160,11 @@ what they have already seen.
 Teach the lead to keep watch over a shoot (Vigilia, Grown), sound a seam
 (Sonus, Stone), sleep through mist (Somnus, Deep), bear the wind gaps
 (Gravitas, Sky) and keep the stair quiet (Silentium, Rim). Each threshold
-offers its own field lesson. A first lesson at rest also teaches the
+offers its own field lesson. A shut way wears the sigil of what it asks, on a
+board where it can be seen before anyone walks into it, and the board comes
+down when the lead has the answer. One who was made for a road needs no
+teaching and comes to it Eager. If one like that waits further back, the gate
+says so and lets them go first. A first lesson at rest also teaches the
 creature its native road. Any companion can learn, even alone, with
 empty pockets and all five stat lessons spent. What it learns stays with
 it. At the cottage desk the same lead can trace a learned road and step
@@ -199,7 +203,7 @@ Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
 Keep the cottage and study at 12×10, the conservatory at 14×10 and the
 vault at 24×16. Coming indoors should feel like arriving.
 
-The seed-42 walkthrough takes **840 turns** through all twelve beats,
+The seed-42 walkthrough takes **838 turns** through all twelve beats,
 including rests at Crown Basin before Cervus and Mola.
 
 ## Colors
