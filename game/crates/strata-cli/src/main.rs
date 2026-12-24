@@ -494,7 +494,7 @@ fn run_walkthrough(seed: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn seed_42_walkthrough_takes_764_turns() {
-        assert_eq!(super::run_walkthrough(42), 764);
+    fn seed_42_walkthrough_takes_784_turns() {
+        assert_eq!(super::run_walkthrough(42), 784);
     }
 }

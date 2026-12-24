@@ -41,7 +41,7 @@ P 13,3 -> cottage:5,7
 P 22,3 -> cairn_study:5,7
 P 41,19 -> grown:3,11
 P 40,4 -> stone:3,11
-P 14,28 -> deep:15,17
+P 14,28 -> deep:15,28
 P 3,7 -> sky:4,18
 N 12,11 roundel_shrine strata-roundel
 N 15,17 corvus_npc corvus-flint
