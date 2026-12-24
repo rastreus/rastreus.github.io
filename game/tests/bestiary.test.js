@@ -294,7 +294,15 @@ test('a controller walks it, and a held direction does not walk on in the game',
     pad.buttons[i] = { pressed: v, value: +v };
     requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)));
   }), n, on);
-  const tap = async n => { await hold(n, true); await hold(n, false); };
+  // pollPads is already queued. Release after one poll, before a slow
+  // frame or a round trip to Node can turn a tap into a repeating hold.
+  const tap = n => page.run(i => new Promise(done => {
+    pad.buttons[i] = { pressed: true, value: 1 };
+    requestAnimationFrame(() => {
+      pad.buttons[i] = { pressed: false, value: 0 };
+      requestAnimationFrame(done);
+    });
+  }), n);
   await tap(6); // LT: the Bestiary
   assert.equal((await look(page)).open, true);
   await tap(13);
