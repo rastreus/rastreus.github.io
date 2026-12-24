@@ -2,12 +2,12 @@
 //! function of the seed and a name, so nothing here touches the battle and
 //! encounter stream in `GameState::rng`.
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::VecDeque;
 
 use super::model::*;
 use super::graph;
 use crate::state::{Dir, GameState, MarkState, Player};
-use crate::world::{MapDef, TileKind, World};
+use crate::world::{MapDef, TileKind, Visited, World};
 
 pub fn mix(seed: u64, name: &str) -> u64 {
     let mut h = 0xcbf2_9ce4_8422_2325u64 ^ seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
@@ -100,32 +100,38 @@ pub fn vary_encounter(state: &mut GameState, world: &World, map_id: &str, drawn:
 /// with no abilities at all, and clear of people, caches, signs, and doors.
 pub fn mark_ground(map: &MapDef) -> Vec<(i32, i32)> {
     let nobody = Player::new();
-    let mut seen = BTreeSet::new();
+    let mut seen = Visited::new(map);
     let mut q = VecDeque::new();
-    seen.insert((map.spawn_x, map.spawn_y));
+    seen.insert(map.spawn_x, map.spawn_y);
     q.push_back((map.spawn_x, map.spawn_y));
+    let limen = map.id == "shallows";
+    // No way through these, and the filter below keeps marks a tile clear of them.
+    let people = map.npcs.iter().map(|n| (n.x, n.y));
+    let caches = map.chests.iter().map(|c| (c.x, c.y));
+    let doors = map.portals.iter().map(|p| (p.x, p.y));
+    for (x, y) in people.chain(caches).chain(doors) {
+        seen.insert(x, y);
+    }
     while let Some((x, y)) = q.pop_front() {
         for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
             let (dx, dy) = d.delta();
             let (nx, ny) = (x + dx, y + dy);
-            let beyond_limen = map.id == "shallows" && nx >= 28;
-            if beyond_limen
-                || seen.contains(&(nx, ny))
+            if seen.contains(nx, ny)
+                || limen && nx >= 28
                 || !map.tile(nx, ny).is_walkable(&nobody)
-                || map.npc_at(nx, ny).is_some()
-                || map.chest_at(nx, ny).is_some()
-                || map.portal_at(nx, ny).is_some()
             {
                 continue;
             }
-            seen.insert((nx, ny));
+            seen.insert(nx, ny);
             q.push_back((nx, ny));
         }
     }
     let near = |x: i32, y: i32, ox: i32, oy: i32| (x - ox).abs() + (y - oy).abs() <= 1;
-    seen.into_iter()
+    // Column by column: the order decides which site a seed picks.
+    (0..map.width)
+        .flat_map(|x| (0..map.height).map(move |y| (x, y)))
         .filter(|&(x, y)| {
-            matches!(
+            seen.contains(x, y) && matches!(
                 map.tile(x, y),
                 TileKind::Ground | TileKind::Path | TileKind::Floor | TileKind::Rug
             ) && !map.npcs.iter().any(|n| near(x, y, n.x, n.y))

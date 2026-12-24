@@ -12,7 +12,7 @@ use crate::distinctive::{Distinctive, Force};
 use crate::raising;
 use crate::species::species_by_id;
 use crate::state::{BattleOutcome, Companion, Dir, ItemKind, Mode};
-use crate::world::TileKind;
+use crate::world::{TileKind, Visited};
 use crate::step::Command;
 use crate::Game;
 
@@ -712,25 +712,34 @@ pub fn prepare(g: &Game, x: i32, y: i32) -> Option<Command> {
     Some(Command::Move(dir))
 }
 
-fn first_step(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Dir> {
+/// The first move of the shortest walk to a tile that `hit` accepts, given its place and
+/// whether it is a doorway. Public so that `examples/paths.rs` can hold a port to it.
+pub fn first_step(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Dir> {
     let s = &game.state;
     let map = game.world.map(&s.player.map_id);
-    let free = |x: i32, y: i32| {
-        map.tile(x, y).is_walkable(&s.player)
-            && map.npc_at(x, y).is_none()
-            && map.chest_at(x, y).is_none_or(|c| s.has_flag(&c.id))
-            && (s.player.map_id != "shallows" || s.has_flag("threshold_crossed") || x < 28)
-    };
+    let limen = s.player.map_id == "shallows" && !s.has_flag("threshold_crossed");
     let start = (s.player.x, s.player.y);
-    let mut seen = BTreeSet::from([start]);
+    let mut seen = Visited::new(map);
+    seen.insert(start.0, start.1);
+    // Nobody walks through people or closed caches, so they need no second look.
+    for n in &map.npcs {
+        seen.insert(n.x, n.y);
+    }
+    for c in map.chests.iter().filter(|c| !s.has_flag(&c.id)) {
+        seen.insert(c.x, c.y);
+    }
     let mut q: VecDeque<((i32, i32), Option<Dir>)> = VecDeque::from([(start, None)]);
     while let Some(((x, y), first)) = q.pop_front() {
         for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
             let (dx, dy) = d.delta();
             let n = (x + dx, y + dy);
-            if !free(n.0, n.1) || !seen.insert(n) {
+            if seen.contains(n.0, n.1)
+                || limen && n.0 >= 28
+                || !map.tile(n.0, n.1).is_walkable(&s.player)
+            {
                 continue;
             }
+            seen.insert(n.0, n.1);
             let step = first.or(Some(d));
             let door = map.portal_at(n.0, n.1).is_some();
             if hit(n.0, n.1, door) {

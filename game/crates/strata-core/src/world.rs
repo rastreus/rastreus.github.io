@@ -374,6 +374,32 @@ impl MapDef {
     }
 }
 
+/// Tiles a flood has reached. Anything off the map counts as reached already.
+pub(crate) struct Visited {
+    width: i32,
+    tiles: Vec<bool>,
+}
+
+impl Visited {
+    pub(crate) fn new(map: &MapDef) -> Self {
+        Self { width: map.width, tiles: vec![false; map.tiles.len()] }
+    }
+
+    fn index(&self, x: i32, y: i32) -> Option<usize> {
+        ((0..self.width).contains(&x) && y >= 0).then(|| (y * self.width + x) as usize)
+    }
+
+    pub(crate) fn contains(&self, x: i32, y: i32) -> bool {
+        self.index(x, y).and_then(|i| self.tiles.get(i)).copied().unwrap_or(true)
+    }
+
+    pub(crate) fn insert(&mut self, x: i32, y: i32) {
+        if let Some(tile) = self.index(x, y).and_then(|i| self.tiles.get_mut(i)) {
+            *tile = true;
+        }
+    }
+}
+
 fn parse_xy(s: &str) -> Result<(i32, i32), String> {
     let (xs, ys) = s
         .split_once(',')
