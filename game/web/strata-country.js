@@ -283,7 +283,10 @@
     vent: { wide: 1.2, high: 1.25, parts: [
       post(0, 0, 0, 1.05, 0.25, 0.1, bark), post(0, 0, 1, 1.11, 0.16, 0.15, plus(-3)),
       post(0.26, 0.1, 0, 0.54, 0.17, 0.08, plus(3)), post(-0.24, -0.12, 0, 0.72, 0.18, 0.1, plus(5))] },
-    cloud: { wide: 2.7, high: 1, thin: true, parts: [
+    cloud0: { wide: 2.9, high: 0.75, thin: true, parts: [
+      ball(-0.37, 0, 0.31, 0.97, 0.35, 0.18, plus(-3)), ball(0.62, 0.11, 0.22, 0.71, 0.32, 0.13, plus(-1)),
+      ball(0.04, 0.08, 0.53, 0.48, 0.24, 0.1, plus(-4))] },
+    cloud1: { wide: 2.7, high: 1, thin: true, parts: [
       ball(0, 0, 0.26, 1.27, 0.67, 0.16, plus(1)), ball(-0.32, 0, 0.48, 0.57, 0.47, 0.45, plus(-2)),
       ball(0.37, 0.13, 0.4, 0.52, 0.4, 0.28, plus(1))] },
     // Paired uprights on the four piers of the Rim, with daylight through the slot.
@@ -563,7 +566,7 @@
           }
         }
       } else if (ch === '~' && world.land === 'The Sky' && own % 17 === 0) {
-        stand(i, 'cloud', x + 0.5, y + 0.5, { lift: 0.72 + toss(own & 31) * 1.2, size: 0.75 + toss(own >>> 6 & 15), side: own & 15 });
+        stand(i, 'cloud' + (own >>> 8 & 1), x + 0.5, y + 0.5, { lift: 0.72 + toss(own & 31) * 1.2, size: 0.75 + toss(own >>> 6 & 15), side: own & 15 });
       } else if (ch === '~' && world.land === 'Shallows' && own % 4 === 0 &&
         (world.at(x, y - 1) === '.' || world.at(x + 1, y) === '.')) {
         stand(i, 'scree', x + 0.5, y + 0.5, { side: own >>> 4 & 15, size: 0.45 + 0.55 * toss(own >>> 9 & 15) });
@@ -612,6 +615,9 @@
         } else stand(i, world.land === 'Grown Country' && own % 4 ? 'grove' + (own >>> 7 & 1) : 'tree' + own % 3, x + 0.5 + ((own >>> 3) % 5 - 2) * 0.05, y + 0.5 + ((own >>> 6) % 5 - 2) * 0.05,
           { side: (own >>> 9) % SIDES, size: 0.88 + ((own >>> 13) % 5) * 0.06, shade: 0.4 });
       } else if (ch === '"') {
+        // Four tall clumps round a short one. Even when the tall growth parts,
+        // there are stalks at the feet of whoever stands in the middle.
+        stand(i, land.plant + own % 3, x + 0.5, y + 0.5, { side: own & 15, size: 0.72, crop: true });
         for (n = 0; n < 4; n++) {
           var seed = hashOf(own, n);
           stand(i, land.plant + seed % (land.plant === 'shard' ? 4 : 3),
