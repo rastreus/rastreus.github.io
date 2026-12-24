@@ -1,103 +1,166 @@
-Strata on one screen
-Branch: single-screen (from 660cd70). Not pushed.
+Strata first-person arc, pass 1: foundations
+Branch first-person, from 6e15784. Committed locally, not pushed.
 
-All five defects are fixed. The law is in DESIGN.md under "One screen", as the first
-commit. Only presentation changed: no Rust, no Wasm, no save format.
+THE LAW (DESIGN.md, "Through the traveller's eyes")
 
-1. What changed, by defect
+  The law of the country (the owner's direction, 2026-12-24). The overworld is seen in
+  first person.
 
-1 Text twice (a5951f1). The plain-text block under the frame is gone. The picture says
-  it, and one visually hidden live region repeats it for screen readers. The words are
-  drawn larger on a phone, where they are now the only visible copy. A long battle log
-  used to be cut off in the frame, with the block below hiding the fact; it now fits.
+  - The picture is what the traveller sees. The eye stands where she stands, at her
+    height, and looks the way she faces. She is not in it.
+  - The world is solids under the one lamp. A tree, a post, a wall is made once and seen
+    from wherever you stand, as a creature is. The lamp is carried, high on the left, so a
+    turn slides the shade over everything.
+  - Depth is dither and scale, never colour or blur. Near, middle, far: each is smaller,
+    and its weave thinner, until only the country's own air is left. What is near hides what
+    is behind it, whole.
+  - To look is free. Turning belongs to the picture. The game is not told, no turn is
+    spent, and the save does not know. Forward and back are the game's own steps.
+  - The same place, faced the same way, is the same picture.
 
-2 Panels below the frame (8bd421a, 42867b3). Party, Bag, Journal and the menu's Bestiary
-  page cover the picture down to the command strip. The full Bestiary (index, card,
-  chart) is also a page inside the frame. It was a drawer over the whole site, and the
-  on-screen buttons could not reach it; now they work it.
+  Older rules in DESIGN.md that assumed the view from above were rewritten to agree.
 
-3 Loose controls (1f68927). Save, Sound, Controller, Full Screen and Close are a row of
-  the menu's strip. Controller and Full Screen are on the title too. "Saved." shows for
-  three seconds in the corner of the picture. The settings open inside the frame.
+HOW THE RENDERER WORKS
 
-4 The map (769ad2b). A place or road appears once this journey has been there. Nothing
-  else is drawn, outlined or read aloud. The save is unchanged: the trail is kept beside
-  it, in localStorage["strata-trail-v1"].
+  game/web/strata-lens.js holds the facing and the maths, and game/web/strata-country.js
+  draws. Neither touches the page or the game, so both run in Node. For each picture the
+  ground is cast row by row and the walls column by column through the tile grid, at 240 by
+  160 cells, into typed arrays of tone and depth. Trees, posts, stones and mist are a few
+  balls, posts and boxes, cut once from sixteen sides with their depths and then laid down
+  at the size their distance asks. Growth is strokes laid the same way. The depth array
+  decides what hides what. Tone thins toward the country's air in four bands (3.2, 6.5 and
+  10.5 tiles, nothing past 14), outlines go on breaks in depth, and the result goes through
+  the 4x4 Bayer screen straight onto the existing Uint32 picture. Creatures use the strips
+  they already had: the one of forty-eight views that looks at you, whole at 128 pixels one
+  tile off. Nothing new is downloaded except the two scripts.
 
-5 The buttons (7d86be9). Screen and buttons are one body. Upright the buttons come right
-  under the picture; sideways they flank it. Checked at 13 sizes from 320x480 to
-  1440x900, in the page and full screen: every button is on the body, none covers the
-  picture, and the whole device is in view once A is pressed.
+FACING AND CONTROLS
 
-Screen reader narration (what is beside you, what stopped you, the L reading) is kept.
-Added: the menu's page, and what the strip points at.
+  Up walks the way she faces, Down steps back without turning round, Left and Right turn her
+  a quarter. Keyboard, touch deck and controller go through the same function. A turn sends
+  the game nothing. Confirm on a creature or cache ahead is the existing step into it when
+  the game last faced another way. Agents' move-up, -down, -left and -right are still north,
+  south, west and east.
 
-2. The frame path (game/perf/frame.mjs, befriend seed 42, 3 alternating rounds, medians)
+INVARIANTS
 
-                               660cd70   7d86be9
-  call, all (us)                   853       855
-  call, overworld                  775       780
-  call, dialogue                 1,252     1,242
-  call, battle                   1,357     1,343
-  drawn, all (us)                1,263     1,254
-  drawn, overworld               1,243     1,244
-  drawn, dialogue                1,497     1,482
-  drawn, battle                  1,029       989
-  walk, frames a second            566       567
-  walk, task / script (us)   1,708/482 1,706/485
-  cross, frames a second           958       951
-  cross, task / script (us)    989/788   998/793
+  Rust, maps, save format        no change; no file under game/crates differs from 6e15784
+  Fresh Wasm build               byte for byte the shipped strata.wasm
+  Seed-42 walkthrough            1,138 turns, 12 beats, victory
+  Matrix, seeds 42, 7, 1234      18 runs, all 12 beats, all five endings
+  Whole seed-42 befriend journey played through the page twice (desktop and phone): 3,762
+                                 turns, The Chord Held, all ten maps drawn, no errors
 
-  Every difference is 1% or less, except battle drawn (-4%), whose own rounds vary more
-  than that. No material change.
+TESTS
 
-3. Gates
+  Node: 197 pass, 0 fail, 0 skipped (169 before). Cargo: 70 pass.
+  Each file was run with --test-concurrency=1, three processes at a time, with
+  depth.test.js in three parts that together cover all 31 of its tests.
+  On the untouched parent one gallery test failed once ("rapid open and close never leaks
+  browser history entries"). On this branch a different gallery test failed once ("the page is
+  named Bestiary, and the full-screen viewer exits cleanly by every route"). No gallery code
+  changed; the file has passed on every run since, five in all.
 
-  Node, whole suite, one file at a time: 169 tests, 169 pass, 0 fail, 0 skipped.
-  cargo test: 70 pass, 0 fail.
-  Seed 42: 1,138 turns, 12 beats, victory. Matrix 42 7 1234: all five endings, and again
-    with --heed.
-  Perf oracle: game/perf/run.py, in a clone of 7d86be9, passes every assertion, and the
-    Wasm it builds is byte for byte the one shipped. Blood against Rust: 544 and 241,665
-    matches. It was a check, not a candidate, so LEDGER.md has no new row.
-  Chrome at 1440 and 390, light and dark: overworld, dialogue, Party, and the early
-    Journal map viewed; also title, battle and Bestiary at some of these. No overflow, no
-    console errors. A chosen theme survives going to another page and back.
+  New unit tests, game/tests/lens.test.js (9)
+    left and right turn her a quarter and take no step; forward and back are the game's own steps
+    a turn goes the short way round, and a step only to the tile beside
+    out of a gate she faces the road, and never the gate
+    whichever way she looks, what is ahead is in the middle and what is to the right is on the right
+    size is one over depth, and a tile of the ground is where its row says
+    a ray meets the tiles in order, each where the last one ended, and by the right face
+    depth is dither: each band keeps less of a thing, until only the air is left
+    the lamp is carried: a face is as light as it stands to her, whichever way that is
+    a solid shows the cut that looks at her, and every cut once in a walk round it
 
-  Failures seen on the way:
-  - Run in parallel with other Chrome work, three Bestiary page tests (gallery.test.js)
-    failed in two runs. That file passes alone, 14 of 14. Not tried on the parent commit.
-  - "a hard blow is far louder than a soft one" (sound.test.js) failed once, then passed
-    three times running here and three on the parent, and in the full suite.
-  - "scrolling past is not playing" (sound.test.js) really broke: its swipe began in the
-    old void, where a button now is. It now swipes the page under the device.
-  - In bestiary.test.js two walks expect other creatures, since the index in the game is
-    now eight across on a desk, not four.
+  New unit tests, game/tests/country.test.js (9)
+    what is near hides what is behind it, whole
+    every cell shows the nearest thing there is along its own line
+    a wall gets smaller by the depth it stands at
+    a thing is thinner as it is further off, and at last only the air is left
+    trees, walls and posts stand up; grass and water do not hide the road
+    a tree is one solid: from each side it is the same tree, in another cut
+    a way that is shut is barred over what is behind it, and a creature stands before or behind
+    the same place, faced the same way, is the same picture, and in five weaves
+    every place in the game can be stood in and looked round (a fifth of the open tiles, four ways)
 
-4. Visible text, verbatim
+  New integration tests in headless Chrome, game/tests/eye.test.js (9)
+    the shore and the village look as they did from twelve places
+    on a phone and in the dark it is the same picture
+    with keyboard / the deck / a controller, to turn tells the game nothing, and forward and
+      back are its own steps (three tests)
+    the game plays the same whether she looks about or not
+    what she speaks to is what she faces, and she meets its eye
+    in at a door and out again, she faces the room and then the road
+    a turn and a step are seen on the way, and under reduced motion they are not
+  The reference is game/tests/eye.json: the ink in each 20 by 20 block and the depth along two
+  rows, for each place. After a meant change, look, then
+  RECORD=1 node --test game/tests/eye.test.js.
+  It caught one real fault: a road tile's marks depended on which tile was seen first.
 
-  Gone from the page: the heading "Strata" (kept for screen readers; the title screen
-    says it), the region name, the text block, the toolbar's "Controller", "Full Screen"
-    and "Exit", and the line under the game "WASD · Enter · Esc · M · B".
-  On the title: "WASD · Enter · Esc · M · B" (only without on-screen buttons),
-    "Controller", "Full Screen".
-  In the menu's strip: "Save", "Sound" or "Muted", "Controller", "Full Screen" or
-    "Small Screen", "Close".
-  Heard only: "Party. On the strip: Party.", "Title. On the strip: Begin.",
-    "World routes. Been to: ... Here: ..."; the key help now ends "M for the menu, where
-    Save, Sound, Controller, and Full Screen are, B for Bestiary, L to hear what is on
-    the map, nearest first".
-  llms.txt, llms-full.txt, README.md, DESIGN.md and AGENTS.md follow.
+  Also new in gamepad.test.js: a held direction walks at one pace and looks round at a slower.
 
-5. Left for the review pass
+  Changed, not only added: tests that pinned the view from above now ask the first-person
+  question instead. In depth.test.js five were rewritten (parallax, narrow rooms, growth
+  cover, the Crown Basin arch, the walker's facing). In strata-hud.test.js three were (barred
+  ways, the edge of a country, walking by ear). The direction commands in gamepad, touch,
+  bestiary and sound tests were updated. The checks on her drawn figure (scarf, profiles,
+  stride) are gone, because she is no longer in the picture.
 
-  - No real phone has been tried. Most of all: Full Screen by the A button, which some
-    browsers may refuse until the finger lifts, so the game asks again then.
-  - With a mouse alone, nothing on the picture opens the menu in the open country. It
-    takes M, a controller, or the on-screen buttons.
-  - Saves from before this keep no trail. Their map is filled in from what the save
-    itself records, so a road walked long ago may be missing until walked again.
-  - Panel text does not grow with the picture on a TV-size full screen.
-  - On a phone one Party card fills the page. Down reads on.
-  - The game's own notices are not drawn while the menu is open. That was so before; the
-    hidden region does say them.
+FRAME COST (game/perf/frame.mjs, seed-42 befriend trace, 3 rounds, medians)
+
+                                    before    after
+  call, all, us a command              847     1036
+  call, overworld                      772      992
+  drawn, all                          1265     1315
+  drawn, overworld                    1256     1304
+  drawn, dialogue                     1433     1556
+  drawn, battle                       1025      979
+  walk, frames a second                585      498
+  walk, main thread, us a frame       1706     1951
+  shrine crossing, frames a second     961      961
+
+  A walking frame costs about 0.25 ms more, near 2 ms of the 16.7 there are at sixty a
+  second. These are from this Mac; no phone was timed. The tree and post cuts are made in idle
+  moments after loading, so that the first wood does not stall.
+
+WHAT THE STARTING REGION PLAYS LIKE
+
+  You begin on a pale road between broken verges, looking east, with the Roundel small at the
+  far end of it. It grows as you walk to it. The cottage has a shingled roof and a terracotta
+  door you walk into; inside you face the room, and backing over the sill puts you out with
+  the house behind you. Corvus looks along its own road until you come near, then turns to
+  you. Speak, and the horizon lifts so that it stands clear of its words. Rushes come to about
+  your waist and a battle opens out of them as before. The pier runs out over the water to a barred
+  end, and the gate to the Grown Country is barred with its sigil over it, black among trees.
+  This was played by scripted key presses in Chrome, with screenshots looked at: walking, bumping, talking, resting at the Roundel, the
+  cottage, a battle, the menu, the Bestiary, save and continue. Each came back to the same
+  place facing the same way, except Continue, which faces the way of the last step.
+  I looked at the game page in light and dark at 1440 and 390: no overflow, no console errors,
+  and the theme survived going to another page. It has not been tried on a real phone or
+  with a real controller.
+
+VISIBLE AND SPOKEN TEXT THAT CHANGED (llms.txt and llms-full.txt follow it)
+
+  Bar: a letter before the place, "N", "E", "S" or "W".
+  Controller list: "Forward", "Step back", "Turn left", "Turn right" (were "Move up", "Move
+    down", "Move left", "Move right").
+  Touch deck labels: "Up, forward", "Down, step back", "Left, turn left", "Right, turn right".
+  Live region on a turn: "Facing north. Water ahead."
+  Help for screen readers: "Controls: WASD or arrow keys, up and down to walk forward and
+    back, left and right to turn, Enter to confirm, ..." (the rest is as it was).
+
+WHAT PASSES 2 TO 4 INHERIT
+
+  Astra, world art. LANDS, MODELS and GROWTH in strata-country.js are the whole palette: rock,
+    air, water, flecks and plant for each country, and solids as short lists of shapes. All six
+    countries draw, but only the shore had real attention. Weakest: brambles are dense and
+    repeat, rooms are low, wide and plain, a wood seen from inside is a wall of verticals, and
+    the sky is empty paper. Re-record eye.json after looking.
+  Neon, movement feel. follow() in strata-app.js has the pace: 140 ms a tile, 160 a quarter
+    turn, straight lines with no easing or bob. Repeat rates are WALK in strata-pad.js: 190 ms
+    a step, 340 then 260 a turn. There is no strafe and no bump against a wall beyond the words
+    and the sound. Glides must stay in the picture and stop dead under reduced motion.
+  Opus, review. Look hardest at act() and lookAfter() in strata-app.js, where facing meets the
+    game's own; at strips arriving late; at the cost on a real phone; and at whether the bar's
+    letter is enough of a compass. In the long vault the far wall is past 14 tiles and is
+    lost in haze.
