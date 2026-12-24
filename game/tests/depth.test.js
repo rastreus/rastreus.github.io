@@ -510,11 +510,11 @@ test('the ground moves as one, what stands on it leans, and the picture walks af
   await stand(11, 5);
   assert.notEqual(await patch(3.5, 2, 1.5, 1), arch);
   assert.notEqual(await patch(13, 7, 1, 2), rushes);
-  await stand(10, 16);
-  const pile = await patch(13.5, 17, 0.9, 1), deck = await patch(14.5, 17, 1, 1);
-  await stand(13, 16);
-  assert.notEqual(await patch(13.5, 17, 0.9, 1), pile);
-  assert.equal(await patch(14.5, 17, 1, 1), deck);
+  await stand(14, 21);
+  const pile = await patch(13.5, 23, 0.9, 1), deck = await patch(14.5, 23, 1, 1);
+  await stand(18, 21);
+  assert.notEqual(await patch(13.5, 23, 0.9, 1), pile);
+  assert.equal(await patch(14.5, 23, 1, 1), deck);
 
   const walk = await live.run(async () => {
     const c = document.querySelector('#strata-canvas'), seen = new Set();
@@ -668,9 +668,9 @@ test('Crown Basin arch leaves Mola intact above the lintel; brambles and mist le
     const differs = (a, b) => a.some((v, i) => v !== b[i]);
 
     // Compare Mola on quiet_rim row 3 with arch H vs flat floor on row 4
-    StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id: 'quiet_rim', x: 13, y: 5 } }));
+    StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id: 'quiet_rim', x: 16, y: 5 } }));
     const cam = StrataGame.camera();
-    const mx = (13 - cam.x) * 32 - 5, my = (3 - cam.y) * 32 - 11;
+    const mx = (16 - cam.x) * 32 - 5, my = (3 - cam.y) * 32 - 11;
     const withArchTop = patch(mx, my, 42, 26);
     const withArchKeel = patch(mx, my + 30, 42, 12);
 

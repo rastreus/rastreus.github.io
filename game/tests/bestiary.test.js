@@ -54,10 +54,9 @@ const SCENES = {
     for (let i = 0; i < 40 && StrataGame.view().mode !== 'dialogue'; i++) StrataGame.step({ Move: 'Right' });
   },
   battle: () => {
-    const dirs = ['Down', 'Right', 'Up', 'Left'];
-    for (let i = 0; i < 3000 && StrataGame.view().mode !== 'battle'; i++) {
-      if (StrataGame.view().mode === 'overworld') StrataGame.step({ Move: dirs[(i * 7 + (i >> 3)) % 4] });
-      else StrataGame.step('Confirm');
+    // Walk south into the reed bed, then pace between two wild tiles.
+    for (let i = 0; i < 100 && StrataGame.view().mode !== 'battle'; i++) {
+      StrataGame.step({ Move: i < 3 ? 'Down' : i % 2 ? 'Right' : 'Left' });
     }
   }
 };
