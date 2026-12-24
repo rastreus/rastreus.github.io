@@ -1,138 +1,182 @@
-Round 1 audit of Round 0
+Blood climb, Round 2 — Gemini Neon (agy)
+Branch: blood-climb (inherited head cf7a415)
 
-The headline speedups hold. One cost was wrong, one figure hid what it
-measured, and the recommended next step aimed at the wrong number.
+1. What was profiled
 
-                          Round 0 said         Re-run (two each)     Verdict
-Replay ns/step            562.5 -> 362.0       563.7, 635.6 ->       confirmed
-                          (-35.6%)             363.3, 361.5
-Matrix s                  2.800 -> 1.927       2.832, 2.915 ->       confirmed
-                          (-31.2%)             1.934, 1.925
-Clean CLI build s         6.94 -> 13.13        8.33 -> 13.28         corrected
-                          (+6.2)               (+4.95)
-Shipped Wasm unchanged    606571 B, same       same bytes, all four  confirmed
-gzip bytes                212590               212590                confirmed
-Walkability port          544, +2555 B, 2.68   544, +2555 B, 2.72-8  confirmed
+Initial profiling of the inherited Round 1 state (matrix 0.260 s, walkthrough
+43.224 ms, replay 198.8 ns/step = 160.0 ns play + 146 us NewRun) using
+micro-benchmarks and macOS `sample` CPU profiling showed where every remaining
+millisecond actually lived:
 
-Build cost. The harness built the CLI in the directory the Wasm build had
-just filled, so the release CLI reused its proc macros and the speed CLI
-could not. Each build now gets an empty directory.
+- Matrix (256.9 ms in-process across 18 runs, 68,827 commands, 57,684 Moves):
+  - Pilot::walk calling first_step on EVERY single step: ~85% of CPU time
+    (over 1,100 of 1,382 samples in Pilot::walk + TileKind::is_walkable +
+    VecDeque/Visited allocations).
+  - After planning normal walks once (down to 83 ms), re-profiling surfaced
+    two new dominant slices:
+    1. pilot::prepare still calling first_step on every step to wild ground
+       or a shrine before a barred road (153 self samples, #1 hotspot).
+    2. Pilot::next_errand cloning the entire GameState (flags, bestiary,
+       marks, decisions, party, sanctuary) for every NPC on the map to probe
+       start_npc_dialogue (~30% of remaining time: malloc/free/memmove/
+       BTreeMap::clone_subtree/drop_glue<RunState>; 45.1 us per shallows scan).
+- Walkthrough (35.79 ms in-process, 43.224 ms CLI wall):
+  - path_to in strata-cli/src/main.rs: 30.00 ms (83.8%) across 705 calls —
+    still using BTreeSet + BTreeMap and recomputing the whole path on every
+    single step only to take [0].
+  - g.view() inside finish_battle and finish_dialogue: 3.16 ms (8.8%) across
+    167 calls, building the full GameView (including beckons() GameState clones)
+    just to read state.battle / state.dialogue fields.
+  - Game::step(): 0.24 ms across 1,138 turns.
+- Replay NewRun (146-190 us) and play (160.0 ns/step):
+  - seed::plant(): mark_ground across 10 static maps (67.7 us, seed-independent),
+    setting terrain filter (~35-56 us, also seed-independent), hub scan +
+    seed::present rebuilding/sorting the map's optional mark pool once per hub
+    (~7-45 us), and gap+place allocating open Vec + format!("place:...") per
+    mark (~35-68 us).
+  - play (160.0 ns/step; Move = 71.6% of play): linear scans in MapDef::npc_at,
+    chest_at, portal_at on every step; graph::mark_at comparing m.map String
+    before m.x/m.y; step.rs checking map_id and BTreeSet flag before nx >= 28;
+    holds_literal allocating format!("g:{f}") on every Term::Flag check; and
+    graph::graft scanning all ~80 hubs instead of only graft hubs.
 
-ns/step. Over half of it (759 of 1,387 microseconds a replay) is the one
-NewRun, which lays out the marks. Play alone was 167 ns. The harness now
-reports both parts.
+2. What was changed (small topical commits on blood-climb)
 
-Next step. The replay runs no pathfinding. All of it is in the pilot, so
-only the matrix can show it. In the browser neither matters much: a step
-costs about 0.4 microseconds natively, and the view JSON after it 60.
+- d31ab10 Plan each pilot and walkthrough walk once instead of per step
+  Added flat-grid pilot::find_path matching first_step's exact Up/Down/Left/Right
+  lexicographical tie-breaking, planned each walk once (replanning only if mode
+  leaves Overworld or position differs), replaced strata-cli's BTreeSet/BTreeMap
+  path_to with find_path, and read g.state directly in walkthrough finish_battle
+  and finish_dialogue instead of calling g.view().
+- 0811d0b Cache static mark sites and avoid format allocations in seed planting
+  Cached static per-map mark_ground and setting-filtered subsets in OnceLock,
+  computed optional mark selection once per map instead of per hub, reused
+  scratch buffers in plant(), and replaced format!() hashing with zero-alloc
+  mix_bytes(). Rebuilt game/web/strata.wasm.
+- dd6f356 Preview NPC dialogue without cloning GameState
+  Split start_npc_dialogue into pure build_npc_dialogue + preview_npc_dialogue
+  (returning the four rare flag/beat touches as data) so neither Pilot::next_errand
+  nor view::beckons clones GameState. This also removed GameState::clone from
+  game/web/strata.wasm (-8,482 B raw, -2,572 B gzip) and sped up browser
+  Game::view_json().
+- 440e94f Index map entities and avoid allocations on step and graph checks
+  Added a 1-byte-per-tile entity bitmask on MapDef (short-circuiting npc_at,
+  chest_at, portal_at, sign_at), reordered the shallows threshold check to
+  test nx >= 28 first, checked coordinates before map_id string in mark_at,
+  avoided heap allocation for Term::Flag lookups via a stack buffer, and cached
+  the graft-hub slice in graph::engine. Rebuilt game/web/strata.wasm.
+- ea97b1a Plan prepare walks once and reuse pilot BFS scratch buffers
+  Split prepare into prepare_action so Pilot::walk plans Shrine/Wild prep walks
+  once, added generation-stamped BfsScratch buffers on Pilot for zero-alloc BFS,
+  and read portal flags directly via MapDef::has_portal_idx.
+- 508eadc Render CLI menu tabs and add party, bag, item, lead, feed, and swap commands
+  Ergonomics/accessibility fix: CLI players previously saw the map again when
+  opening Menu (`m`), could not inspect Party or Bag, could not use items
+  (`Salt Biscuit`, `Prism Biscuit`, `Tidestone`, `Strata Tonic`), could not
+  change who leads (`lead N` in field or battle), could not feed companions
+  (`feed [N]`) or swap Sanctuary companions (`swap P S`), and lacked foe
+  distinctive/matchup/preferred-act/lead details in battle. Added all of these
+  with quiet Strata-styled output and an integration test in
+  game/crates/strata-cli/tests/describe.rs. Opening `--describe` bytes remain
+  unchanged at 1454 -> 155.
 
-gzip. My first four rows say 213385. Python 3.15 changed its default gzip
-level from 9 to 6. The harness now asks for 9. Correction rows, not edits,
-are in game/perf/LEDGER.md.
+Behavioral parity was checked after every engine commit against a frozen
+snapshot of all 36 pilot runs (6 profiles x seeds 42, 7, 1234, both ordinary
+and --heed: every command trace, report, and final save JSON bit-for-bit equal),
+500 planted seeds (0..500), and byte-for-byte view/event JSON comparison between
+Round 1 and Round 2 browser Wasm bundles.
 
-New ledger rows (speed profile unless noted)
+Browser Wasm check (Node, medians across warmed runs):
+- game_init: 0.664 ms -> 0.229 ms (-65.5%)
+- game_step (including view_json): 102.8 us -> 90.8 us (-11.7%)
+- shipped game/web/strata.wasm: 604,339 B -> 597,126 B (-7,213 B);
+  gzip: 211,941 B -> 210,006 B (-1,935 B), shipped_match: true.
 
-                          control     dense     final      change
-Matrix s                    1.967     0.432     0.260      -86.8%
-Matrix with heed s          1.938     0.428     0.258      -86.7%
-Walkthrough ms              52.98     44.89     43.22      -18.4%
-Replay ns/step              368.6     227.2     198.8      -46.1%
-  play alone                167.1     171.8     160.0      no real change
-  NewRun microseconds         759       209       146      -81%
-Matrix s, release           3.054     0.811     0.427      -86.0%
-Shipped Wasm bytes         606571    604197    604339      -2232
-gzip bytes                 212590    211804    211941      -649
+3. Ledger rows added (verbatim from game/perf/LEDGER.md)
 
-A new game in the browser's Wasm, timed in Node: 1.31 -> 0.72 ms.
+| [walk-plan-speed](walk-plan-speed.json) | speed | 604339 | 211941 | 6.587 | 13.198 | 6.472 | 1138 | 0.083 | 0.081 | 201.3 (162.4 + 147 µs) | — | 1454 → 155 |
+| [plant-cache-speed](plant-cache-speed.json) | speed | 604619 | 211969 | 6.590 | 13.343 | 6.226 | 1138 | 0.079 | 0.076 | 174.1 (165.2 + 34 µs) | — | 1454 → 155 |
+| [preview-dialogue-speed](preview-dialogue-speed.json) | speed | 595857 | 209369 | 6.812 | 13.445 | 6.073 | 1138 | 0.052 | 0.050 | 176.3 (167.7 + 32 µs) | — | 1454 → 155 |
+| [step-fast-speed](step-fast-speed.json) | speed | 597126 | 210009 | 6.809 | 13.697 | 5.030 | 1138 | 0.050 | 0.048 | 152.4 (143.4 + 34 µs) | — | 1454 → 155 |
+| [prep-scratch-speed](prep-scratch-speed.json) | speed | 597126 | 210006 | 6.620 | 13.288 | 6.223 | 1138 | 0.044 | 0.044 | 154.6 (145.6 + 34 µs) | — | 1454 → 155 |
+| [round2-release](round2-release.json) | release | 597126 | 210006 | 6.774 | 8.384 | 8.155 | 1138 | 0.073 | 0.074 | 241.3 (227.2 + 53 µs) | — | 1454 → 155 |
+| [round2-speed](round2-speed.json) | speed | 597126 | 210006 | 6.590 | 13.431 | 6.322 | 1138 | 0.043 | 0.044 | 150.6 (141.7 + 34 µs) | 544 matches, +2555 B, 2.71 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1543 / 1517 ns, packing 3766, Rust 3750, Rust packed 1872 | 1454 → 155 |
+| experiment: Blood step_field & NewRun | speed | — | — | — | — | — | — | — | — | — | NewRun runs 1 flood per static map (10 maps, seed-independent), not a batch over one map; caching static ground beats any runtime flood (NewRun 146 → 34 µs). Reverse-BFS distance field in Blood matches 237,689 non-goal searches across 418 layouts (+5676 B Wasm, 3749 ns/layout = 6.59 ns/search), but native Blood staticlib (--opt 3) is 3288 ns/layout vs native Rust 3122 (+5.3% slower) before map packing; not adopted | — |
 
-What changed is Rust. Both hot spots were a flood over a small map that kept
-its visited tiles in a BTreeSet: the pilot's first_step, and mark_ground in
-NewRun. "dense" keeps them in a flat grid. "final" also marks people and
-closed caches as visited before the flood starts. The same game was checked
-against a frozen copy of the original: 816 pilot runs (3,095,999 commands)
-with every command, report and save equal, 5,000 seeds with equal layouts,
-and mark_ground equal on all ten maps, in order. The two browser bundles
-gave the same view and event text for 16,000 commands. This is the first
-round to change game/web/strata.wasm.
+Summary (Round 1 final -> Round 2 final):
+- Matrix (speed):      0.260 s  -> 0.043 s   (-83.5%, 6.0x; 65.1x vs Round 0 baseline)
+- Heed (speed):        0.258 s  -> 0.044 s   (-82.9%)
+- Walkthrough (speed): 43.224 ms -> 6.322 ms (-85.4%, 6.8x; near process-startup floor)
+- Replay ns/step:      198.8    -> 150.6     (-24.2%; play 160.0 -> 141.7 ns, NewRun 146 -> 34 us)
+- Matrix (release):    0.427 s  -> 0.073 s   (-82.9%)
+- Replay (release):    413.7    -> 241.3     (-41.7%; play 297.8 -> 227.2 ns, NewRun 436 -> 53 us)
+- Shipped Wasm:        604339 B -> 597126 B  (-7213 B; gzip 211941 -> 210006 B)
 
-One row, flood-speed, reads 291.5 ns/step. That was a single noisy process.
-Eight alternations gave 201.6, and the harness now takes the median of nine
-processes. A correction row says so.
+4. Blood verdict
 
-What I ported, and did not adopt
+Not adopted for either hypothesis; both tested cleanly and honestly:
 
-game/blood/paths is first_step in Blood, answering many searches per call.
-It matches the live Rust on all 241,665 searches: every open tile of every
-map to every door, person, cache, seed-42 mark, shrine and wild tile, under
-each set of gifts, keys, caches and threshold that changes the map. A
-planted fault was caught. Per search, as 6,028 bytes of Wasm in Node:
+- Hypothesis A (NewRun / world generation): Profiling showed NewRun is not
+  batch-shaped over one packed map. It runs 1 flood (mark_ground) on each of 10
+  distinct maps, and neither mark_ground nor the terrain-setting filter depends
+  on the seed or GameState. Precomputing those static sites once in Rust cut
+  NewRun from 146 us to 34 us (where much of the remainder is dropping the prior
+  end-of-game GameState in the replay harness). Any runtime flood kernel in
+  Blood would still have to pack and traverse all 10 maps on every NewRun.
+- Hypothesis B (Round 1's reverse-BFS distance field, step_field): Implemented
+  step_field in Blood 0.0.22 (compiled cleanly with blood test/check/lint to
+  5,676 B Wasm and native --opt 3 staticlib) and differentially verified it
+  against Rust first_step across all 237,689 non-goal searches in all 418
+  (map, mask, goal) layouts with 0 mismatches. As Wasm in Node it runs in
+  3,749 ns/layout (6.59 ns/search, >200x faster per search than repeated
+  first_steps). However, head-to-head natively against the identical Rust
+  step_field kernel (9 warmed alternated rounds x 40 reps x 418 layouts),
+  Blood native was 3,288 ns/layout vs Rust native 3,122 ns/layout (+5.3% slower)
+  before even counting ~3,766 ns of map packing per layout — and in live walks,
+  Rust forward find_path stops as soon as it reaches the goal with zero packing.
+  Both existing Blood ports in game/blood (walkable: 544/544, paths: 241,665/
+  241,665) stay clean and passing.
 
-  Blood, batch of 1, copies and call included     1531 ns
-  Blood, batch of 256                             1500 ns
-  the copy and an empty call alone                  39 ns
-  the same kernel in Rust, native                 1863 ns
-  packing the map, needed for each new goal       3455 ns
-  the pilot's first_step in Rust, native          4201 ns
+5. Gates
 
-The boundary is cheap and batching saves about 2%. Blood's kernel is 18%
-faster than the same kernel in Rust. It still loses where it counts. A
-pilot asks for one step, takes it, and asks again, so there is no batch to
-send, and packing costs more than the kernel saves. The CLI cannot host
-Wasm, so I linked Blood natively into a scratch copy of the pilot:
-18.2 ms a run against 14.1 for the Rust now landed, 29% slower. It stays
-experimental and nothing uses it. That scratch build is not in the
-repository.
+- Cargo: 69 passed, 0 failed (walkthrough seed-42 = 1,138 turns, 12 beats;
+  matrix = 18 runs, 12 beats each, 5 distinct ordinary endings; heed = 18 runs,
+  12 beats each, 5 distinct endings).
+- Blood: blood test (6/6), blood check, blood lint, diff.sh (544 matches),
+  diff.sh paths (241,665 matches) all clean.
+- Node: 163/163 passed across all 11 test files run one file at a time with
+  --test-concurrency=1 (no HTML/CSS/JS files were modified; parallel Chrome
+  runs hit the known timed scroll/animation flakes noted in AGENTS.md).
+- Clean working tree, no push.
 
-The two ports are now workspace members, because a Blood Wasm build exports
-everything in its package and the path port had grown the walkability
-module to 6,203 bytes.
+6. Recommendation for Round 3
 
-Papercuts fixed
+Matrix (43 ms for 18 full runs, ~1.9 ms/run) and walkthrough (6.3 ms, ~5 ms
+process startup) are now near the native floor; further gains come from two
+different places:
 
-look, in the CLI. --describe is for players who cannot use the ASCII map,
-but it named only the four tiles beside you. look says what the map draws,
-nearest first:
-
-  Tide Village, 19 to find
-    Strata Roundel: 5 east
-    The Sky (locked): 4 north, 4 west
-    Baiulus Dunite: 8 north, 2 west
-
-A test holds it to every person, mark, cache, shrine and door on the map.
-It also names doors the ASCII map draws as plain ground, as the browser
-does. "confirm" now works, as the help always said. New help text:
-
-  --describe                            read nearby tiles instead of the ASCII map;
-                                        type look for everything on it, nearest first
-  look (what is on this map, nearest first)
-
-The harness and diff.sh now find Cargo and Blood in their usual homes. An
-agent's shell without them on PATH used to get a Python traceback.
-
-Gates
-
-Cargo 68 passed. Blood tests, check and lint clean. Walkthrough 1,138 turns
-and twelve beats. Both matrices 18 runs, twelve beats each, five endings.
-The graph proofs are in the Cargo suite.
-
-Node: all 163 passed, 72 without a browser and 91 in Chrome with the files
-one at a time. The usual side-by-side command never gave me a clean 163 on
-the new code. Five full runs, three of them while I was building or
-measuring, each failed one or two of the timed browser tests. The old
-commit passed 163 once, so I alternated the 91 Chrome tests between the
-two. Old: 0 failures, then 2. New: 1, then 0. The old one failed the same
-sound test in the same way, with 9 sources where 6 are allowed. That test
-counts sounds by the wall clock, and another plays random noise. I changed
-no test. AGENTS.md now says how to tell a flake from a break.
-
-No page or site text changed, so I took no page screenshots. No screen
-reader user has tried look. Nothing was pushed.
-
-Next
-
-A walk searches again after every step. One distance field from the goal
-would answer the whole walk, and it is the first real batch: one packing,
-one call, many answers. Prove it gives the same first steps in Rust, then
-time Blood on that.
-
-  python3 game/perf/run.py next-trial --native speed --slice
+1. Browser frame budget (game_step + view_json, currently 90.8 us/step in Wasm):
+   Most of a browser step is now build_view() + serde_json::to_string()
+   re-serializing all 64 bestiary entries, 12 beats, and the full 46x32 ASCII
+   tile grid on every single move even when the map and bestiary have not
+   changed. Keeping the exact GameView JSON contract intact while trimming
+   per-call String allocations in build_view (or benchmarking Wasm serialization
+   separately in a browser-focused harness row) is where real players feel speed,
+   and can shrink game/web/strata.wasm further.
+2. Play step time (141.7 ns/step) and residual Matrix BFS:
+   In play, roughly half of a plain Move is allocating StepResult's sounds Vec
+   and "step" String, plus BTreeMap<String, MapDef> lookup in World::map; in
+   Matrix, the largest remaining code slice (~40% of 34 ms in-process) is
+   find_path_with calling TileKind::is_walkable (BTreeSet checks) per tile — a
+   5-bit ability/key mask precomputed once per BFS removes those checks without
+   changing Wasm.
+3. For Blood: single-core pure algorithmic kernels on small 1-bit grids compile
+   through LLVM to nearly identical machine code as Rust, so Blood will not beat
+   in-process Rust when packing/FFI overhead is non-zero. If a future round tests
+   Blood again, target a self-contained, zero-packing browser/Wasm task or a
+   compute-heavy offline asset generator (such as views.mjs 48-angle slicing in
+   Node) where Blood replaces JS rather than native Rust.
+4. Accessibility/ergonomics: the CLI now supports menu tabs, party/bag/journal,
+   items, lead, feed, and swap; the next papercut is letting `--describe` / CLI
+   players save and resume a run (`--save FILE` / `save` / `load`) so a terminal
+   or screen-reader player does not lose progress when closing the terminal.
