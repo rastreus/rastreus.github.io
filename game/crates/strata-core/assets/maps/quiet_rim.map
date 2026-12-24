@@ -29,7 +29,7 @@ spawn: 13,19
 #~~~~~~~~..,,,,..~~~~~~~~~~#
 ############################
 ---
-P 13,19 -> sky:15,3
+P 13,19 -> sky:21,4
 P 10,4 -> shallows:12,12 [mola_awake]
 N 13,14 nidus_npc nidus-lonsdaleite
 N 13,10 reticulum_boss reticulum-perovskite
