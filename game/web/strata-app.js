@@ -1195,7 +1195,7 @@
   }
   function turn(way) {
     heading = way;
-    liveEl.textContent = 'Facing ' + Lens.NAMES[way] + '. ' + (standingAt(way) || '');
+    liveEl.textContent = ('Facing ' + Lens.NAMES[way] + '. ' + standingAt(way)).trim();
     render();
   }
 
