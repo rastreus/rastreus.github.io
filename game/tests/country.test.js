@@ -104,6 +104,34 @@ test('a tree is one solid: from each side it is the same tree, in another cut', 
   assert.ok(changed(sides[0].seen, sides[1].seen) > 500, 'but not the same drawing');
 });
 
+test('the sixteen cuts of each solid keep its depth and leave room round its outline', () => {
+  for (const name of Object.keys(Country.MODELS)) {
+    for (let side = 0; side < 16; side++) {
+      const { wide, high, near, tone } = Country.cutOf(name, side)[0];
+      const label = name + ' at ' + side;
+      assert.ok(near.some(d => d !== 0) && near.every(Number.isFinite), label);
+      // At the bottom it may meet the ground. The other three edges must be clear.
+      assert.ok(tone.every((t, i) => t === Country.NONE ||
+        (i % wide > 0 && i % wide < wide - 1 && i < wide * (high - 1))), label);
+    }
+  }
+});
+
+test('the three thorn tiles grow different canes, and the two blocked paths clear with their gifts', () => {
+  const grown = Country.survey(load('grown'), []);
+  const canes = [23, 24, 25].flatMap(x => grown.stands[grown.index(x, 25)]);
+  assert.ok(new Set(canes.map(cane => cane.name)).size >= 3);
+  assert.equal(new Set(canes.map(cane => [cane.name, cane.side, cane.size].join())).size, canes.length);
+  for (const [tile, gift] of [['B', 'Vine Step'], ['R', 'Resonant Tap']]) {
+    const map = field({ '7,5': tile });
+    const blocked = look(map, 7, 7, 'Up');
+    const clear = look(map, 7, 7, 'Up', { abilities: [gift] });
+    assert.ok(changed(blocked, clear) > 100, gift);
+    assert.ok(!clear.kind.slice(0, clear.eye.level * WIDE).some(Boolean), gift);
+    assert.deepEqual(look(map, 7, 7, 'Up').tone, blocked.tone);
+  }
+});
+
 test('a way that is shut is barred over what is behind it, and a creature stands before or behind', () => {
   const map = field({ '7,5': 'd' });
   const open = look(map, 7, 7, 'Up');

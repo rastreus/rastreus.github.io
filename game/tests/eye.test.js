@@ -15,7 +15,7 @@ let chrome;
 before(async () => { if (!missing) chrome = await launch(); });
 after(async () => { if (chrome) await chrome.close(); });
 
-// The shore and the village: [x, y, the way she faces]
+// [x, y, the way she faces, map (default shallows)]
 const STANDS = {
   'the beginning, looking east along the road': [7, 11, 'Right'],
   'the beginning, looking north': [7, 11, 'Up'],
@@ -28,7 +28,31 @@ const STANDS = {
   'the shore, from the head of the pier': [15, 22, 'Down'],
   'the end of the pier, barred': [14, 27, 'Down'],
   'the bridge, and the hills over the water': [26, 11, 'Right'],
-  'the gate to the Grown Country, barred': [40, 19, 'Up']
+  'the gate to the Grown Country, barred': [40, 19, 'Up'],
+  'the thorn brake from the road': [24, 23, 'Down', 'grown'],
+  'the thorn brake from the hollow': [24, 27, 'Up', 'grown'],
+  'the grove above the pool': [12, 16, 'Right', 'grown'],
+  'the fall across the cut': [27, 20, 'Up', 'stone'],
+  'the pass to the vault': [29, 6, 'Up', 'stone'],
+  'the black vents across the kelp': [7, 11, 'Up', 'deep'],
+  'the mist beside the crossing': [21, 13, 'Up', 'deep'],
+  'the cloud road': [15, 13, 'Right', 'sky'],
+  'the gap between islands': [23, 4, 'Right', 'sky'],
+  'the southern piers': [16, 25, 'Up', 'quiet_rim'],
+  'through the Crown Basin arch': [16, 6, 'Up', 'quiet_rim'],
+  'from the cottage sill': [5, 7, 'Up', 'cottage'],
+  'the quilt': [3, 2, 'Left', 'cottage'],
+  'the cottage door from within': [5, 6, 'Down', 'cottage'],
+  'between the study shelves': [5, 7, 'Up', 'cairn_study'],
+  'under leaded glass': [6, 7, 'Up', 'conservatory'],
+  'the inner fold': [9, 12, 'Up', 'loom_vault'],
+  'along the loom': [8, 3, 'Right', 'loom_vault'],
+  'the low shelf and the desk': [10, 5, 'Up', 'cottage'],
+  'the jar in the study': [8, 8, 'Up', 'cairn_study'],
+  'looking back from the basin': [16, 17, 'Down', 'quiet_rim'],
+  'at the mouth of the Conservatory': [24, 5, 'Up', 'grown'],
+  'at the edge of the reeds': [11, 14, 'Left'],
+  'along the bed of spires': [25, 11, 'Right', 'stone']
 };
 
 async function start(size = {}) {
@@ -46,12 +70,12 @@ async function start(size = {}) {
   return page;
 }
 
-const stand = (page, x, y, way) => page.run((x, y, way) => {
+const stand = (page, x, y, way, map_id = 'shallows') => page.run((x, y, way, map_id) => {
   const save = JSON.parse(StrataGame.save());
-  StrataGame.load(JSON.stringify({ ...save, toast: null, player: { ...save.player, map_id: 'shallows', x, y } }));
+  StrataGame.load(JSON.stringify({ ...save, toast: null, player: { ...save.player, map_id, x, y } }));
   StrataGame.face(way);
   window.sent = [];
-}, x, y, way);
+}, x, y, way, map_id);
 
 // The ink in each block of twenty cells by twenty, below the bar, and how far off the nearest thing
 // is along the horizon and halfway down to her feet, in tenths of a tile (999 for the open air).
@@ -88,14 +112,16 @@ function held(name, seen) {
 
 describe('Through the traveller’s eyes', { skip: missing, concurrency: 4, timeout: 40000 }, () => {
 
-test('the shore and the village look as they did from twelve places', async () => {
+test('the six countries and four rooms hold their views', async () => {
   const page = await start({ still: true });
   await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('views/corvus-flint.png'))");
   await page.pause(300);
   const seen = {};
   for (const [name, at] of Object.entries(STANDS)) {
     await stand(page, ...at);
-    await page.pause(60);
+    await page.pause(200);
+    assert.deepEqual(await page.run('[StrataGame.view().map.id, StrataGame.view().player_x, StrataGame.view().player_y, StrataGame.heading()]'),
+      [at[3] || 'shallows', ...at.slice(0, 3)], name);
     seen[name] = await measure(page);
   }
   if (RECORD) fs.writeFileSync(FILE, JSON.stringify(seen, null, 1) + '\n');
