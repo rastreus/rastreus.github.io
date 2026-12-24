@@ -398,6 +398,61 @@ test('phone battle commands fit above the transcript and map to canonical choice
   assert.deepEqual(page.errors, []);
 });
 
+test('the map can be walked by ear: what stops you, who is near, and L for the rest', async () => {
+  const page = await openGame({ still: true });
+  const live = () => page.run('document.querySelector("#strata-live").textContent');
+  const at = (x, y) => page.run((px, py) => {
+    const save = JSON.parse(StrataGame.save());
+    StrataGame.load(JSON.stringify({ ...save, toast: null, step_counter: 0, player: { ...save.player, x: px, y: py } }));
+  }, x, y);
+  // Walk into every kind of thing from the ground beside it, and hold the words to the view.
+  const spots = await page.run(() => {
+    const { map } = StrataGame.view();
+    const open = (x, y) => '.,'.includes((map.tiles[y] || '')[x] || '#') && !map.entities.some(e => e.x === x && e.y === y);
+    const beside = (x, y) => map.entities.some(e => Math.abs(e.x - x) + Math.abs(e.y - y) === 1);
+    const find = want => {
+      for (let y = 1; y < map.height - 1; y++) for (let x = 1; x < 27; x++) if (open(x, y) && want(x, y)) return [x, y];
+    };
+    const npc = map.entities.find(e => e.kind === 'npc' && open(e.x, e.y + 1));
+    return {
+      water: find((x, y) => map.tiles[y][x + 1] === '~' && !beside(x, y)),
+      plain: find((x, y) => open(x + 1, y) && !beside(x, y) && !beside(x + 1, y) && ![-1, 0, 1, 2].some(d => [-1, 0, 1].some(e => map.tiles[y + e][x + d] === 'H'))),
+      npc
+    };
+  });
+  await at(...spots.water);
+  assert.match(await live(), /^.+, Beat 1 of 12\.$/, 'a place is named on arrival');
+  const turn = await page.run('StrataGame.view().player_x');
+  await page.press('ArrowRight');
+  assert.equal(await page.run('StrataGame.view().player_x'), turn);
+  assert.equal(await live(), 'Water to the east.');
+  await at(...spots.plain);
+  await page.press('ArrowRight');
+  assert.equal(await live(), '', 'open ground is silent, and the place is not said again');
+  await at(spots.npc.x, spots.npc.y + 1);
+  assert.ok((await live()).includes(spots.npc.name + ' to the north.'));
+
+  // L says all of it, each at the way it really lies, and spends nothing.
+  const before = await page.run('StrataGame.save()');
+  await page.press('l');
+  const said = await live();
+  await page.press('l');
+  assert.notEqual(await live(), said, 'asked twice, said twice');
+  assert.equal((await live()).trim(), said.trim());
+  assert.equal(await page.run('StrataGame.save()'), before);
+  const missed = await page.run(text => {
+    const v = StrataGame.view();
+    return v.map.entities.filter(e => e.active).filter(e => {
+      const dx = e.x - v.player_x, dy = e.y - v.player_y;
+      const way = [[-dy, 'north'], [dy, 'south'], [dx, 'east'], [-dx, 'west']].filter(w => w[0] > 0).map(w => w.join(' ')).join(', ');
+      return !text.includes(`${e.name}: ${way || 'here'}.`);
+    }).map(e => e.name);
+  }, said);
+  assert.deepEqual(missed, []);
+  assert.ok(said.includes('Shrine: ') || !(await page.run('StrataGame.view().map.tiles.join("").includes("H")')));
+  assert.deepEqual(page.errors, []);
+});
+
 test('a saved title lets Down choose Begin instead of Continue', async () => {
   const page = await openGame({ still: true });
   await page.press('ArrowRight');

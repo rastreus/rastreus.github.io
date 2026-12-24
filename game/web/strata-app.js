@@ -913,6 +913,7 @@
     forgetCursor();
     lastBeatCount = view.beats_visited;
     lastMapId = view.map.id;
+    toldPlace = '';
     announce();
     render();
     syncUI();
@@ -968,14 +969,72 @@
     if (shouldSave && view.mode !== 'title') {
       persistSave(true);
     }
-    announce();
+    var stopped = cmd.Move && beforeMode === 'overworld' && beforeMap === view.map.id &&
+      was.player_x === view.player_x && was.player_y === view.player_y;
+    announce(stopped && cmd.Move);
     var snapshot = crossing && !isReduced && inViewport && !document.hidden && captureFrame();
     if (snapshot) startDissolve(snapshot, enteringBattle);
     else render();
     syncUI();
   }
 
-  function announce() {
+  // The map in words, for whoever cannot see it: what can be found here, nearest first.
+  // An opened cache or a creature that has gone is nothing, as in strata-cli's look.
+  function nearby() {
+    var found = [];
+    function add(x, y, name) {
+      var dx = x - view.player_x;
+      var dy = y - view.player_y;
+      found.push({ name: name, dx: dx, dy: dy, far: Math.abs(dx) + Math.abs(dy) });
+    }
+    view.map.entities.forEach(function (e) {
+      if (e.active) add(e.x, e.y, e.name);
+      else if (e.kind === 'portal') add(e.x, e.y, e.name + (e.asks ? ' (asks for ' + e.asks + ')' : ' (locked)'));
+    });
+    view.map.tiles.forEach(function (row, y) {
+      for (var x = row.indexOf('H'); x >= 0; x = row.indexOf('H', x + 1)) add(x, y, 'Shrine');
+    });
+    return found.sort(function (a, b) { return a.far - b.far; });
+  }
+
+  function look() {
+    var found = nearby();
+    var text = view.map.name + ', ' + found.length + ' to find. ' + found.map(function (f) {
+      var way = [[-f.dy, 'north'], [f.dy, 'south'], [f.dx, 'east'], [-f.dx, 'west']]
+        .filter(function (w) { return w[0] > 0; })
+        .map(function (w) { return w[0] + ' ' + w[1]; });
+      return f.name + ': ' + (way.join(', ') || 'here') + '.';
+    }).join(' ');
+    // Asked twice from one spot it must be said twice, and only a change is spoken.
+    liveEl.textContent = liveEl.textContent === text ? text + '\u00a0' : text;
+  }
+
+  // One step in words: anything the game says, what stopped the walker, and who or what is
+  // within reach. Open ground is silent, and a place is named once.
+  var SOLID = { '#': 'Wall', '~': 'Water', T: 'Trees' };
+  var HEADING = { Up: [0, -1, 'north'], Down: [0, 1, 'south'], Left: [-1, 0, 'west'], Right: [1, 0, 'east'] };
+  var toldPlace = '';
+  function surroundings(stopped) {
+    var said = [];
+    var place = view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
+    if (view.toast) said.push(/[.!?…]$/.test(view.toast) ? view.toast : view.toast + '.');
+    else if (place !== toldPlace) said.push(toldPlace = place);
+    var within = nearby().filter(function (f) { return f.far === 1; });
+    if (stopped && !view.toast) {
+      var to = HEADING[stopped];
+      var tile = (view.map.tiles[view.player_y + to[1]] || '')[view.player_x + to[0]] || '#';
+      if (SOLID[tile]) said.push(SOLID[tile] + ' to the ' + to[2] + '.');
+    }
+    Object.keys(HEADING).forEach(function (dir) {
+      var to = HEADING[dir];
+      within.forEach(function (f) {
+        if (f.dx === to[0] && f.dy === to[1]) said.push(f.name + ' to the ' + to[2] + '.');
+      });
+    });
+    return said.join(' ');
+  }
+
+  function announce(stopped) {
     if (!liveEl || !view) return;
     stageEl.classList.toggle('has-transcript', view.mode === 'dialogue' || view.mode === 'battle');
     if (view.mode === 'dialogue' && view.dialogue) {
@@ -1003,6 +1062,8 @@
       if (sel && sel.idx >= 0) liveEl.textContent += ' Your move: ' + sel.items[sel.idx].label + '.';
     } else if (view.mode === 'victory') {
       liveEl.textContent = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
+    } else if (view.mode === 'overworld') {
+      liveEl.textContent = surroundings(stopped);
     } else {
       liveEl.textContent = view.toast || view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
     }
@@ -3376,6 +3437,9 @@
     else if (key === 'b' || key === 'B') {
       e.preventDefault(); // or the letter lands in the filter
       openDex();
+      return;
+    } else if (key === 'l' || key === 'L') {
+      if (view.mode === 'overworld') look();
       return;
     }
     else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
