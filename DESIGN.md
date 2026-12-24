@@ -138,6 +138,22 @@ with beings from a slightly adjacent dimension.
     visible routes through the world. Choosing a route should feel like stepping
     across an edge, not clicking through a spreadsheet.
 
+### One screen
+
+The law of the played game (the owner's direction, 2026-12-24, from playing it on his
+phone). Strata is a one-screen game, as if it were built for a Game Boy or a Playdate.
+
+- **Everything of the game is inside the one frame.** Words, menus, settings, and what
+  the game has to say for itself. Nothing of it hangs above, below, or beside.
+- **A menu takes over the screen.** It does not open next to it. Close it and the country
+  is where you left it.
+- **Text appears once.** What is drawn is not printed again. A second copy is for
+  whoever cannot see the first, and is never seen.
+- **The map shows only where you have been.** A place or a road comes onto it when you
+  walk there. Before that it is absent, not outlined.
+- **The screen and its buttons are one device**, held in two hands, with no gap to
+  reach across.
+
 ### The spine and the ribs
 
 The spine is gated, the ribs are not, and every gate is also a gift.
