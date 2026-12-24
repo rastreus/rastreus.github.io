@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use crate::battle::BattleAction;
-use crate::dialogue::start_npc_dialogue;
+use crate::dialogue::preview_npc_dialogue;
 use crate::graph::{self, Anchor, Choice, Effect, Hub, Lean, Target, KEEP};
 use crate::rng::Rng;
 use crate::distinctive::{Distinctive, Force};
@@ -344,9 +344,7 @@ impl Pilot {
             }
         }
         for n in &map.npcs {
-            let mut probe = s.clone();
-            start_npc_dialogue(&mut probe, &n.id);
-            let Some(d) = probe.dialogue else { continue };
+            let Some((d, _)) = preview_npc_dialogue(s, &n.id) else { continue };
             let story_fight = d
                 .after_action
                 .as_deref()

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::dialogue::start_npc_dialogue;
+use crate::dialogue::preview_npc_dialogue;
 use crate::distinctive::Force;
 use crate::graph;
 use crate::raising::{lead, LESSONS};
@@ -563,11 +563,9 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
     }
 }
 
-/// Asks the real conversation code, on a copy, whether it would offer more.
+/// Asks the real conversation code, without mutating `state`, whether it would offer more.
 pub fn beckons(state: &GameState, npc_id: &str) -> bool {
-    let mut probe = state.clone();
-    start_npc_dialogue(&mut probe, npc_id);
-    probe.run.active.is_some()
+    preview_npc_dialogue(state, npc_id).is_some_and(|(_, active)| active.is_some())
 }
 
 pub fn render_ascii(state: &GameState, world: &World) -> String {

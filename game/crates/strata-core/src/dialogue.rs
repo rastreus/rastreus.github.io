@@ -101,7 +101,13 @@ fn next_exchange(state: &GameState) -> &'static str {
     }
 }
 
-pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'static str> {
+/// Builds an NPC's opening conversation without mutating `state`, returning any flag and story
+/// beat that speaking to them records.
+fn build_npc_dialogue(
+    state: &GameState,
+    npc_id: &str,
+) -> Option<(DialogueState, Option<(&'static str, Option<StoryBeat>)>)> {
+    let mut touch: Option<(&'static str, Option<StoryBeat>)> = None;
     let d = match npc_id {
         "roundel_shrine" => {
             if state.has_flag("mola_awake") && !state.has_flag("elixir_returned") {
@@ -140,8 +146,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                     Some("heal_all"),
                 )
             } else {
-                state.advance_beat(StoryBeat::CallToAdventure);
-                state.set_flag("called_to_adventure");
+                touch = Some(("called_to_adventure", Some(StoryBeat::CallToAdventure)));
                 make_dialogue(
                     "roundel_call",
                     "Strata Roundel",
@@ -699,7 +704,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
             }
         }
         "sopor_npc" => {
-            state.set_flag("sopor_visited");
+            touch = Some(("sopor_visited", None));
             make_dialogue(
                 "sopor_sleep",
                 "Sopor Granite",
@@ -831,8 +836,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
                 make_dialogue("excubitor_key", "Excubitor Porphyry", Some("excubitor-porphyry"),
                     vec!["The four notes lift the latch. The lock still waits for Claviger's key.", &line], vec![], None)
             } else if state.player.chimes.len() >= 4 {
-                state.set_flag("excubitor_open");
-                state.advance_beat(StoryBeat::ApproachInmostCave);
+                touch = Some(("excubitor_open", Some(StoryBeat::ApproachInmostCave)));
                 make_dialogue(
                     "excubitor_open",
                     "Excubitor Porphyry",
@@ -907,8 +911,7 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
         }
         "cervus_npc" => {
             if state.has_flag("ordeal_won") && !state.has_flag("road_back_cleared") && !state.has_flag("mola_awake") {
-                state.advance_beat(StoryBeat::RoadBack);
-                state.set_flag("road_back_seen");
+                touch = Some(("road_back_seen", Some(StoryBeat::RoadBack)));
                 make_dialogue(
                     "cervus_roadback",
                     "Cervus Fulgurite",
@@ -977,7 +980,28 @@ pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'stati
         }
         _ => return None,
     };
-    let mut d = d;
+    Some((d, touch))
+}
+
+/// Inspects an NPC's opening conversation and any grafted decision without mutating or cloning
+/// `state`.
+pub fn preview_npc_dialogue(
+    state: &GameState,
+    npc_id: &str,
+) -> Option<(DialogueState, Option<(String, String)>)> {
+    let (mut d, _) = build_npc_dialogue(state, npc_id)?;
+    let active = graph::graft(state, &mut d);
+    Some((d, active))
+}
+
+pub fn start_npc_dialogue(state: &mut GameState, npc_id: &str) -> Option<&'static str> {
+    let (mut d, touch) = build_npc_dialogue(state, npc_id)?;
+    if let Some((flag, beat)) = touch {
+        if let Some(beat) = beat {
+            state.advance_beat(beat);
+        }
+        state.set_flag(flag);
+    }
     let active = graph::graft(state, &mut d);
     open_dialogue(state, d);
     state.run.active = active;
