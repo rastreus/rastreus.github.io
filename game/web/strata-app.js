@@ -4,7 +4,8 @@
   if (!canvas || !canvas.getContext) return;
   // Keep canvas-to-canvas reads on the same backing as the sprite and
   // crossing surfaces. Mixed backings can stall on a field full of trees.
-  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var glass = canvas.getContext('2d', { willReadFrequently: true });
+  var ctx = glass; // what is being drawn on: the picture, or the pen below
   var textCanvas = document.getElementById('strata-text');
   var tctx = textCanvas && textCanvas.getContext ? textCanvas.getContext('2d') : null;
   var SAVE_KEY = 'strata-save-v1';
@@ -100,6 +101,7 @@
 
   function beginTextFrame(progress) {
     targets = [];
+    ctx = glass;
     if (!tctx) return;
     syncTextLayer();
     tctx.save();
@@ -119,6 +121,56 @@
     tctx.fillText(str, x, y, maxW);
   }
 
+  // The country is thousands of small cuts, all on whole pixels of the game, and the canvas
+  // spends longer on each than it takes to work out. So they are painted here, one number to
+  // a pixel, and laid on the picture as one image. It has as much of a canvas as they use.
+  var pen = (function () {
+    var sheet = document.createElement('canvas');
+    sheet.width = VIEW_W;
+    sheet.height = VIEW_H;
+    var to = sheet.getContext('2d', { willReadFrequently: true });
+    var image = to.createImageData(VIEW_W, VIEW_H);
+    var px = new Uint32Array(image.data.buffer);
+    var inks = {};
+    var ink = 0;
+    // Let the canvas read the colour, however the token is written
+    function mix(color) {
+      to.fillStyle = color;
+      to.fillRect(0, 0, 1, 1);
+      return new Uint32Array(to.getImageData(0, 0, 1, 1).data.buffer)[0];
+    }
+    function fill(x, y, w, h, value) {
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      var x0 = Math.max(0, x), x1 = Math.min(VIEW_W, x + w);
+      var y1 = Math.min(VIEW_H, y + h) * VIEW_W;
+      if (x0 >= x1) return;
+      for (var row = Math.max(0, y) * VIEW_W; row < y1; row += VIEW_W) {
+        if (x1 - x0 > 16) px.fill(value, row + x0, row + x1);
+        else for (var i = row + x0; i < row + x1; i++) px[i] = value;
+      }
+    }
+    return {
+      set fillStyle(color) { ink = inks[color] || (inks[color] = mix(color)); },
+      fillRect: function (x, y, w, h) { fill(x, y, w, h, ink); },
+      clearRect: function (x, y, w, h) { fill(x, y, w, h, 0); },
+      // The top rows of a square drawing whose pixels are paper, ink, or nothing
+      stamp: function (from, size, rows, x, y) {
+        for (var v = Math.max(0, -y); v < rows && y + v < VIEW_H; v++) {
+          for (var u = Math.max(0, -x); u < size && x + u < VIEW_W; u++) {
+            var value = from[v * size + u];
+            if (value) px[(y + v) * VIEW_W + x + u] = value;
+          }
+        }
+      },
+      lay: function () {
+        to.putImageData(image, 0, 0);
+        glass.imageSmoothingEnabled = false;
+        glass.drawImage(sheet, 0, 0);
+      }
+    };
+  })();
+
   // Coalesce adjacent cuts. A settled row costs at most one copy.
   function partFrame(p, encounter) {
     for (var y = 0; y < VIEW_H; y += 8) {
@@ -133,38 +185,24 @@
         if (x < VIEW_W && p < cut) {
           if (start < 0) start = x;
         } else if (start >= 0) {
-          ctx.drawImage(prevFrame, start, y, x - start, 8, start, y, x - start, 8);
+          glass.drawImage(prevFrame, start, y, x - start, 8, start, y, x - start, 8);
           start = -1;
         }
       }
     }
   }
 
-  // Cut the finished band once. Clipping every stroke of a tree against
-  // hundreds of small rectangles makes a shrine step prohibitively slow.
-  var layer;
-  function beginBand() {
-    if (!layer) {
-      layer = document.createElement('canvas');
-      layer.width = VIEW_W;
-      layer.height = VIEW_H;
-    }
-    ctx = layer.getContext('2d', { willReadFrequently: true });
-    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
-    ctx.imageSmoothingEnabled = false;
-  }
-
-  function finishBand(screen, fraction, first, last) {
-    if (fraction > 0 && fraction < 1) {
-      // Punch the holes on the small surface, then submit a single image.
+  // Punch the holes in a band while it is still on the pen, then lay it once.
+  function finishBand(fraction, first, last) {
+    if (fraction <= 0) return;
+    if (fraction < 1) {
       for (var y = Math.max(0, first); y < Math.min(last, VIEW_H); y += 8) {
         for (var x = 0; x < VIEW_W; x += 8) {
-          if (bayer4[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] + 0.5 > fraction * 16) ctx.clearRect(x, y, 8, 8);
+          if (bayer4[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] + 0.5 > fraction * 16) pen.clearRect(x, y, 8, 8);
         }
       }
     }
-    ctx = screen;
-    if (fraction > 0) ctx.drawImage(layer, 0, 0);
+    pen.lay();
   }
 
   function startDissolve(snapshot, encounter) {
@@ -492,6 +530,7 @@
 
   // The same drawing as it stands in the country, a third the size. Each of its pixels is
   // the weight of nine, not one picked from them, and the paper round it is cut away.
+  // It comes as numbers, for the pen.
   function getStanding(svgFile) {
     var key = svgFile + '|standing';
     if (tintedCache[key]) return tintedCache[key];
@@ -504,7 +543,6 @@
     octx.imageSmoothingEnabled = false;
     octx.drawImage(whole, 0, 0, 128, 128);
     var from = octx.getImageData(0, 0, 128, 128).data;
-    off.width = off.height = n;
     var out = octx.createImageData(n, n);
     var weight = [];
     for (var i = 0; i < n * n; i++) {
@@ -532,9 +570,7 @@
       for (k = 0; k < 3; k++) out.data[i * 4 + k] = tints[+ink[i]][k];
       out.data[i * 4 + 3] = 255;
     }
-    octx.putImageData(out, 0, 0);
-    tintedCache[key] = off;
-    return off;
+    return (tintedCache[key] = new Uint32Array(out.data.buffer));
   }
 
   function clearExterior(data, size, bgR, bgG, bgB) {
@@ -772,27 +808,22 @@
       if (side) rows[4] = HERO_SIDE_BLINK;
       else if (facing === 'down') rows[3] = HERO_DOWN_BLINK;
     }
-    ctx.save();
-    ctx.translate(px, py + bob);
-    if (facing === 'left') { ctx.translate(TILE, 0); ctx.scale(-1, 1); }
-    if (headOnly) {
-      ctx.beginPath();
-      ctx.rect(0, -2, TILE, 18);
-      ctx.clip();
+    function cut(x, y, w, h) {
+      if (headOnly) h = Math.min(h, 16 - y);
+      ctx.fillRect(px + (facing === 'left' ? TILE - x - w : x), py + bob + y, w, h);
     }
     // A rim of paper, so that it reads over dark stone, and then the walker
     [[colors.bg, 2], [colors.ink, 0]].forEach(function (coat) {
       ctx.fillStyle = coat[0];
       for (var y = 0; y < (headOnly ? 8 : 16); y++) {
         for (var x = 0; x < 16; x++) {
-          if (rows[y][x] === '#') ctx.fillRect(x * 2 - coat[1], y * 2 - coat[1], 2 + 2 * coat[1], 2 + 2 * coat[1]);
+          if (rows[y][x] === '#') cut(x * 2 - coat[1], y * 2 - coat[1], 2 + 2 * coat[1], 2 + 2 * coat[1]);
         }
       }
     });
     // Small terracotta scarf pixel
     ctx.fillStyle = colors.accent;
-    ctx.fillRect(10, 14, 12, 2);
-    ctx.restore();
+    cut(10, 14, 12, 2);
   }
 
   function wrapText(text, maxWidth) {
@@ -1730,6 +1761,10 @@
     for (var y = 0; y < TILE; y += 2) toned(sx, sy + y, TILE, 2, (fromBelow ? TILE - y : y) / 2 - 2);
   }
 
+  // The line round a shrine's cross is half a pixel off the game's grid, so the pen cannot
+  // rule it. It waits here for the ground to be laid.
+  var rings = [];
+
   // The ground itself, and what lies flat on it
   function drawTile(ch, sx, sy, mapX, mapY, region) {
     ctx.fillStyle = colors.bg;
@@ -1783,9 +1818,7 @@
       ctx.fillStyle = colors.bgSoft;
       ctx.fillRect(sx, sy, TILE, TILE);
       var hPulse = isReduced ? 0 : (Math.sin(breathTime() * 1.4) > 0.35 ? 1 : 0);
-      ctx.strokeStyle = colors.accent;
-      ctx.lineWidth = 1 + hPulse;
-      ctx.strokeRect(sx + 5, sy + 5, 22, 22);
+      rings.push([sx + 5, sy + 5, 1 + hPulse]);
       ctx.fillStyle = colors.accent;
       ctx.fillRect(sx + 14, sy + 9, 4, 14);
       ctx.fillRect(sx + 9, sy + 14, 14, 4);
@@ -1951,8 +1984,7 @@
     if (!sprite) {
       ctx.fillStyle = colors.ink;
       ctx.fillRect(x + 10, y + 10, 12, 12);
-    } else if (upper) ctx.drawImage(sprite, 0, 0, 42, 27, x - 5 + at[0], y - 11 + at[1], 42, 27);
-    else ctx.drawImage(sprite, x - 5 + at[0], y - 11 + at[1]);
+    } else pen.stamp(sprite, 42, upper ? 27 : 42, x - 5 + at[0], y - 11 + at[1]);
     if (!e.beckons) return;
     // Breathing terracotta pip: there is more to say here than usual
     var pip = isReduced ? 6 : (Math.sin(t * 2.0 + temper(e.svg_file) % 7) > 0 ? 6 : 4);
@@ -2038,7 +2070,8 @@
     var top = Math.floor(at[1] / TILE);
     grain = [at[0], at[1]];
 
-    ctx.imageSmoothingEnabled = false;
+    ctx = pen;
+    rings = [];
     // One row and column more than fit, and two more below, for what reaches up into view
     function each(my, draw) {
       for (var mx = left - 2; mx <= left + COLS + 1; mx++) draw(tileAt(mx, my), mx * TILE - at[0], my * TILE - at[1], mx, my);
@@ -2049,9 +2082,18 @@
     }
 
     var crossing = progress !== undefined;
-    if (crossing) partFrame(progress, false);
+    if (crossing || rings.length) {
+      pen.lay();
+      glass.strokeStyle = colors.accent;
+      rings.forEach(function (r) {
+        glass.lineWidth = r[2];
+        glass.strokeRect(r[0], r[1], 22, 22);
+      });
+      if (crossing) partFrame(progress, false);
+      pen.clearRect(0, 0, VIEW_W, VIEW_H);
+    }
     var settled = !crossing || progress >= 0.9;
-    var screen = ctx, band = -1, first, fraction;
+    var band = -1, first, fraction;
 
     // Then all that stands, from the far row to the near one
     var t = breathTime();
@@ -2081,11 +2123,13 @@
         if (next !== band) {
           // A crown can reach two rows above its foot.
           var row = Math.floor((my * TILE - at[1]) / 8) * 8;
-          if (band >= 0) finishBand(screen, fraction, first, row + 16);
+          if (band >= 0) {
+            finishBand(fraction, first, row + 16);
+            pen.clearRect(0, 0, VIEW_W, VIEW_H);
+          }
           band = next;
           first = row - 64;
           fraction = (progress - 0.12 - 0.18 * band) / (0.5 - 0.04 * band);
-          beginBand();
         }
       }
       each(my, function (ch, sx, sy, mx, my) {
@@ -2126,35 +2170,43 @@
       });
     }
 
-    if (crossing) finishBand(screen, fraction, first, VIEW_H);
+    if (crossing) {
+      finishBand(fraction, first, VIEW_H);
+      ctx = glass;
+    }
 
     // Let the foreground take the legs, never the face or the scarf.
     drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, settled, step, blink);
+    renderBarPlate();
+    if (!crossing) pen.lay();
+    ctx = glass;
 
     renderBar(nearPortal);
     if (view.mode === 'overworld' && view.toast) renderToast();
   }
 
-  // The bar across the top: place, the way out nearby, hairline meters, chime stones, lead sigil
-  function renderBar(nearPortal) {
-    var t = breathTime();
+  function leadKind() {
+    return view.party && view.party.length > 0 ? view.party[0].distinctive : '';
+  }
+
+  // The bar across the top is whole pixels too, up to its lines and words: its plate, and
+  // the lead's sigil in a deeper seat. Only the underside breathes.
+  function renderBarPlate() {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, VIEW_W, 24);
     ledge(0, 20, VIEW_W, 4);
-    // Right: lead sigil, 4 chime stones, HP/SP micro-bars
-    var leadKind = view.party && view.party.length > 0 ? view.party[0].distinctive : '';
-    var rightX = VIEW_W - 10;
-    if (leadKind) {
-      rightX -= 14;
-      // A deeper seat under the lead. Only the underside breathes.
-      var lift = !isReduced && Math.sin(t * 1.2) > 0.35 ? 2 : 0;
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(rightX - 6, 0, VIEW_W - rightX + 6, 22);
-      ledge(rightX - 6, 22, VIEW_W - rightX + 6, 4 + lift);
-      drawSigil(leadKind, rightX, 5, 2, colors.ink);
-      rightX -= 8;
-    }
-    rightX -= 30;
+    if (!leadKind()) return;
+    var x = VIEW_W - 24;
+    var lift = !isReduced && Math.sin(breathTime() * 1.2) > 0.35 ? 2 : 0;
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(x - 6, 0, VIEW_W - x + 6, 22);
+    ledge(x - 6, 22, VIEW_W - x + 6, 4 + lift);
+    drawSigil(leadKind(), x, 5, 2, colors.ink);
+  }
+
+  // And what stands on it: place, the way out nearby, hairline meters, chime stones
+  function renderBar(nearPortal) {
+    var rightX = VIEW_W - (leadKind() ? 62 : 40);
     drawChimeStones(rightX, 9, view.chimes);
     rightX -= 10;
 
