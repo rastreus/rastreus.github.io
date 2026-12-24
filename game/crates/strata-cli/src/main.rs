@@ -5,9 +5,10 @@ use std::io::{self, BufRead, Write};
 use strata_core::graph::{self, Anchor};
 use strata_core::pilot::{find_path, Pilot, Profile};
 use strata_core::species::species_by_id;
-use strata_core::view::MapEntityView;
+use strata_core::view::{GameView, MapEntityView};
 use strata_core::{
-    ActKind, BattleAction, BattleOutcome, Command, Dir, Game, ItemKind, Mode, StoryBeat, TileKind,
+    ActKind, BattleAction, BattleOutcome, Command, Dir, Game, ItemKind, Mode, StoryBeat, TendKind,
+    TileKind,
 };
 
 const HELP: &str = "\
@@ -150,49 +151,105 @@ fn play(seed: u64, describe: bool) {
             break;
         }
         let act = |a| Command::BattleAction(BattleAction::Act(a));
-        let cmd = match line.trim() {
-            "n" | "u" | "up" => Command::Move(Dir::Up),
-            "s" | "d" | "down" => Command::Move(Dir::Down),
-            "w" | "l" | "left" => Command::Move(Dir::Left),
-            "e" | "r" | "right" => Command::Move(Dir::Right),
-            "a" | "ok" | "enter" | "confirm" => Command::Confirm,
-            "b" | "cancel" => Command::Cancel,
-            "m" | "menu" => Command::OpenMenu,
-            "fight" => Command::BattleAction(BattleAction::Fight),
-            "speak" => Command::BattleAction(BattleAction::Speak),
-            "befriend" => Command::BattleAction(BattleAction::Befriend),
-            "skill" => Command::BattleAction(BattleAction::Skill),
-            "flee" => Command::BattleAction(BattleAction::Flee),
-            "inspect" => act(ActKind::Inspect),
-            "listen" => act(ActKind::Listen),
-            "offer" => act(ActKind::Offer),
-            "mirror" => act(ActKind::Mirror),
-            "soothe" => act(ActKind::Soothe),
-            "journal" => {
-                let v = g.view();
-                println!("{}", v.hum);
-                for d in v.decisions {
-                    let note = if d.unpicked { " (unpicked)" } else { "" };
-                    println!("  {} — {}{note}", d.place, d.choice);
+        let trimmed = line.trim();
+        let parts: Vec<&str> = trimmed.split_whitespace().collect();
+        let cmd = match parts.as_slice() {
+            ["n" | "u" | "up"] => Command::Move(Dir::Up),
+            ["s" | "d" | "down"] => Command::Move(Dir::Down),
+            ["w" | "l" | "left"] => Command::Move(Dir::Left),
+            ["e" | "r" | "right"] => Command::Move(Dir::Right),
+            ["a" | "ok" | "enter" | "confirm"] => Command::Confirm,
+            ["b" | "cancel"] => Command::Cancel,
+            ["m" | "menu"] => Command::OpenMenu,
+            ["fight"] => Command::BattleAction(BattleAction::Fight),
+            ["speak"] => Command::BattleAction(BattleAction::Speak),
+            ["befriend"] => Command::BattleAction(BattleAction::Befriend),
+            ["skill"] => Command::BattleAction(BattleAction::Skill),
+            ["flee"] => Command::BattleAction(BattleAction::Flee),
+            ["inspect"] => act(ActKind::Inspect),
+            ["listen"] => act(ActKind::Listen),
+            ["offer"] => act(ActKind::Offer),
+            ["mirror"] => act(ActKind::Mirror),
+            ["soothe"] => act(ActKind::Soothe),
+            ["use" | "item", rest @ ..] => {
+                let query = rest.join(" ");
+                let Some(kind) = parse_item(&query) else {
+                    println!("Items: salt (Salt Biscuit), prism (Prism Biscuit), tidestone, tonic (Strata Tonic)");
+                    continue;
+                };
+                if g.state.mode == Mode::Battle {
+                    Command::BattleAction(BattleAction::Item(kind))
+                } else {
+                    Command::UseFieldItem(kind)
                 }
+            }
+            ["lead", slot] => match slot.parse::<usize>() {
+                Ok(n) if n >= 1 => {
+                    if g.state.mode == Mode::Battle {
+                        Command::BattleAction(BattleAction::SwapCompanion(n - 1))
+                    } else {
+                        Command::Lead(n - 1)
+                    }
+                }
+                _ => {
+                    println!("Usage: lead <party slot 1-3>");
+                    continue;
+                }
+            },
+            ["feed"] => Command::TendCompanion {
+                index: 0,
+                kind: TendKind::Feed,
+            },
+            ["feed", slot] => match slot.parse::<usize>() {
+                Ok(n) if n >= 1 => Command::TendCompanion {
+                    index: n - 1,
+                    kind: TendKind::Feed,
+                },
+                _ => {
+                    println!("Usage: feed [party slot 1-3]");
+                    continue;
+                }
+            },
+            ["swap", p, s] => match (p.parse::<usize>(), s.parse::<usize>()) {
+                (Ok(pi), Ok(si)) if pi >= 1 && si >= 1 => Command::SwapParty {
+                    party_idx: pi - 1,
+                    sanctuary_idx: si - 1,
+                },
+                _ => {
+                    println!("Usage: swap <party slot> <sanctuary slot>");
+                    continue;
+                }
+            },
+            ["party"] => {
+                show_party(&g.view());
                 continue;
             }
-            "json" => {
+            ["bag"] => {
+                show_bag(&g.view());
+                continue;
+            }
+            ["journal"] => {
+                show_journal(&g.view());
+                continue;
+            }
+            ["json"] => {
                 println!("{}", g.view_json());
                 continue;
             }
-            "look" => {
+            ["look"] => {
                 look(&g);
                 continue;
             }
-            "quit" | "q" => break,
-            other => match other.parse::<usize>() {
+            ["quit" | "q"] => break,
+            _ => match trimmed.parse::<usize>() {
                 Ok(n) if n >= 1 => Command::Select(n - 1),
                 _ => {
                     println!(
                         "Commands: n/s/e/w, a (confirm), b (cancel), m (menu), 1-9 (answer), \
-                         look (what is on this map, nearest first), journal, json, quit\nIn battle: fight, speak, inspect, listen, offer, \
-                         mirror, soothe, befriend, skill, flee"
+                         look (what is on this map, nearest first), party, bag, journal, \
+                         use <item>, lead <slot>, feed [slot], swap <party> <sanctuary>, json, quit\n\
+                         In battle: fight, speak, inspect, listen, offer, mirror, soothe, \
+                         befriend, skill, item <name>, lead <slot>, flee"
                     );
                     continue;
                 }
@@ -200,6 +257,141 @@ fn play(seed: u64, describe: bool) {
         };
         g.step(cmd);
         show(&g, describe);
+    }
+}
+
+fn parse_item(query: &str) -> Option<ItemKind> {
+    let q = query.trim().to_ascii_lowercase();
+    if q.is_empty() {
+        return None;
+    }
+    match q.as_str() {
+        "salt" | "salt biscuit" | "salt_biscuit" => Some(ItemKind::SaltBiscuit),
+        "prism" | "prism biscuit" | "prism_biscuit" => Some(ItemKind::PrismBiscuit),
+        "tide" | "tidestone" => Some(ItemKind::Tidestone),
+        "tonic" | "strata tonic" | "strata_tonic" => Some(ItemKind::StrataTonic),
+        _ => ItemKind::ALL
+            .into_iter()
+            .find(|it| it.name().to_ascii_lowercase().starts_with(&q)),
+    }
+}
+
+fn show_party(v: &GameView) {
+    if v.party.is_empty() {
+        println!("Party: none");
+    } else {
+        println!("Party:");
+        for (i, c) in v.party.iter().enumerate() {
+            let lead = if i == 0 { " [lead]" } else { "" };
+            let roads = if c.roads.is_empty() {
+                String::new()
+            } else {
+                format!(" | roads: {}", c.roads.join(", "))
+            };
+            println!(
+                "  {}. {} ({}) Lv {} HP {}/{} {} ({}/{} lessons){lead}{roads}",
+                i + 1,
+                c.name,
+                c.distinctive,
+                c.level,
+                c.hp,
+                c.max_hp,
+                c.mood,
+                c.lessons,
+                c.lessons_max
+            );
+        }
+    }
+    if !v.sanctuary.is_empty() {
+        println!("Sanctuary:");
+        for (i, c) in v.sanctuary.iter().enumerate() {
+            println!(
+                "  {}. {} ({}) Lv {} HP {}/{}",
+                i + 1,
+                c.name,
+                c.distinctive,
+                c.level,
+                c.hp,
+                c.max_hp
+            );
+        }
+    }
+}
+
+fn show_bag(v: &GameView) {
+    println!("Bag ({} pebbles):", v.pebbles);
+    for it in &v.items {
+        println!("  {} ×{} — {}", it.name, it.qty, it.desc);
+    }
+    if !v.key_items.is_empty() {
+        println!(
+            "Key items: {}",
+            v.key_items
+                .iter()
+                .map(|k| k.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+    }
+    if !v.abilities.is_empty() {
+        println!("Abilities: {}", v.abilities.join(", "));
+    }
+    if !v.chimes.is_empty() {
+        println!("Chimes: {}", v.chimes.join(", "));
+    }
+}
+
+fn show_journal(v: &GameView) {
+    println!(
+        "Beat {}/12: {} ({})",
+        v.current_beat_index, v.current_beat_label, v.act
+    );
+    println!("{}", v.hum);
+    for d in &v.decisions {
+        let note = if d.unpicked { " (unpicked)" } else { "" };
+        println!("  {} — {}{note}", d.place, d.choice);
+    }
+}
+
+fn show_menu(v: &GameView) {
+    let tabs = ["Party", "Bag", "Bestiary", "Journal"];
+    let bar: Vec<String> = tabs
+        .iter()
+        .enumerate()
+        .map(|(i, name)| {
+            if i == v.menu_tab {
+                format!("[{name}]")
+            } else {
+                (*name).to_string()
+            }
+        })
+        .collect();
+    println!("Menu: {} (e/w tab, b close)", bar.join(" · "));
+    match v.menu_tab {
+        0 => show_party(v),
+        1 => show_bag(v),
+        2 => {
+            println!(
+                "Bestiary: seen {}/{}, befriended {}/{}",
+                v.seen_count, v.total_species, v.befriend_count, v.total_species
+            );
+            let seen: Vec<String> = v
+                .bestiary
+                .iter()
+                .filter(|b| b.seen)
+                .map(|b| {
+                    if b.befriended {
+                        format!("{}*", b.name)
+                    } else {
+                        b.name.clone()
+                    }
+                })
+                .collect();
+            if !seen.is_empty() {
+                println!("  {}", seen.join(", "));
+            }
+        }
+        _ => show_journal(v),
     }
 }
 
@@ -211,13 +403,40 @@ fn show(g: &Game, describe: bool) {
             println!("  {}. {c}", i + 1);
         }
     } else if let Some(b) = &v.battle {
-        println!(
-            "{} HP {}/{} Trust {}/{} | You HP {}/{} SP {}",
-            b.enemy_name, b.enemy_hp, b.enemy_max_hp, b.trust, b.trust_needed, v.hp, v.max_hp, v.sp
+        let lead_str = v.party.first().map_or_else(
+            || String::new(),
+            |c| format!(" | Lead: {} ({}) HP {}/{}", c.name, c.distinctive, c.hp, c.max_hp),
         );
+        println!(
+            "{} ({}) HP {}/{} Trust {}/{} | You HP {}/{} SP {}{lead_str}",
+            b.enemy_name,
+            b.distinctive,
+            b.enemy_hp,
+            b.enemy_max_hp,
+            b.trust,
+            b.trust_needed,
+            v.hp,
+            v.max_hp,
+            v.sp
+        );
+        let mut hints = Vec::new();
+        if b.strikes != "even" || b.struck != "even" {
+            hints.push(format!("strikes {}, struck {}", b.strikes, b.struck));
+        }
+        if !b.preferred_acts.is_empty() {
+            hints.push(format!("prefers {}", b.preferred_acts.join(", ")));
+        }
+        if b.can_speak {
+            hints.push("speak available".to_string());
+        }
+        if !hints.is_empty() {
+            println!("  [{}]", hints.join(" | "));
+        }
         for l in &b.log {
             println!("  {l}");
         }
+    } else if g.state.mode == Mode::Menu {
+        show_menu(&v);
     } else if let (Mode::Victory, Some(e)) = (g.state.mode, &v.ending) {
         println!("{}", e.title);
         for l in &e.lines {

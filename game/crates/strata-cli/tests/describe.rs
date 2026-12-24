@@ -62,3 +62,29 @@ fn look_finds_everything_the_map_draws() {
     }
     assert!(said.is_sorted_by_key(|(dx, dy)| dx.abs() + dy.abs()), "{said:?}");
 }
+
+/// Menu tabs, party/bag inspection, and item use work interactively in the CLI.
+#[test]
+fn menu_party_bag_and_items_work_in_cli() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_strata-cli"))
+        .args(["--describe", "--seed", "42"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"m\ne\ne\ne\nb\nbag\nparty\nuse salt\nbag\nquit\n")
+        .unwrap();
+    let out = String::from_utf8(child.wait_with_output().unwrap().stdout).unwrap();
+    assert!(!out.contains("Commands:"), "unexpected help output:\n{out}");
+    assert!(out.contains("Menu: [Party]"), "menu tab 0 missing:\n{out}");
+    assert!(out.contains("Menu: Party · [Bag]"), "menu tab 1 missing:\n{out}");
+    assert!(out.contains("Menu: Party · Bag · [Bestiary]"), "menu tab 2 missing:\n{out}");
+    assert!(out.contains("Menu: Party · Bag · Bestiary · [Journal]"), "menu tab 3 missing:\n{out}");
+    assert!(out.contains("Salt Biscuit ×2"), "initial salt biscuit count missing:\n{out}");
+    assert!(out.contains("* Salt Biscuit · +22 HP."), "use salt toast missing:\n{out}");
+    assert!(out.contains("Salt Biscuit ×1"), "decremented salt biscuit count missing:\n{out}");
+}
