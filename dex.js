@@ -1,7 +1,7 @@
 /* dex.js — the reference to the eighty pieces: an index to look down, a filter to
    find one with, a card that says what is known of it, and a chart of the five
-   distinctives. The gallery (gallery.js)
-   and the game's Bestiary (game/web/strata-dex.js) are both made of these parts, and
+   distinctives. The Bestiary page (gallery.js)
+   and the game's Bestiary drawer (game/web/strata-dex.js) are both made of these parts, and
    both read pieces.js, so they cannot disagree. */
 (function () {
   var pieces = window.RastreusPieces;
@@ -45,10 +45,11 @@
     turnRight: 'M4 0h1v1H4zM5 1h1v1H5zM1 2h6v1H1zM5 3h1v1H5zM4 4h1v1H4zM0 3h1v2H0zM1 5h1v1H1zM2 6h3v1H2z',
     prev: 'M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1zM4 5h1v1h-1z',
     next: 'M2 1h1v1h-1zM3 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z',
-    close: 'M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z'
+    close: 'M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z',
+    expand: 'M4 0h3v1H4zM5 1h2v1H5zM4 2h1v1H4zM6 2h1v1H6zM0 4h1v1H0zM2 4h1v1H2zM0 5h2v1H0zM0 6h3v1H0z'
   };
 
-  // The five distinctives as 7×7 1-bit pixel sigils: shared by Gallery, Bestiary, HUD, and Canvas.
+  // The five distinctives as 7×7 1-bit pixel sigils: shared by Bestiary, HUD, and Canvas.
   var SIGILS = {
     Sonus: [
       '...#...',
@@ -172,6 +173,11 @@
       entries[i].focus();
     }
 
+    function reveal(i) {
+      if (shown.indexOf(i) < 0) return;
+      entries[i].scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+
     function clear() {
       parts.filter.value = '';
       apply();
@@ -224,6 +230,7 @@
     return {
       entries: entries,
       focus: focus,
+      reveal: reveal,
       clear: clear,
       mark: function (i) { // the piece whose card is open; -1, none
         entries.forEach(function (entry, n) {
@@ -334,6 +341,10 @@
     if (closer) {
       plate.type = 'button';
       plate.addEventListener('click', function () { closer(current); });
+      var expand = make('span', 'dex-expand');
+      expand.setAttribute('aria-hidden', 'true');
+      expand.innerHTML = '<svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="' + GLYPHS.expand + '" /></svg>';
+      plate.appendChild(expand);
     }
     var turns = make('span', 'dex-turns');
     turns.append(tool('turnLeft', 'Turn left'), tool('turnRight', 'Turn right'));

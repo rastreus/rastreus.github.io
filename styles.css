@@ -959,21 +959,19 @@ h1:focus-visible {
 .dex-entry[aria-current="true"] .dex-no { color: var(--accent); }
 
 .dex-drawer {
-  color: var(--ink);
-  background: var(--bg);
-  border: 0 solid var(--ink);
-  border-radius: 0;
-  margin: 0;
-  padding: 0;
-}
-.dex-drawer:modal {
   position: fixed;
   inset: 0 0 0 auto;
   width: min(22.25rem, 100vw);
   max-width: none;
   height: 100dvh;
   max-height: none;
+  color: var(--ink);
+  background: var(--bg);
+  border: 0 solid var(--ink);
   border-inline-start-width: 1px;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -981,9 +979,9 @@ h1:focus-visible {
   display: flex;
   flex-direction: column;
 }
-/* The page stays in sight, and still */
+/* The page stays in sight, softly dimmed so tapping outside reads as dismiss */
 .dex-drawer::backdrop {
-  background: transparent;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -1055,6 +1053,36 @@ h1:focus-visible {
 #strata-dex .dex-plate.turns { cursor: pointer; }
 button.dex-plate { cursor: zoom-in; }
 button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink-faint); }
+button.dex-plate:active { border-color: var(--accent); }
+.dex-expand {
+  place-self: start end;
+  z-index: 2;
+  margin: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink-soft);
+  pointer-events: none;
+  opacity: 0;
+}
+button.dex-plate:hover .dex-expand,
+button.dex-plate:focus-visible .dex-expand {
+  opacity: 1;
+  border-color: var(--ink-faint);
+  color: var(--ink);
+}
+button.dex-plate:active .dex-expand {
+  opacity: 1;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (hover: none) {
+  .dex-expand { opacity: 0.92; }
+}
 /* Never so tall that the words under it are out of sight */
 .dex-plate .piece-art { width: min(100%, 256px); }
 @supports (width: round(down, 100%, 64px)) {
@@ -1206,7 +1234,7 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
 }
 /* A phone held upright: the drawer comes from its foot */
 @media (max-width: 599.98px) and (orientation: portrait) {
-  .dex-drawer:modal {
+  .dex-drawer {
     inset: auto 0 0;
     width: 100%;
     height: auto;
@@ -1215,10 +1243,10 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
     border-block-start-width: 1px;
   }
   /* The list and the card take turns in it, so its edge stays where it is */
-  #strata-dex:modal { height: calc(100dvh - 3rem); }
+  #strata-dex { height: calc(100dvh - 3rem); }
   .dex-bar { padding-top: 0; }
 }
-/* The gallery with room for both */
+/* The Bestiary page with room for both */
 @media (min-width: 1000px) {
   .dex {
     display: grid;
@@ -1226,24 +1254,26 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
     gap: clamp(1.5rem, 3vw, 3rem);
     align-items: start;
   }
-  .dex .dex-drawer:not(:modal) {
+  .dex .dex-drawer[open]:not(:modal) {
     position: sticky;
     inset: 0.5rem auto auto;
     display: block;
     width: 100%;
     max-width: none;
+    height: auto;
     max-height: calc(100dvh - 1rem);
+    border-inline-start-width: 0;
     overflow-y: auto;
   }
-  .dex .dex-drawer:not(:modal) .dex-body { padding: 0.125rem 0 0.5rem; overflow: visible; }
-  .dex .dex-drawer:not(:modal) .dex-bar { min-height: 0; margin-block: 0.4375rem 0.5rem; padding-inline: 0; justify-content: flex-end; }
-  .dex .dex-drawer:not(:modal) .dex-close { display: none; }
+  .dex .dex-drawer[open]:not(:modal) .dex-body { padding: 0.125rem 0 0.5rem; overflow: visible; }
+  .dex .dex-drawer[open]:not(:modal) .dex-bar { min-height: 0; margin-block: 0.4375rem 0.5rem; padding-inline: 0; justify-content: flex-end; }
+  .dex .dex-drawer[open]:not(:modal) .dex-close { display: none; }
 }
 /* Closer to the title than a page of prose: the index is what is wanted */
 .page-body:has(> .dex) { padding-top: clamp(1.5rem, 4dvh, 3rem); }
 .page-body:has(> .dex) .page-head { margin-bottom: 0.5rem; }
 
-/* ---------- Gallery lightbox ----------
+/* ---------- Bestiary full-screen viewer ----------
    gallery.js sizes the canvas; the stage scrolls, so touch, wheel, and
    assistive tech can all pan a zoomed piece without help. */
 .lightbox {
@@ -1267,6 +1297,74 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
   overflow: hidden;
   overscroll-behavior: contain;
 }
+.lightbox-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.375rem clamp(0.75rem, 2vw, 1.25rem);
+  padding-top: max(0.375rem, env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.lightbox-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.lightbox-num {
+  flex: none;
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.lightbox-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lightbox-close {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.lightbox-close:hover, .lightbox-close:focus-visible {
+  border-color: var(--ink);
+  background: var(--bg-soft);
+}
+.lightbox-close:active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
 .lightbox-stage {
   position: relative;
   flex: 1;
@@ -1275,15 +1373,20 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding: 0.5rem;
+  padding: 0.75rem;
   touch-action: none; /* gallery.js reads the swipes and the pinch */
 }
 .lightbox-stage.is-zoomed { touch-action: pan-x pan-y; }
 .lightbox-stage:not(.is-zoomed) { overflow: hidden; }
 .lightbox-stage::-webkit-scrollbar { display: none; }
-.lightbox-stage:focus-visible {
+/* Draw the keyboard focus indicator cleanly around the framed artwork, not the viewport edges */
+.lightbox-stage:focus-visible { outline: none; }
+.lightbox-stage:focus-visible .lightbox-plate {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline-offset: 4px;
+}
+@media (forced-colors: active) {
+  .lightbox-stage:focus-visible .lightbox-plate { outline: 2px solid Highlight; }
 }
 .lightbox-plate {
   position: relative;
@@ -1372,30 +1475,22 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
   min-width: 0;
 }
 .lightbox-bar {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 1rem;
-  padding: 0.375rem clamp(0.75rem, 2vw, 1.25rem);
+  gap: 0.5rem;
+  padding: 0.375rem clamp(0.5rem, 2vw, 1.25rem);
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
-.lightbox-name {
-  margin: 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.375rem;
-  line-height: 1.3;
-  color: var(--ink);
-}
 .lightbox-controls {
   display: flex;
   align-items: center;
-  margin-inline: auto -0.625rem;
+  gap: 0.125rem;
 }
-.lightbox-controls button {
+.lightbox-bar button {
   appearance: none;
   display: grid;
   place-items: center;
@@ -1408,59 +1503,34 @@ button.dex-plate:hover, button.dex-plate:focus-visible { border-color: var(--ink
   color: var(--ink-soft);
   cursor: pointer;
 }
-.lightbox-controls button:hover, .lightbox-controls button:focus-visible {
+.lightbox-bar button:hover, .lightbox-bar button:focus-visible {
   color: var(--ink);
   background-color: var(--bg-soft);
 }
-.lightbox-controls button:active {
-  color: var(--ink);
-  background-color: var(--bg-soft);
+.lightbox-bar button:active {
+  color: var(--accent);
+  background-color: var(--accent-soft);
 }
-.lightbox-controls button:focus-visible { outline-offset: -2px; }
-.lightbox-controls button[aria-expanded="true"] {
+.lightbox-bar button:focus-visible { outline-offset: -2px; }
+.lightbox-bar button[aria-expanded="true"] {
   color: var(--accent);
 }
-.lightbox-controls button[aria-disabled="true"] {
+.lightbox-bar button[aria-disabled="true"] {
   color: var(--ink-faint);
   background: transparent;
   opacity: 0.45;
   cursor: default;
 }
 .pixel-glyph { display: block; }
-.lightbox-controls button.lightbox-zoom {
+.lightbox-bar button.lightbox-zoom {
   width: auto;
   min-width: 2.75rem;
-  padding-inline: 0.375rem;
+  padding-inline: 0.5rem;
   font-family: var(--sans);
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-/* Phones: two rows, laid out for a thumb. Name, note, and close on top;
-   previous and next in the bottom corners, zoom between them. */
-@media (max-width: 560px) {
-  .lightbox-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-    padding-inline: 0.5rem;
-  }
-  .lightbox-bar::after {
-    content: "";
-    flex-basis: 100%;
-    order: 4;
-  }
-  .lightbox-controls { display: contents; }
-  .lightbox-name { order: 1; flex: 1 1 0; min-width: 0; padding-inline: 0.5rem 0.25rem; font-size: 1.25rem; }
-  .lightbox-controls [data-act="note"] { order: 2; flex: 0 0 2.75rem; }
-  .lightbox-controls [data-act="close"] { order: 3; flex: 0 0 2.75rem; }
-  .lightbox-controls [data-act="prev"] { order: 5; margin-inline-end: auto; }
-  .lightbox-controls [data-act="out"] { order: 6; }
-  .lightbox-controls .lightbox-zoom { order: 7; }
-  .lightbox-controls [data-act="in"] { order: 8; }
-  .lightbox-controls [data-act="next"] { order: 9; margin-inline-start: auto; }
 }
 
 /* ---------- Footer ---------- */
@@ -2731,10 +2801,94 @@ html:has(.is-theatre) {
   .about-lines a:hover::after, .about-lines a:focus-visible::after { transform: translate(2px, -2px); }
   .not-found-home-label { transition: text-decoration-color 180ms ease; }
 
-  .lightbox[open] { animation: lightbox-in 180ms ease; }
-  .dex-drawer:modal { animation: drawer-in 220ms cubic-bezier(0.3, 0, 0.1, 1); }
+  /* Top-layer entry & exit transitions for modal dialogs (allow-discrete + overlay + @starting-style) */
+  .lightbox {
+    opacity: 0;
+    transform: scale(0.985);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-behavior: allow-discrete;
+  }
+  .lightbox[open]:where(:not([data-closing])) {
+    opacity: 1;
+    transform: scale(1);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+  .lightbox::backdrop {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+  .lightbox[open]:where(:not([data-closing]))::backdrop {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .dex-drawer {
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-behavior: allow-discrete;
+  }
+  .dex-drawer:not([open]),
+  .dex-drawer[data-closing] {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  .dex-drawer:modal[open]:where(:not([data-closing])) {
+    opacity: 1;
+    transform: translateX(0);
+    @starting-style {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+  .dex-drawer::backdrop {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+  .dex-drawer:modal[open]:where(:not([data-closing]))::backdrop {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  @media (min-width: 1000px) {
+    .dex .dex-drawer {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
   @media (max-width: 599.98px) and (orientation: portrait) {
-    .dex-drawer:modal { animation-name: sheet-in; }
+    .dex-drawer:not([open]),
+    .dex-drawer[data-closing] {
+      transform: translateY(100%);
+    }
+    .dex-drawer:modal[open]:where(:not([data-closing])) {
+      transform: translateY(0);
+      @starting-style {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  .dex-expand,
+  .lightbox-close,
+  .lightbox-bar button {
+    transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease;
   }
   footer details::details-content {
     transition: block-size 200ms ease, content-visibility 200ms ease, display 200ms ease;
@@ -2772,16 +2926,14 @@ html:has(.is-theatre) {
   0%, 100% { opacity: 0.86; }
   50% { opacity: 1; }
 }
-@keyframes lightbox-in { from { opacity: 0; } }
-@keyframes drawer-in { from { transform: translateX(100%); } }
-@keyframes sheet-in { from { transform: translateY(100%); } }
 
 /* ---------- Touch targets ----------
    Kept last: these must outrank the equally specific base rules above. */
 @media (pointer: coarse) {
   .brand, .site-nav a, .dither-toggle, .theme-option { min-height: 2.75rem; }
   .site-nav a[aria-current="page"]::after { inset-block-end: 0.5625rem; }
-  .lightbox-controls button { width: 2.75rem; height: 2.75rem; }
+  .lightbox-close { min-height: 2.75rem; }
+  .lightbox-bar button { width: 2.75rem; height: 2.75rem; }
   .game-btn, .game-btn-sm, .pad-row { min-height: 2.75rem; min-width: 2.75rem; }
   .machine-list a { padding-block: 0.8125rem; } /* inline: enlarges the target, not the line */
   .machine-list li { padding-block: 0.75rem; }

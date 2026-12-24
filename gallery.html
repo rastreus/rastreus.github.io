@@ -119,10 +119,10 @@
         <div class="dex">
           <div class="dex-main">
             <!-- gallery.js reveals it: without scripts there is nothing to filter with -->
-            <div class="dex-find" id="dex-find" hidden>
+            <search class="dex-find" id="dex-find" hidden>
               <input type="search" id="dex-filter" class="dex-filter" placeholder="Name or number" aria-label="Find a piece by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
               <span class="dex-count" id="dex-count" role="status"></span>
-            </div>
+            </search>
             <!-- Each piece links to its own SVG, so the page works without scripts.
                  The id is the piece's address: gallery.html#nautilus-cairn opens it.
                  The list is written by pieces.mjs from Strata's species table. -->
@@ -286,8 +286,18 @@
       </footer>
     </div>
 
-    <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-name" aria-describedby="lightbox-keys">
-      <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0" autofocus>
+    <dialog class="lightbox" id="lightbox" closedby="any" aria-labelledby="lightbox-name" aria-describedby="lightbox-keys">
+      <header class="lightbox-head">
+        <div class="lightbox-title">
+          <span class="lightbox-num" id="lightbox-num"></span>
+          <h1 class="lightbox-name" id="lightbox-name" aria-live="polite"></h1>
+        </div>
+        <button type="button" class="lightbox-close" data-act="close" command="close" commandfor="lightbox" autofocus>
+          <span class="lightbox-close-label">Close</span>
+          <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z" /></svg>
+        </button>
+      </header>
+      <div class="lightbox-stage" id="lightbox-stage" role="group" aria-labelledby="lightbox-name" tabindex="0">
         <div class="lightbox-plate"><canvas class="lightbox-art" id="lightbox-art" role="img"></canvas><canvas class="lightbox-art" id="lightbox-set" role="img" aria-label="All eighty pieces, eight across and ten down" hidden></canvas><canvas class="lightbox-constellation" id="lightbox-constellation" aria-hidden="true" hidden></canvas><span class="lightbox-mark" id="lightbox-mark" hidden></span></div>
         <button type="button" class="lightbox-loupe-btn" id="lightbox-loupe-btn" aria-label="Open highlighted piece" hidden>
           <canvas class="lightbox-loupe" id="lightbox-loupe" width="128" height="128" aria-hidden="true"></canvas>
@@ -298,17 +308,10 @@
         <p class="lightbox-desc" id="lightbox-desc"></p>
       </div>
       <div class="lightbox-bar">
-        <p class="lightbox-name" id="lightbox-name" aria-live="polite"></p>
+        <button type="button" class="lightbox-step" data-act="prev" aria-label="Previous piece">
+          <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1zM4 5h1v1h-1z" /></svg>
+        </button>
         <div class="lightbox-controls">
-          <button type="button" data-act="note" aria-label="Specimen note" aria-expanded="false" aria-controls="lightbox-note">
-            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 1h1v1h-1zM3 3h1v3h-1z" /></svg>
-          </button>
-          <button type="button" data-act="prev" aria-label="Previous piece">
-            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1zM4 5h1v1h-1z" /></svg>
-          </button>
-          <button type="button" data-act="next" aria-label="Next piece">
-            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 1h1v1h-1zM3 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z" /></svg>
-          </button>
           <button type="button" data-act="out" aria-label="Zoom out">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5z" /></svg>
           </button>
@@ -316,10 +319,13 @@
           <button type="button" data-act="in" aria-label="Zoom in">
             <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 3h5v1h-5zM3 1h1v5h-1z" /></svg>
           </button>
-          <button type="button" data-act="close" aria-label="Close">
-            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z" /></svg>
+          <button type="button" data-act="note" aria-label="Specimen note" aria-expanded="false" aria-controls="lightbox-note">
+            <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 1h1v1h-1zM3 3h1v3h-1z" /></svg>
           </button>
         </div>
+        <button type="button" class="lightbox-step" data-act="next" aria-label="Next piece">
+          <svg class="pixel-glyph" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 1h1v1h-1zM3 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z" /></svg>
+        </button>
       </div>
       <p id="lightbox-keys" hidden>Plus and minus zoom; zero fits the screen. Arrow keys pan a zoomed piece, or step between pieces; Home and End, first and last. I for the note, B for all eighty, where the arrow keys choose and Enter opens. Escape closes.</p>
     </dialog>

@@ -645,10 +645,12 @@ How it is kept, in `game/web/strata-score.js`:
   two about striking are read off the matrix, never written for a creature. Beside the
   index from 1000px, always there and held in view.
   Below that it is a drawer: a sheet from the foot of a phone, a panel from the right of
-  anything wider, edged with one ink line, the page still in sight behind it. It slides in
-  over 220ms only when motion is allowed. What a creature likes is not on it: in Strata,
-  Inspect is how that is learned. Compact in the index is not diminished: the card gives
-  the piece its size, and pressing the picture gives it the whole screen (the lightbox).
+  anything wider, edged with one ink line, the page softly dimmed behind it (`closedby="any"`
+  with a pointer fallback). It slides in and out over 200ms in the top layer only when motion is
+  allowed. What a creature likes is not on it: in Strata, Inspect is how that is learned. Compact
+  in the index is not diminished: the card gives the piece its size, a small corner expand glyph
+  marks the picture as interactive (visible on hover, focus, and touch), and pressing the picture
+  gives it the whole screen (the lightbox).
 - **The Bestiary drawer (in Strata)** — in Strata, the same index and cards in the same drawer, over the game
   at any time, always modal: the game waits behind it, unchanged, and in sight. Four across
   at every width. A small square after a number says how the player stands with a creature:
@@ -726,18 +728,24 @@ How it is kept, in `game/web/strata-score.js`:
   a piece that passes and still reads as another's sibling is redrawn.
   One accepted exception (the owner, 2026-12-21): Nautilus Cairn and Corvus Flint sit
   within all three of each other and stay; the measures are a guardrail, the pieces unmistakable.
-- **Lightbox** — a full-viewport native `<dialog>` on the soft ground: the piece,
-  its name, and a row of 7×7 pixel glyphs (specimen note, previous, next, zoom,
-  close). It opens from the card's picture. The note drawer reveals each piece's index,
-  ink coverage, and description. `1×` is
-  the largest whole-pixel size that fits; it zooms to 6×, and the scale readout
-  itself steps between whole piece, `1/8×`, and `1/64×`. Click for detail, drag or
-  scroll to pan, click beside the piece or press Esc to close. A finger works the
-  dissolve itself: a sideways drag brings the neighbour in under it and can be taken
-  back; pulling down dissolves the piece to paper and closes; two fingers zoom (one
-  pinch stops at whole-piece scale). On phones the bar is two rows: the name, note,
-  and close, then previous and next in the bottom corners with zoom between them. An
-  open piece has an address (`gallery.html#nautilus-cairn`), and Back closes it.
+- **Lightbox** — a full-viewport native `<dialog closedby="any">` on the soft ground:
+  a top header bar with the piece's index (`018 / 80`), its name as an `<h1>`, and an
+  unmistakable framed `Close ×` button (`command="close"`, initial focus for single
+  pieces); the whole-pixel piece centred in the stage; and a bottom bar with previous
+  and next in the corners and zoom (`−`, scale readout, `+`) and specimen note (`i`)
+  between them in the same logical DOM order at every width. It opens from the card's
+  picture with no blank flash. The note drawer reveals each piece's index, ink coverage,
+  and description. `1×` is the largest whole-pixel size that fits; it zooms to 6×, and the
+  scale readout itself steps between whole piece, `1/8×`, and `1/64×`. Click the piece for
+  detail, drag or scroll to pan; exit via the Close button, Esc, clicking the empty stage
+  margin around the piece, browser Back, or pulling down on touch. A finger works the
+  dissolve itself: a sideways drag brings the neighbour in under it and can be taken back;
+  pulling down dissolves the piece to paper and closes; two fingers zoom (one pinch stops
+  at whole-piece scale). Entry and exit animate in the top layer over 160ms via
+  `@starting-style`, `overlay`, and `transition-behavior: allow-discrete` (with a
+  `data-closing` exit fallback where unsupported) only when motion is allowed. An open
+  piece has an address (`gallery.html#nautilus-cairn`), and closing returns focus and
+  scroll position to where you left off.
 - **The board** — eighty pieces are ten rows of eight. Zooming out past `1×`
   steps back to the whole set as one plate, `1/8×`, with a terracotta frame on the
   piece you came from; moving over or scrubbing across it says each name, choosing
@@ -753,7 +761,7 @@ How it is kept, in `game/web/strata-score.js`:
   `x ⊕ y` positions in terracotta on Mola Strata and shows a crisp 1-bit specimen
   loupe in the corner to open it directly. It is a view, not one more piece;
   nothing on the page announces it. Keys: `+` `-` `0` `i` `b`, `Home`, `End`, and
-  the arrows. It fades in over 180ms only when motion is allowed.
+  the arrows.
   One piece dissolves into the next in Bayer order, in 4-pixel blocks, over 320ms,
   from the side it is coming from; every frame of it is still 1-bit. Under reduced
   motion it is simply there.

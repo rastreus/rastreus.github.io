@@ -1,23 +1,34 @@
-/* rastreus.com — the gallery: an index of eighty pieces, a panel that says what is
-   known of the one you choose (both from dex.js), and, for a closer look, a lightbox:
-   one piece at a time, at whole-pixel scale. In the lightbox every piece is drawn on the same 128-pixel square (Mola Strata, a 64-pixel
-   sprite, doubled) and the canvas is stretched with image-rendering: pixelated,
-   always so that one source pixel covers a whole number of device pixels. */
+/* rastreus.com — the Bestiary: an index of eighty pieces, a panel that says what is
+   known of the one you choose (both from dex.js), and, for a closer look, a full-screen
+   viewer: one piece at a time, at whole-pixel scale. Every piece is drawn on the same
+   128-pixel square (Mola Strata, a 64-pixel sprite, doubled) and stretched with
+   image-rendering: pixelated so one source pixel always covers a whole number of device
+   pixels. */
 (function () {
   var Dex = window.RastreusDex;
   var pieces = window.RastreusPieces;
   var box = document.getElementById('lightbox');
+  var panel = document.getElementById('dex-panel');
   var links = Array.prototype.slice.call(document.querySelectorAll('.dex-entry'));
-  if (!Dex || !box || !box.showModal || !links.length) return; // links still open the SVGs
+  if (!Dex || !box || !panel || !box.showModal || !links.length) return; // links still open the SVGs
 
   var stage = document.getElementById('lightbox-stage');
   var art = document.getElementById('lightbox-art');
+  var numEl = document.getElementById('lightbox-num');
   var nameEl = document.getElementById('lightbox-name');
   var zoomEl = document.getElementById('lightbox-zoom');
   var noteEl = document.getElementById('lightbox-note');
   var metaEl = document.getElementById('lightbox-meta');
   var descEl = document.getElementById('lightbox-desc');
+  var set = document.getElementById('lightbox-set');
+  var mark = document.getElementById('lightbox-mark');
+  var constellationEl = document.getElementById('lightbox-constellation');
+  var loupeBtn = document.getElementById('lightbox-loupe-btn');
+  var loupeEl = document.getElementById('lightbox-loupe');
+  var closeBtn = box.querySelector('[data-act="close"]');
+  var plate = art.parentNode;
   var ctx = art.getContext('2d');
+
   var SIDE = 128;
   var ZOOMS = [1, 2, 3, 4, 6]; // multiples of the size that fits the stage
   var DETAIL = 2; // where a click lands: 3×
@@ -25,18 +36,108 @@
   var KIN = -2; // and one more: the set as Mola Strata
   var ACROSS = 8;
   var DOWN = Math.ceil(links.length / ACROSS);
-  var set = document.getElementById('lightbox-set');
-  var mark = document.getElementById('lightbox-mark');
-  var constellationEl = document.getElementById('lightbox-constellation');
-  var loupeBtn = document.getElementById('lightbox-loupe-btn');
-  var loupeEl = document.getElementById('lightbox-loupe');
-  var plate = art.parentNode;
+  var KIN_SIDE = 64;
+  var ALL = links.length; // the board has an address too
+
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var wide = window.matchMedia('(min-width: 1000px)');
+
   var current = 0;
+  var openedFrom = 0;
   var level = 0;
 
   function button(act) {
     return box.querySelector('[data-act="' + act + '"]');
   }
+
+  /* ---------- Top-layer dialog helpers & cross-browser fallbacks ---------- */
+  var displayTransitionSupport;
+  function canTransitionDisplay() {
+    if (displayTransitionSupport !== undefined) return displayTransitionSupport;
+    if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    var probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    displayTransitionSupport = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return displayTransitionSupport;
+  }
+
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  function closeDialog(dialog) {
+    if (!dialog.open) return;
+    if (supportsTopLayerExit() || still.matches) {
+      dialog.close();
+      return;
+    }
+    if (dialog.hasAttribute('data-closing')) return;
+    dialog.setAttribute('data-closing', '');
+    var anims = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
+    if (!anims.length) {
+      dialog.removeAttribute('data-closing');
+      dialog.close();
+      return;
+    }
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+      if (dialog.open) dialog.close();
+    }
+    Promise.allSettled(anims.map(function (a) { return a.finished; })).then(finish);
+    setTimeout(finish, 400);
+  }
+
+  function outsideDialog(e, dialog) {
+    var r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+
+  function wireDialog(dialog) {
+    // Route native Esc / closedby / command="close" through the exit fallback where needed.
+    dialog.addEventListener('cancel', function (e) {
+      if (supportsTopLayerExit() || still.matches) return;
+      e.preventDefault();
+      closeDialog(dialog);
+    });
+    dialog.addEventListener('command', function (e) {
+      if (e.command !== 'close' || supportsTopLayerExit() || still.matches) return;
+      e.preventDefault();
+      closeDialog(dialog);
+    });
+    // Fallback for browsers without native closedby="any" (Safari): require both press and release outside.
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      var pressedBackdrop = false;
+      dialog.addEventListener('pointerdown', function (e) {
+        pressedBackdrop = dialog.matches(':modal') && outsideDialog(e, dialog);
+      });
+      dialog.addEventListener('pointerup', function (e) {
+        if (pressedBackdrop && dialog.matches(':modal') && outsideDialog(e, dialog)) closeDialog(dialog);
+        pressedBackdrop = false;
+      });
+      dialog.addEventListener('pointercancel', function () { pressedBackdrop = false; });
+    }
+  }
+
+  function wireCloseCommand(btn, dialog) {
+    if (!btn) return;
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      btn.addEventListener('click', function () { closeDialog(dialog); });
+    }
+  }
+
+  wireDialog(panel);
+  wireDialog(box);
+  wireCloseCommand(closeBtn, box);
 
   /* ---------- Size ---------- */
   function layout() {
@@ -54,8 +155,8 @@
     art.hidden = level < 0;
     set.hidden = level >= 0;
     // Centred by hand: auto margins can land between device pixels and blur an edge
-    var centre = function (room, size) {
-      return Math.max(0, Math.floor(((room - size) / 2) * dpr) / dpr) + 'px';
+    var centre = function (space, span) {
+      return Math.max(0, Math.floor(((space - span) / 2) * dpr) / dpr) + 'px';
     };
     face.style.width = size + 'px';
     face.style.height = tall + 'px';
@@ -161,7 +262,9 @@
       else lctx.drawImage(img, 0, 0, SIDE, SIDE);
     });
   }
-  function label() { // the name, and in the set, the mark on the piece it names
+  function label() { // the number, the name, and in the set, the mark on the piece it names
+    var num = Dex.numberOf(current) + ' / ' + (level === KIN ? KIN_SIDE : links.length);
+    if (numEl && numEl.textContent !== num) numEl.textContent = num;
     if (nameEl.textContent !== name(current)) nameEl.textContent = name(current);
     mark.hidden = level !== BOARD;
     mark.style.width = 100 / ACROSS + '%';
@@ -188,8 +291,8 @@
     }
     return out;
   }
-  function stamp(ctx, ink, n) { // an n × n tile, ready to put down
-    var tile = ctx.createImageData(n, n);
+  function stamp(pen, ink, n) { // an n × n tile, ready to put down
+    var tile = pen.createImageData(n, n);
     for (var i = 0; i < ink.length; i++) {
       tile.data[i * 4] = tile.data[i * 4 + 1] = tile.data[i * 4 + 2] = ink[i] ? 0 : 255;
       tile.data[i * 4 + 3] = 255;
@@ -232,10 +335,6 @@
      which, and that puts every one exactly once in every row and once in every column.
      It works for sixty-four and no other number near it, so the pieces after those stay
      on the board. No new art: only the set, seen from far enough away. */
-  var KIN_SIDE = 64;
-
-  // As `reduce`, for any n, keeping only the heaviest ink, so that all sixty-four
-  // weigh about the same and the figure they make stays even.
   function speck(ink, n) {
     var area = [];
     for (var y = 0; y < n; y++) {
@@ -336,7 +435,7 @@
       from = art.getBoundingClientRect();
       level = next;
       layout();
-      address();
+      syncHistory();
       travel(from, cellRect(current));
     }
   }
@@ -360,7 +459,6 @@
   var BLOCK = 4; // source pixels to a block of the dissolve
   var SPREAD = 0.7; // depth of the dissolving edge, as a share of the piece
   var DISSOLVE_MS = 320;
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var paper = new Uint8Array(SIDE * SIDE);
   var shown = paper; // what the canvas holds now
   var loaded = {};
@@ -369,27 +467,45 @@
   art.width = SIDE;
   art.height = SIDE;
 
+  function sampleImage(img) {
+    var sheet = document.createElement('canvas');
+    sheet.width = SIDE;
+    sheet.height = SIDE;
+    var pen = sheet.getContext('2d', { willReadFrequently: true });
+    pen.imageSmoothingEnabled = false;
+    pen.drawImage(img, 0, 0, SIDE, SIDE);
+    var data;
+    try {
+      data = pen.getImageData(0, 0, SIDE, SIDE).data;
+    } catch (e) { // opened as a file, the canvas cannot be read: just show it
+      return null;
+    }
+    var ink = new Uint8Array(SIDE * SIDE);
+    for (var i = 0; i < ink.length; i++) ink[i] = data[i * 4] < 128 ? 1 : 0;
+    return ink;
+  }
+
   function load(index, done) {
     var link = links[(index + links.length) % links.length];
     if (loaded[link.href]) return done(loaded[link.href]);
+    // Reuse an already-decoded DOM image synchronously when available so opening never flashes blank.
+    var thumb = link.querySelector('img');
+    if (thumb && thumb.complete && thumb.naturalWidth) {
+      var immediate = sampleImage(thumb);
+      if (immediate) {
+        loaded[link.href] = immediate;
+        return done(immediate);
+      }
+    }
     var img = new Image();
     img.onload = function () {
-      var sheet = document.createElement('canvas');
-      sheet.width = SIDE;
-      sheet.height = SIDE;
-      var pen = sheet.getContext('2d', { willReadFrequently: true });
-      pen.imageSmoothingEnabled = false;
-      pen.drawImage(img, 0, 0, SIDE, SIDE);
-      var data;
-      try {
-        data = pen.getImageData(0, 0, SIDE, SIDE).data;
-      } catch (e) { // opened as a file, the canvas cannot be read: just show it
-        return done(null, img);
+      var ink = sampleImage(img);
+      if (ink) {
+        loaded[link.href] = ink;
+        done(ink);
+      } else {
+        done(null, img);
       }
-      var ink = new Uint8Array(SIDE * SIDE);
-      for (var i = 0; i < ink.length; i++) ink[i] = data[i * 4] < 128 ? 1 : 0;
-      loaded[link.href] = ink;
-      done(ink);
     };
     img.src = link.href;
   }
@@ -422,13 +538,13 @@
     if (still.matches) return mix(from, to, b, side);
     var ms = Math.max(1, DISSOLVE_MS * Math.abs(b - a));
     var start = 0;
-    var step = -1;
+    var stepNo = -1;
     frame = requestAnimationFrame(function tick(now) {
       start = start || now;
       var t = Math.min(1, (now - start) / ms);
       var next = Math.floor(t * 16);
-      if (next !== step) mix(from, to, a + (b - a) * (next / 16), side);
-      step = next;
+      if (next !== stepNo) mix(from, to, a + (b - a) * (next / 16), side);
+      stepNo = next;
       if (t < 1) frame = requestAnimationFrame(tick);
     });
   }
@@ -438,7 +554,7 @@
     current = (index + links.length) % links.length;
     level = 0;
     var link = links[current];
-    address();
+    syncHistory();
     art.setAttribute('aria-label', name(current) + ': ' + pieces[current].description);
     art.setAttribute('data-piece', idOf(current)); // for blink.js
     remember(current);
@@ -447,7 +563,7 @@
     load(current, function (ink, img) {
       if (links[current] !== link) return;
       if (ink) updateNote();
-      if (ink && whole) mix(ink, ink, 1, 0); // coming forward from the set
+      if (ink && whole) mix(ink, ink, 1, 0); // immediate on open or coming forward from the set
       else if (ink) dissolve(shown, ink, side || 0, 0, 1);
       else ctx.drawImage(img, 0, 0, SIDE, SIDE);
       // The neighbours are fetched now, so the next step never waits
@@ -455,25 +571,28 @@
     });
   }
 
-  function open(index) {
+  function openLightbox(index) {
+    box.removeAttribute('data-closing');
     card.turning(false);
-    box.showModal();
+    openedFrom = index === ALL ? chosen : index;
+    if (!box.open) box.showModal();
     cancelAnimationFrame(frame);
     if (index === ALL) {
       level = BOARD;
       layout();
+      stage.focus({ preventScroll: true });
     } else {
-      mix(paper, paper, 1, 0); // each visit starts from blank paper
-      show(index);
+      show(index, 0, true);
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
-    stage.focus();
   }
-  function visit(index) { // opened from the page, so Back should return to it
-    history.scrollRestoration = 'manual'; // on closing, the last piece seen decides
-    history.pushState({ closer: true }, '', '#' + idOf(index));
-    entered = true;
-    open(index);
+
+  function visit(index) { // opened from the page, so Back returns to it
+    boxPushed = true;
+    openLightbox(index);
+    syncHistory();
   }
+
   function remember(index) { // for dither.js: the last one visited swims by at home
     try {
       sessionStorage.setItem('rastreus:visitor', JSON.stringify({ id: idOf(index), src: pieces[index].art }));
@@ -484,11 +603,8 @@
      The index and one piece's card. Where there is room the card stands beside the
      index and is always there. Where there is not, it is a sheet over the index, and
      closing it, or Back, returns to the place it was opened from. */
-  var panel = document.getElementById('dex-panel');
-  var wide = window.matchMedia('(min-width: 1000px)');
   var chosen = 0;
   var picked = false; // whether anyone asked for it, or it is only there to begin with
-  var sheetEntered = false; // whether opening the sheet added the entry that Back removes
   var card = Dex.card(visit);
   var body = Dex.make('div', 'dex-body');
   var bar = Dex.make('div', 'dex-bar');
@@ -499,8 +615,11 @@
     count: document.getElementById('dex-count'),
     none: document.getElementById('dex-none')
   }, pick);
-  var closeTool = Dex.tool('close', 'Close', function () { panel.close(); });
+  var closeTool = Dex.tool('close', 'Close');
   closeTool.classList.add('dex-close');
+  closeTool.setAttribute('command', 'close');
+  closeTool.setAttribute('commandfor', 'dex-panel');
+  wireCloseCommand(closeTool, panel);
   card.name.setAttribute('aria-live', 'polite');
   bar.append(
     Dex.tool('prev', 'Previous piece', function () { leaf(-1); }),
@@ -511,6 +630,12 @@
   panel.append(bar, body);
   find.hidden = false;
 
+  function openSheet() {
+    panel.removeAttribute('data-closing');
+    panel.setAttribute('closedby', 'any');
+    if (!panel.open) panel.showModal();
+  }
+
   function turnTo(i) {
     chosen = i;
     picked = true;
@@ -520,36 +645,33 @@
     body.scrollTop = 0;
     remember(i);
   }
+
   function pick(i) { // from the index
     turnTo(i);
-    if (wide.matches) return settle();
-    history.scrollRestoration = 'manual';
-    history.pushState(null, '', '#' + idOf(i));
-    sheetEntered = true;
-    panel.showModal();
+    if (wide.matches) return syncHistory();
+    sheetPushed = true;
+    openSheet();
+    syncHistory();
   }
+
   function leaf(d) {
     turnTo(dex.beside(chosen, d));
-    settle();
+    syncHistory();
   }
-  function settle() { // the address of what the panel shows, or of the gallery alone
-    var named = wide.matches ? picked : panel.open;
-    try {
-      history.replaceState(null, '', named ? '#' + idOf(chosen) : location.pathname + location.search);
-    } catch (e) {}
-  }
-  function restoreScrolling() {
-    // A reload or a return from another page should land where it was left
-    setTimeout(function () { history.scrollRestoration = 'auto'; }, 300);
-  }
+
   function seat() { // beside the index, or a sheet
     if (wide.matches) {
-      if (panel.open) panel.close();
-      sheetEntered = false;
+      panel.removeAttribute('closedby');
+      if (panel.open) {
+        panel.removeAttribute('data-closing');
+        panel.close();
+      }
+      sheetPushed = false;
       panel.setAttribute('open', '');
+      syncHistory();
     } else {
       panel.removeAttribute('open');
-      if (picked && !box.open) panel.showModal();
+      if (picked && !box.open) openSheet();
     }
   }
   wide.addEventListener('change', function () {
@@ -558,18 +680,15 @@
   });
 
   panel.addEventListener('close', function () {
+    panel.removeAttribute('data-closing');
     if (wide.matches) return;
     card.turning(false);
-    dex.focus(chosen);
-    if (sheetEntered) history.back();
-    else settle();
-    sheetEntered = false;
+    sheetPushed = false;
     picked = false;
-    restoreScrolling();
+    dex.focus(chosen);
+    syncHistory();
   });
-  panel.addEventListener('click', function (e) { // beside the sheet
-    if (e.target === panel && !wide.matches) panel.close();
-  });
+
   panel.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -577,54 +696,105 @@
     leaf(e.key === 'ArrowLeft' ? -1 : 1);
   });
 
-  /* ---------- Address ----------
-     A piece is a place: it has its own address to share, and the Back button or
-     gesture closes what lies over the index instead of leaving the gallery. The
-     lightbox has the piece's address too, and marks its history entry as `closer`. */
-  var entered = false; // whether opening the lightbox added the entry that Back removes
-  var returning = false; // on the way back from it
-  var ALL = links.length; // the board has an address too
+  /* ---------- Address & history synchronizer ----------
+     Each piece has its own shareable address, and Back closes an open sheet or
+     lightbox instead of leaving the Bestiary. History depth is reconciled against
+     the live overlay state so rapid open/close never races with async popstate. */
+  var sheetPushed = false;
+  var boxPushed = false;
+  var actualDepth = (history.state && history.state.depth) || 0;
+  var pendingBacks = 0;
 
   function idOf(index) {
     return index === ALL ? 'all' : pieces[index].id;
   }
-  function address() {
-    try {
-      history.replaceState(history.state, '', '#' + idOf(level < 0 ? ALL : current));
-    } catch (e) {} // Safari allows only so many a minute; a held arrow key can pass it
-  }
+
   function fromAddress() {
     var id = decodeURIComponent(location.hash.slice(1));
     for (var i = 0; i <= ALL; i++) if (idOf(i) === id) return i;
     return -1;
   }
+
+  function wantDepth() {
+    return (sheetPushed ? 1 : 0) + (boxPushed ? 1 : 0);
+  }
+
+  function targetUrl() {
+    if (box.open) return '#' + idOf(level < 0 ? ALL : current);
+    if (!wide.matches && panel.open) return '#' + idOf(chosen);
+    if (wide.matches && picked) return '#' + idOf(chosen);
+    return location.pathname + location.search;
+  }
+
+  function targetState(depth) {
+    if (box.open) return { depth: depth, closer: true };
+    if (depth > 0) return { depth: depth };
+    return null;
+  }
+
+  function syncHistory() {
+    if (pendingBacks > 0) return;
+    var want = wantDepth();
+    if (want > 0) history.scrollRestoration = 'manual';
+    while (actualDepth < want) {
+      actualDepth++;
+      try {
+        history.pushState(targetState(actualDepth), '', targetUrl());
+      } catch (e) { break; }
+    }
+    if (actualDepth > want) {
+      actualDepth--;
+      pendingBacks++;
+      history.scrollRestoration = 'manual';
+      history.back();
+      return;
+    }
+    try {
+      history.replaceState(targetState(actualDepth), '', targetUrl());
+    } catch (e) {} // Safari allows only so many a minute; a held arrow key can pass it
+    if (actualDepth === 0) {
+      requestAnimationFrame(function () {
+        if (!pendingBacks && actualDepth === 0) history.scrollRestoration = 'auto';
+      });
+    }
+  }
+
   window.addEventListener('popstate', function () {
+    var state = history.state || {};
+    actualDepth = state.depth || 0;
+    if (pendingBacks > 0) {
+      pendingBacks--;
+      if (pendingBacks === 0) {
+        syncHistory();
+        requestAnimationFrame(function () {
+          if (!pendingBacks) history.scrollRestoration = 'auto';
+        });
+      }
+      return;
+    }
     var at = fromAddress();
-    var closer = at === ALL || (at >= 0 && Boolean(history.state && history.state.closer));
-    if (returning) {
-      returning = false;
-      settle();
-    } else if (closer) {
+    var isCloser = at === ALL || (at >= 0 && Boolean(state.closer));
+    if (isCloser) {
       if (!box.open) {
-        entered = true;
-        open(at);
-      } else if (at === ALL) zoomTo(BOARD);
-      else if (at !== current || level < 0) show(at);
-    } else {
-      if (box.open) {
-        entered = false;
-        box.close();
+        boxPushed = actualDepth > (sheetPushed ? 1 : 0);
+        openLightbox(at);
+      } else if (at === ALL) {
+        zoomTo(BOARD);
+      } else if (at !== current || level < 0) {
+        show(at);
       }
-      if (at >= 0) {
-        turnTo(at);
-        if (!panel.open) {
-          sheetEntered = true;
-          panel.showModal();
-        }
-      } else if (panel.open && !wide.matches) {
-        sheetEntered = false;
-        panel.close();
+    } else if (box.open) {
+      boxPushed = false;
+      closeDialog(box);
+    } else if (at >= 0) {
+      turnTo(at);
+      if (!wide.matches && !panel.open) {
+        sheetPushed = actualDepth > 0;
+        openSheet();
       }
+    } else if (panel.open && !wide.matches) {
+      sheetPushed = false;
+      closeDialog(panel);
     }
   });
 
@@ -632,28 +802,30 @@
   all.hidden = false;
   all.addEventListener('click', function () { visit(ALL); });
 
-  // Return to the piece last seen, which may not be the one that was opened.
+  // Return to the piece last seen, preserving scroll position and focus.
   box.addEventListener('close', function () {
+    cancelAnimationFrame(frame);
+    box.removeAttribute('data-closing');
+    boxPushed = false;
     if (level < 0) {
       card.turning(panel.open);
-      if (panel.open && !wide.matches) card.plate.focus();
-      else all.focus();
+      if (panel.open && !wide.matches) card.plate.focus({ preventScroll: true });
+      else all.focus({ preventScroll: true });
     } else {
+      var stepped = current !== openedFrom;
       turnTo(current);
-      if (panel.open) card.plate.focus();
-      else {
+      if (panel.open) {
+        if (wide.matches && stepped) dex.reveal(current);
+        card.plate.focus({ preventScroll: true });
+      } else {
         card.turning(false);
         dex.focus(current);
       }
     }
-    if (entered) {
-      returning = true;
-      history.back();
-    } else settle();
-    entered = false;
-    restoreScrolling();
+    syncHistory();
   });
 
+  /* ---------- Controls ---------- */
   function step(d) {
     var n = level === KIN ? KIN_SIDE : links.length;
     if (level < 0) choose((current + d + n) % n);
@@ -675,11 +847,18 @@
     prev: function () { step(-1); },
     next: function () { step(1); },
     out: function () { zoomTo(level - 1); },
-    in: function () { zoomTo(level + 1); },
-    close: function () { box.close(); }
+    in: function () { zoomTo(level + 1); }
   };
   Object.keys(actions).forEach(function (act) {
-    button(act).addEventListener('click', actions[act]);
+    var btn = button(act);
+    if (!btn) return;
+    btn.addEventListener('click', function (e) {
+      if (btn.getAttribute('aria-disabled') === 'true') {
+        e.preventDefault();
+        return;
+      }
+      actions[act]();
+    });
   });
 
   /* ---------- Keyboard (Esc is the dialog's own) ---------- */
@@ -689,8 +868,12 @@
     var dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
     var dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
     if (dx || dy) {
-      if (level > 0) stage.scrollBy(dx * pan, dy * pan);
-      else if (dx || level < 0) step(dx + dy * ACROSS);
+      if (level > 0) {
+        stage.scrollBy(dx * pan, dy * pan);
+      } else if (dx || level < 0) {
+        step(dx + dy * ACROSS);
+        if (level < 0 && document.activeElement !== stage) stage.focus({ preventScroll: true });
+      }
     } else if (level < 0 && e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
       zoomTo(level + 1);
     } else if (e.key === '+' || e.key === '=') {
@@ -705,10 +888,16 @@
       zoomTo(level === BOARD ? 0 : BOARD);
     } else if (e.key === 'Home') {
       if (level >= 0) show(0, -1);
-      else choose(0);
+      else {
+        choose(0);
+        if (document.activeElement !== stage) stage.focus({ preventScroll: true });
+      }
     } else if (e.key === 'End') {
       if (level >= 0) show(links.length - 1, 1);
-      else choose((level === KIN ? KIN_SIDE : links.length) - 1);
+      else {
+        choose((level === KIN ? KIN_SIDE : links.length) - 1);
+        if (document.activeElement !== stage) stage.focus({ preventScroll: true });
+      }
     } else {
       return;
     }
@@ -716,23 +905,34 @@
   });
 
   /* ---------- Pointer ---------- */
-  // Touch pans by native scrolling; a mouse or pen drags.
-  // In the set (1/8× and 1/64×), touching or dragging scrubs the highlight live.
+  // Touch pans by native scrolling when zoomed; a mouse or pen drags.
+  // Clicking the empty margin outside the artwork light-dismisses only when both
+  // press and release land outside. In the set, touching or moving scrubs live.
   var drag = null;
   var dragged = false;
   var scrub = null;
+  var pressedOutside = false;
+  var gestureMoved = false;
+
+  function isOnArtwork(x, y) {
+    var a = (level < 0 ? set : art).getBoundingClientRect();
+    return x >= a.left && x <= a.right && y >= a.top && y <= a.bottom;
+  }
+
   stage.addEventListener('pointerdown', function (e) {
     dragged = false;
+    gestureMoved = false;
+    pressedOutside = (e.pointerType === 'touch' || e.button === 0) && !isOnArtwork(e.clientX, e.clientY);
     if (level < 0) {
       var hit = cellAt(e.clientX, e.clientY);
       if (hit >= 0) choose(hit);
-      if (e.pointerType === 'touch') {
+      if (e.pointerType === 'touch' && !pressedOutside) {
         scrub = { x: e.clientX, y: e.clientY };
         stage.setPointerCapture(e.pointerId);
       }
       return;
     }
-    if (e.pointerType === 'touch' || e.button !== 0 || level <= 0) return;
+    if (e.pointerType === 'touch' || e.button !== 0 || level <= 0 || pressedOutside) return;
     drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
     stage.setPointerCapture(e.pointerId);
   });
@@ -768,28 +968,32 @@
     if (level === KIN) drawConstellation();
   });
 
-  // On the piece: into the detail, or back out. Beside it: close.
+  // On the piece: into detail, or back out. Beside it (press + release outside): close.
   stage.addEventListener('click', function (e) {
-    if (dragged) return;
-    var a = (level < 0 ? set : art).getBoundingClientRect();
-    var inside = e.clientX >= a.left && e.clientX <= a.right &&
-      e.clientY >= a.top && e.clientY <= a.bottom;
-    if (!inside) box.close();
-    else if (level < 0) zoomTo(0, e.clientX, e.clientY);
-    else zoomTo(level > 0 ? 0 : DETAIL, e.clientX, e.clientY);
+    if (dragged || gestureMoved) {
+      dragged = false;
+      gestureMoved = false;
+      return;
+    }
+    var inside = isOnArtwork(e.clientX, e.clientY);
+    if (!inside && pressedOutside) closeDialog(box);
+    else if (inside && !pressedOutside) {
+      if (level < 0) zoomTo(0, e.clientX, e.clientY);
+      else zoomTo(level > 0 ? 0 : DETAIL, e.clientX, e.clientY);
+    }
   });
 
   /* ---------- Touch ----------
      At 1× a finger works the dissolve itself: drag sideways and the neighbour
      comes in under it, block by block, or goes back if you change your mind.
-     Pull down and the piece dissolves away; let go and the lightbox closes. Two
+     Pull down and the piece dissolves away; let go and the viewer closes. Two
      fingers zoom at any size. A zoomed piece pans by native scrolling. */
   var touch = null;
   function apart(t) {
     return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   }
   function letGo() { // put a half-turned piece back
-    if (touch && touch.to) dissolve(touch.from, touch.to, touch.side, touch.p, 0);
+    if (touch && touch.from && touch.to) dissolve(touch.from, touch.to, touch.side, touch.p, 0);
     touch = null;
   }
 
@@ -797,13 +1001,14 @@
     letGo();
     if (e.touches.length === 2) {
       e.preventDefault();
+      gestureMoved = true;
       touch = { apart: apart(e.touches), range: limits() };
-    } else if (e.touches.length === 1 && level === 0) {
+    } else if (e.touches.length === 1 && level <= 0) {
       touch = {
         x: e.touches[0].clientX,
         y: e.touches[0].clientY,
         at: e.timeStamp,
-        from: loaded[links[current].href]
+        from: level === 0 ? loaded[links[current].href] : null
       };
     }
   }, { passive: false });
@@ -825,10 +1030,11 @@
     var dy = e.touches[0].clientY - touch.y;
     if (!touch.axis) {
       if (Math.hypot(dx, dy) < 8) return;
-      touch.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : dy > 0 ? 'down' : 'none';
+      gestureMoved = true;
+      touch.axis = level === 0 && Math.abs(dx) > Math.abs(dy) ? 'x' : dy > 0 ? 'down' : 'none';
       cancelAnimationFrame(frame);
     }
-    if (!touch.from || touch.axis === 'none') return;
+    if (touch.axis === 'none') return;
     if (touch.axis === 'x') {
       touch.side = dx < 0 ? 1 : -1;
       touch.to = loaded[links[(current + touch.side + links.length) % links.length].href];
@@ -838,23 +1044,23 @@
       touch.side = 2;
       touch.to = paper;
       touch.far = dy;
-      touch.p = Math.max(0, Math.min(1, dy / (stage.clientHeight * 0.6)));
+      touch.p = Math.max(0, Math.min(1, dy / (stage.clientHeight * 0.55)));
     }
-    if (touch.to) mix(touch.from, touch.to, touch.p, touch.side);
+    if (touch.from && touch.to) mix(touch.from, touch.to, touch.p, touch.side);
   }, { passive: false });
 
   stage.addEventListener('touchend', function (e) {
-    if (!touch || touch.apart || !touch.to) {
+    if (!touch || touch.apart || !touch.axis || touch.axis === 'none') {
       if (!e.touches.length) touch = null;
       return;
     }
     var t = touch;
-    var flick = t.far > 24 && t.far / (e.timeStamp - t.at) > 0.25; // px per ms
+    var flick = t.far > 24 && t.far / Math.max(1, e.timeStamp - t.at) > 0.25; // px per ms
     if (t.p < 0.32 && !flick) return letGo();
     touch = null;
-    if (t.side === 2) return box.close();
+    if (t.side === 2) return closeDialog(box);
     show(current + t.side, t.side);
-    dissolve(t.from, t.to, t.side, t.p, 1); // carry on from under the finger
+    if (t.from && t.to) dissolve(t.from, t.to, t.side, t.p, 1); // carry on from under the finger
   });
   stage.addEventListener('touchcancel', letGo);
 
@@ -896,5 +1102,5 @@
   }
   if (!picked && wide.matches) dex.mark(chosen);
   seat();
-  if (first === ALL) open(ALL);
+  if (first === ALL) openLightbox(ALL);
 })();
