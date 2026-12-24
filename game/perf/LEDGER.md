@@ -24,6 +24,10 @@ Round 3 (`r3-kept`, `r3-borrow`, `r3-ask-once`, `round3`): keep the Bestiary's J
 browser steps, borrow the view's fixed names, and ask once per search what a walker can
 cross. From `r3-kept` on, `browser step` is one command, the view and its JSON in the release
 Wasm under Node (view.mjs, median of three processes), without the page's own JSON.parse.
+Round 4 (`r4-audit-*`, `r4-shared-world`, `r4-kept-view`, `round4`): audit Round 3, share the
+static `World` maps via `OnceLock`, keep all nine rarely-changing view JSON sections by value
+with reused output buffer, and batch 1-bit stipple runs + skip unchanged HUD DOM rebuilds in
+`strata-app.js`.
 
 | Run | Native | Wasm B | gzip B | Wasm build s | CLI build s | Walk ms | Turns | Matrix s | Heed s | ns/step | Isolated Blood | Opening B |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
@@ -73,3 +77,8 @@ Wasm under Node (view.mjs, median of three processes), without the page's own JS
 | [r4-audit-release](r4-audit-release.json) | release | 598165 | 210464 | 6.542 | 8.356 | 7.307 | 1138 | 0.073 | 0.073 | 243.0 (228.5 + 55 µs) | browser step 58.0 µs, opening 172 | 1454 → 155 |
 | [r4-shared-world](r4-shared-world.json) | speed | 597769 | 210359 | 6.585 | 13.301 | 5.242 | 1138 | 0.039 | 0.040 | 152.6 (143.8 + 33 µs) | browser step 58.6 µs, opening 64 | 1454 → 155 |
 | [r4-kept-view](r4-kept-view.json) | speed | 604383 | 213187 | 6.569 | 13.473 | 6.194 | 1138 | 0.039 | 0.040 | 156.5 (147.4 + 34 µs) | browser step 10.7 µs, opening 37 | 1454 → 155 |
+| [round4-speed](round4-speed.json) | speed | 604383 | 213187 | 7.352 | 13.342 | 6.285 | 1138 | 0.040 | 0.040 | 152.4 (143.6 + 33 µs) | browser step 10.7 µs, opening 37; 544 matches, +2555 B, 2.69 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1596 / 1508 ns, packing 3575, Rust 3902, Rust packed 1870 | 1454 → 155 |
+| [round4-release](round4-release.json) | release | 604383 | 213187 | 6.627 | 8.382 | 7.866 | 1138 | 0.071 | 0.072 | 241.7 (227.6 + 53 µs) | browser step 10.7 µs, opening 37 | 1454 → 155 |
+| audit: Round 3 verification | both | 598165 | 210464 | — | — | — | 1138 | 0.040 | 0.041 | 149.7 (140.9 + 33 µs) | Confirmed Round 3 rows: browser step 58.4 / 58.0 µs (vs 58.0 / 58.2), opening 172 µs (vs 171), matrix 0.040 s (vs 0.041). Direct view.mjs alternation of R2 (ea82314) vs R3 (0834edd): R2 120.9 µs / init 223.9 µs, R3 57.9 µs / init 173.5 µs (confirms R3's 120.4 µs correction; 3,763 matching views and events). No numeric corrections needed | — |
+| experiment: Round 4 browser frame path | release | — | — | — | — | — | — | — | — | — | Headless Chrome overworld step+render+syncUI (3 alternating rounds, 7×200 steps each, reduced motion): 1567.5 → 1236.5 µs/step (-21.1%, adopted). Horizontal fillRect run-merging in toned/tree/block cut fillRect calls 9755 → 6521/frame (0 pixel mismatches across 1170 exhaustive checks) and metaKey caching cut 7 DOM creates/step to 0. Rejected GPU regressions: beginPath()+rect()+fill() 54.6 ms/step and CanvasPattern.setTransform() 57.2 ms/step (Skia GPU tessellation / render-pass flush) | — |
+| experiment: Round 4 rejected Wasm candidates | release | — | — | — | — | — | — | — | — | — | Not adopted: serde_json::to_writer(&mut buf) added +1431 B Wasm (second Serializer<&mut Vec<u8>> monomorphization); KeyBuf canonical byte keys slowed browser step 10.7 → 18.1 µs in opt-level z (-2243 B Wasm); panic=abort gave +0 B (already default on wasm32-unknown-unknown); seed::plant taken.is_empty() fast path cut game_init 37.20 → 36.15 µs (-1.05 µs) for +265 B Wasm. Final shipped Wasm (604383 B) matched Round 3 oracle (0834edd) across all 18 runs (6 profiles × 3 seeds): 68,827 matching views and events | — |
