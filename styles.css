@@ -2000,14 +2000,34 @@ footer details a { color: var(--ink-soft); }
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* What takes over the screen lies on the glass, exactly over the picture. */
+.game-glass {
+  position: absolute;
+  inset: 0;
+  container: glass / size;
+  overflow: hidden;
+  pointer-events: none;
+}
+.game-glass > * { pointer-events: auto; }
+/* A page of the menu: all of the picture, down to the command strip */
 .game-menu-panel {
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  position: absolute;
+  inset: 0 0 calc(var(--strip-fraction, 0.2) * 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
   background: var(--bg-soft);
   padding: 0.875rem 1rem;
   font-size: 0.875rem;
 }
 .game-menu-panel[hidden] { display: none; }
+@container glass (max-width: 30rem) {
+  .game-menu-panel { padding: 0.5rem; }
+  .strata-node text { font-size: 16px; }
+}
 .game-muted { color: var(--ink-soft); font-size: 0.8125rem; }
 .game-empty { margin: 0; color: var(--ink-soft); }
 .game-subhead {
@@ -2033,7 +2053,6 @@ footer details a { color: var(--ink-soft); }
   padding: 0.625rem;
 }
 /* Paper faces with a cut lower edge. Keep the lead one step forward. */
-.game-menu-panel,
 .game-card,
 .game-card-kind .kind-sigil,
 .meta-sigil,
@@ -2163,6 +2182,7 @@ footer details a { color: var(--ink-soft); }
   width: 100%;
   max-width: 30rem;
   height: auto;
+  max-height: calc(100cqh * (1 - var(--strip-fraction, 0.2)) - 1rem); /* all of it at once */
   margin: 0 auto 0.75rem;
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -2430,20 +2450,6 @@ footer details a { color: var(--ink-soft); }
       background: var(--plate-bg);
       outline: 1px solid var(--ink);
     }
-    & .game-menu-panel {
-      grid-area: stage;
-      /* Meet the top of the strip, whether it has one row or two. */
-      --strip-height: calc(var(--picture-height) * var(--strip-fraction));
-      place-self: center;
-      width: calc(var(--picture-height) * 1.5);
-      height: calc(var(--picture-height) - var(--strip-height));
-      transform: translateY(calc(-0.5 * var(--strip-height)));
-      min-width: 0;
-      overflow-wrap: anywhere;
-      z-index: 1;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
     & .game-deck:not([hidden]) { display: contents; }
     & .deck-dpad { grid-area: dpad; place-self: center start; }
     & .deck-keys { grid-area: keys; place-self: center end; }
@@ -2520,7 +2526,6 @@ html:has(.is-theatre) {
   }
 }
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 620px) {
-  .game-cabinet:is(.has-deck, .is-theatre) .game-menu-panel { padding: 0.375rem; }
   .game-card { flex-wrap: wrap; }
   .game-card-body { flex-basis: 7rem; }
   .game-bag-row { flex-wrap: wrap; }
@@ -2539,7 +2544,7 @@ html:has(.is-theatre) {
 @media (min-resolution: 2dppx) { :root { --pad-step: 80px; } }
 @media (min-resolution: 3dppx) { :root { --pad-step: 53.3333px; } }
 .game-pad-panel[hidden],
-.game-cabinet.is-mapping > :is(.game-stage, #strata-live, .game-menu-panel, .game-deck) {
+.game-cabinet.is-mapping > :is(.game-stage, #strata-live, .game-deck) {
   display: none;
 }
 .pad-head {

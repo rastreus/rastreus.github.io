@@ -19,6 +19,7 @@
   var statusEl = document.getElementById('strata-status');
   var metaEl = document.getElementById('strata-meta');
   var menuPanelEl = document.getElementById('strata-menu-panel');
+  var glassEl = document.getElementById('strata-glass');
   var fullBtn = document.getElementById('strata-full');
   var liveEl = document.getElementById('strata-live');
   var deckEl = document.getElementById('strata-deck');
@@ -283,6 +284,13 @@
     return reading !== was;
   }
 
+  // A page of the menu, the Bestiary, or the settings covers the picture and nothing more.
+  function placeGlass(docked) {
+    ['Left', 'Top', 'Width', 'Height'].forEach(function (side) {
+      glassEl.style[side.toLowerCase()] = docked ? canvas['offset' + side] + 'px' : '';
+    });
+  }
+
   // Docked, the stage is whatever room is left, and the picture fits inside it.
   // Where a whole number of screen pixels to each of the game's comes close to
   // filling it, as on a TV, that is the size, so every pixel is the same size.
@@ -290,6 +298,7 @@
     if (getComputedStyle(stageEl).display !== 'grid') {
       canvas.style.width = canvas.style.height = '';
       setScale(2);
+      placeGlass(false);
       if ([measureReading(), syncTextLayer()].includes(true)) render();
       return;
     }
@@ -300,7 +309,7 @@
     if (whole / fit >= 0.88) fit = whole;
     canvas.style.width = VIEW_W * fit / dpr + 'px';
     canvas.style.height = VIEW_H * fit / dpr + 'px';
-    cabinetEl.style.setProperty('--picture-height', canvas.style.height);
+    placeGlass(true);
     setScale(Math.max(2, Math.round(fit)));
     if ([measureReading(), syncTextLayer()].includes(true)) render();
   }
@@ -1118,6 +1127,12 @@
     return said.join(' ');
   }
 
+  // The chip the cursor rests on, by name
+  function pointedAt() {
+    var sel = stripSelection(stripRows());
+    return sel.idx >= 0 ? sel.items[sel.idx].label : 'nothing';
+  }
+
   // What is drawn on the picture, again, for whoever cannot see it. Nobody sees this copy.
   function announce(stopped) {
     if (!liveEl || !view) return;
@@ -1134,16 +1149,15 @@
       var enemy = view.battle.enemy_name;
       liveEl.textContent = (log.startsWith(enemy) ? log : enemy + ' — ' + log) +
         ' HP ' + view.hp + '/' + view.max_hp + '. Trust ' + view.battle.trust + '/' + view.battle.trust_needed + '.';
-      // Name the selected chip in the transcript too.
-      var rows = stripRows();
-      var sel = rows.length ? stripSelection(rows) : null;
-      if (sel && sel.idx >= 0) liveEl.textContent += ' Your move: ' + sel.items[sel.idx].label + '.';
+      liveEl.textContent += ' Your move: ' + pointedAt() + '.';
     } else if (view.mode === 'victory') {
       liveEl.textContent = view.ending ? view.ending.title + '. ' + view.ending.lines.join(' ') : 'The strata are awake.';
     } else if (view.mode === 'overworld') {
       liveEl.textContent = surroundings(stopped);
+    } else if (view.mode === 'menu') {
+      liveEl.textContent = (view.toast ? view.toast + ' ' : '') + PAGES[view.menu_tab] + '. On the strip: ' + pointedAt() + '.';
     } else {
-      liveEl.textContent = view.toast || view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
+      liveEl.textContent = 'Title. On the strip: ' + pointedAt() + '.';
     }
   }
 
@@ -2934,7 +2948,12 @@
     if (!view) return;
     beginTextFrame(progress);
     if (view.mode === 'title') renderTitle();
-    else if (view.mode === 'overworld' || view.mode === 'menu') renderOverworld();
+    else if (view.mode === 'overworld') renderOverworld();
+    else if (view.mode === 'menu') {
+      // Its page lies over the whole picture, but for the strip.
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
     else if (view.mode === 'dialogue') renderDialogue();
     else if (view.mode === 'battle') renderBattle();
     else if (view.mode === 'victory') renderVictory();
@@ -2945,6 +2964,8 @@
     if (prevFrame) return;
     renderScene();
   }
+
+  var PAGES = ['Party', 'Bag', 'Bestiary', 'Journal'];
 
   function slug(label) {
     return label.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -3034,10 +3055,10 @@
         if (bt.can_flee) add('flee', 'Flee', send({ BattleAction: 'Flee' }));
       }
     } else if (view.mode === 'menu') {
-      ['Party', 'Bag', 'Bestiary', 'Journal'].forEach(function (t, idx) {
+      PAGES.forEach(function (t, idx) {
         add(t.toLowerCase(), t, t === 'Bestiary' ? openDex : send({ MenuTab: idx }), { active: view.menu_tab === idx });
       });
-      add('close', 'Close', send('Cancel'), { accent: true });
+      add('close', 'Close', send('Cancel'));
       if (view.menu_tab === 0) {
         view.party.forEach(function (c, i) {
           add('feed-' + c.slug, 'Feed ' + c.name, send({ TendCompanion: { index: i, kind: 'Feed' } }), { aside: true });
@@ -3088,7 +3109,7 @@
   // keyboard, a controller, the touch deck and a finger on the glass all move
   // the same cursor over them. Nothing that plays the game is a page button.
   function stripFont() { return '600 ' + type(12, 1.25) + 'px "Manrope", sans-serif'; }
-  var hudRow = 0; // which strip row holds the cursor (menu: 0 tabs, 1 its actions)
+  var hudRow = -1; // which strip row holds the cursor: -1 is the screen's own first
   var hudSelMem = {}; // context key -> the choice id the cursor last rested on
   // Everything on the picture that can be pressed, as last drawn: { x, y, w, h, press, rest }.
   // `rest` points the cursor there without pressing it.
@@ -3097,7 +3118,7 @@
   // The cursor remembers its place for as long as a screen is up, and no longer. Kept past
   // that, a menu would open on the last companion fed, and a battle on the last one's Flee.
   function forgetCursor() {
-    hudRow = 0;
+    hudRow = -1;
     hudSelMem = {};
   }
 
@@ -3114,7 +3135,8 @@
     return key;
   }
 
-  // The rows of chips for this screen. Row 0 is the lowest on the picture.
+  // The rows of chips for this screen. Row 0 is the lowest on the picture. In the menu that
+  // is what the game does for itself, then the pages, then what can be done on this one.
   function stripRows() {
     if (!view) return [];
     var list = choices();
@@ -3129,17 +3151,20 @@
     }
     if (view.mode === 'battle') return [main];
     if (view.mode === 'menu') {
-      main.push({ id: 'save', label: 'Save', run: function () { persistSave(false); } });
-      main.push({ id: 'sound', label: audio && audio.isMuted() ? 'Muted' : 'Sound', run: toggleMute });
+      var close = main.pop();
       var acts = list.filter(function (c) { return c.aside; });
-      return acts.length ? [main, acts] : [main];
+      return [[
+        { id: 'save', label: 'Save', run: function () { persistSave(false); } },
+        { id: 'sound', label: audio && audio.isMuted() ? 'Muted' : 'Sound', run: toggleMute },
+        close
+      ], main].concat(acts.length ? [acts] : []);
     }
     return [];
   }
 
   function stripSelection(rows) {
     if (hudRow >= rows.length) hudRow = rows.length - 1;
-    if (hudRow < 0) hudRow = 0;
+    if (hudRow < 0) hudRow = view.mode === 'menu' ? 1 : 0;
     var items = rows[hudRow] || [];
     var remembered = hudSelMem[stripContext() + '|' + hudRow];
     var idx = items.findIndex(function (c) { return c.id === remembered && !c.disabled; });
@@ -3155,10 +3180,11 @@
     // Title choices stack vertically within one plate.
     if (view.mode === 'title') dir = dir === 'Up' ? 'Left' : 'Right';
     if (dir === 'Up' || dir === 'Down') {
+      stripSelection(rows); // or a menu just opened has no row yet
       var next = hudRow + (dir === 'Up' ? 1 : -1);
       if (next < 0 || next >= rows.length) {
-        // Past the last row lies what the menu shows, which can be longer than the screen.
-        if (view.mode === 'menu') scrollPane(menuPane(), dir);
+        // Past the last row lies the menu's page, which can be longer than the screen.
+        if (view.mode === 'menu') scrollPane(menuPanelEl, dir);
         return;
       }
       hudRow = next;
@@ -3393,16 +3419,17 @@
 
     cabinetEl.classList.toggle('is-title', view.mode === 'title');
 
-    // The menu's reading surface (only open in Menu mode). It shows; the
-    // command strip above the picture is where its actions are taken.
-    if (menuPanelEl) {
-      if (view.mode !== 'menu') {
-        menuPanelEl.hidden = true;
-        menuPanelEl.innerHTML = '';
-      } else {
-        menuPanelEl.hidden = false;
-        menuPanelEl.innerHTML = renderMenuHtml(view);
-      }
+    // The menu's page takes over the screen. It shows; the command strip
+    // under it is where its actions are taken.
+    if (view.mode !== 'menu') {
+      menuPanelEl.hidden = true;
+      menuPanelEl.innerHTML = '';
+    } else {
+      var page = PAGES[view.menu_tab];
+      menuPanelEl.hidden = false;
+      menuPanelEl.innerHTML = renderMenuHtml(view);
+      if (menuPanelEl.getAttribute('aria-label') !== page) menuPanelEl.scrollTop = 0;
+      menuPanelEl.setAttribute('aria-label', page);
     }
 
     // A long Journal or battle can leave the picture entirely above the
@@ -3741,11 +3768,6 @@
 
   function pagePane() {
     return isTheatre ? cabinetEl : window;
-  }
-
-  // Docked, the menu's reading surface scrolls by itself. Elsewhere it is part of the page.
-  function menuPane() {
-    return getComputedStyle(menuPanelEl).overflowY === 'auto' ? menuPanelEl : pagePane();
   }
 
   function scrollPane(pane, dir) {

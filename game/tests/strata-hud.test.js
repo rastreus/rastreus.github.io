@@ -603,19 +603,35 @@ test('the strip forgets its place with the screen: no menu opens on a meal, no b
   assert.deepEqual(page.errors, []);
 });
 
-test('Down reads on past the strip, in the page and in the docked menu', async () => {
-  for (const opts of [{ still: true }, { still: true, width: 844, height: 390, touch: true }]) {
-    const page = await openGame(opts);
-    await page.run('StrataGame.choose("journal")');
-    await page.run('window.scrollTo(0, 0)');
-    const at = () => page.run('scrollY + document.querySelector("#strata-menu-panel").scrollTop + document.querySelector(".game-cabinet").scrollTop');
-    const top = await at();
-    await page.press('ArrowDown');
-    await page.press('ArrowDown');
-    await page.until(`scrollY + document.querySelector("#strata-menu-panel").scrollTop + document.querySelector(".game-cabinet").scrollTop > ${top + 100}`);
+const SIZES = [{}, { dark: true, width: 390, height: 844, touch: true, scale: 2 }, { width: 844, height: 390, touch: true }, { width: 320, height: 568, touch: true }];
+
+test('every page of the menu takes over the screen, inside the frame, and Down reads on through it', async () => {
+  await Promise.all(SIZES.map(async size => {
+    const page = await openGame({ still: true, ...size });
+    for (const [i, tab] of ['party', 'bag', 'bestiary', 'journal'].entries()) {
+      await page.run(i => { StrataGame.step({ MenuTab: i }); }, i);
+      const seen = await page.run(() => {
+        const box = el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+        const [l, t, r, b] = box(document.querySelector('#strata-canvas'));
+        const [pl, pt, pr, pb] = box(document.querySelector('#strata-menu-panel'));
+        const strip = parseFloat(document.querySelector('#strata-menu-panel').style.getPropertyValue('--strip-fraction'));
+        const graph = document.querySelector('.strata-graph');
+        return { covers: Math.max(Math.abs(pl - l), Math.abs(pt - t), Math.abs(pr - r)) <= 1 && Math.abs(pb - (b - strip * (b - t))) <= 2,
+          map: !graph || box(graph)[3] <= pb, over: document.documentElement.scrollWidth - innerWidth,
+          heard: document.querySelector('#strata-live').textContent };
+      });
+      assert.deepEqual(seen, { covers: true, map: true, over: 0, heard: seen.heard }, tab + JSON.stringify(size));
+      assert.match(seen.heard, new RegExp('^' + tab + '\\. On the strip: ' + tab + '\\.$', 'i'));
+    }
+    const at = await page.run('scrollY');
+    for (let i = 0; i < 3; i++) await page.press('ArrowDown');
+    await page.until('document.querySelector("#strata-menu-panel").scrollTop > 60');
+    assert.equal(await page.run('scrollY'), at, 'the page behind stays where it is');
     assert.equal(await page.run('StrataGame.view().menu_tab'), 3);
+    await page.press('Escape');
+    assert.deepEqual(await page.run('[StrataGame.view().mode, document.querySelector("#strata-menu-panel").hidden]'), ['overworld', true]);
     assert.deepEqual(page.errors, []);
-  }
+  }));
 });
 
 test('only a click presses a chip, and a kept journey is safe from a stray one', async () => {
@@ -629,7 +645,7 @@ test('only a click presses a chip, and a kept journey is safe from a stray one',
   };
   const tabs = async (button, types) => {
     for (let x = 60; x < 300; x += 12) {
-      await mouse(x, 305, button, types);
+      await mouse(x, 279, button, types); // the row of pages
       if (await page.run('StrataGame.view().menu_tab')) return true;
     }
     return false;

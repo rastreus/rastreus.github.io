@@ -175,10 +175,13 @@
           <div class="game-stage" id="strata-stage" role="region" aria-label="Game screen">
             <canvas id="strata-canvas" class="game-canvas" width="480" height="320" role="img" aria-label="Strata 1-bit RPG canvas"></canvas>
             <canvas id="strata-text" class="game-text" width="480" height="320" aria-hidden="true"></canvas>
+            <!-- Exactly over the picture: what takes over the screen lies here -->
+            <div class="game-glass" id="strata-glass">
+              <div class="game-menu-panel" id="strata-menu-panel" role="region" hidden></div>
+            </div>
           </div>
 
           <p class="sr-only" id="strata-live" aria-live="polite"></p>
-          <div class="game-menu-panel" id="strata-menu-panel" hidden></div>
 
           <!-- The Bestiary (strata-dex.js): the Bestiary's pieces and cards, over the game -->
           <dialog class="dex-drawer" id="strata-dex" aria-label="Bestiary"></dialog>

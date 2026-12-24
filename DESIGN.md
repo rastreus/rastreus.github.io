@@ -491,9 +491,11 @@ turn a building because a creature can, and spend no more strips at the title.
   button; the page keeps only what is the page's (full screen, the
   controller's own settings, a status line). A conversation's choices are
   drawn in its box, around the cursor the conversation already keeps. The
-  menu's reading surfaces still show their cards, bag, and journal below the
-  picture, but their actions too are taken on the strip. The cursor belongs to
-  its screen: leave, and it starts again at the first chip, so no menu opens on
+  menu's pages (party, bag, journal) cover the picture down to the strip, and
+  their actions are taken on it: what this page can do, then the pages, then what
+  the game does for itself. A page longer than the screen scrolls under Up and
+  Down once the strip has no further row. The cursor belongs to
+  its screen: leave, and it starts again where that screen begins, so no menu opens on
   a meal and no battle on Flee. A chip answers a click of the main button, and
   never a finger on its way to scroll. The seed is not an
   input: it is received, one quiet line among the endings screen's
