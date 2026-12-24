@@ -1,3 +1,117 @@
+Strata first-person arc, pass 4 of 5 — soul and intro
+Branch first-person, from 659e1b1. Local commits only.
+
+DIRECTION 1 — A WORLD ALREADY IN PROGRESS
+
+  Routines. game/crates/strata-core/src/folk.rs gives the thirteen existing map
+  keepers (Corvus, Strix, Baiulus, Portitor at Shallows and Deep, Limen,
+  Agaricus, Drosera, Vigil, Arcus, Textrix, Claviger, Grus) brief once-an-hour
+  interruptions (folk::doing) before their normal lines, and places scheduled
+  locals and furniture (Hydra, Catena, Oniscus, Nodus, Anulus, Filix, Arum,
+  Clathrus, Lacuna, Rota, Polypus, Stilla, Cometes, wedding tables, market
+  stalls) across Shallows, Grown, Stone, Deep and Sky.
+
+  World clock and missable events. From landing on the mainland, steps walked
+  advance run.clock (100 steps an hour, three hours a day: Morning, Noon,
+  Evening; never while reading or in menus). Every event is a rib, never spine:
+  - Wedding: Day 1 at Noon by the Roundel (Nodus and Anulus, tables laid,
+    Corvus and Strix stepping over from their posts, wild encounters hushed).
+    Attend for cake and a misremembered gift later; miss it and hear who cried
+    and what went wrong afterward (seed-chosen truth at home, shifted hearsay
+    abroad).
+  - Market days: Stone Country on even days until Evening, selling Salt
+    Biscuits for four pebbles.
+  - Standing-Still contest: Grown Country every third day at Noon.
+  - Bridge: Oniscus lays one plank across the Shallows cut each time the player
+    comes home from another country (up to four), alongside Limen's crossing.
+  Hour turns dissolve over the picture in live motion and snap under reduced
+  motion.
+
+  Shorthand and gossip. Locals use BYOS, OTT, the W.C.A., and skipping the third
+  plank with no glossary and conflicting explanations across several mouths.
+  Deeds done in other countries (threshold, chimes, trading chain, errands,
+  ordeal) travel as slightly wrong gossip, distinguishing befriended from
+  beaten foes.
+
+DIRECTION 2 — INTRO, THE DOORSTEP, AND RAMP AUDIT
+
+  Opening crossing. A new run starts on Portitor Lignite's boat with ten lines
+  (CROSSING in doorstep.rs): the country, its inhabitants, that the player is
+  new, that entities are met rather than caught ("You do not catch anybody
+  here. You meet them…"), and the one-line objective (cross the country to the
+  Stair). Mola, the chimes, sleep/wake, the Rim, the Roundel and the endings
+  stay unrevealed.
+
+  The Doorstep (doorstep 22x19, doorstep_pier 12x11). Teaches one concept at a
+  time by doing, never two at once: move -> meet Lophius Geode in the gap ->
+  befriend or challenge Hippocampus Fern (joins either way) -> feel a
+  distinctive against Furca Rutile -> spend a lesson at the Silentium gate ->
+  open the honest Journal with Portitor -> boat to Shallows mid-sentence on
+  Day 1 Morning. Losing on the island wakes you rested by the water. Players
+  with a prior ending (echo) are offered "Straight across, please".
+
+  Ramp audit. Early mainland dialogue and HUD are staggered to match: Corvus,
+  Strix and Portitor hold their errands until Limen opens; Nautilus omits
+  keeper names and the rest tutorial, introducing Speak and the Field Glass;
+  Limen introduces the four roads on opening. Chime stones, The Roundel, and
+  Paths stay hidden until called_to_adventure; Doorstep battles omit Skill,
+  Item, Flee and Speak; an empty Bag reads "Nothing yet."
+
+ROUTE COUNT AND INVARIANTS
+
+  Seed-42 walkthrough moved deliberately from 1,138 to 1,126 turns (-12 net):
+  +82 turns on the Doorstep, -2 from staggered early-mainland dialogue, and
+  the rest from seed-42 wild encounters falling differently after landing.
+  All 12 beats remain intact.
+
+  The 18-run matrix across seeds 42, 7 and 1234 (and 18 more with --heed)
+  reached all five endings with 12 beats each. Legacy saves without clock,
+  planks or spoke load cleanly and wake into Day 1 Morning at the next
+  crossing (tests/saves.rs and a_save_from_before_the_day_wakes_into_one).
+
+ART, BYTE CAPS, AND VIEWS
+
+  No new art files or strip downloads. Two procedural solids (table, stall)
+  were added to game/web/strata-country.js (59,554 -> 60,570 bytes raw,
+  +1,016 B; 19,061 -> 19,323 bytes gzip, +262 B). game/web/strata.wasm grew
+  from 604,383 to 645,954 bytes (+41,571 B). All 80 creature strips passed
+  their byte caps.
+
+  All 36 prior first-person reference views in game/tests/eye.json are
+  unmoved (zero removed lines). Fifteen new views were added (51 total across
+  all 12 maps: Doorstep, Far Side, landing, wedding, plates, partial and
+  finished bridge, market day, stall, Standing-Still). Captured and visually
+  inspected key views, both Journal maps (doorstep_pier and landed shallows),
+  and game.html at 1440px and 390px in light and dark: zero horizontal
+  overflow, zero console errors, theme persists to about.html (dark:dark), and
+  prefers-reduced-motion holds still including across the noon hour turn.
+
+FRAME COST
+
+  game/perf/frame.mjs with the first 600 commands of the new seed-42 befriend
+  trace, alternating an archive of 659e1b1 with HEAD, three rounds. walk and
+  cross run identically via ashore(42) on both checkouts; call/drawn note that
+  659e1b1 lacks the Doorstep and replayed those commands on Shallows.
+
+                         659e1b1              HEAD
+  walk (fps / Task µs)   481 / 2020           477 / 2041  [+21 µs, +1.0%]
+  cross (fps / Task µs)  929 / 1026           897 / 1065  [+39 µs, +3.8%]
+  drawn all (µs/cmd)     1575 [1575 1577 1567] 1343 [1343 1326 1378]
+  drawn overworld        1547 [1553 1541 1547] 1329 [1329 1311 1351]
+  drawn dialogue         1590 [1590 1601 1581] 1552 [1552 1541 1651]
+
+  walk Script: 637 -> 650 µs. cross Script: 873 -> 909 µs.
+
+FINAL GATES
+
+  Cargo: 89 passed, 0 failed (including doorstep, folk, saves, graph, roads,
+  walkthrough, distinctives, combat, describe, and seed_42_walkthrough_takes_1126_turns).
+  Node: node --test --test-concurrency=1 game/tests/*.test.js
+  207 passed, 0 failed, 0 cancelled, 0 skipped (was 203 at pass 3; +4 in
+  doorstep.test.js). An earlier run hit the known intermittent AbortError in
+  untouched gallery.test.js ("pull-down"); it passed 3/3 on both HEAD and
+  659e1b1 in isolation, and the full sequential gate passed cleanly.
+
 Strata first-person arc, pass 3 of 5 — movement feel
 Branch first-person, from 11e339a. Local commits only.
 
