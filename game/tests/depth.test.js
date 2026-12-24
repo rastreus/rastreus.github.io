@@ -979,18 +979,21 @@ test('the walker faces her road, and her legs stride while she glides', { skip: 
       StrataGame.step({ Move: 'Left' });
       await new Promise(r => setTimeout(r, 600));
       const left = face();
-      for (let i = 0; i < 5; i++) StrataGame.step({ Move: 'Right' });
-      await new Promise(r => setTimeout(r, 110));
-      const strideA = legs();
-      await new Promise(r => setTimeout(r, 170));
-      const strideB = legs();
-      return { right, down, up, left, strideA, strideB };
+      // A burst of five commands can snap the camera past its three-tile
+      // catch-up limit. Follow one actual step from its first painted frame.
+      StrataGame.step({ Move: 'Right' });
+      const strides = new Set([legs()]);
+      for (let i = 0; i < 12; i++) {
+        await new Promise(requestAnimationFrame);
+        strides.add(legs());
+      }
+      return { right, down, up, left, strides: strides.size };
     });
     assert.notEqual(seen.right, seen.down, 'walking right shows a profile, not the front');
     assert.notEqual(seen.left, seen.down, 'walking left shows a profile, not the front');
     assert.notEqual(seen.left, seen.right, 'the two profiles face opposite ways');
     assert.notEqual(seen.up, seen.down, 'walking up shows the back of the hood');
-    assert.notEqual(seen.strideA, seen.strideB, 'the legs swap mid-glide');
+    assert.ok(seen.strides >= 3, 'both strides and the resting stance');
     assert.deepEqual(page.errors, []);
   } finally {
     await browser.close();

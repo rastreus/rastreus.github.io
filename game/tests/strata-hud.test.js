@@ -104,8 +104,12 @@ test('normal motion breathes while idle on title and battle', async () => {
   });
   await page.pause(150);
   const b1 = await hashCanvas();
-  await page.pause(950);
-  const b2 = await hashCanvas();
+  // A stepped breath can return to the same pixels between two samples.
+  let b2 = b1;
+  for (let i = 0; i < 12 && b2 === b1; i++) {
+    await page.pause(200);
+    b2 = await hashCanvas();
+  }
   assert.notEqual(b2, b1, 'battle canvas should breathe while idle');
   assert.deepEqual(page.errors, []);
 });
