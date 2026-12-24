@@ -138,6 +138,30 @@ with beings from a slightly adjacent dimension.
     visible routes through the world. Choosing a route should feel like stepping
     across an edge, not clicking through a spreadsheet.
 
+### The distance between places
+
+Give each road a destination beyond the first view. Keep the next bend,
+fork or crossing in sight, with a continuous pale track between landmarks.
+Wild growth offers a shorter, riskier line. Leave room to pass a keeper.
+A branch earns its length with a meeting, a cache or a way back.
+
+- **Shallows, 44×30.** Salt flats and reed beds, trees above the houses,
+  planks across tidal cuts. Corvus keeps the strand and Portitor the long pier.
+- **Grown Country, 46×32.** A winding dirt loop through dense fern and
+  tree cover. Brambles beneath Radix, glass above the mushroom clearings.
+- **Stone Country, 46×30.** Bare shelves, square cuts and sparse seams of
+  growth. Vigil stands below the vault and Chorus among cracked ledges.
+- **The Deep, 42×32.** Silt islands, dark mist and beds of cave life.
+  Follow the timber crossings from the ferry to Cetus and the sleepers.
+- **The Sky, 46×32.** Broken high ground with windblown tufts, long open
+  spans and gaps. Climb past Claviger to Custos and the gate above Grus.
+- **Quiet Rim, 34×30.** Two arcs of thin growth around a still basin.
+  Paired stones frame the way through Reticulum to Mola.
+
+Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
+Keep the cottage and study at 12×10, the conservatory at 14×10 and the
+vault at 24×16. Coming indoors should feel like arriving.
+
 ## Colors
 
 - **Ground** is warm paper (`#fcfcfa`), never pure white; soft panels step
