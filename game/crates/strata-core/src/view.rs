@@ -153,7 +153,7 @@ pub struct BattleView {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct GameView {
+pub struct GameView<B = Vec<BestiaryItemView>> {
     pub mode: String,
     pub turn: u64,
     pub seed: u64,
@@ -183,7 +183,7 @@ pub struct GameView {
     pub seen_count: usize,
     pub befriend_count: usize,
     pub total_species: usize,
-    pub bestiary: Vec<BestiaryItemView>,
+    pub bestiary: B,
     pub dialogue: Option<DialogueView>,
     pub battle: Option<BattleView>,
     pub menu_tab: usize,
@@ -227,6 +227,78 @@ fn companion_view(c: &Companion) -> CompanionView {
 }
 
 pub fn build_view(state: &GameState, world: &World) -> GameView {
+    view_with(state, world, bestiary_items(state))
+}
+
+fn bestiary_items(state: &GameState) -> Vec<BestiaryItemView> {
+    ALL_SPECIES
+        .iter()
+        .map(|sp| {
+            let e = state.bestiary.get(&sp.id);
+            BestiaryItemView {
+                id: sp.id,
+                slug: sp.slug.to_string(),
+                name: sp.name.to_string(),
+                svg_file: sp.svg_file.to_string(),
+                stratum: sp.stratum,
+                temperament: sp.temperament.name().to_string(),
+                distinctive: sp.distinctive.name().to_string(),
+                field_note: sp.field_note.to_string(),
+                seen: e.map(|x| x.seen).unwrap_or(false),
+                befriended: e.map(|x| x.befriended).unwrap_or(false),
+                defeated: e.map(|x| x.defeated).unwrap_or(false),
+            }
+        })
+        .collect()
+}
+
+/// Writes the view's JSON for the browser, which asks for it after every step.
+/// Half of it is the Bestiary, whose words never change: only the three marks on an
+/// entry do. So its JSON is kept, and written again only when the marks differ.
+#[derive(Default)]
+pub struct ViewWriter {
+    marks: Vec<u8>,
+    bestiary: String,
+}
+
+/// Holds the Bestiary's place. JSON leaves DEL as it is, so it can be found by its byte.
+const PLACE: &str = "\u{7f}";
+
+impl ViewWriter {
+    /// Exactly what `Game::view_json` returns.
+    pub fn json(&mut self, state: &GameState, world: &World) -> String {
+        let marks = ALL_SPECIES.iter().map(|sp| {
+            state.bestiary.get(&sp.id).map_or(0, |e| {
+                e.seen as u8 | (e.befriended as u8) << 1 | (e.defeated as u8) << 2
+            })
+        });
+        // By value, so a new run or an opened save needs no word to this cache.
+        if !marks.clone().eq(self.marks.iter().copied()) {
+            self.marks = marks.collect();
+            self.bestiary = to_json(&bestiary_items(state));
+        }
+        let json = to_json(&view_with(state, world, PLACE));
+        // A save can carry any text, but never this key: its quotes would be escaped.
+        let key = "\"bestiary\":\"";
+        let at = json
+            .match_indices('\u{7f}')
+            .map(|(at, _)| at)
+            .find(|&at| json[..at].ends_with(key))
+            .expect("a view has a Bestiary");
+        // Plain copies: replace_range goes byte by byte when built for size.
+        let mut whole = String::with_capacity(json.len() + self.bestiary.len());
+        whole.push_str(&json[..at - 1]);
+        whole.push_str(&self.bestiary);
+        whole.push_str(&json[at + 2..]);
+        whole
+    }
+}
+
+fn to_json(value: &impl Serialize) -> String {
+    serde_json::to_string(value).expect("a view is always JSON")
+}
+
+fn view_with<B>(state: &GameState, world: &World, bestiary: B) -> GameView<B> {
     let map = world.map(&state.player.map_id);
     let mut tile_rows = Vec::with_capacity(map.height as usize);
     for y in 0..map.height {
@@ -332,26 +404,6 @@ pub fn build_view(state: &GameState, world: &World) -> GameView {
             summary: b.summary().to_string(),
             visited: state.visited_beats.contains(&b),
             current: state.current_beat == b,
-        })
-        .collect();
-
-    let bestiary = ALL_SPECIES
-        .iter()
-        .map(|sp| {
-            let e = state.bestiary.get(&sp.id);
-            BestiaryItemView {
-                id: sp.id,
-                slug: sp.slug.to_string(),
-                name: sp.name.to_string(),
-                svg_file: sp.svg_file.to_string(),
-                stratum: sp.stratum,
-                temperament: sp.temperament.name().to_string(),
-                distinctive: sp.distinctive.name().to_string(),
-                field_note: sp.field_note.to_string(),
-                seen: e.map(|x| x.seen).unwrap_or(false),
-                befriended: e.map(|x| x.befriended).unwrap_or(false),
-                defeated: e.map(|x| x.defeated).unwrap_or(false),
-            }
         })
         .collect();
 

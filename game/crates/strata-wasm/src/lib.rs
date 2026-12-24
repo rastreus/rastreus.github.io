@@ -1,18 +1,28 @@
 use std::cell::RefCell;
 use std::slice;
 
+use strata_core::view::ViewWriter;
 use strata_core::{Command, Game};
 
 struct WasmHost {
     game: Option<Game>,
+    writer: ViewWriter,
     view_buf: String,
     save_buf: String,
     events_buf: String,
 }
 
+impl WasmHost {
+    fn show(&mut self, g: Game) {
+        self.view_buf = self.writer.json(&g.state, &g.world);
+        self.game = Some(g);
+    }
+}
+
 thread_local! {
     static HOST: RefCell<WasmHost> = RefCell::new(WasmHost {
         game: None,
+        writer: ViewWriter::default(),
         view_buf: String::new(),
         save_buf: String::new(),
         events_buf: String::new(),
@@ -41,10 +51,8 @@ pub extern "C" fn game_init(seed_lo: u32, seed_hi: u32) {
     let seed = (seed_lo as u64) | ((seed_hi as u64) << 32);
     HOST.with(|h| {
         let mut h = h.borrow_mut();
-        let g = Game::new(seed);
-        h.view_buf = g.view_json();
+        h.show(Game::new(seed));
         h.events_buf = "{\"sounds\":[],\"events\":[]}".to_string();
-        h.game = Some(g);
     });
 }
 
@@ -61,19 +69,13 @@ pub unsafe extern "C" fn game_step(ptr: *const u8, len: usize) -> i32 {
     };
     HOST.with(|h| {
         let mut h = h.borrow_mut();
-        let out = h.game.as_mut().map(|g| {
-            let res = g.step(cmd);
-            let ev = serde_json::to_string(&res).unwrap_or_else(|_| "{}".to_string());
-            let vw = g.view_json();
-            (ev, vw)
-        });
-        if let Some((ev, vw)) = out {
-            h.events_buf = ev;
-            h.view_buf = vw;
-            0
-        } else {
-            -3
-        }
+        let WasmHost { game: Some(g), writer, view_buf, events_buf, .. } = &mut *h else {
+            return -3;
+        };
+        let res = g.step(cmd);
+        *events_buf = serde_json::to_string(&res).unwrap_or_else(|_| "{}".to_string());
+        *view_buf = writer.json(&g.state, &g.world);
+        0
     })
 }
 
@@ -129,9 +131,8 @@ pub unsafe extern "C" fn game_load(ptr: *const u8, len: usize) -> i32 {
     };
     HOST.with(|h| {
         let mut h = h.borrow_mut();
-        h.view_buf = g.view_json();
+        h.show(g);
         h.events_buf = "{\"sounds\":[],\"events\":[\"loaded\"]}".to_string();
-        h.game = Some(g);
     });
     0
 }

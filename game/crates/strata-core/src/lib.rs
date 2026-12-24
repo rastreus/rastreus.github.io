@@ -329,4 +329,33 @@ mod tests {
         assert_eq!(g.view_json(), loaded.view_json());
         assert_eq!(g.state.rng.next_u64(), loaded.state.rng.next_u64());
     }
+
+    /// The browser's view keeps the Bestiary's JSON between steps. It must say what a fresh
+    /// one says, on a run and when another game takes its place.
+    #[test]
+    fn the_kept_view_is_the_fresh_view() {
+        let mut writer = view::ViewWriter::default();
+        let mut same = |g: &Game| assert_eq!(writer.json(&g.state, &g.world), g.view_json());
+        let mut pilot = pilot::Pilot::new(7, pilot::Profile::Befriend);
+        pilot.run().unwrap();
+        let mut g = Game::new(7);
+        same(&g);
+        for cmd in pilot.trace.clone() {
+            g.step(cmd);
+            same(&g);
+        }
+        // From the end of one journey to the start of another, and back by its save.
+        let save = g.to_save_json();
+        same(&Game::new(8));
+        same(&Game::from_save_json(&save).unwrap());
+        // Text in a save cannot pass for the Bestiary's place.
+        g.state.party[0].met_in = "\"bestiary\":\"\u{7f}\"".to_string();
+        g.state.flags.insert("\u{7f}".to_string());
+        same(&g);
+        // Nor does one mark on one entry go unseen.
+        for id in [1, 64] {
+            g.state.bestiary.entry(id).or_default().defeated ^= true;
+            same(&g);
+        }
+    }
 }
