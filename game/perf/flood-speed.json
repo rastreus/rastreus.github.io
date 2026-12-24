@@ -1,0 +1,129 @@
+{
+  "wasm": 604339,
+  "gzip": 211941,
+  "shipped_match": true,
+  "wasm_s": 6.614293708000332,
+  "cli_s": 13.384592125017662,
+  "steps": {
+    "commands": 3763,
+    "new_run_ns": [
+      236750.0,
+      221792.0,
+      216583.0,
+      214875.0,
+      213375.0,
+      212916.0,
+      193042.0,
+      192000.0,
+      192167.0
+    ],
+    "ns": [
+      323.15732128620783,
+      310.73398883869254,
+      294.9441934626628,
+      295.6308796173266,
+      291.5447781025777,
+      276.2091416423067,
+      265.2583045442466,
+      269.48790858357694,
+      264.29497741163965
+    ]
+  },
+  "victory": {
+    "battles_won_befriend": 25,
+    "battles_won_fight": 0,
+    "beats_visited": 12,
+    "befriended": 18,
+    "level": 9,
+    "mode": "victory",
+    "party_size": 3,
+    "seed": 42,
+    "seen": 18,
+    "trading_complete": true,
+    "turns": 1138
+  },
+  "walk": [
+    0.045190832985099405,
+    0.043478666979353875,
+    0.04335524997441098,
+    0.043144416995346546,
+    0.043839249992743134,
+    0.043379792012274265,
+    0.04332508298102766
+  ],
+  "matrix_endings": [
+    "The Chord Held",
+    "The Open Quiet",
+    "The Struck Bell",
+    "The Tide on Loan",
+    "The Traded Quilt"
+  ],
+  "matrix": [
+    0.2608338330173865,
+    0.26024666702141985,
+    0.25974099995801225
+  ],
+  "heed_endings": [
+    "The Chord Held",
+    "The Open Quiet",
+    "The Struck Bell",
+    "The Tide on Loan",
+    "The Traded Quilt"
+  ],
+  "heed": [
+    0.2579619169700891,
+    0.25814458302920684,
+    0.25854562502354383
+  ],
+  "opening_bytes": [
+    1454,
+    155
+  ],
+  "label": "flood-speed",
+  "revision": "fd243c8e9082a0897decfc5f1ca1a4863ee0d824",
+  "host": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "native": "speed",
+  "python": "3.15.3",
+  "cargo": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/strata-core\",\n    \"crates/strata-wasm\",\n    \"crates/strata-cli\",\n]\n\n[profile.release]\nopt-level = \"z\"\nlto = true\ncodegen-units = 1\nstrip = true\n\n# The graph proofs play thousands of runs; unoptimised they take minutes.\n[profile.dev]\nopt-level = 2\n\n# Native pilots and CLI benchmarks favour speed. Keep browser release small.\n[profile.speed]\ninherits = \"release\"\nopt-level = 3\n",
+  "slice": {
+    "matched": 544,
+    "bytes": 2555,
+    "node": "v26.15.1",
+    "samples": [
+      12.998545036764703,
+      4.244447610294117,
+      4.317478860294113,
+      2.693933823529409,
+      2.6830193014705825,
+      2.6782325367647037,
+      2.67551286764706,
+      2.7109375000000004,
+      2.6924402573529416
+    ],
+    "ns": 2.693933823529409
+  },
+  "paths": {
+    "matched": 241665,
+    "bytes": 6028,
+    "answers": [
+      2429,
+      112409,
+      94042,
+      16690,
+      16095
+    ],
+    "ns": {
+      "1": 1531.2598440836202,
+      "16": 1494.953820944439,
+      "256": 1506.0682754853801,
+      "1024": 1530.4736084214674
+    },
+    "copy_ns": 38.89011370970909,
+    "layouts": 418,
+    "pack_ns": 3443.8636363636365,
+    "packed_ns": 1871.850669314961,
+    "rust_ns": 4191.410084207478,
+    "searches": 241665
+  }
+}
