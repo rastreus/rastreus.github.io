@@ -348,14 +348,37 @@ mod tests {
         let save = g.to_save_json();
         same(&Game::new(8));
         same(&Game::from_save_json(&save).unwrap());
-        // Text in a save cannot pass for the Bestiary's place.
+        // Text in a save cannot pass for any kept section's place.
         g.state.party[0].met_in = "\"bestiary\":\"\u{7f}\"".to_string();
+        g.state.toast = Some("\"tiles\":\"\u{7f}\",\"entities\":\"\u{7f}\"".to_string());
         g.state.flags.insert("\u{7f}".to_string());
         same(&g);
-        // Nor does one mark on one entry go unseen.
-        for id in [1, 64] {
+        // Nor does a single change to any kept section go unseen.
+        for id in [0, 1, 63, 64] {
             g.state.bestiary.entry(id).or_default().defeated ^= true;
             same(&g);
         }
+        g.state.player.pebbles += 1;
+        same(&g);
+        g.state.add_item(ItemKind::Tidestone, 1);
+        same(&g);
+        g.state.party[0].hp = (g.state.party[0].hp - 1).max(1);
+        same(&g);
+        if let Some(c) = g.state.sanctuary.first_mut() {
+            c.mood = Mood::Eager;
+            same(&g);
+        }
+        if let Some(d) = g.state.run.decisions.first_mut() {
+            d.unpicked ^= true;
+            same(&g);
+        }
+        g.state.run.marks.pop();
+        same(&g);
+        g.state.run.closed.insert("baiulus_strap".to_string());
+        same(&g);
+        g.state.run.echo = Some("The Chord Held".to_string());
+        same(&g);
+        g.state.current_beat = StoryBeat::OrdinaryWorld;
+        same(&g);
     }
 }

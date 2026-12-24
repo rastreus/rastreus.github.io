@@ -14,7 +14,7 @@ struct WasmHost {
 
 impl WasmHost {
     fn show(&mut self, g: Game) {
-        self.view_buf = self.writer.json(&g.state, &g.world);
+        self.writer.write_json(&g.state, g.world, &mut self.view_buf);
         self.game = Some(g);
     }
 }
@@ -74,7 +74,7 @@ pub unsafe extern "C" fn game_step(ptr: *const u8, len: usize) -> i32 {
         };
         let res = g.step(cmd);
         *events_buf = serde_json::to_string(&res).unwrap_or_else(|_| "{}".to_string());
-        *view_buf = writer.json(&g.state, &g.world);
+        writer.write_json(&g.state, g.world, view_buf);
         0
     })
 }

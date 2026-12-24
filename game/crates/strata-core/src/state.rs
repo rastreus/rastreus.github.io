@@ -203,6 +203,15 @@ impl ItemKind {
         ItemKind::StrataTonic,
     ];
 
+    pub fn id(self) -> &'static str {
+        match self {
+            ItemKind::SaltBiscuit => "SaltBiscuit",
+            ItemKind::PrismBiscuit => "PrismBiscuit",
+            ItemKind::Tidestone => "Tidestone",
+            ItemKind::StrataTonic => "StrataTonic",
+        }
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             ItemKind::SaltBiscuit => "Salt Biscuit",
@@ -468,7 +477,7 @@ pub struct BattleState {
 }
 
 /// A decision mark, placed on the ground by the run's seed.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MarkState {
     pub hub: String,
     pub map: String,
@@ -476,7 +485,7 @@ pub struct MarkState {
     pub y: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Decision {
     pub hub: String,
     pub node: String,
