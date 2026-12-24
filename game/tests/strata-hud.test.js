@@ -321,13 +321,10 @@ test('HUD reflects active distinctive, chime stones, and world graph', async () 
     const cab = document.querySelector('.game-cabinet');
     return {
       mode: cab.dataset.mode,
-      region: cab.dataset.region,
-      place: document.querySelector('.meta-place')?.textContent,
-      chimes: document.querySelectorAll('.hud-chime').length,
-      lit: document.querySelectorAll('.hud-chime.is-lit').length
+      region: cab.dataset.region
     };
   });
-  assert.deepEqual(initial, { mode: 'overworld', region: 'shallows', place: 'Tide Village', chimes: 4, lit: 0 });
+  assert.deepEqual(initial, { mode: 'overworld', region: 'shallows' });
 
   // Load save with two chimes and a Silentium companion
   await page.run(() => {
@@ -346,13 +343,10 @@ test('HUD reflects active distinctive, chime stones, and world graph', async () 
     const cab = document.querySelector('.game-cabinet');
     return {
       region: cab.dataset.region,
-      distinctive: cab.dataset.distinctive,
-      place: document.querySelector('.meta-place')?.textContent,
-      lit: document.querySelectorAll('.hud-chime.is-lit').length,
-      sigil: Boolean(document.querySelector('#strata-meta .kind-sigil'))
+      distinctive: cab.dataset.distinctive
     };
   });
-  assert.deepEqual(hud, { region: 'the-deep', distinctive: 'silentium', place: 'The Deep', lit: 2, sigil: true });
+  assert.deepEqual(hud, { region: 'the-deep', distinctive: 'silentium' });
 
   // The Journal's map marks where you stand, and the chimes that are awake
   await page.run(() => StrataGame.choose('journal'));
@@ -632,6 +626,82 @@ test('every page of the menu takes over the screen, inside the frame, and Down r
     assert.deepEqual(await page.run('[StrataGame.view().mode, document.querySelector("#strata-menu-panel").hidden]'), ['overworld', true]);
     assert.deepEqual(page.errors, []);
   }));
+});
+
+test('all the game has to show or say is inside the frame', async () => {
+  await Promise.all(SIZES.map(async size => {
+    const page = await openGame({ still: true, ...size }, 0);
+    // Everything in the page but its header and footer that anyone can see and read
+    const outside = () => page.run(() => {
+      const frame = document.querySelector('#strata-canvas').getBoundingClientRect();
+      const texts = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+      const out = [];
+      while (texts.nextNode()) {
+        const node = texts.currentNode, el = node.parentElement;
+        if (!node.data.trim() || el.closest('.sr-only, .game-deck, script') || !el.checkVisibility()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const box of range.getClientRects()) {
+          if (box.left < frame.left - 1 || box.right > frame.right + 1) out.push(node.data.trim());
+        }
+        const glass = el.closest('.game-glass').getBoundingClientRect();
+        if (Math.abs(glass.top - frame.top) > 1 || Math.abs(glass.bottom - frame.bottom) > 1) out.push('glass');
+      }
+      return out;
+    });
+    const words = () => page.run(() => {
+      const seen = [], write = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...at) { seen.push(text); return write.call(this, text, ...at); };
+      document.dispatchEvent(new Event('rastreus:themechange'));
+      CanvasRenderingContext2D.prototype.fillText = write;
+      return seen;
+    });
+    const title = await words();
+    for (const word of ['Strata', 'Begin', 'Controller', 'Full Screen']) assert.equal(title.filter(t => t === word).length, 1, word);
+    assert.equal(title.includes('WASD · Enter · Esc · M · B'), !size.touch, 'the keys, to whoever has them');
+    assert.deepEqual(await outside(), []);
+
+    await page.run('StrataGame.begin(42)');
+    assert.deepEqual((await words()).filter(t => /tide village/i.test(t)), ['TIDE VILLAGE', 'Tide Village.'], 'the bar, and the toast of arriving');
+    await page.press('m');
+    const menu = await words();
+    for (const word of ['Save', 'Sound', 'Controller', 'Full Screen', 'Close']) assert.ok(menu.includes(word), word);
+    await page.press('ArrowDown');
+    await page.press('Enter');
+    assert.equal(await page.run('document.querySelector("#strata-status").textContent'), 'Saved.');
+    assert.deepEqual(await outside(), []);
+    await page.until('!document.querySelector("#strata-status").textContent');
+
+    // The settings are a page over the picture, and give the focus and the strip back
+    await page.press('ArrowRight');
+    await page.press('ArrowRight');
+    await page.press('Enter');
+    assert.equal(await page.run('StrataGame.screen()'), 'settings');
+    assert.deepEqual(await outside(), []);
+    assert.equal(await page.run('document.querySelector("#strata-pad-panel").contains(document.activeElement)'), true);
+    await page.press('Escape');
+    assert.deepEqual(await page.run('[StrataGame.screen(), document.activeElement.id]'), ['menu', 'strata-stage']);
+    assert.deepEqual(page.errors, []);
+  }));
+});
+
+test('full screen is a choice on the strip, and so is the way back', async () => {
+  for (const size of SIZES) {
+    const page = await openGame({ still: true, ...size });
+    await page.press('m');
+    await page.press('ArrowDown');
+    for (let i = 0; i < 3; i++) await page.press('ArrowRight');
+    const at = () => page.run('document.querySelector("#strata-live").textContent.split("strip: ")[1]');
+    assert.equal(await at(), 'Full Screen.');
+    await page.press('Enter');
+    const isFull = 'document.querySelector(".game-cabinet").classList.contains("is-theatre")';
+    assert.equal(await page.run(isFull), true);
+    await page.pause(300);
+    await page.press('Enter');
+    await page.until('!' + isFull);
+    assert.equal(await page.run('document.querySelector(".site-header").inert'), false);
+    assert.deepEqual(page.errors, []);
+  }
 });
 
 test('only a click presses a chip, and a kept journey is safe from a stray one', async () => {

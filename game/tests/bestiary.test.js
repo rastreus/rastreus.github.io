@@ -320,7 +320,7 @@ test('a controller walks it, and a held direction does not walk on in the game',
 
 test('it works in full screen, where the rest of the page is out of reach', async () => {
   const page = await start(PHONE);
-  await page.click('#strata-full');
+  await page.run('StrataGame.press("full-screen")');
   await page.press('b');
   await page.click('#strata-dex li:nth-child(3) .dex-entry');
   assert.equal((await look(page)).card, 'Nautilus Cairn');
@@ -329,20 +329,11 @@ test('it works in full screen, where the rest of the page is out of reach', asyn
   assert.deepEqual(await page.run(`[${OPEN}, document.querySelector('.game-cabinet').classList.contains('is-theatre')]`), [false, true]);
 });
 
-test('at every size it fits, opens by touch, and the tools stay in a row', async () => {
+test('at every size it fits and opens by touch', async () => {
   const sizes = [[1440, 900], [1024, 768], [844, 390], [667, 375], [568, 320], [430, 932], [390, 664], [360, 740], [320, 568], [320, 480]];
   await Promise.all(sizes.map(async ([width, height]) => {
     const page = await start({ width, height, scale: 2, touch: width < 1000, still: true });
     const size = width + 'x' + height;
-    const tools = await page.run(() => {
-      StrataGame.persist();
-      const box = sel => document.querySelector(sel).getBoundingClientRect();
-      const tops = [...document.querySelectorAll('.game-tool-btns button')].map(b => Math.round(b.getBoundingClientRect().top));
-      const a = box('.deck-a');
-      return { rows: new Set(tops).size, clear: !a.width || innerWidth < innerHeight || box('#strata-full').bottom <= a.top };
-    });
-    if (width < height) assert.equal(tools.rows, 1, size + ' tools');
-    assert.ok(tools.clear, size + ' tools over A');
     await page.press('b');
     const list = await page.run(() => {
       const drawer = document.querySelector('#strata-dex');

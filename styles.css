@@ -1841,9 +1841,6 @@ footer details a { color: var(--ink-soft); }
 .page-body.game-page {
   padding-block: clamp(1rem, 2.5vw, 1.75rem) clamp(1.5rem, 3vw, 2.5rem);
 }
-.page-body.game-page .page-head {
-  margin-bottom: 0.75rem;
-}
 .game-cabinet {
   max-width: 45rem;
   margin: 0 auto;
@@ -1851,76 +1848,6 @@ footer details a { color: var(--ink-soft); }
   flex-direction: column;
   gap: 0.75rem;
 }
-.game-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--line);
-}
-/* One row where there is room for one: the words give way, not the buttons. */
-@media (min-width: 720px) {
-  .game-toolbar { flex-wrap: nowrap; }
-  .game-tool-btns { flex-shrink: 0; }
-}
-.game-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.375rem 0.625rem;
-  margin: 0;
-  min-width: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.meta-place {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.0625rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
-}
-.meta-region {
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
-}
-.hud-chimes {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.hud-chime {
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--ink-faint);
-  background: transparent;
-}
-.hud-chime.is-lit {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-.meta-sigil { color: var(--ink-soft); }
-.game-cabinet[data-distinctive="sonus"] .meta-sigil,
-.game-cabinet[data-distinctive="silentium"] .meta-sigil { color: var(--ink); }
-.game-tool-btns {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.game-status {
-  font-size: 0.75rem;
-  color: var(--accent);
-}
-.game-status:empty { margin-inline-end: -0.5rem; } /* nothing said, no gap */
 .game-stage {
   position: relative;
   width: 100%;
@@ -1931,6 +1858,7 @@ footer details a { color: var(--ink-soft); }
   overflow: hidden;
   touch-action: manipulation;
 }
+.game-stage:focus { outline: none; } /* a place to return to, not a control */
 .game-canvas {
   display: block;
   width: 100%;
@@ -2054,9 +1982,7 @@ footer details a { color: var(--ink-soft); }
 }
 /* Paper faces with a cut lower edge. Keep the lead one step forward. */
 .game-card,
-.game-card-kind .kind-sigil,
-.meta-sigil,
-.hud-chime {
+.game-card-kind .kind-sigil {
   border-block-end: 2px solid var(--ink);
 }
 .game-card {
@@ -2073,8 +1999,7 @@ footer details a { color: var(--ink-soft); }
 }
 .game-party-grid > .game-card:first-child::after { height: 6px; }
 .game-party-grid > .game-card:first-child { border-color: var(--ink); }
-.game-card-kind .kind-sigil,
-.meta-sigil {
+.game-card-kind .kind-sigil {
   box-sizing: content-box;
   padding: 3px;
   background: var(--bg);
@@ -2300,7 +2225,6 @@ footer details a { color: var(--ink-soft); }
   -webkit-touch-callout: none;
 }
 .has-deck { scroll-margin-top: max(0.5rem, env(safe-area-inset-top, 0px)); }
-:is(.has-deck, .is-theatre) .game-meta { display: none; } /* the picture says it, along its top */
 .deck-dpad {
   display: grid;
   grid-template: repeat(3, var(--deck-cell)) / repeat(3, var(--deck-cell));
@@ -2350,7 +2274,7 @@ footer details a { color: var(--ink-soft); }
 
 /* Held upright: the game above, the buttons below, always in the same place. */
 @media (orientation: portrait), (max-width: 479px) {
-  .game-cabinet.has-deck:not(.is-mapping) {
+  .game-cabinet.has-deck {
     --available: calc(100svh - var(--nav-bar) - env(safe-area-inset-bottom, 0px)
       - max(0.5rem, env(safe-area-inset-top, 0px)));
     min-height: calc(var(--available) - 0.5rem);
@@ -2371,32 +2295,6 @@ footer details a { color: var(--ink-soft); }
     background: var(--bg);
     border-top: 1px solid var(--line);
   }
-  /* All five tools in one row, and what they say under its line, so that "Saved."
-     never moves the game. */
-  .has-deck:not(.is-mapping) .game-toolbar { position: relative; }
-  .has-deck:not(.is-mapping) .game-tool-btns {
-    flex: 1;
-    flex-wrap: nowrap;
-    gap: 0.25rem;
-    & .game-status {
-      position: absolute;
-      inset: 100% 0 auto auto;
-      font-size: 0.6875rem;
-      line-height: 0.75rem;
-    }
-    & .game-btn-sm {
-      flex: 1 1 auto;
-      padding-inline: 0.25rem;
-      font-size: 0.6875rem;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-    @media (max-width: 360px) {
-      margin-inline: -0.375rem;
-      gap: 2px;
-      & .game-btn-sm { padding-inline: 1px; letter-spacing: 0; }
-    }
-  }
   /* Before a journey begins, the ways to begin one come first. */
   .is-title .game-deck { position: static; }
   @media (max-height: 440px) {
@@ -2406,12 +2304,12 @@ footer details a { color: var(--ink-soft); }
 
 /* Held sideways: D-pad at the left hand, buttons at the right, the game between. */
 @media (orientation: landscape) and (min-width: 480px) {
-  .game-cabinet:is(.has-deck, .is-theatre):not(.is-mapping) {
+  .game-cabinet:is(.has-deck, .is-theatre) {
     --side: 9.25rem;
     position: relative;
     display: grid;
-    grid-template: auto minmax(0, 1fr) / var(--side) minmax(0, 1fr) var(--side);
-    grid-template-areas: ". stage tools" "dpad stage keys";
+    grid-template: minmax(0, 1fr) / var(--side) minmax(0, 1fr) var(--side);
+    grid-template-areas: "dpad stage keys";
     gap: 0.5rem 0.75rem;
     max-width: none;
     height: calc(100svh - var(--nav-bar)
@@ -2422,21 +2320,7 @@ footer details a { color: var(--ink-soft); }
       calc(max(0.75rem, env(safe-area-inset-left, 0px)) - clamp(1.25rem, 4vw, 3rem))
       calc(max(0.75rem, env(safe-area-inset-right, 0px)) - clamp(1.25rem, 4vw, 3rem));
   }
-  .game-cabinet:is(.has-deck, .is-theatre):not(.is-mapping) {
-    & .game-toolbar { display: contents; }
-    & .game-tool-btns {
-      grid-area: tools;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.375rem;
-    }
-    & .game-status { grid-column: 1 / -1; }
-    & .game-status:empty { display: none; }
-    & .game-tool-btns .game-btn-sm {
-      padding-inline: 0;
-      font-size: 0.6875rem;
-      letter-spacing: 0.02em;
-    }
+  .game-cabinet:is(.has-deck, .is-theatre) {
     & .game-stage {
       grid-area: stage;
       display: grid;
@@ -2481,7 +2365,7 @@ html:has(.is-theatre) {
   overscroll-behavior: none;
 }
 @media (orientation: portrait), (max-width: 479px) {
-  .game-cabinet.is-theatre:not(.is-mapping) { min-height: 0; }
+  .game-cabinet.is-theatre { min-height: 0; }
   .game-cabinet.is-theatre.has-deck { padding-bottom: 0; }
   .is-theatre .game-deck {
     bottom: 0;
@@ -2489,40 +2373,20 @@ html:has(.is-theatre) {
   }
 }
 @media (orientation: landscape) and (min-width: 480px) {
-  .game-cabinet.is-theatre:not(.is-mapping) {
+  .game-cabinet.is-theatre {
     position: fixed;
     height: auto;
     max-height: none;
     margin: 0;
     overflow: hidden;
   }
-  .game-cabinet.is-theatre.is-mapping {
-    padding-inline: max(3rem, (100% - 45rem) / 2, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  }
 }
 @media (max-width: 360px), (orientation: landscape) and (max-width: 720px) {
   .game-deck { --deck-cell: 40px; }
 }
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 720px) {
-  .game-cabinet:is(.has-deck, .is-theatre):not(.is-mapping) {
+  .game-cabinet:is(.has-deck, .is-theatre) {
     --side: 8.25rem;
-  }
-}
-/* A short viewport cannot stack two rows of tools above A and B.
-   Split them across the two margins and put the status above the D-pad. */
-@media (orientation: landscape) and (min-width: 480px) and (max-height: 310px),
-       (orientation: landscape) and (min-width: 480px) and (max-width: 560px) {
-  .game-cabinet:is(.has-deck, .is-theatre):not(.is-mapping) {
-    --half: calc((var(--side) - 0.25rem) / 2);
-    grid-template:
-      "status status stage controller full" auto
-      "dpad dpad stage keys keys" minmax(0, 1fr) /
-      var(--half) var(--half) minmax(0, 1fr) var(--half) var(--half);
-    gap: 0.25rem;
-    & .game-tool-btns { display: contents; }
-    & .game-status { grid-area: status; }
-    & #strata-pad-toggle { grid-area: controller; }
-    & #strata-full { grid-area: full; }
   }
 }
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 620px) {
@@ -2530,23 +2394,40 @@ html:has(.is-theatre) {
   .game-card-body { flex-basis: 7rem; }
   .game-bag-row { flex-wrap: wrap; }
 }
-.game-help {
-  max-width: 45rem;
-  margin: 1rem auto 0;
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-  line-height: 1.5;
-}
-
-/* Controller settings: they stand where the game was until they are closed. */
+/* Controller settings: a page over the whole picture until they are closed. */
 :root { --pad-step: 160px; }
 @media (min-resolution: 1.5dppx) { :root { --pad-step: 106.6667px; } }
 @media (min-resolution: 2dppx) { :root { --pad-step: 80px; } }
 @media (min-resolution: 3dppx) { :root { --pad-step: 53.3333px; } }
-.game-pad-panel[hidden],
-.game-cabinet.is-mapping > :is(.game-stage, #strata-live, .game-deck) {
-  display: none;
+.game-pad-panel {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+  padding: 0.75rem 1rem 1rem;
+  background: var(--bg);
 }
+.game-pad-panel[hidden] { display: none; }
+/* What the page says for the game, for a moment. Always there, or a screen reader
+   would miss the first of it. */
+.game-status {
+  position: absolute;
+  inset: 0.5rem 0.5rem auto auto;
+  max-width: calc(100% - 1rem);
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--ink);
+  border-block-end-width: 2px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.game-status:empty { padding: 0; border: 0; }
 .pad-head {
   display: flex;
   align-items: center;
@@ -2682,29 +2563,18 @@ html:has(.is-theatre) {
 }
 .pad-row.is-listening { background: var(--accent-soft); }
 .pad-row.is-listening .pad-row-key { color: var(--accent); }
-@media (min-width: 720px) {
+@container glass (min-width: 38rem) {
   .pad-map { grid-template-columns: 322px 1fr; }
   /* The drawing stays beside the list for as long as the list lasts. */
   .pad-side {
     position: sticky;
-    top: 1rem;
+    top: 0;
     align-self: start;
   }
 }
-/* On a phone it holds to the top, and the words and the list pass under it. */
-@media (max-width: 719px) {
-  .pad-map { display: block; }
-  .pad-side { display: contents; }
-}
-@media (max-width: 719px) and (min-height: 640px) {
-  .pad-figure {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding-block: 0.5rem;
-    background: var(--bg);
-  }
-  .pad-row, #strata-pad-reset { scroll-margin-block: 18.5rem 1rem; }
+@container glass (max-width: 30rem) {
+  .game-pad-panel { padding: 0.5rem; }
+  .pad-head h2 { font-size: 1.375rem; }
 }
 
 /* ---------- Motion ----------

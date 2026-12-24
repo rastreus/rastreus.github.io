@@ -68,7 +68,11 @@ async function look(root, { name, full, ...how }) {
     await page.go("game.html");
     await page.until("window.StrataGame");
     if (full) {
-      await page.run(() => { document.querySelector("#strata-full").click(); });
+      await page.run(() => {
+        const button = document.querySelector("#strata-full"); // a checkout from before the strip had it
+        if (button) button.click();
+        else StrataGame.press("full-screen");
+      });
       await page.pause(400);
     }
     const out = [];

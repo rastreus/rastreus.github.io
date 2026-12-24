@@ -206,7 +206,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 
 ### Full screen
 
-- Full Screen in the game's toolbar puts `.is-theatre` on the cabinet, which fills the viewport, and then asks for the screen with the Fullscreen API. If that is missing (iPhone Safari) or refused, theatre mode simply stays.
+- Full Screen, on the title and in the game's menu, puts `.is-theatre` on the cabinet, which fills the viewport, and then asks for the screen with the Fullscreen API. If that is missing (iPhone Safari) or refused, theatre mode simply stays.
 - Once full screen, it asks to lock the phone to landscape. Android's browsers allow it; the others refuse, silently.
 - To play on a TV, mirror the phone (AirPlay Screen Mirroring, or Cast on Android) and turn it sideways. With a controller connected, set Touch controls to Off and the picture has the room.
 
@@ -233,7 +233,7 @@ Anything random about a run must come from `mix(seed, name)` in `graph/seed.rs`,
 - [ ] Bestiary: the filter finds by name and number, a piece opens in the panel (a sheet on a phone), and Back closes the sheet
 - [ ] Bestiary lightbox opens from the panel's picture, zooms, pans, steps back to the board, and closes cleanly by every route, returning focus and scroll position
 - [ ] Strata: silent until the first touch; Sound/Muted hushes it at once and is remembered after a reload
-- [ ] Strata: the Bestiary opens from the toolbar, B, and a controller, and closes to the same turn, upright and sideways
+- [ ] Strata: the Bestiary opens from the menu, B, and a controller, and closes to the same turn, upright and sideways
 - [ ] Home canvas animation runs, pauses via `Pause`/`Play` and off-screen/hidden, and renders a static frame under `prefers-reduced-motion: reduce`
 - [ ] `llms.txt`, `llms-full.txt`, and `sitemap.xml` match visible pages and links
 - [ ] JSON-LD in `<head>` still matches visible content

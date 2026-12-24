@@ -17,10 +17,8 @@
   var ROWS = 10;
 
   var statusEl = document.getElementById('strata-status');
-  var metaEl = document.getElementById('strata-meta');
   var menuPanelEl = document.getElementById('strata-menu-panel');
   var glassEl = document.getElementById('strata-glass');
-  var fullBtn = document.getElementById('strata-full');
   var liveEl = document.getElementById('strata-live');
   var deckEl = document.getElementById('strata-deck');
   var dpadEl = document.getElementById('strata-dpad');
@@ -41,6 +39,15 @@
   var dissolveStart = 0;
   var DISSOLVE_MS = 280;
   var ENCOUNTER_MS = 520;
+
+  // What the page has to say for the game, on the glass for a moment. `kept` stays until
+  // something else is said.
+  var sayTimer = 0;
+  function say(text, kept) {
+    window.clearTimeout(sayTimer);
+    statusEl.textContent = text;
+    if (text && !kept) sayTimer = window.setTimeout(say, 3000, '');
+  }
 
   function breathTime() {
     return isReduced ? 0 : (Date.now() - bootTime) / 1000;
@@ -935,16 +942,12 @@
         localStorage.setItem(SAVE_KEY, json);
         localStorage.setItem(TRAIL_KEY, JSON.stringify(trail));
         hasSavedGame = true;
-        if (!quiet && statusEl) {
-          statusEl.textContent = 'Saved.';
-        }
+        if (!quiet) say('Saved.');
         if (!quiet && audio) audio.cue('save');
         return true;
       }
     } catch (e) {
-      if (statusEl) {
-        statusEl.textContent = 'Save unavailable.';
-      }
+      say('Save unavailable.');
     }
     return false;
   }
@@ -995,7 +998,7 @@
     leadSlug = '';
     syncLeadTurn(false);
     startLoop();
-    statusEl.textContent = '';
+    say('');
     battleSub = 'root';
     forgetCursor();
     lastBeatCount = view.beats_visited;
@@ -1011,7 +1014,7 @@
     try {
       if (restore(localStorage.getItem(SAVE_KEY))) return true;
     } catch (e) {}
-    statusEl.textContent = 'Could not open this save.';
+    say('Could not open this save.', true);
     return false;
   }
 
@@ -1023,7 +1026,7 @@
     stopDissolve();
     var res = engine.step(cmd);
     var evs = res.events.events;
-    if (beforeMode === 'title' || evs.includes('new_game')) statusEl.textContent = '';
+    if (beforeMode === 'title' || evs.includes('new_game')) say('');
     view = res.view;
     if (evs.includes('new_game')) trail = { seed: view.seed, seen: {} };
     if (view.map.id !== beforeMap || evs.includes('new_game')) {
@@ -3135,6 +3138,14 @@
     return key;
   }
 
+  // What is the page's to do for the game: on the title, and in the menu.
+  function pageChips() {
+    return [
+      { id: 'controller', label: 'Controller', run: padPanel.toggle },
+      { id: 'full-screen', label: isTheatre ? 'Small Screen' : 'Full Screen', run: toggleFull }
+    ];
+  }
+
   // The rows of chips for this screen. Row 0 is the lowest on the picture. In the menu that
   // is what the game does for itself, then the pages, then what can be done on this one.
   function stripRows() {
@@ -3143,7 +3154,7 @@
     var main = list.filter(function (c) { return !c.aside; });
     if (view.mode === 'title') {
       main.push({ id: 'begin', label: 'Begin', run: startRun, accent: !hasSavedGame });
-      return [main];
+      return [main.concat(pageChips())];
     }
     if (view.mode === 'victory') {
       main.push({ id: 'begin', label: 'Begin', run: startRun });
@@ -3155,9 +3166,8 @@
       var acts = list.filter(function (c) { return c.aside; });
       return [[
         { id: 'save', label: 'Save', run: function () { persistSave(false); } },
-        { id: 'sound', label: audio && audio.isMuted() ? 'Muted' : 'Sound', run: toggleMute },
-        close
-      ], main].concat(acts.length ? [acts] : []);
+        { id: 'sound', label: audio && audio.isMuted() ? 'Muted' : 'Sound', run: toggleMute }
+      ].concat(pageChips(), close), main].concat(acts.length ? [acts] : []);
     }
     return [];
   }
@@ -3316,17 +3326,35 @@
     var sel = stripSelection(rows);
     var selected = sel.items[sel.idx];
     if (view.mode === 'title') {
-      // A short list on its own plate, under the name, over the tide.
-      var widths = rows[0].map(chipWidth);
+      // A short list on its own plate, under the name, over the tide. The page's own two lie
+      // at the foot, beside the keys, which are only said to whoever has some.
+      var journeys = rows[0].slice(0, -2);
+      var widths = journeys.map(chipWidth);
       var plateW = Math.max.apply(null, widths) + 28;
       var plateX = Math.round((VIEW_W - plateW) / 2);
       var plateY = 198;
-      var plateH = rows[0].length * 26 + 10;
+      var plateH = journeys.length * 26 + 10;
       panel(plateX, plateY, plateW, plateH);
       ledge(plateX, plateY + plateH, plateW, 8);
-      drawChips(rows[0].map(function (c, i) {
+      drawChips(journeys.map(function (c, i) {
         return { item: c, x: Math.round((VIEW_W - widths[i]) / 2), y: plateY + 6 + i * 26, w: widths[i] };
       }), 0, selected);
+      var keys = deckEl.hidden ? 'WASD · Enter · Esc · M · B' : '';
+      ctx.font = '500 11px "Manrope", sans-serif';
+      var keysW = keys && Math.ceil(ctx.measureText(keys).width) + 14;
+      var foot = layoutRow(rows[0].slice(-2), -1, VIEW_H - 25).placed;
+      foot.forEach(function (p) { p.x += Math.round(keysW / 2); });
+      var footX = foot[0].x - 10 - keysW;
+      var footW = foot[1].x + foot[1].w + 10 - footX;
+      panel(footX, VIEW_H - 32, footW, 30);
+      ledge(footX, VIEW_H - 32, footW, 5);
+      if (keys) {
+        ctx.font = '500 11px "Manrope", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = colors.inkSoft;
+        drawText(keys, footX + 12, VIEW_H - 11);
+      }
+      drawChips(foot, 0, selected);
       return;
     }
     var bandH = rows.length * 26 + 6;
@@ -3366,7 +3394,6 @@
   }
 
   var lastMode = null;
-  var lastMetaKey = '';
   function syncUI() {
     if (!view) return;
     // A key, a tap on the picture or a restored save can change the
@@ -3379,43 +3406,6 @@
     cabinetEl.dataset.mode = view.mode;
     cabinetEl.dataset.region = slug(view.map.region);
     cabinetEl.dataset.distinctive = curKind ? curKind.toLowerCase() : '';
-
-    var hasSigil = Boolean(curKind && window.RastreusDex && window.RastreusDex.sigil);
-    var metaKey = view.mode === 'title' ? 'title'
-      : view.map.name + '|' + (view.map.region || '') + '|' + (view.chimes ? view.chimes.join(',') : '') + '|' + (curKind || '') + '|' + (hasSigil ? '1' : '0');
-    if (metaEl && metaKey !== lastMetaKey) {
-      lastMetaKey = metaKey;
-      metaEl.textContent = '';
-      if (view.mode !== 'title') {
-        var place = document.createElement('span');
-        place.className = 'meta-place';
-        place.textContent = view.map.name;
-        metaEl.appendChild(place);
-        if (view.map.region && view.map.region !== view.map.name) {
-          var reg = document.createElement('span');
-          reg.className = 'meta-region';
-          reg.textContent = view.map.region;
-          metaEl.appendChild(reg);
-        }
-        var litCount = 0;
-        var chimesWrap = document.createElement('span');
-        chimesWrap.className = 'hud-chimes';
-        CHIME_NAMES.forEach(function (nm) {
-          var on = view.chimes && view.chimes.indexOf(nm) >= 0;
-          if (on) litCount++;
-          var stone = document.createElement('span');
-          stone.className = 'hud-chime' + (on ? ' is-lit' : '');
-          chimesWrap.appendChild(stone);
-        });
-        chimesWrap.setAttribute('aria-label', litCount + ' of 4 chimes');
-        metaEl.appendChild(chimesWrap);
-        if (curKind && window.RastreusDex && window.RastreusDex.sigil) {
-          var sig = window.RastreusDex.sigil(curKind, 12);
-          sig.classList.add('meta-sigil');
-          metaEl.appendChild(sig);
-        }
-      }
-    }
 
     cabinetEl.classList.toggle('is-title', view.mode === 'title');
 
@@ -3708,6 +3698,7 @@
   // A click, not the first touch: a thumb that lands here to scroll the page, or another
   // mouse button, has chosen nothing.
   stageEl.addEventListener('click', function (e) {
+    if (e.target !== canvas && e.target !== stageEl) return; // what lies over the picture has its own
     var target = targetAt(e);
     if (target) {
       target.press();
@@ -3894,7 +3885,7 @@
     var was = padShown;
     padShown = pads.find(function (p) { return was && p.index === was.index; }) || pads[0] || null;
     if (Boolean(was) !== Boolean(padShown) && !padPanel.isOpen()) {
-      statusEl.textContent = padShown ? 'Controller connected.' : 'Controller disconnected.';
+      say(padShown ? 'Controller connected.' : 'Controller disconnected.');
       if (padShown && view && document.hasFocus() && document.activeElement === document.body) {
         cabinetEl.classList.add('is-pad');
         showPadFocus();
@@ -4032,7 +4023,10 @@
     window.addEventListener('blur', dropDeck);
     document.addEventListener('visibilitychange', dropDeck);
     document.addEventListener('strata:touchchange', syncDeck);
-    document.addEventListener('strata:padopen', dropDeck);
+    document.addEventListener('strata:padchange', function () {
+      dropDeck();
+      if (view) render(); // the strip comes and goes with it
+    });
     coarseQuery.addEventListener('change', syncDeck);
     window.matchMedia('(orientation: landscape)').addEventListener('change', function () {
       isPlaced = false;
@@ -4058,7 +4052,6 @@
     if (deck) dropDeck();
     isTheatre = on;
     cabinetEl.classList.toggle('is-theatre', on);
-    fullBtn.textContent = on ? 'Exit' : 'Full Screen';
     // Restore only the siblings we disabled ourselves.
     if (on) {
       for (var el = cabinetEl; el !== document.body; el = el.parentNode) {
@@ -4068,12 +4061,13 @@
           other.inert = true;
         });
       }
-      if (!cabinetEl.contains(document.activeElement)) fullBtn.focus({ preventScroll: true });
+      if (!cabinetEl.contains(document.activeElement)) stageEl.focus({ preventScroll: true });
     } else {
       covered.forEach(function (other) { other.inert = false; });
       covered = [];
     }
     fitStage();
+    if (view) render(); // the strip says what the choice does now
     if (!on) cabinetEl.scrollIntoView({ behavior: 'instant' });
   }
 
@@ -4083,13 +4077,19 @@
     if (!ask || !(document.exitFullscreen || document.webkitExitFullscreen)) return;
     try {
       await ask.call(cabinetEl, { navigationUI: 'hide' });
-    } catch (e) {}
+    } catch (e) {
+      // A browser counts a finger's press only once it lifts, and A acts as it lands.
+      if (!deck || !deck.isTouched()) return;
+      window.addEventListener('pointerup', function () {
+        if (isTheatre && !nativeFull) Promise.resolve(ask.call(cabinetEl, { navigationUI: 'hide' })).catch(function () {});
+      }, { once: true });
+    }
   }
 
   async function leaveFull() {
     if (fullElement() !== cabinetEl) return setTheatre(false);
     nativeFull = true; // The first change event may still be queued.
-    // A refused exit leaves the native screen up. Keep Exit available to retry.
+    // A refused exit leaves the native screen up. The choice stays, to try again.
     var exit = document.exitFullscreen || document.webkitExitFullscreen;
     try {
       await exit.call(document);
@@ -4129,10 +4129,10 @@
     }
   }
 
-  fullBtn.addEventListener('click', function () {
+  function toggleFull() {
     if (isTheatre) leaveFull();
     else enterFull();
-  });
+  }
   // Esc, a back gesture, and Exit all end here.
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (type) {
     document.addEventListener(type, fullChanged);
@@ -4197,6 +4197,13 @@
         camera: camera,
         choices: offered,
         choose: choose,
+        // Press a chip of the strip, or one of the page's own, by its id
+        press: function (id) {
+          var chip = stripRows().flat().concat(pageChips()).find(function (c) { return c.id === id; });
+          if (chip) chip.run();
+          render();
+          return Boolean(chip);
+        },
         begin: function (seed) { beginRun(seed === undefined ? nextSeed : seed); },
         persist: function () { return persistSave(false); },
         toggleMute: function () { toggleMute(); },
@@ -4205,7 +4212,7 @@
       return window.StrataGame;
     })
     .catch(function (err) {
-      if (statusEl) statusEl.textContent = 'Could not load game module: ' + err.message;
+      say('Could not load game module: ' + err.message, true);
       console.error(err);
       return null;
     });

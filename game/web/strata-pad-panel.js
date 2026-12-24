@@ -8,8 +8,7 @@
   var STORE_KEY = 'strata-pad-v1';
   var FALLBACK = 'xbox';
 
-  var cabinet = panel.closest('.game-cabinet');
-  var toggleBtn = document.getElementById('strata-pad-toggle');
+  var stage = panel.closest('.game-stage');
   var closeBtn = document.getElementById('strata-pad-close');
   var resetBtn = document.getElementById('strata-pad-reset');
   var statusEl = document.getElementById('strata-pad-status');
@@ -248,9 +247,8 @@
     if (!panel.hidden) return;
     returnTo = document.activeElement;
     panel.hidden = false;
-    cabinet.classList.add('is-mapping');
-    document.dispatchEvent(new Event('strata:padopen'));
-    toggleBtn.setAttribute('aria-expanded', 'true');
+    panel.scrollTop = 0;
+    document.dispatchEvent(new Event('strata:padchange'));
     noteEl.textContent = '';
     sync();
     radios.find(function (r) { return r.checked; }).focus();
@@ -261,11 +259,10 @@
     listening = null;
     looking = null;
     panel.hidden = true;
-    cabinet.classList.remove('is-mapping');
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    var back = returnTo && returnTo !== document.body && returnTo.isConnected ? returnTo : toggleBtn;
+    document.dispatchEvent(new Event('strata:padchange'));
+    var back = returnTo && returnTo !== document.body && returnTo.isConnected ? returnTo : stage;
     returnTo = null;
-    back.focus();
+    back.focus({ preventScroll: true });
   }
 
   Pad.ACTIONS.forEach(function (a, i) {
@@ -319,17 +316,16 @@
     noteEl.textContent = 'Defaults restored.';
     sync();
   });
-  toggleBtn.addEventListener('click', function () {
-    if (panel.hidden) open();
-    else close();
-  });
   closeBtn.addEventListener('click', close);
 
   window.StrataPadPanel = {
     el: panel,
     isOpen: function () { return !panel.hidden; },
     isListening: function () { return listening !== null; },
-    toggle: function () { toggleBtn.click(); },
+    toggle: function () {
+      if (panel.hidden) open();
+      else close();
+    },
     // Esc: first let go of the action waiting for a button, then close.
     escape: function () {
       if (listening) listen(listening);

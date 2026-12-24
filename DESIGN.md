@@ -488,8 +488,9 @@ turn a building because a creature can, and spend no more strips at the title.
   itself, as chips on a seated plate along its foot — the command strip — and
   every way of playing walks the same cursor over it: arrows and Enter, a
   controller, the touch deck, a finger on the glass. No game action is a page
-  button; the page keeps only what is the page's (full screen, the
-  controller's own settings, a status line). A conversation's choices are
+  button. Full Screen and Controller are chips too, on the title and in the menu,
+  and what the page has to say ("Saved.") is a small plate in the picture's
+  corner, gone in three seconds unless something is wrong. A conversation's choices are
   drawn in its box, around the cursor the conversation already keeps. The
   menu's pages (party, bag, journal) cover the picture down to the strip, and
   their actions are taken on it: what this page can do, then the pages, then what
@@ -599,8 +600,7 @@ How it is kept, in `game/web/strata-score.js`:
   hum with its eyes shut.
 - **Courtesy.** Silent until the player touches the game; faded, never cut; stopped when
   the page is out of sight. Reduced motion has fewer notes and longer rests, not none.
-  The button wears the sigil of whichever has the room: Sonus for Sound, Silentium for
-  Muted.
+  The chip in the menu says which has the room: Sound, or Muted.
 
 ## Components
 
@@ -681,13 +681,11 @@ How it is kept, in `game/web/strata-score.js`:
   the creature there. All eighty can be read from the start, as they can on the Bestiary
   page. The last sixteen are not in the game: their cards say "Only in the Bestiary", and the counts stay out of 64.
   A creature in the party or Sanctuary gains an eighth row, "Yours", showing its level, current stats with gains above base, and lessons taken.
-- **Strata HUD & World** — one quiet 1-bit language across the game's toolbar,
-  canvas, party cards, battle stage, Journal, and Bestiary. The toolbar holds
-  the place name, quiet region, four chime stones (hollow when silent, solid
-  terracotta when awakened), and the active distinctive's 7×7 sigil. Inside the
-  canvas, the top bar echoes place, nearby active portal edge (showing where a
-  step leads), hairline HP and SP bars, the four chime stones, and the lead
-  companion's sigil. Battles frame the encountered entity in its distinctive's
+- **Strata HUD & World** — one quiet 1-bit language across the game's
+  canvas, party cards, battle stage, Journal, and Bestiary. The bar along the top
+  of the picture holds the place, nearby active portal edge (showing where a
+  step leads), hairline HP and SP bars, four chime stones (hollow when silent,
+  solid terracotta when awakened), and the lead companion's 7×7 sigil. Battles frame the encountered entity in its distinctive's
   atmosphere and sigil, with hairline Trust and HP bars and a 1-bit chevron for
   hard or soft matchups rather than prose. Dialogue cards show the speaker's
   sigil and a 1-bit glyph in place of wordy prompts. Party cards pair sprites
@@ -804,8 +802,8 @@ How it is kept, in `game/web/strata-score.js`:
   `--plate-filter-norm` (`invert(1) hue-rotate(180deg) brightness(0.94)`) so
   the ink becomes paper, the ground becomes black, and the orb stays warm in
   dark mode.
-- **Controller settings** — in Strata, behind the Controller button. They stand where the
-  game was until closed: the connection in a sentence, four layouts as ink-filled choices,
+- **Controller settings** — in Strata, behind the Controller chip. They are a page over the
+  picture until closed: the connection in a sentence, four layouts as ink-filled choices,
   the controller's drawing, and a hairline-ruled list of the sixteen actions. The drawings
   (`game/web/pad-dualsense.svg`, `pad-xbox.svg`, `pad-switch-pro.svg`) are 160×120, pure
   black on white, Bayer-shaded, and original: true to each controller's arrangement, with
@@ -822,7 +820,7 @@ How it is kept, in `game/web/strata-score.js`:
   screen; sideways the D-pad docks left, the buttons right, and the game sits centred
   between them. They never lie over the picture.
 - **Full screen** — the sideways layout with the whole screen to itself: the picture as
-  large as it fits, letterboxed in `--bg`, its tools in the right margin. Where a whole
+  large as it fits, letterboxed in `--bg`. The chip that leaves says Small Screen. Where a whole
   number of screen pixels per game pixel comes close to filling the space, as on a TV, it
   takes that size. An iPhone cannot give a page the screen, so the game takes the viewport
   instead (theatre mode), upright or sideways.

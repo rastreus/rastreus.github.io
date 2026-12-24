@@ -93,7 +93,7 @@ async function checkHeldTouch() {
 // Simulate the asynchronous browser events, including a delayed orientation lock.
 async function checkFullScreen() {
   const cabinet = document.querySelector('.game-cabinet');
-  const button = document.querySelector('#strata-full');
+  const button = { click: () => window.StrataGame.press('full-screen') };
   const header = document.querySelector('.site-header');
   const restore = [];
   function stub(obj, key, value) {
@@ -107,8 +107,7 @@ async function checkFullScreen() {
     document.dispatchEvent(new Event('webkitfullscreenchange'));
   }
   function check(on) {
-    if (cabinet.classList.contains('is-theatre') !== on || header.inert !== on ||
-        button.textContent !== (on ? 'Exit' : 'Full Screen')) throw new Error('Wrong theatre state');
+    if (cabinet.classList.contains('is-theatre') !== on || header.inert !== on) throw new Error('Wrong theatre state');
   }
   let finishLock, locks = 0, unlocks = 0;
   try {
@@ -160,7 +159,6 @@ function checkHandheld(bottomInset = 0) {
   const docked = getComputedStyle(get('#strata-stage')).display === 'grid';
   if (innerWidth >= 480 && innerWidth > innerHeight) check(docked, 'Missing landscape layout');
   if (docked) {
-    check(rect('#strata-full').bottom <= rect('.deck-a').top, 'Exit overlaps A');
     check(rect('.deck-keys').bottom <= innerHeight - bottomInset, 'Keys clipped');
   }
   get('.deck-a').click();

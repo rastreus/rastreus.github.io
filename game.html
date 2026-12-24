@@ -120,64 +120,56 @@
 
     <main id="main">
       <div class="wrap-wide page-body game-page">
-        <header class="page-head">
-          <h1 id="content" tabindex="-1">Strata</h1>
-        </header>
+        <!-- The title screen says it; this is for whoever cannot see that -->
+        <h1 class="sr-only" id="content" tabindex="-1">Strata</h1>
 
         <section class="game-cabinet" aria-label="Strata 1-bit RPG">
-          <div class="game-toolbar">
-            <div class="game-meta" id="strata-meta"></div>
-            <div class="game-tool-btns">
-              <span class="game-status" id="strata-status" aria-live="polite"></span>
-              <button type="button" class="game-btn-sm" id="strata-pad-toggle" aria-expanded="false" aria-controls="strata-pad-panel">Controller</button>
-              <button type="button" class="game-btn-sm" id="strata-full">Full Screen</button>
-            </div>
-          </div>
-
-          <section class="game-pad-panel" id="strata-pad-panel" aria-labelledby="strata-pad-title" hidden>
-            <div class="pad-head">
-              <h2 id="strata-pad-title">Controller</h2>
-              <button type="button" class="game-btn-sm" id="strata-pad-close">Close</button>
-            </div>
-            <p class="pad-status" id="strata-pad-status" role="status"></p>
-            <fieldset class="pad-families">
-              <legend class="game-subhead">Layout</legend>
-              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="auto" checked />Auto</label>
-              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="dualsense" />PlayStation 5 DualSense</label>
-              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="xbox" />Xbox controller</label>
-              <label class="game-btn pad-family"><input type="radio" name="pad-family" value="switchpro" />Nintendo Switch Pro Controller</label>
-            </fieldset>
-            <fieldset class="pad-families">
-              <legend class="game-subhead">Touch controls</legend>
-              <label class="game-btn pad-family"><input type="radio" name="pad-touch" value="auto" checked />Auto</label>
-              <label class="game-btn pad-family"><input type="radio" name="pad-touch" value="on" />On</label>
-              <label class="game-btn pad-family"><input type="radio" name="pad-touch" value="off" />Off</label>
-            </fieldset>
-            <div class="pad-map">
-              <div class="pad-side">
-                <figure class="pad-figure">
-                  <div class="pad-plate">
-                    <img id="strata-pad-art" alt="" width="160" height="120" />
-                    <svg id="strata-pad-marks" viewBox="0 0 160 120" shape-rendering="crispEdges" aria-hidden="true"></svg>
-                  </div>
-                  <figcaption id="strata-pad-name"></figcaption>
-                </figure>
-                <p class="game-muted">Pick an action, then press.</p>
-                <p class="pad-note" id="strata-pad-note" role="status"></p>
-              </div>
-              <div class="pad-keys">
-                <ol class="pad-list" id="strata-pad-list" role="list" aria-label="Button for each action"></ol>
-                <button type="button" class="game-btn" id="strata-pad-reset">Reset</button>
-              </div>
-            </div>
-          </section>
-
-          <div class="game-stage" id="strata-stage" role="region" aria-label="Game screen">
+          <div class="game-stage" id="strata-stage" role="region" aria-label="Game screen" tabindex="-1">
             <canvas id="strata-canvas" class="game-canvas" width="480" height="320" role="img" aria-label="Strata 1-bit RPG canvas"></canvas>
             <canvas id="strata-text" class="game-text" width="480" height="320" aria-hidden="true"></canvas>
             <!-- Exactly over the picture: what takes over the screen lies here -->
             <div class="game-glass" id="strata-glass">
               <div class="game-menu-panel" id="strata-menu-panel" role="region" hidden></div>
+
+              <section class="game-pad-panel" id="strata-pad-panel" aria-labelledby="strata-pad-title" hidden>
+                <div class="pad-head">
+                  <h2 id="strata-pad-title">Controller</h2>
+                  <button type="button" class="game-btn-sm" id="strata-pad-close">Close</button>
+                </div>
+                <p class="pad-status" id="strata-pad-status" role="status"></p>
+                <fieldset class="pad-families">
+                  <legend class="game-subhead">Layout</legend>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-family" value="auto" checked />Auto</label>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-family" value="dualsense" />PlayStation 5 DualSense</label>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-family" value="xbox" />Xbox controller</label>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-family" value="switchpro" />Nintendo Switch Pro Controller</label>
+                </fieldset>
+                <fieldset class="pad-families">
+                  <legend class="game-subhead">Touch controls</legend>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-touch" value="auto" checked />Auto</label>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-touch" value="on" />On</label>
+                  <label class="game-btn pad-family"><input type="radio" name="pad-touch" value="off" />Off</label>
+                </fieldset>
+                <div class="pad-map">
+                  <div class="pad-side">
+                    <figure class="pad-figure">
+                      <div class="pad-plate">
+                        <img id="strata-pad-art" alt="" width="160" height="120" />
+                        <svg id="strata-pad-marks" viewBox="0 0 160 120" shape-rendering="crispEdges" aria-hidden="true"></svg>
+                      </div>
+                      <figcaption id="strata-pad-name"></figcaption>
+                    </figure>
+                    <p class="game-muted">Pick an action, then press.</p>
+                    <p class="pad-note" id="strata-pad-note" role="status"></p>
+                  </div>
+                  <div class="pad-keys">
+                    <ol class="pad-list" id="strata-pad-list" role="list" aria-label="Button for each action"></ol>
+                    <button type="button" class="game-btn" id="strata-pad-reset">Reset</button>
+                  </div>
+                </div>
+              </section>
+
+              <p class="game-status" id="strata-status" role="status"></p>
             </div>
           </div>
 
@@ -203,7 +195,7 @@
           </div>
         </section>
 
-        <p class="game-help"><span aria-hidden="true">WASD · Enter · Esc · M · B</span><span class="sr-only">Controls: WASD or arrow keys to move, Enter to confirm, Escape to go back, M for menu, B for Bestiary, L to hear what is on the map, nearest first</span></p>
+        <p class="sr-only">Controls: WASD or arrow keys to move, Enter to confirm, Escape to go back, M for the menu, where Save, Sound, Controller, and Full Screen are, B for Bestiary, L to hear what is on the map, nearest first</p>
       </div>
     </main>
 
