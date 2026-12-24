@@ -13,3 +13,4 @@ Check final save equality outside the timer. Recheck small deltas across runs.
 | Run | Native | Wasm B | gzip B | Wasm build s | CLI build s | Walk ms | Turns | Matrix s | Heed s | ns/step | Isolated Blood |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | [baseline](baseline.json) | release | 606571 | 212590 | 6.524 | 6.938 | 70.964 | 1138 | 2.800 | 2.753 | 562.5 | — |
+| [native-speed](native-speed.json) | speed | 606571 | 212590 | 6.536 | 13.133 | 50.764 | 1138 | 1.927 | 1.897 | 362.0 | — |

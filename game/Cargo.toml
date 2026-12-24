@@ -15,3 +15,8 @@ strip = true
 # The graph proofs play thousands of runs; unoptimised they take minutes.
 [profile.dev]
 opt-level = 2
+
+# Native pilots and CLI benchmarks favour speed. Keep browser release small.
+[profile.speed]
+inherits = "release"
+opt-level = 3
