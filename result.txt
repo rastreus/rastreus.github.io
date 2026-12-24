@@ -1,58 +1,51 @@
-Strata refinement on sharp-text
+Strata world pass on sharp-text
 
-Verification
-  node --test game/tests/*.test.js    154 passed, 0 failed, 0 skipped (79.74 s)
-  cargo test in game/            48 passed, 0 failed, 0 ignored
+Six outdoor maps grew. The four interiors kept their dimensions. The eastern
+roads split beyond Limen, the south pier leads to the ferry, and the climb
+through the Sky still ends at the gated Quiet Rim. All ten places retain
+their journal links, local encounter pools and encounter rates.
+
+Outdoor dimensions and checkpoint commits
+  Shallows         44×30   56f7475
+  Grown Country    46×32   8bf295f
+  Stone Country    46×30   141f868
+  The Deep         42×32   0c2aec9
+  The Sky          46×32   b171bf2
+  Quiet Rim        34×30   dcc9218
+
+Legacy outdoor saves resume at the same region's spawn. Interior positions
+stay in place. Marks are planted again from the seed, with decisions and
+active conversations preserved by hub. New saves keep exact positions.
+The terrain now guides placement for stories such as the pier letter.
+An outdoor route test walks from each spawn with chests shut and checks
+every landmark can be approached without wild tiles or field abilities.
+
+Verification in game/
   cargo run -q -p strata-cli -- --walkthrough --seed 42
-  Victory in exactly 553 turns, 12 beats, 11 befriended, trading complete.
+  Victory in 816 turns, all 12 beats, 11 befriended, trading complete.
+  The walker rests at Crown Basin before Cervus and again before Mola.
+  cargo test    50 passed, 0 failed, 0 ignored
+  cargo run -q -p strata-cli -- --matrix 42 7 1234
+  cargo run -q -p strata-cli -- --matrix 42 7 1234 --heed
+  All 36 runs completed all 12 beats. Each matrix reached all five endings.
+  sh build-wasm.sh    rebuilt game/web/strata.wasm
+  Mobile Chrome replay of --run befriend --seed 42 matched the CLI at
+  3,709 turns, The Chord Held. This is the optional exploration profile.
 
-What changed
-  The phone transcript had cropped the bottom 44% of the picture, including
-  answers and battle commands. It now follows the full picture in portrait.
-  With controls at the sides, the menu meets the strip at its actual height.
-  The text layer clears once per frame. Incoming words use elapsed crossing
-  time, including the delayed battle HUD. Interrupted crossings settle,
-  and a hidden chip cannot keep its old pointer target.
-  Up and Down work on the saved title. The menu cursor defaults to the
-  active tab. Battle submenus immediately refresh the picture and transcript.
-  Toast text stays out of dialogue and menu panels.
-  The strip uses 12px type in game coordinates. The route label leaves
-  space for HP. Dialogue grows to fit the words and reserves selected
-  widths so answers stay put. Two-line ending text wraps more evenly.
-  No player-facing wording changed. Both llms files describe the layout.
+Additional checks
+  node --test game/tests/*.test.js    154 passed, 0 failed, 0 skipped
+  Loaded 30 saves from the previous WebAssembly build (a1182fc), covering
+  all ten maps on seeds 42, 7 and 1234. Each migrated to the correct map,
+  matched the fresh seed's marks, kept its RNG and round-tripped exactly.
 
-Failures investigated
-  The first Node run passed 150 of 153. The Bestiary test expected instant
-  tab switching and a removed HTML button. It now opens the drawer with
-  arrows and Enter. The stride probe sent five moves past the camera's
-  three-tile catch-up limit. It now samples one real step and requires
-  three distinct frames. Idle breathing can return to the same pixels
-  between two samples, so the test watches successive frames for change.
-  Added a saved-title regression and checked phone command visibility
-  and intermediate text opacity in the HUD suite.
-  After a 154/154 pass, a repeat alongside screenshots landed one row
-  beyond Saturnia Shale on Lacuna Chert. Three frames plus a round trip
-  could hold Down into auto-repeat. A simulated tap now lasts one poll.
-  The separate held-direction check still waits 600 ms after closing.
-  No failures waived as environmental. No clock acceleration or skips.
+Browser review
+  Headless Chrome at 1440×900 and 390×844, light and dark, reduced motion.
+  Viewed all 24 outdoor screenshots. No horizontal overflow or console
+  errors. Theme choices persisted on navigation to About.
+  Local captures in /tmp/strata-<width><theme>-<map>.png and a contact
+  sheet in /tmp/finalshots.png.
+  The old Bestiary walk missed the reeds and the depth check sampled the
+  old pier. Both tests now exercise the relocated features.
 
-Headless Chrome review
-  Local screenshots in /tmp/strata-review/ are outside the repository.
-  64 PNGs named <width><light|dark>-<scene>.png, plus contact sheets.
-  1440x1000 and 390x844 in each theme, with touch enabled at 390
-    title, walk, dialogue, long, menu0 through menu3, battleCross,
-    battle, act, regionCross, region, travel, victory
-  844x390 sideways touch in both themes
-    long, menu
-  Reviewed the captures, including Tide Village and Grown Country,
-  the Quilt and Mola Strata choices, Hippocampus Fern and The Chord Held.
-  Used seed-42 befriend trace checkpoints from the browser WASM engine
-  and played the transitions with game commands and keys. That profile
-  takes 2545 turns and is separate from the 553-turn scripted walkthrough.
-  No horizontal overflow or console errors observed. Both theme choices
-  persisted from the game to About. Reduced motion checked in Chrome.
-
-Open items
-  No known blocking failures. Touch and controller checks used emulation.
-  Screenshots are temporary local files. No changes to canonical artwork,
-  engine, dependencies, build process or CNAME. Nothing pushed.
+No player-facing wording changed. Both llms files describe the routes.
+No artwork, dependencies, DNS or CNAME changes. No push.

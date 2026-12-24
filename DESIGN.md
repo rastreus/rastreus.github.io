@@ -162,6 +162,9 @@ Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
 Keep the cottage and study at 12×10, the conservatory at 14×10 and the
 vault at 24×16. Coming indoors should feel like arriving.
 
+The seed-42 walkthrough takes **816 turns** through all twelve beats,
+including rests at Crown Basin before Cervus and Mola.
+
 ## Colors
 
 - **Ground** is warm paper (`#fcfcfa`), never pure white; soft panels step
