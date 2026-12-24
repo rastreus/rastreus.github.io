@@ -20,6 +20,10 @@ Round 2 (`walk-plan`, `plant-cache`, `preview-dialogue`, `step-fast`, `prep-scra
 cache static map mark ground and setting subsets, preview NPC dialogue without
 cloning `GameState`, index map entities in a per-tile bitmask with zero-alloc graph
 flag checks, and plan `prepare` walks with reusable BFS scratch buffers.
+Round 3 (`r3-kept`, `r3-borrow`, `r3-ask-once`, `round3`): keep the Bestiary's JSON between
+browser steps, borrow the view's fixed names, and ask once per search what a walker can
+cross. From `r3-kept` on, `browser step` is one command, the view and its JSON in the release
+Wasm under Node (view.mjs, median of three processes), without the page's own JSON.parse.
 
 | Run | Native | Wasm B | gzip B | Wasm build s | CLI build s | Walk ms | Turns | Matrix s | Heed s | ns/step | Isolated Blood | Opening B |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
@@ -58,3 +62,10 @@ flag checks, and plan `prepare` walks with reusable BFS scratch buffers.
 | [r3-kept](r3-kept.json) | speed | 599957 | 210961 | 6.766 | 13.638 | 6.227 | 1138 | 0.044 | 0.044 | 161.5 (152.1 + 36 µs) | browser step 66.9 µs, opening 173 | 1454 → 155 |
 | [r3-borrow](r3-borrow.json) | speed | 598165 | 210464 | 6.535 | 13.322 | 6.033 | 1138 | 0.043 | 0.044 | 153.4 (144.1 + 35 µs) | browser step 58.4 µs, opening 172 | 1454 → 155 |
 | [r3-ask-once](r3-ask-once.json) | speed | 598165 | 210464 | 6.528 | 13.333 | 6.175 | 1138 | 0.040 | 0.041 | 153.2 (144.2 + 34 µs) | browser step 58.1 µs, opening 172 | 1454 → 155 |
+| [round3-speed](round3-speed.json) | speed | 598165 | 210464 | 6.965 | 13.335 | 5.981 | 1138 | 0.041 | 0.041 | 154.0 (144.9 + 34 µs) | browser step 58.0 µs, opening 171; 544 matches, +2555 B, 2.72 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1535 / 1504 ns, packing 3715, Rust 3769, Rust packed 1875 | 1454 → 155 |
+| [round3-release](round3-release.json) | release | 598165 | 210464 | 6.534 | 8.311 | 7.995 | 1138 | 0.074 | 0.074 | 242.8 (228.4 + 54 µs) | browser step 58.2 µs, opening 171 | 1454 → 155 |
+| correction: r3-cues | speed | — | — | — | — | — | — | — | — | — | Not adopted, and the row did not say so. Its play time (137.7) is 4 ns under the lowest reading of unchanged code, whose own readings span 10 (141.7 in round 2, 144 to 152 in this one), so one run proves no gain, and the bundle grew 935 B | — |
+| correction: r3-cache | speed | — | — | — | — | — | — | — | — | — | Not adopted. Measured on an uncommitted tree, so the revision in its JSON (0bc5aea) lacks the code. Its behaviour was sound: oracle, 139039 views and events, 1440 loads. Of its +11910 B, 5951 come from serde_json’s `raw_value` feature alone, which puts a second arm in every struct serializer | — |
+| experiment: [browser step](r3-view.json) | release | — | — | — | — | — | — | — | — | — | Twelve bundles alternated, µs a step and bytes over round 2: round 2 120.4; r3-cache 58.2, +11910; r3-kept 66.9, +2831; names borrowed 58.3, +999. Not adopted: opt-level 3 53.1, +284402; opt-level 2 56.0, +268686; opt-level s 91.4, +65743; browser crate alone at 3 62.3, +198723; serde at 3 90.8, +3180 | — |
+| correction: round 2 browser step | release | — | — | — | — | — | — | — | — | — | 90.8 µs came from a harness that was not kept. view.mjs gives the same bundle 120.4 here, so compare only within r3-view.json | — |
+| correction: the matrix floor | speed | — | — | — | — | — | — | — | — | — | Round 2 called it near the native floor. It is not: before r3-ask-once, 43.7 ms wall was 2.6 of process startup, 11.1 of replaying the commands and some 26 of the pilot deciding and searching (4861 searches, 947134 tiles opened, none in vain). The walkthrough is nearer: 4.5 ms over 25 runs, 2.6 of it startup. Seven samples a run do not settle it, hence 4.7 to 6.3 above for the same work | — |

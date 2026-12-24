@@ -1,182 +1,120 @@
-Blood climb, Round 2 — Gemini Neon (agy)
-Branch: blood-climb (inherited head cf7a415)
+Blood climb, Round 3 (retry): Claude Opus
+Branch: blood-climb (inherited head 0bc5aea, with uncommitted work). Not pushed.
 
-1. What was profiled
+0. Why the first attempt died
 
-Initial profiling of the inherited Round 1 state (matrix 0.260 s, walkthrough
-43.224 ms, replay 198.8 ns/step = 160.0 ns play + 146 us NewRun) using
-micro-benchmarks and macOS `sample` CPU profiling showed where every remaining
-millisecond actually lived:
+Not an approval request. The last event in job 596's stream is "You've hit your usage
+limit". The approval text in stderr.log is a warning printed at startup, and no command
+was refused. A retry on codex would have failed the same way until its limit reset.
 
-- Matrix (256.9 ms in-process across 18 runs, 68,827 commands, 57,684 Moves):
-  - Pilot::walk calling first_step on EVERY single step: ~85% of CPU time
-    (over 1,100 of 1,382 samples in Pilot::walk + TileKind::is_walkable +
-    VecDeque/Visited allocations).
-  - After planning normal walks once (down to 83 ms), re-profiling surfaced
-    two new dominant slices:
-    1. pilot::prepare still calling first_step on every step to wild ground
-       or a shrine before a barred road (153 self samples, #1 hotspot).
-    2. Pilot::next_errand cloning the entire GameState (flags, bestiary,
-       marks, decisions, party, sanctuary) for every NPC on the map to probe
-       start_npc_dialogue (~30% of remaining time: malloc/free/memmove/
-       BTreeMap::clone_subtree/drop_glue<RunState>; 45.1 us per shallows scan).
-- Walkthrough (35.79 ms in-process, 43.224 ms CLI wall):
-  - path_to in strata-cli/src/main.rs: 30.00 ms (83.8%) across 705 calls —
-    still using BTreeSet + BTreeMap and recomputing the whole path on every
-    single step only to take [0].
-  - g.view() inside finish_battle and finish_dialogue: 3.16 ms (8.8%) across
-    167 calls, building the full GameView (including beckons() GameState clones)
-    just to read state.battle / state.dialogue fields.
-  - Game::step(): 0.24 ms across 1,138 turns.
-- Replay NewRun (146-190 us) and play (160.0 ns/step):
-  - seed::plant(): mark_ground across 10 static maps (67.7 us, seed-independent),
-    setting terrain filter (~35-56 us, also seed-independent), hub scan +
-    seed::present rebuilding/sorting the map's optional mark pool once per hub
-    (~7-45 us), and gap+place allocating open Vec + format!("place:...") per
-    mark (~35-68 us).
-  - play (160.0 ns/step; Move = 71.6% of play): linear scans in MapDef::npc_at,
-    chest_at, portal_at on every step; graph::mark_at comparing m.map String
-    before m.x/m.y; step.rs checking map_id and BTreeSet flag before nx >= 28;
-    holds_literal allocating format!("g:{f}") on every Term::Flag check; and
-    graph::graft scanning all ~80 hubs instead of only graft hubs.
+1. The leftover diff: idea kept, code replaced
 
-2. What was changed (small topical commits on blood-climb)
+What it was: a cache of the Bestiary's JSON, half of every browser view, through
+serde_json's raw_value feature.
 
-- d31ab10 Plan each pilot and walkthrough walk once instead of per step
-  Added flat-grid pilot::find_path matching first_step's exact Up/Down/Left/Right
-  lexicographical tie-breaking, planned each walk once (replanning only if mode
-  leaves Overworld or position differs), replaced strata-cli's BTreeSet/BTreeMap
-  path_to with find_path, and read g.state directly in walkthrough finish_battle
-  and finish_dialogue instead of calling g.view().
-- 0811d0b Cache static mark sites and avoid format allocations in seed planting
-  Cached static per-map mark_ground and setting-filtered subsets in OnceLock,
-  computed optional mark selection once per map instead of per hub, reused
-  scratch buffers in plant(), and replaced format!() hashing with zero-alloc
-  mix_bytes(). Rebuilt game/web/strata.wasm.
-- dd6f356 Preview NPC dialogue without cloning GameState
-  Split start_npc_dialogue into pure build_npc_dialogue + preview_npc_dialogue
-  (returning the four rare flag/beat touches as data) so neither Pilot::next_errand
-  nor view::beckons clones GameState. This also removed GameState::clone from
-  game/web/strata.wasm (-8,482 B raw, -2,572 B gzip) and sped up browser
-  Game::view_json().
-- 440e94f Index map entities and avoid allocations on step and graph checks
-  Added a 1-byte-per-tile entity bitmask on MapDef (short-circuiting npc_at,
-  chest_at, portal_at, sign_at), reordered the shallows threshold check to
-  test nx >= 28 first, checked coordinates before map_id string in mark_at,
-  avoided heap allocation for Term::Flag lookups via a stack buffer, and cached
-  the graft-hub slice in graph::engine. Rebuilt game/web/strata.wasm.
-- ea97b1a Plan prepare walks once and reuse pilot BFS scratch buffers
-  Split prepare into prepare_action so Pilot::walk plans Shrine/Wild prep walks
-  once, added generation-stamped BfsScratch buffers on Pilot for zero-alloc BFS,
-  and read portal flags directly via MapDef::has_portal_idx.
-- 508eadc Render CLI menu tabs and add party, bag, item, lead, feed, and swap commands
-  Ergonomics/accessibility fix: CLI players previously saw the map again when
-  opening Menu (`m`), could not inspect Party or Bag, could not use items
-  (`Salt Biscuit`, `Prism Biscuit`, `Tidestone`, `Strata Tonic`), could not
-  change who leads (`lead N` in field or battle), could not feed companions
-  (`feed [N]`) or swap Sanctuary companions (`swap P S`), and lacked foe
-  distinctive/matchup/preferred-act/lead details in battle. Added all of these
-  with quiet Strata-styled output and an integration test in
-  game/crates/strata-cli/tests/describe.rs. Opening `--describe` bytes remain
-  unchanged at 1454 -> 155.
+Verified before deciding:
+- Oracle: 36 pilot runs (six profiles, seeds 42, 7, 1234, ordinary and --heed: traces,
+  reports, saves, final views) and 500 planted seeds, bit for bit against oracles rebuilt
+  from clean archives of Round 1 (cf7a415) and Round 2 (ea82314).
+- Wasm: 139,039 views and events byte-identical to the Round 2 bundle, including 1,440
+  loads and 144 restarts that jump between unrelated journeys.
+- Speed: browser step 120.4 -> 58.2 us.
+- Growth: +11,910 B. Turning on raw_value with no cache at all costs +5,951 B, because it
+  puts a second arm in every struct serializer. The rest is the cache's own code.
 
-Behavioral parity was checked after every engine commit against a frozen
-snapshot of all 36 pilot runs (6 profiles x seeds 42, 7, 1234, both ordinary
-and --heed: every command trace, report, and final save JSON bit-for-bit equal),
-500 planted seeds (0..500), and byte-for-byte view/event JSON comparison between
-Round 1 and Round 2 browser Wasm bundles.
+Reverted: Cargo.toml (raw_value), state.rs (PartialEq), its view.rs and lib.rs, its
+strata.wasm. Kept: r3-cache.json and its ledger row, as history, with a correction row.
+Rebuilt without the feature, the same idea gives 66.9 us for +2,831 B, and with the
+second change below 58.4 us for +1,039 B: the leftover's speed for 9% of its growth.
 
-Browser Wasm check (Node, medians across warmed runs):
-- game_init: 0.664 ms -> 0.229 ms (-65.5%)
-- game_step (including view_json): 102.8 us -> 90.8 us (-11.7%)
-- shipped game/web/strata.wasm: 604,339 B -> 597,126 B (-7,213 B);
-  gzip: 211,941 B -> 210,006 B (-1,935 B), shipped_match: true.
+r3-cues (0bc5aea, borrowed sound names) was measured but never adopted, and its row did
+not say so. Now it does.
 
-3. Ledger rows added (verbatim from game/perf/LEDGER.md)
+2. What was profiled and changed
 
-| [walk-plan-speed](walk-plan-speed.json) | speed | 604339 | 211941 | 6.587 | 13.198 | 6.472 | 1138 | 0.083 | 0.081 | 201.3 (162.4 + 147 µs) | — | 1454 → 155 |
-| [plant-cache-speed](plant-cache-speed.json) | speed | 604619 | 211969 | 6.590 | 13.343 | 6.226 | 1138 | 0.079 | 0.076 | 174.1 (165.2 + 34 µs) | — | 1454 → 155 |
-| [preview-dialogue-speed](preview-dialogue-speed.json) | speed | 595857 | 209369 | 6.812 | 13.445 | 6.073 | 1138 | 0.052 | 0.050 | 176.3 (167.7 + 32 µs) | — | 1454 → 155 |
-| [step-fast-speed](step-fast-speed.json) | speed | 597126 | 210009 | 6.809 | 13.697 | 5.030 | 1138 | 0.050 | 0.048 | 152.4 (143.4 + 34 µs) | — | 1454 → 155 |
-| [prep-scratch-speed](prep-scratch-speed.json) | speed | 597126 | 210006 | 6.620 | 13.288 | 6.223 | 1138 | 0.044 | 0.044 | 154.6 (145.6 + 34 µs) | — | 1454 → 155 |
-| [round2-release](round2-release.json) | release | 597126 | 210006 | 6.774 | 8.384 | 8.155 | 1138 | 0.073 | 0.074 | 241.3 (227.2 + 53 µs) | — | 1454 → 155 |
-| [round2-speed](round2-speed.json) | speed | 597126 | 210006 | 6.590 | 13.431 | 6.322 | 1138 | 0.043 | 0.044 | 150.6 (141.7 + 34 µs) | 544 matches, +2555 B, 2.71 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1543 / 1517 ns, packing 3766, Rust 3750, Rust packed 1872 | 1454 → 155 |
-| experiment: Blood step_field & NewRun | speed | — | — | — | — | — | — | — | — | — | NewRun runs 1 flood per static map (10 maps, seed-independent), not a batch over one map; caching static ground beats any runtime flood (NewRun 146 → 34 µs). Reverse-BFS distance field in Blood matches 237,689 non-goal searches across 418 layouts (+5676 B Wasm, 3749 ns/layout = 6.59 ns/search), but native Blood staticlib (--opt 3) is 3288 ns/layout vs native Rust 3122 (+5.3% slower) before map packing; not adopted | — |
+Browser step. Per the first attempt's split, the game's own command is 0.6 us of it,
+building the view about 35, and serializing the rest. The view averages 36.7 KB, 18.2 of
+it Bestiary.
+- d00bbdc Keep the Bestiary's JSON between browser steps. Compared by value, so new runs
+  and loads need no invalidation. New Cargo test over a whole journey, a new run, a load
+  and a hostile save.
+- 0469bcf Borrow the view's fixed names instead of copying them each step.
+  The view structs no longer derive Deserialize; nothing used it.
 
-Summary (Round 1 final -> Round 2 final):
-- Matrix (speed):      0.260 s  -> 0.043 s   (-83.5%, 6.0x; 65.1x vs Round 0 baseline)
-- Heed (speed):        0.258 s  -> 0.044 s   (-82.9%)
-- Walkthrough (speed): 43.224 ms -> 6.322 ms (-85.4%, 6.8x; near process-startup floor)
-- Replay ns/step:      198.8    -> 150.6     (-24.2%; play 160.0 -> 141.7 ns, NewRun 146 -> 34 us)
-- Matrix (release):    0.427 s  -> 0.073 s   (-82.9%)
-- Replay (release):    413.7    -> 241.3     (-41.7%; play 297.8 -> 227.2 ns, NewRun 436 -> 53 us)
-- Shipped Wasm:        604339 B -> 597126 B  (-7213 B; gzip 211941 -> 210006 B)
+Matrix. It is NOT near the startup floor, as Round 2 believed. Of 43.7 ms wall, startup is
+2.6, replaying the commands 11.1, and the pilot some 26. Nearly half the samples were in
+its walk search.
+- be4900c Ask once per search which tiles a walker can cross. 37.2 -> 35.1 ms in process, three
+  alternations; ledger 0.043 -> 0.040 s, then 0.041 in the closing run.
 
-4. Blood verdict
+Play step (141.7 ns in Round 2): not improved. Unchanged code measured 144 to 152 this
+round, so nothing under about 10 ns can be claimed from this harness.
 
-Not adopted for either hypothesis; both tested cleanly and honestly:
+run.py now records the browser step on every run.
 
-- Hypothesis A (NewRun / world generation): Profiling showed NewRun is not
-  batch-shaped over one packed map. It runs 1 flood (mark_ground) on each of 10
-  distinct maps, and neither mark_ground nor the terrain-setting filter depends
-  on the seed or GameState. Precomputing those static sites once in Rust cut
-  NewRun from 146 us to 34 us (where much of the remainder is dropping the prior
-  end-of-game GameState in the replay harness). Any runtime flood kernel in
-  Blood would still have to pack and traverse all 10 maps on every NewRun.
-- Hypothesis B (Round 1's reverse-BFS distance field, step_field): Implemented
-  step_field in Blood 0.0.22 (compiled cleanly with blood test/check/lint to
-  5,676 B Wasm and native --opt 3 staticlib) and differentially verified it
-  against Rust first_step across all 237,689 non-goal searches in all 418
-  (map, mask, goal) layouts with 0 mismatches. As Wasm in Node it runs in
-  3,749 ns/layout (6.59 ns/search, >200x faster per search than repeated
-  first_steps). However, head-to-head natively against the identical Rust
-  step_field kernel (9 warmed alternated rounds x 40 reps x 418 layouts),
-  Blood native was 3,288 ns/layout vs Rust native 3,122 ns/layout (+5.3% slower)
-  before even counting ~3,766 ns of map packing per layout — and in live walks,
-  Rust forward find_path stops as soon as it reaches the goal with zero packing.
-  Both existing Blood ports in game/blood (walkable: 544/544, paths: 241,665/
-  241,665) stay clean and passing.
+Blood: no new call shape appeared, so nothing was ported. Both ports still match.
+
+3. Accessibility
+
+On the map, the browser told a screen reader only the place and the beat. Nothing said
+that a wall had stopped you or who stood beside you, and nothing could be found.
+- Walking now says what is within reach and what stopped you ("Water to the east.").
+  Open ground is silent, and a place is named once.
+- L reads everything on the map, nearest first, in the CLI's own words. It sends no
+  command and leaves the save alone. Barred gates say what they ask for.
+- The controls hint used aria-label on a paragraph, which ARIA does not allow. It is now
+  real, visually hidden text.
+Settled renders are pixel-identical to before at 1440 and 390, light and dark. One of
+sixteen repeat captures, the first page after a browser launch, differed.
+
+Changed text, verbatim. Visible text on game.html is unchanged. Hidden text:
+  "Controls: WASD or arrow keys to move, Enter to confirm, Escape to go back, M for menu,
+  B for Bestiary, L to hear what is on the map, nearest first"
+llms-full.txt gained:
+  "With a screen reader, walking says who or what is within reach and what stopped you,
+  and L reads out everything on the map, nearest first."
+
+Not tested with a real screen reader. NVDA and JAWS in browse mode may keep letters and
+arrows for themselves; the game has no application role or focusable stage. L has no
+touch or controller equivalent.
+
+4. Ledger rows added (verbatim)
+
+(r3-cache was left uncommitted by the first attempt.)
+| [r3-cache](r3-cache.json) | speed | 609036 | 213536 | 6.797 | 13.407 | 6.291 | 1138 | 0.043 | 0.044 | 155.8 (146.8 + 34 µs) | — | 1454 → 155 |
+| [r3-kept](r3-kept.json) | speed | 599957 | 210961 | 6.766 | 13.638 | 6.227 | 1138 | 0.044 | 0.044 | 161.5 (152.1 + 36 µs) | browser step 66.9 µs, opening 173 | 1454 → 155 |
+| [r3-borrow](r3-borrow.json) | speed | 598165 | 210464 | 6.535 | 13.322 | 6.033 | 1138 | 0.043 | 0.044 | 153.4 (144.1 + 35 µs) | browser step 58.4 µs, opening 172 | 1454 → 155 |
+| [r3-ask-once](r3-ask-once.json) | speed | 598165 | 210464 | 6.528 | 13.333 | 6.175 | 1138 | 0.040 | 0.041 | 153.2 (144.2 + 34 µs) | browser step 58.1 µs, opening 172 | 1454 → 155 |
+| [round3-speed](round3-speed.json) | speed | 598165 | 210464 | 6.965 | 13.335 | 5.981 | 1138 | 0.041 | 0.041 | 154.0 (144.9 + 34 µs) | browser step 58.0 µs, opening 171; 544 matches, +2555 B, 2.72 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1535 / 1504 ns, packing 3715, Rust 3769, Rust packed 1875 | 1454 → 155 |
+| [round3-release](round3-release.json) | release | 598165 | 210464 | 6.534 | 8.311 | 7.995 | 1138 | 0.074 | 0.074 | 242.8 (228.4 + 54 µs) | browser step 58.2 µs, opening 171 | 1454 → 155 |
+| correction: r3-cues | speed | — | — | — | — | — | — | — | — | — | Not adopted, and the row did not say so. Its play time (137.7) is 4 ns under the lowest reading of unchanged code, whose own readings span 10 (141.7 in round 2, 144 to 152 in this one), so one run proves no gain, and the bundle grew 935 B | — |
+| correction: r3-cache | speed | — | — | — | — | — | — | — | — | — | Not adopted. Measured on an uncommitted tree, so the revision in its JSON (0bc5aea) lacks the code. Its behaviour was sound: oracle, 139039 views and events, 1440 loads. Of its +11910 B, 5951 come from serde_json’s `raw_value` feature alone, which puts a second arm in every struct serializer | — |
+| experiment: [browser step](r3-view.json) | release | — | — | — | — | — | — | — | — | — | Twelve bundles alternated, µs a step and bytes over round 2: round 2 120.4; r3-cache 58.2, +11910; r3-kept 66.9, +2831; names borrowed 58.3, +999. Not adopted: opt-level 3 53.1, +284402; opt-level 2 56.0, +268686; opt-level s 91.4, +65743; browser crate alone at 3 62.3, +198723; serde at 3 90.8, +3180 | — |
+| correction: round 2 browser step | release | — | — | — | — | — | — | — | — | — | 90.8 µs came from a harness that was not kept. view.mjs gives the same bundle 120.4 here, so compare only within r3-view.json | — |
+| correction: the matrix floor | speed | — | — | — | — | — | — | — | — | — | Round 2 called it near the native floor. It is not: before r3-ask-once, 43.7 ms wall was 2.6 of process startup, 11.1 of replaying the commands and some 26 of the pilot deciding and searching (4861 searches, 947134 tiles opened, none in vain). The walkthrough is nearer: 4.5 ms over 25 runs, 2.6 of it startup. Seven samples a run do not settle it, hence 4.7 to 6.3 above for the same work | — |
 
 5. Gates
 
-- Cargo: 69 passed, 0 failed (walkthrough seed-42 = 1,138 turns, 12 beats;
-  matrix = 18 runs, 12 beats each, 5 distinct ordinary endings; heed = 18 runs,
-  12 beats each, 5 distinct endings).
-- Blood: blood test (6/6), blood check, blood lint, diff.sh (544 matches),
-  diff.sh paths (241,665 matches) all clean.
-- Node: 163/163 passed across all 11 test files run one file at a time with
-  --test-concurrency=1 (no HTML/CSS/JS files were modified; parallel Chrome
-  runs hit the known timed scroll/animation flakes noted in AGENTS.md).
-- Clean working tree, no push.
+- Node: 164/164 in one ordinary parallel run (163 before, one new).
+- Cargo: 70/70 (69 before, one new).
+- Seed 42: 1,138 turns, twelve beats, victory. Matrix: 18 runs, twelve beats, five endings.
+- Oracle and Wasm parity as in section 1, repeated on the final code.
+- Blood 0.0.22: test 6/6 (from cache; no Blood source changed), check and lint clean,
+  544 and 241,665 matches.
+- game.html at 1440 and 390, light and dark: no overflow, no console errors, theme toggle
+  works and persists. Screenshots viewed.
 
-6. Recommendation for Round 3
+6. Plateau
 
-Matrix (43 ms for 18 full runs, ~1.9 ms/run) and walkthrough (6.3 ms, ~5 ms
-process startup) are now near the native floor; further gains come from two
-different places:
+- Browser step, 58 us: at a plateau for this bundle size. opt-level 3 would give 53 for
+  +284 KB, a bad trade. What is left is mostly the parts that still change (sanctuary 5.3
+  KB, decisions 5.1, map 3.0). The page's own JSON.parse of the view now costs as
+  much again, about 59 us in Node. Cutting it means sending less, which changes the contract
+  with the page. Both together are under 1% of a 60 Hz frame, so no player would notice.
+- Matrix, 41 ms: real headroom, by my estimate 10 to 20 ms, in the pilot's search and its
+  allocations. It speeds up tests, not play.
+- Play step, about 145 ns: headroom below the noise. Needs a steadier harness first.
+- Wasm, 598,165 B: +1,039 on Round 2. No size work was tried.
 
-1. Browser frame budget (game_step + view_json, currently 90.8 us/step in Wasm):
-   Most of a browser step is now build_view() + serde_json::to_string()
-   re-serializing all 64 bestiary entries, 12 beats, and the full 46x32 ASCII
-   tile grid on every single move even when the map and bestiary have not
-   changed. Keeping the exact GameView JSON contract intact while trimming
-   per-call String allocations in build_view (or benchmarking Wasm serialization
-   separately in a browser-focused harness row) is where real players feel speed,
-   and can shrink game/web/strata.wasm further.
-2. Play step time (141.7 ns/step) and residual Matrix BFS:
-   In play, roughly half of a plain Move is allocating StepResult's sounds Vec
-   and "step" String, plus BTreeMap<String, MapDef> lookup in World::map; in
-   Matrix, the largest remaining code slice (~40% of 34 ms in-process) is
-   find_path_with calling TileKind::is_walkable (BTreeSet checks) per tile — a
-   5-bit ability/key mask precomputed once per BFS removes those checks without
-   changing Wasm.
-3. For Blood: single-core pure algorithmic kernels on small 1-bit grids compile
-   through LLVM to nearly identical machine code as Rust, so Blood will not beat
-   in-process Rust when packing/FFI overhead is non-zero. If a future round tests
-   Blood again, target a self-contained, zero-packing browser/Wasm task or a
-   compute-heavy offline asset generator (such as views.mjs 48-angle slicing in
-   Node) where Blood replaces JS rather than native Rust.
-4. Accessibility/ergonomics: the CLI now supports menu tabs, party/bag/journal,
-   items, lead, feed, and swap; the next papercut is letting `--describe` / CLI
-   players save and resume a run (`--save FILE` / `save` / `load`) so a terminal
-   or screen-reader player does not lose progress when closing the terminal.
+Recommendation: stop the speed climb here. The next useful round is the browser with a
+real screen reader: whether keys reach the game in browse mode, and L on touch.
