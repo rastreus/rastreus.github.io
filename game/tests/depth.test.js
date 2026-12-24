@@ -945,3 +945,54 @@ test('battle log sits on a cut edge, and endings stand Mola and Roundel on a pro
   assert.ok(liveRes.saveSame, 'victory motion must not alter save state');
   assert.deepEqual(live.errors, []);
 });
+
+test('the walker faces her road, and her legs stride while she glides', { skip: missing }, async () => {
+  const browser = await launch();
+  try {
+    const page = await browser.open('game.html', { width: 1440, height: 900 });
+    await page.until('window.StrataGame');
+    const seen = await page.run(async () => {
+      StrataGame.begin(42);
+      const c = document.querySelector('#strata-canvas');
+      const g = c.getContext('2d');
+      // The walker's head and shoulders at the picture's centre, backing pixels.
+      const face = () => {
+        const d = g.getImageData(480 - 30, 320 + 2, 60, 40).data;
+        let s = '';
+        for (let i = 0; i < d.length; i += 4) s += d[i] < 128 ? '#' : '.';
+        return s;
+      };
+      const legs = () => {
+        const d = g.getImageData(480 - 30, 320 + 18, 60, 30).data;
+        let s = '';
+        for (let i = 0; i < d.length; i += 4) s += d[i] < 128 ? '#' : '.';
+        return s;
+      };
+      await new Promise(r => setTimeout(r, 400));
+      const right = face();
+      StrataGame.step({ Move: 'Down' });
+      await new Promise(r => setTimeout(r, 600));
+      const down = face();
+      StrataGame.step({ Move: 'Up' });
+      await new Promise(r => setTimeout(r, 600));
+      const up = face();
+      StrataGame.step({ Move: 'Left' });
+      await new Promise(r => setTimeout(r, 600));
+      const left = face();
+      for (let i = 0; i < 5; i++) StrataGame.step({ Move: 'Right' });
+      await new Promise(r => setTimeout(r, 110));
+      const strideA = legs();
+      await new Promise(r => setTimeout(r, 170));
+      const strideB = legs();
+      return { right, down, up, left, strideA, strideB };
+    });
+    assert.notEqual(seen.right, seen.down, 'walking right shows a profile, not the front');
+    assert.notEqual(seen.left, seen.down, 'walking left shows a profile, not the front');
+    assert.notEqual(seen.left, seen.right, 'the two profiles face opposite ways');
+    assert.notEqual(seen.up, seen.down, 'walking up shows the back of the hood');
+    assert.notEqual(seen.strideA, seen.strideB, 'the legs swap mid-glide');
+    assert.deepEqual(page.errors, []);
+  } finally {
+    await browser.close();
+  }
+});
