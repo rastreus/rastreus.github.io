@@ -2825,15 +2825,38 @@
     else if (key === 'm' || key === 'M') cmd = 'OpenMenu';
     else if (key === 'b' || key === 'B') {
       e.preventDefault(); // or the letter lands in the filter
-      openDex();
+      if (!e.repeat) openDex();
       return;
     } else if (key === 'l' || key === 'L') {
-      if (view.mode === 'overworld') look();
+      if (view.mode === 'overworld' && !e.repeat) look();
       return;
     }
     else if (/^[1-9]$/.test(key) && view.dialogue && view.dialogue.choices.length >= +key) cmd = { Select: +key - 1 };
 
     if (cmd) {
+      if (!e.repeat) keySettled = false;
+      if (e.repeat && (keySettled || !cmd.Move)) {
+        e.preventDefault();
+        return;
+      }
+      if (cmd.Move) {
+        // A held direction key goes at the same first/then pace as a controller or touch deck.
+        var now = performance.now();
+        var pace = window.StrataPad.paceFor(view.mode);
+        var beat = pace.turn && (cmd.Move === 'Left' || cmd.Move === 'Right') ? pace.turn : pace;
+        if (e.repeat) {
+          var wait = keyDir === cmd.Move && keyRepeated ? beat.then : beat.first;
+          if (now - keyAt < wait) {
+            e.preventDefault();
+            return;
+          }
+          keyRepeated = true;
+        } else {
+          keyRepeated = false;
+        }
+        keyDir = cmd.Move;
+        keyAt = now;
+      }
       // On the screens that carry the command strip, the arrows walk its
       // cursor and Enter presses the chip it rests on. The world keeps the
       // arrows; a conversation keeps them too (the engine holds its cursor).
@@ -2870,17 +2893,21 @@
       e.preventDefault();
       if (view.mode !== 'overworld') dispatch(cmd);
       else if (cmd === 'Confirm') act();
-      else if (cmd.Move) {
-        // A key held down goes at the pace of a held button, not at the keyboard's
-        var pace = window.StrataPad.paceFor('overworld');
-        var wait = (Lens.STEPS[cmd.Move][0] ? pace.turn : pace).then;
-        if (e.repeat && performance.now() - pressedAt < wait) return;
-        pressedAt = performance.now();
-        walk(cmd.Move);
-      } else dispatch(cmd);
+      else if (cmd.Move) walk(cmd.Move);
+      else dispatch(cmd);
     }
   });
-  var pressedAt = 0;
+  var keyDir = null;
+  var keyAt = 0;
+  var keyRepeated = false;
+  var keySettled = false;
+  function resetKeyRepeat() {
+    keyDir = null;
+    keyRepeated = false;
+    keySettled = false;
+  }
+  window.addEventListener('keyup', resetKeyRepeat);
+  window.addEventListener('blur', resetKeyRepeat);
 
   // A finger or a mouse on the picture works what is drawn there directly: the
   // controls are in the game, so they are pressed in the game. (The text layer
@@ -3015,6 +3042,7 @@
   function settlePads() {
     Object.keys(padReaders).forEach(function (k) { padReaders[k].settle(); });
     if (deckReader) deckReader.settle();
+    keySettled = true;
   }
 
   // Everywhere but the open country, a controller works by the focused control.
