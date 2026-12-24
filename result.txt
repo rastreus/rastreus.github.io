@@ -1,3 +1,79 @@
+Strata first-person arc, pass 2 of 5 — world art
+Branch first-person, from 60e1c45. Local commits only.
+
+THE COUNTRY
+
+  The Shallows have reed heads, tide stones and porches. In the Grown Country
+  parasols and fruiting shelves rise above the ferns. Nine clumps of thorn
+  cane cross the hollow. Stone Country has spires and broken courses, with
+  only the scree left after Resonant Tap. Vents rise through the Deep above
+  the kelp. Two kinds of cloud hang over the Sky, with teeth at the lips of
+  the gaps. Four slotted towers mark the piers of the Quiet Rim.
+
+  The cottage has roof timbers, a framed bed, a desk with an open book and a
+  low shelf for the cache. The study has high bookcases, bound notes and a jar.
+  Leaded panes cover the Conservatory above the planted urns. The vault folds
+  its wall diamonds into a diagonal lattice overhead. All four have raised
+  ceilings and solid jambs at the way out.
+
+  strata-country.js holds 47 models. The thin plants are strings of overlapping
+  spheres in three dimensions. Each cut keeps the nearest surface under the
+  same lamp as the other solids. The map fixes the form, rotation and size.
+  Size scales depth as well as the outline. The lens and movement are unchanged.
+
+SIZE
+
+  No new strips or art requests. The country is cut at runtime. Its script
+  grew from 48,690 to 59,554 bytes (16,061 to 19,081 with Node gzip).
+  All 80 strips passed the existing cap test. Mola is 10,370 of 12,288 bytes
+  at 64. The largest at 128 is Ala Selenite, 40,873 of 40,960. No exceptions.
+
+VIEWS AND PLAY
+
+  game/tests/eye.json now holds 36 positions and facings across the ten maps.
+  Each keeps 84 counts of ink in 20 by 20 cells and 24 samples of depth.
+  Re-record only after looking, with RECORD=1 node --test game/tests/eye.test.js.
+  The country tests also check depth and unclipped edges through all sixteen
+  cuts of every model, variation at the thorn brake, and both cleared paths.
+
+  The first suite caught rushes missing a creature's feet. Reproduced in
+  isolation, passed on 60e1c45. A short central clump now fills that gap.
+  The original test still requires the face clear and the feet partly hidden.
+
+  Cargo 70/70. A clean release build of strata-wasm in a new target directory
+  matched game/web/strata.wasm byte for byte. Seed 42 reached victory in 1,138
+  turns with twelve beats. The 18 runs across seeds 42, 7 and 1234 reached
+  all five endings with twelve beats each. No changes to Rust, maps, graph,
+  saves, controls, visible text or spoken text.
+
+  Reviewed the 36 pictures and the game page in light and dark at 1440 and
+  390 pixels in headless Chrome. No overflow or console errors. The chosen
+  theme persisted to About. The separate seed-42 befriend replay drew all ten
+  maps at both widths and finished The Chord Held in 3,762 turns each time.
+  Phone and controller checks are emulated.
+
+FRAME COST
+
+  game/perf/frame.mjs with the first 600 commands of the seed-42 befriend
+  trace, alternating an archive of 60e1c45 with the final art, three rounds.
+  Drawn overworld step, including canvas readback, in milliseconds
+
+                         Round 1   Round 2   Round 3   Median
+  60e1c45                  1.370     1.347     1.328    1.347
+  World art                1.331     1.349     1.430    1.349
+
+  The median rose by 0.002 ms (0.15%). The first standalone baseline was
+  1.287 ms. Pass 1 reported 1.304 ms. Walking main-thread time in the final
+  paired run went from 2.037 to 2.092 ms per frame.
+
+FINAL NODE RUN
+
+  node --test --test-concurrency=3 game/tests/*.test.js
+  199 passed, zero failed, cancelled or skipped. Keyboard, touch and controller
+  turns sent no game commands. An earlier unrestricted run stalled after Chrome
+  exited. The HUD file passed separately on both revisions before the full
+  three-worker run.
+
 Strata first-person arc, pass 1: foundations
 Branch first-person, from 6e15784. Committed locally, not pushed.
 
