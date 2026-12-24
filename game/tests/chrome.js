@@ -14,11 +14,11 @@ const TYPES = {
 };
 const KEYS = { Enter: 13, Escape: 27, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Tab: 9 };
 
-function serve() {
+function serve(root) {
   const server = http.createServer((req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html');
-    const file = path.join(ROOT, name);
-    if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    const file = path.join(root, name);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       return res.writeHead(404).end();
     }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'text/plain' }).end(fs.readFileSync(file));
@@ -26,15 +26,16 @@ function serve() {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-async function launch() {
+// `root` serves another checkout, and `flags` are more of Chrome's own: both for game/perf.
+async function launch({ root = ROOT, flags = [] } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'strata-chrome-'));
-  const server = await serve();
+  const server = await serve(root);
   const site = `http://127.0.0.1:${server.address().port}/`;
   const chrome = spawn(CHROME, [
     '--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio',
     // Pages side by side: none may be slowed for lying behind another
-    '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'
+    '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', ...flags, 'about:blank'
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const address = await new Promise((resolve, reject) => {
     let said = '';
