@@ -159,7 +159,7 @@ The set is eighty: the game's cast of sixty-four (`ALL_SPECIES`), then sixteen t
 The game's decisions are data: `game/crates/strata-core/assets/graph/*.graph`, one file per region plus `creatures.graph` and `endings.graph`. The engine that reads them is `game/crates/strata-core/src/graph/`.
 
 1. Edit a `.graph` file. Each hub is a floor mark, extra answers on an existing conversation, or a creature's Speak conversation.
-2. From `game/`, run `cargo test`. It proves every node, answer, and ending is reachable, that no state is a dead end, and that the seed-42 walkthrough takes 838 turns.
+2. From `game/`, run `cargo test`. It proves every node, answer, and ending is reachable, that no state is a dead end, and that the seed-42 walkthrough takes 1138 turns.
 3. Look at the result: `cargo run -p strata-cli -- --census` counts the graph, `--graph` prints it for Graphviz, `--matrix 42 7 1234` plays every profile on each seed (add `--heed` for a player who swaps leads, rests, and trains), and `--world --seed N` lists what a seed decided.
 4. Rebuild the browser copy with `sh build-wasm.sh` and commit `game/web/strata.wasm` with the change.
 

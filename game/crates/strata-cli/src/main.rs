@@ -356,6 +356,13 @@ fn walk(g: &mut Game, tx: i32, ty: i32, adj: bool) {
         if (adj && (cur.0 - tx).abs() + (cur.1 - ty).abs() == 1) || (!adj && cur == (tx, ty)) {
             return;
         }
+        if let Some(cmd) = strata_core::pilot::prepare(g, tx, ty) {
+            g.step(cmd);
+            if g.state.mode == Mode::Battle {
+                finish_battle(g);
+            }
+            continue;
+        }
         let dir = path_to(g, tx, ty, adj)[0];
         let before = g.state.player.map_id.clone();
         g.step(Command::Move(dir));
@@ -498,7 +505,7 @@ fn run_walkthrough(seed: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn seed_42_walkthrough_takes_838_turns() {
-        assert_eq!(super::run_walkthrough(42), 838);
+    fn seed_42_walkthrough_takes_1138_turns() {
+        assert_eq!(super::run_walkthrough(42), 1138);
     }
 }

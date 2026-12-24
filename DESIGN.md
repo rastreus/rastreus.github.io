@@ -159,17 +159,19 @@ what they have already seen.
 
 Teach the lead to keep watch over a shoot (Vigilia, Grown), sound a seam
 (Sonus, Stone), sleep through mist (Somnus, Deep), bear the wind gaps
-(Gravitas, Sky) and keep the stair quiet (Silentium, Rim). Raise the lead toward the
-distinctive before the crossing. No threshold teaches its own lesson. A shut way wears the sigil of what it asks, on a
-board where it can be seen before anyone walks into it, and the board comes
-down when the lead has the answer. One raised to its own road comes
-to it Eager. If one who knows the road waits further back, the gate
-says so and lets them go first. After a meeting, spend the quiet hour at rest on a road
-or a stat. A stat lesson also teaches the creature its native road. Any companion can learn, even alone, with
-empty pockets and all five stat lessons spent. What it learns stays with
-it. Once a road has been walked, a lead who has learned it can trace it at the
-cottage desk and step straight onto it. The first time is always through the
-gate. Change the lead and the page reads differently.
+(Gravitas, Sky) and keep the stair quiet (Silentium, Rim). Raise the lead
+toward the distinctive before the crossing. No threshold teaches its own
+lesson. A shut way wears the sigil of what it asks, on a board where it can
+be seen before anyone walks into it, and the board comes down when the lead
+has the answer. One raised to its own road comes to it Eager. If one who
+knows the road waits further back, the gate says so and lets them go first.
+Befriend or defeat a creature and spend the quiet hour at rest on its road
+or on a stat. A stat lesson also teaches the creature its native road. Any
+companion can learn, even alone, with empty pockets and all five stat
+lessons spent. What it learns stays with it. Once a road has been walked, a
+lead who has learned it can trace it at the cottage desk and step straight
+onto it. The first time is always through the gate. Change the lead and the
+page reads differently.
 
 Name each act once, on the picture, as the scene that turned it closes. The
 Journal keeps the name after that. Promise both halves of a shut door at the
@@ -208,7 +210,7 @@ Stop at 46×32, with no compulsory leg over fifty paces between landmarks.
 Keep the cottage and study at 12×10, the conservatory at 14×10 and the
 vault at 24×16. Coming indoors should feel like arriving.
 
-The seed-42 walkthrough takes **838 turns** through all twelve beats,
+The seed-42 walkthrough takes **1138 turns** through all twelve beats,
 including rests at Crown Basin before Cervus and Mola.
 
 ## Colors

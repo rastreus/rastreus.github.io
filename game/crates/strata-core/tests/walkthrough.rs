@@ -183,6 +183,13 @@ fn walk_to(g: &mut Game, target_x: i32, target_y: i32, stop_adjacent: bool, befr
         if done {
             return;
         }
+        if let Some(cmd) = strata_core::pilot::prepare(g, target_x, target_y) {
+            g.step(cmd);
+            if g.state.mode == Mode::Battle {
+                resolve_battle(g, befriend_wild);
+            }
+            continue;
+        }
         let path = find_path(g, target_x, target_y, stop_adjacent);
         let step_dir = path[0];
         let map_before = g.state.player.map_id.clone();
@@ -487,5 +494,37 @@ fn no_one_can_stand_on_the_edge_of_a_country() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn each_crossing_can_be_learned_locally_alone_after_five_stat_lessons() {
+    use strata_core::{state::Companion, Distinctive::*};
+    for (to, gift) in [("grown", Vigilia), ("stone", Sonus), ("deep", Somnus),
+                       ("sky", Gravitas), ("quiet_rim", Silentium)] {
+        // Start each act with no meetings to draw on, even for the stair.
+        let mut g = Game::new(42);
+        g.step(Command::NewGame);
+        g.state.set_flag("threshold_crossed");
+        let (from, beat, id) = if gift == Silentium {
+            g.state.set_flag("excubitor_open");
+            ("sky", StoryBeat::ApproachInmostCave, 3)
+        } else {
+            ("shallows", StoryBeat::TestsAlliesEnemies, 4)
+        };
+        g.state.advance_beat(beat);
+        let map = g.world.map(from);
+        let p = &mut g.state.player;
+        (p.map_id, p.x, p.y) = (from.into(), map.spawn_x, map.spawn_y);
+        let mut lead = Companion::new(id, 1, 0, "Shallows");
+        lead.lessons = [0, 5, 0];
+        lead.roads.insert(species_by_id(id).distinctive);
+        g.state.party = vec![lead];
+        assert!(!strata_core::raising::can_study(&g.state, &g.state.party[0], gift));
+        take_portal(&mut g, to, false);
+        assert_eq!(g.state.party.len(), 1);
+        assert_eq!(g.state.party[0].lessons_taken(), 5);
+        assert!(g.state.party[0].roads.contains(&gift));
+        assert!(g.state.battles_won_fight > 0);
     }
 }

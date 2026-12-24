@@ -110,7 +110,7 @@ pub struct Pilot {
     lowest: i32,
     worn_out: u32,
     /// Heeds the chart, rests before a guardian, and eats when hurt. Without it a
-    /// pilot walks in with whoever happens to be in front, and never lies down.
+    /// pilot walks in with whoever happens to be in front, and rests only for the roads.
     pub heeds: bool,
     limit: usize,
 }
@@ -450,49 +450,23 @@ impl Pilot {
             if there {
                 return Ok(true);
             }
-            let Some(dir) = self.first_step(x, y, beside) else {
+            if !beside {
+                if let Some(cmd) = prepare(&self.game, x, y) {
+                    self.step(cmd)?;
+                    if self.game.state.mode == Mode::Battle {
+                        self.fight()?;
+                    }
+                    continue;
+                }
+            }
+            let Some(dir) = first_step(&self.game, |u,v,door| if beside {
+                !door && (u-x).abs() + (v-y).abs() == 1
+            } else { (u,v) == (x,y) }) else {
                 return Ok(false);
             };
             self.step(Command::Move(dir))?;
             self.settle()?;
         }
-    }
-
-    fn first_step(&self, tx: i32, ty: i32, beside: bool) -> Option<Dir> {
-        let s = &self.game.state;
-        let map = self.game.world.map(&s.player.map_id);
-        let free = |x: i32, y: i32| {
-            map.tile(x, y).is_walkable(&s.player)
-                && map.npc_at(x, y).is_none()
-                && map.chest_at(x, y).is_none_or(|c| s.has_flag(&c.id))
-                && (s.player.map_id != "shallows" || s.has_flag("threshold_crossed") || x < 28)
-        };
-        let start = (s.player.x, s.player.y);
-        let mut seen = BTreeSet::from([start]);
-        let mut q: VecDeque<((i32, i32), Option<Dir>)> = VecDeque::from([(start, None)]);
-        while let Some(((x, y), first)) = q.pop_front() {
-            for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-                let (dx, dy) = d.delta();
-                let n = (x + dx, y + dy);
-                if !free(n.0, n.1) || !seen.insert(n) {
-                    continue;
-                }
-                let step = first.or(Some(d));
-                let door = map.portal_at(n.0, n.1).is_some();
-                let hit = if beside {
-                    !door && (n.0 - tx).abs() + (n.1 - ty).abs() == 1
-                } else {
-                    n == (tx, ty)
-                };
-                if hit {
-                    return step;
-                }
-                if !door {
-                    q.push_back((n, step));
-                }
-            }
-        }
-        None
     }
 
     fn converse(&mut self) -> Res<()> {
@@ -507,7 +481,7 @@ impl Pilot {
             }
             let pick = if self.profile == Profile::Random {
                 self.dice.range(0, d.choices.len() as u32 - 1) as usize
-            } else if matches!(d.id.as_str(), "field_lesson" | "cottage_desk") {
+            } else if matches!(d.id.as_str(), "road" | "cottage_desk") {
                 0
             } else {
                 let ids: Vec<&str> = d.choices.iter().map(|c| c.next_id.as_str()).collect();
@@ -707,4 +681,65 @@ pub fn anchor_name(hub: &Hub) -> &'static str {
         Anchor::Graft { .. } => "graft",
         Anchor::Creature(_) => "creature",
     }
+}
+
+/// Next ordinary command to get a lead ready for a crossing. Shared by the
+/// walkthroughs and profiles. The caller handles encounters as on any walk.
+pub fn prepare(g: &Game, x: i32, y: i32) -> Option<Command> {
+    let s = &g.state;
+    let map = g.world.map(&s.player.map_id);
+    let gift = crate::roads::asks(s, map.portal_at(x, y)?)?;
+    if let Some(i) = s.party.iter().position(|c| c.hp > 0 && c.roads.contains(&gift)) {
+        return Some(Command::Lead(i));
+    }
+    let pupil = s.party.iter().find(|c| species_by_id(c.species_id).distinctive == gift)
+        .or_else(|| s.party.first()).expect("a companion before the roads");
+    if let Some(d) = &s.dialogue {
+        let id = format!("lesson:{}", pupil.species_id);
+        let wanted = [id.clone(), format!("{id}:road:{}", gift.name()), format!("{id}:roads")];
+        let choice = d.choices.iter().position(|c| wanted.contains(&c.next_id)).expect("earned lesson");
+        return Some(Command::Select(choice));
+    }
+    // Stepping onto the basin heals a worn-out guide before the next command.
+    let rest = s.party.iter().any(|c| c.roads.contains(&gift))
+        || (s.lesson_due && raising::can_study(s, pupil, gift));
+    let goal = if rest { TileKind::Shrine } else { TileKind::Wild };
+    if rest && map.tile(s.player.x, s.player.y) == goal {
+        return Some(Command::Confirm);
+    }
+    let dir = first_step(g, |x, y, door| !door && map.tile(x, y) == goal)
+        .expect("reachable wild ground and basin before the crossing");
+    Some(Command::Move(dir))
+}
+
+fn first_step(game: &Game, hit: impl Fn(i32, i32, bool) -> bool) -> Option<Dir> {
+    let s = &game.state;
+    let map = game.world.map(&s.player.map_id);
+    let free = |x: i32, y: i32| {
+        map.tile(x, y).is_walkable(&s.player)
+            && map.npc_at(x, y).is_none()
+            && map.chest_at(x, y).is_none_or(|c| s.has_flag(&c.id))
+            && (s.player.map_id != "shallows" || s.has_flag("threshold_crossed") || x < 28)
+    };
+    let start = (s.player.x, s.player.y);
+    let mut seen = BTreeSet::from([start]);
+    let mut q: VecDeque<((i32, i32), Option<Dir>)> = VecDeque::from([(start, None)]);
+    while let Some(((x, y), first)) = q.pop_front() {
+        for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+            let (dx, dy) = d.delta();
+            let n = (x + dx, y + dy);
+            if !free(n.0, n.1) || !seen.insert(n) {
+                continue;
+            }
+            let step = first.or(Some(d));
+            let door = map.portal_at(n.0, n.1).is_some();
+            if hit(n.0, n.1, door) {
+                return step;
+            }
+            if !door {
+                q.push_back((n, step));
+            }
+        }
+    }
+    None
 }
