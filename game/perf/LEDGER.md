@@ -15,6 +15,11 @@ ports (see ../blood/README.md). A shell without Cargo on its PATH is fine. Openi
 and `--describe` at seed 42 including the prompt. A dash means unmeasured.
 `dense` keeps the floods' visited tiles in a flat grid, not a tree set. `flood`
 also marks people and caches as visited up front. The final rows are the same code.
+Round 2 (`walk-plan`, `plant-cache`, `preview-dialogue`, `step-fast`, `prep-scratch`,
+`round2`): plan walks once instead of per step (and drop `view()` from walkthrough),
+cache static map mark ground and setting subsets, preview NPC dialogue without
+cloning `GameState`, index map entities in a per-tile bitmask with zero-alloc graph
+flag checks, and plan `prepare` walks with reusable BFS scratch buffers.
 
 | Run | Native | Wasm B | gzip B | Wasm build s | CLI build s | Walk ms | Turns | Matrix s | Heed s | ns/step | Isolated Blood | Opening B |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
@@ -39,3 +44,11 @@ also marks people and caches as visited up front. The final rows are the same co
 | [final-release](final-release.json) | release | 604339 | 211941 | 6.677 | 8.444 | 63.788 | 1138 | 0.427 | 0.422 | 413.7 (297.8 + 436 µs) | — | 1454 → 155 |
 | [final-speed](final-speed.json) | speed | 604339 | 211941 | 6.613 | 13.409 | 43.224 | 1138 | 0.260 | 0.258 | 198.8 (160.0 + 146 µs) | 544 matches, +2555 B, 2.72 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1531 / 1500 ns, packing 3455, Rust 4201, Rust packed 1863 | 1454 → 155 |
 | experiment: Blood linked into the pilot | speed | — | — | — | — | — | — | — | — | — | Whole runs, six profiles × three seeds, three alternations: Rust 14.1 ms, Blood 18.2. Slower by 29%, not adopted. The kernel leads Rust's by 18%, but a live walk asks one search at a time and must pack the map (3455 ns) for each | — |
+| [walk-plan-speed](walk-plan-speed.json) | speed | 604339 | 211941 | 6.587 | 13.198 | 6.472 | 1138 | 0.083 | 0.081 | 201.3 (162.4 + 147 µs) | — | 1454 → 155 |
+| [plant-cache-speed](plant-cache-speed.json) | speed | 604619 | 211969 | 6.590 | 13.343 | 6.226 | 1138 | 0.079 | 0.076 | 174.1 (165.2 + 34 µs) | — | 1454 → 155 |
+| [preview-dialogue-speed](preview-dialogue-speed.json) | speed | 595857 | 209369 | 6.812 | 13.445 | 6.073 | 1138 | 0.052 | 0.050 | 176.3 (167.7 + 32 µs) | — | 1454 → 155 |
+| [step-fast-speed](step-fast-speed.json) | speed | 597126 | 210009 | 6.809 | 13.697 | 5.030 | 1138 | 0.050 | 0.048 | 152.4 (143.4 + 34 µs) | — | 1454 → 155 |
+| [prep-scratch-speed](prep-scratch-speed.json) | speed | 597126 | 210006 | 6.620 | 13.288 | 6.223 | 1138 | 0.044 | 0.044 | 154.6 (145.6 + 34 µs) | — | 1454 → 155 |
+| [round2-release](round2-release.json) | release | 597126 | 210006 | 6.774 | 8.384 | 8.155 | 1138 | 0.073 | 0.074 | 241.3 (227.2 + 53 µs) | — | 1454 → 155 |
+| [round2-speed](round2-speed.json) | speed | 597126 | 210006 | 6.590 | 13.431 | 6.322 | 1138 | 0.043 | 0.044 | 150.6 (141.7 + 34 µs) | 544 matches, +2555 B, 2.71 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1543 / 1517 ns, packing 3766, Rust 3750, Rust packed 1872 | 1454 → 155 |
+| experiment: Blood step_field & NewRun | speed | — | — | — | — | — | — | — | — | — | NewRun runs 1 flood per static map (10 maps, seed-independent), not a batch over one map; caching static ground beats any runtime flood (NewRun 146 → 34 µs). Reverse-BFS distance field in Blood matches 237,689 non-goal searches across 418 layouts (+5676 B Wasm, 3749 ns/layout = 6.59 ns/search), but native Blood staticlib (--opt 3) is 3288 ns/layout vs native Rust 3122 (+5.3% slower) before map packing; not adopted | — |
