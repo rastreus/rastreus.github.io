@@ -1,87 +1,138 @@
-Round 0                  Baseline       Rust speed     Delta
-Wasm bytes                 606571           606571         0
-gzip bytes                 212590           212590         0
-Clean Wasm build s          6.524            6.536    +0.012
-Clean CLI build s           6.938           13.133    +6.195
-Seed 42 wall ms            70.964           50.764    -28.5%
-Turns / beats             1138/12          1138/12         0
-Matrix s                    2.800            1.927    -31.2%
-Matrix with heed s          2.753            1.897    -31.1%
-Replay ns/step              562.5            362.0    -35.6%
+Round 1 audit of Round 0
 
-Rust configuration
+The headline speedups hold. One cost was wrong, one figure hid what it
+measured, and the recommended next step aimed at the wrong number.
 
-The starting workspace already had resolver 2, release LTO, one codegen
-unit, stripping, opt-level "z" and dev opt-level 2. The vendored materials
-advise reviewing overflow and actual build profiles. They prescribe no
-Cargo settings. I kept the browser profile and added an opt-in native
-speed profile inheriting release with opt-level 3. The extra compile time
-buys faster repeated runs. Use this from game/
+                          Round 0 said         Re-run (two each)     Verdict
+Replay ns/step            562.5 -> 362.0       563.7, 635.6 ->       confirmed
+                          (-35.6%)             363.3, 361.5
+Matrix s                  2.800 -> 1.927       2.832, 2.915 ->       confirmed
+                          (-31.2%)             1.934, 1.925
+Clean CLI build s         6.94 -> 13.13        8.33 -> 13.28         corrected
+                          (+6.2)               (+4.95)
+Shipped Wasm unchanged    606571 B, same       same bytes, all four  confirmed
+gzip bytes                212590               212590                confirmed
+Walkability port          544, +2555 B, 2.68   544, +2555 B, 2.72-8  confirmed
 
-  cargo run --profile speed -p strata-cli -- --matrix 42 7 1234
+Build cost. The harness built the CLI in the directory the Wasm build had
+just filled, so the release CLI reused its proc macros and the speed CLI
+could not. Each build now gets an empty directory.
 
-The baseline uses the f513916 game sources rebuilt from scratch. A stale
-local binary gave 838 turns. Clean builds gave 1,138 and matched the
-shipped Wasm byte for byte. The native-speed JSON records the pre-commit
-HEAD plus the tested manifest, committed in a28ed17. Build times are
-single observations. See game/perf/LEDGER.md for sampling and raw data.
+ns/step. Over half of it (759 of 1,387 microseconds a replay) is the one
+NewRun, which lays out the marks. Play alone was 167 ns. The harness now
+reports both parts.
 
-First slice
+Next step. The replay runs no pathfinding. All of it is in the pilot, so
+only the matrix can show it. In the browser neither matters much: a step
+costs about 0.4 microseconds natively, and the view JSON after it 60.
 
-Profiling the release matrix pointed to collection-heavy pathfinding.
-The hottest isolated scalar rule identified was TileKind::is_walkable.
-Blood 0.0.22 compiled game/blood/port.blood to freestanding Wasm. One
-native test passed, check and lint passed, and the Wasm export matched
-the Rust method on all 544 valid tile and inventory pairs. No sampling
-or random seed was needed. Invalid tile codes and unrelated state are
-outside the contract. The blood-anything executable was missing. This
-was a manual translation and live differential check without its CLI gate.
+gzip. My first four rows say 213385. Python 3.15 changed its default gzip
+level from 9 to 6. The harness now asks for 9. Correction rows, not edits,
+are in game/perf/LEDGER.md.
 
-The module cost 2,555 extra bytes and 2.68 ns per call in a warmed Node
-loop with packed inputs. The accompanying Rust control took 365.3 ns
-per game step. These measure different work. No end-to-end Blood gain
-was established, so the experiment stays off the player path. The web
-bundle, game rules, pages and site text are unchanged.
+New ledger rows (speed profile unless noted)
+
+                          control     dense     final      change
+Matrix s                    1.967     0.432     0.260      -86.8%
+Matrix with heed s          1.938     0.428     0.258      -86.7%
+Walkthrough ms              52.98     44.89     43.22      -18.4%
+Replay ns/step              368.6     227.2     198.8      -46.1%
+  play alone                167.1     171.8     160.0      no real change
+  NewRun microseconds         759       209       146      -81%
+Matrix s, release           3.054     0.811     0.427      -86.0%
+Shipped Wasm bytes         606571    604197    604339      -2232
+gzip bytes                 212590    211804    211941      -649
+
+A new game in the browser's Wasm, timed in Node: 1.31 -> 0.72 ms.
+
+What changed is Rust. Both hot spots were a flood over a small map that kept
+its visited tiles in a BTreeSet: the pilot's first_step, and mark_ground in
+NewRun. "dense" keeps them in a flat grid. "final" also marks people and
+closed caches as visited before the flood starts. The same game was checked
+against a frozen copy of the original: 816 pilot runs (3,095,999 commands)
+with every command, report and save equal, 5,000 seeds with equal layouts,
+and mark_ground equal on all ten maps, in order. The two browser bundles
+gave the same view and event text for 16,000 commands. This is the first
+round to change game/web/strata.wasm.
+
+One row, flood-speed, reads 291.5 ns/step. That was a single noisy process.
+Eight alternations gave 201.6, and the harness now takes the median of nine
+processes. A correction row says so.
+
+What I ported, and did not adopt
+
+game/blood/paths is first_step in Blood, answering many searches per call.
+It matches the live Rust on all 241,665 searches: every open tile of every
+map to every door, person, cache, seed-42 mark, shrine and wild tile, under
+each set of gifts, keys, caches and threshold that changes the map. A
+planted fault was caught. Per search, as 6,028 bytes of Wasm in Node:
+
+  Blood, batch of 1, copies and call included     1531 ns
+  Blood, batch of 256                             1500 ns
+  the copy and an empty call alone                  39 ns
+  the same kernel in Rust, native                 1863 ns
+  packing the map, needed for each new goal       3455 ns
+  the pilot's first_step in Rust, native          4201 ns
+
+The boundary is cheap and batching saves about 2%. Blood's kernel is 18%
+faster than the same kernel in Rust. It still loses where it counts. A
+pilot asks for one step, takes it, and asks again, so there is no batch to
+send, and packing costs more than the kernel saves. The CLI cannot host
+Wasm, so I linked Blood natively into a scratch copy of the pilot:
+18.2 ms a run against 14.1 for the Rust now landed, 29% slower. It stays
+experimental and nothing uses it. That scratch build is not in the
+repository.
+
+The two ports are now workspace members, because a Blood Wasm build exports
+everything in its package and the path port had grown the walkability
+module to 6,203 bytes.
+
+Papercuts fixed
+
+look, in the CLI. --describe is for players who cannot use the ASCII map,
+but it named only the four tiles beside you. look says what the map draws,
+nearest first:
+
+  Tide Village, 19 to find
+    Strata Roundel: 5 east
+    The Sky (locked): 4 north, 4 west
+    Baiulus Dunite: 8 north, 2 west
+
+A test holds it to every person, mark, cache, shrine and door on the map.
+It also names doors the ASCII map draws as plain ground, as the browser
+does. "confirm" now works, as the help always said. New help text:
+
+  --describe                            read nearby tiles instead of the ASCII map;
+                                        type look for everything on it, nearest first
+  look (what is on this map, nearest first)
+
+The harness and diff.sh now find Cargo and Blood in their usual homes. An
+agent's shell without them on PATH used to get a Python traceback.
+
+Gates
+
+Cargo 68 passed. Blood tests, check and lint clean. Walkthrough 1,138 turns
+and twelve beats. Both matrices 18 runs, twelve beats each, five endings.
+The graph proofs are in the Cargo suite.
+
+Node: all 163 passed, 72 without a browser and 91 in Chrome with the files
+one at a time. The usual side-by-side command never gave me a clean 163 on
+the new code. Five full runs, three of them while I was building or
+measuring, each failed one or two of the timed browser tests. The old
+commit passed 163 once, so I alternated the 91 Chrome tests between the
+two. Old: 0 failures, then 2. New: 1, then 0. The old one failed the same
+sound test in the same way, with 9 sources where 6 are allowed. That test
+counts sounds by the wall clock, and another plays random noise. I changed
+no test. AGENTS.md now says how to tell a flake from a break.
+
+No page or site text changed, so I took no page screenshots. No screen
+reader user has tried look. Nothing was pushed.
 
 Next
 
-Profile the speed build. Measure a batched pathfinding boundary against
-the same Rust searches, including inventory packing and data transfer.
-Compare paths and replay results before considering a routing change.
-Repeat controls to distinguish small changes from run-to-run variation.
+A walk searches again after every step. One distance field from the goal
+would answer the whole walk, and it is the first real batch: one packing,
+one call, many answers. Prove it gives the same first steps in Rust, then
+time Blood on that.
 
   python3 game/perf/run.py next-trial --native speed --slice
-
-Player and maintainer changes
-
-Both skills are vendored. AGENTS.md and game/blood/README.md document
-the gates and linker setup. From game/ try the optional text view with
-
-  cargo run --profile speed -p strata-cli -- --describe
-
-The CLI help adds this line
-  --describe                            read nearby tiles instead of the ASCII map
-
-The seed-42 opening replaces the grid with these lines
-Tide Village (7, 11), facing right. HP 42/42 SP 18/18 Lv 1 | Beat 1/12: Ordinary World
-North path
-East path
-South ground
-West path
-
-Nearby entities use their existing names. Terrain may add " (blocked)"
-and portals may add " (locked)". Dialogue, battles, endings and the
-default ASCII view retain their existing output.
-
-Verification
-
-Node passed 163 tests with none skipped, including the headless browser
-tests. Cargo passed 67 tests including the CLI description test. Both
-matrix modes completed all 18 runs apiece, each with twelve beats and
-five distinct endings across the runs. The CLI text mode was tested
-through captured output. No screen reader user study was performed.
-
-The final describe run reduced opening output from 1,454 to 155 bytes
-(89.3% less). It measured 359.5 ns/step, 51.404 ms for the walkthrough
-and 1.928 / 1.904 s for the matrices. All four clean Wasm builds matched
-the checked-in game. No browser performance gain is claimed.
