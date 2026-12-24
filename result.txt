@@ -1,147 +1,94 @@
-Blood climb, Round 4 — plateau confirmation: agy / Gemini Neon
-Branch: blood-climb (inherited head 0834edd). Not pushed.
+Blood climb, Round 5: the frame path (claude / Opus)
+Branch: blood-climb (inherited head 2fec37b). Not pushed.
 
-Verdict: Round 3's plateau claim is REFUTED on three player-facing measures
-(Wasm browser step -81.6%, Wasm game_init -78.5%, and real Chrome overworld
-step+render+syncUI -21.1%), all verified bit-for-bit / pixel-for-pixel with
-every gate green. Wasm binary size IS at a plateau (~604 KB, dominated by
-embedded .graph/.map story assets and serde::Deserialize for save files).
-After Round 4's wins, the Wasm step itself (10.7 us) is now at its contract
-and memcpy floor.
+Verdict: the frame path was not at a plateau. An overworld step, with its drawing
+counted, went from 2,668 to 1,296 us (-51%), and every compared pixel is the same.
+Round 4's rows hold, except that its 1,236.5 us left out most of the drawing.
 
-1. Audit of Round 3 (head 0834edd)
+1. Audit of Round 4
 
-Re-ran the committed harness on an idle host (313099e):
-- r4-audit-speed: Wasm 598,165 B (gzip 210,464 B, shipped_match=true), matrix
-  0.040 s (vs 0.041 s), heed 0.041 s (vs 0.041 s), walk 5.456 ms (vs 5.981 ms),
-  turns 1138, ns/step 149.7 (140.9 + 33 us vs 154.0 / 144.9 + 34 us), browser
-  step 58.4 us (vs 58.0 us), opening 172 us (vs 171 us), Blood slices match
-  (544 matches 2.75 ns/call; paths 241,665 matches).
-- r4-audit-release: Wasm 598,165 B (gzip 210,464 B), matrix 0.073 s (vs 0.074 s),
-  heed 0.073 s (vs 0.074 s), ns/step 243.0 (228.5 + 55 us vs 242.8 / 228.4 + 54 us),
-  browser step 58.0 us (vs 58.2 us), opening 172 us (vs 171 us).
-- Direct view.mjs alternation of Round 2's bundle (ea82314) vs Round 3's bundle
-  (0834edd), 3 rounds:
-  - Round 2: step 120.90 us (120.90, 121.40, 120.50), init 223.94 us.
-  - Round 3: step 57.90 us (57.85, 58.93, 57.90), init 173.46 us.
-  - Oracle: 3,763 matching views and events.
-  This confirms Round 3's 120.4 us correction to Round 2's unkept 90.8 us figure
-  as well as Round 3's 58.0 us browser step and 0.041 s matrix. No numeric
-  corrections to Round 3's ledger rows were needed.
+- run.py, release and speed: browser step 10.7 / 10.7 us, game_init 37 us, Wasm
+  604,383 B and equal to the shipped file, matrix 0.041 s, 1,138 turns, five endings.
+- Oracle: 68,827 matching views and events over 18 runs against Round 3's Wasm.
+- Blood ports: 544 and 241,665 matches.
+- Corrected, as new rows:
+  - Frame path 1,236.5 us/step. The harness was not kept, and its clock stopped when
+    the command returned, before the canvas had drawn what it queued. The same measure
+    gives 1,367 here. The gain over Round 3 was real: -29% that way, -16% with the
+    drawing counted (3,160 to 2,650 in one run).
+  - The live canvas was not GPU-accelerated. It already asked for willReadFrequently,
+    which keeps it in software. The two rejected approaches stay rejected. I did not
+    re-run them, but the GPU was not shown to be the cause.
 
-2. Player-facing attempts and measurements
+2. Where the time went (2fec37b, 900 commands, 2,596 us a step)
 
-Adopted wins (>=2% player-facing improvement, oracle bit-for-bit, gates green):
+  1,865 us  72%  the software canvas drawing 7,423 queued rectangles
+    311 us  12%  recording those rectangles
+   ~390 us  15%  our own script: working the picture out, words, announcements
+     32 us   1%  the Wasm view and its JSON.parse
+Layout is about 10 us, and HUD DOM and style are under 5 us a walking frame.
+Chrome's own trace of presented frames agrees: Commit, where the canvas is drawn, was
+1,256 to 1,330 us of a 2,490 to 2,652 us frame.
 
-A. Share static World maps via OnceLock (a674bce, r4-shared-world):
-   - Game::new and Game::from_save_json previously called World::load() on every
-     game_init / game_load, re-parsing all 10 embedded .map files (13,851 B).
-   - World::shared() caches &'static World via OnceLock (matching graph::graph()).
-   - Result: game_init 172 -> 64 us (-62.8%, 2.7x faster); Wasm size SHRANK
-     598,165 -> 597,769 B (-396 B, gzip 210,464 -> 210,359 B, -105 B).
-   - Oracle: 3,763 matching views and events.
+3. What changed
 
-B. Keep all nine rarely-changing view JSON sections across steps (bf56fdb, r4-kept-view):
-   - Profiling the 36,720 B/step view JSON across befriend-42 showed that beyond
-     bestiary (18,240 B, 1.8% change rate), eight more sections rarely change:
-     sanctuary (5,252 B, 1.0%), decisions (5,065 B, 3.2%), beats (2,037 B, 0.3%),
-     map.tiles (1,468 B, 1.4%), map.entities (1,445 B, 3.7%, plus 5-8 NPC
-     build_npc_dialogue + graft checks per step), party (933 B, 3.5%), flags
-     (592 B, 1.6%), and items (396 B, 0.9%). Together these 9 sections are
-     35,428 B/step (96.5% of the view JSON).
-   - ViewWriter now caches all 9 sections by exact value, reuses WasmHost's
-     view_buf, iterates only present bestiary entries instead of 64 BTreeMap
-     lookups, uses ItemKind::id() instead of 4 format!("{:?}") calls per step,
-     and scans raw bytes for the 0x7f placeholder.
-   - Result:
-     - browser step: 58.0 -> 10.7 us (-81.6%, 5.4x faster than Round 3, 11.3x
-       faster than Round 2).
-     - game_init: 64 -> 37 us (overall 172 -> 37 us, -78.5%, 4.6x faster).
-     - Wasm size: 597,769 -> 604,383 B (+6,218 B / +1.04% over Round 3; gzip
-       210,464 -> 213,187 B, +2,723 B / +1.29%).
-   - Oracle: 68,827 matching views and events across all 18 runs (6 profiles x
-     seeds 42, 7, 1234) byte-for-byte against Round 3's shipped strata.wasm
-     (0834edd), plus expanded unit tests in the_kept_view_is_the_fresh_view.
+0ed26c7  Paint the country as pixels and lay it on the canvas once.
+  The ground, all that stands on it, the walker and the top bar's plate are painted in a
+  480x320 typed array through a small object with the canvas's fillStyle and fillRect,
+  then copied to the canvas as one image. Crossings do the same a band at a time. The
+  drawing functions are nearly all as they were. strata-app.js only.
+d33c209  Add game/perf/frame.mjs (timing) and pixels.mjs (exactness).
 
-C. Real browser overworld frame path in strata-app.js (eda158b):
-   - Profiling real headless Chrome on game.html revealed 9,755 ctx.fillRect()
-     calls and 7 document.createElement() HUD DOM rebuilds on every overworld
-     step (~1.57 ms/step, vs 35.8 us for StrataWasm.step + JSON.parse in Chrome).
-   - Merged adjacent 2x2 Bayer stipples into horizontal ctx.fillRect runs in
-     toned(), tree(), and block() (cutting fillRect calls 9,755 -> 6,521/frame
-     while staying on Skia's GPU quad fast-path) and cached metaKey in syncUI()
-     to skip tearing down and rebuilding metaEl on unchanged steps.
-   - Result (3 alternating Chrome rounds, 7x200 steps each, reduced motion):
-     - BEFORE: [1570.0, 1567.5, 1566.5] -> median 1,567.5 us/step
-     - AFTER:  [1232.5, 1237.0, 1236.5] -> median 1,236.5 us/step (-21.1%, -331 us)
-   - Pixel oracle: 0 mismatches across 1,170 exhaustive (gx, gy, density) checks.
-   - Visual pass: game.html checked at 1440px and 390px in light and dark mode
-     (no overflow, no console errors, theme toggle persists across navigation,
-     all 4 screenshots inspected).
+frame.mjs, 3 alternating rounds in headless Chrome, medians:
 
-Rejected / non-adopted attempts (measured and discarded):
+                                       before    after
+  drawn step, overworld (us)            2,668    1,296   -51%
+  drawn step, dialogue (us)             2,689    1,561   -42%
+  drawn step, whole mix (us)            2,596    1,316   -49%
+  walking, main thread a frame (us)     2,439    1,743   -29%
+  walking, frames a second                399      572   +43%
+  crossing, main thread a frame (us)    1,567    1,004   -36%
+  crossing, frames a second               597      943   +58%
 
-D. Wasm size audit (strata.wasm 598,165 -> 604,383 B):
-   - Section breakdown: ~370 KB code (109 KB serde::Deserialize for save files,
-     35 KB graph, 31 KB step, 28 KB state, 23 KB view, 19 KB serde::Serialize,
-     18 KB dialogue, 14 KB world) + 226 KB data (130.6 KB assets/graph/*.graph,
-     13.9 KB assets/maps/*.map, ~82 KB species/dialogue/strings).
-   - panic = "abort": +0 B (already default on wasm32-unknown-unknown).
-   - Unifying serde_json::to_writer(&mut buf): +1,431 B Wasm (instantiated a
-     second Serializer<&mut Vec<u8>> alongside to_string's owned Vec<u8>).
-   - KeyBuf canonical byte-encoded cache keys: saved 2,243 B Wasm (602,140 B)
-     but regressed browser step from 10.7 to 18.1 us (+69% slower in opt-level z).
-   - Conclusion: no >=2% Wasm size reduction is available without breaking save
-     compatibility or compressing embedded story assets.
+"Walking" takes a step every frame with the frame clock let go, because this machine's
+display gave even a blank page 8 to 15 frames a second. Compare the two columns; they
+are not what a player's screen shows.
 
-E. seed::plant taken.is_empty() fast path for game_init:
-   - Skipped filtering/copying sites into open for the first mark on each map.
-   - Result: game_init 37.20 -> 36.15 us (-1.05 us / -2.8%) for +265 B Wasm.
-   - Not adopted: 1 us gain not worth the extra Wasm bytes and branching.
+Battles were not touched. They read 1,046 to 1,164 us in that trace, which has few of
+them, and 949 to 947 us over 1,500 commands of a fighting journey. I take the first for
+noise or warm-up, not a proven zero.
 
-F. Canvas2D beginPath()+rect()+fill() and CanvasPattern.setTransform() in strata-app.js:
-   - Looked fast on an offscreen CPU-backed canvas (0.15 ms and 0.02 ms), but on
-     the live GPU-accelerated #strata-canvas in Chrome caused severe regressions:
-     - beginPath()+rect()+fill() + CanvasPattern: 54.6 ms/step (35x slower, Skia
-       GPU path tessellation).
-     - CanvasPattern.setTransform() alone in toned(): 57.2 ms/step (36x slower,
-       Skia Metal render-pass flush).
-   - Reverted immediately; replaced with horizontal fillRect run-merging (C above).
+Exactness: 0 of 11,851 pictures differ (light and dark, 1440 and 390, still and moving,
+crossings), nor any of 2,348 with the canvas at 3x. The check earned its place: it caught
+two mistakes of mine, a trimmed rim under the walker's head and a tree's shade.
 
-3. Ledger rows added (verbatim)
-
-| [r4-audit-speed](r4-audit-speed.json) | speed | 598165 | 210464 | 6.648 | 13.254 | 5.456 | 1138 | 0.040 | 0.041 | 149.7 (140.9 + 33 µs) | browser step 58.4 µs, opening 172; 544 matches, +2555 B, 2.75 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1532 / 1491 ns, packing 3658, Rust 3724, Rust packed 1859 | 1454 → 155 |
-| [r4-audit-release](r4-audit-release.json) | release | 598165 | 210464 | 6.542 | 8.356 | 7.307 | 1138 | 0.073 | 0.073 | 243.0 (228.5 + 55 µs) | browser step 58.0 µs, opening 172 | 1454 → 155 |
-| [r4-shared-world](r4-shared-world.json) | speed | 597769 | 210359 | 6.585 | 13.301 | 5.242 | 1138 | 0.039 | 0.040 | 152.6 (143.8 + 33 µs) | browser step 58.6 µs, opening 64 | 1454 → 155 |
-| [r4-kept-view](r4-kept-view.json) | speed | 604383 | 213187 | 6.569 | 13.473 | 6.194 | 1138 | 0.039 | 0.040 | 156.5 (147.4 + 34 µs) | browser step 10.7 µs, opening 37 | 1454 → 155 |
-| [round4-speed](round4-speed.json) | speed | 604383 | 213187 | 7.352 | 13.342 | 6.285 | 1138 | 0.040 | 0.040 | 152.4 (143.6 + 33 µs) | browser step 10.7 µs, opening 37; 544 matches, +2555 B, 2.69 ns/call; paths 241665 matches, +6028 B, batch of 1 / 256 1596 / 1508 ns, packing 3575, Rust 3902, Rust packed 1870 | 1454 → 155 |
-| [round4-release](round4-release.json) | release | 604383 | 213187 | 6.627 | 8.382 | 7.866 | 1138 | 0.071 | 0.072 | 241.7 (227.6 + 53 µs) | browser step 10.7 µs, opening 37 | 1454 → 155 |
-| audit: Round 3 verification | both | 598165 | 210464 | — | — | — | 1138 | 0.040 | 0.041 | 149.7 (140.9 + 33 µs) | Confirmed Round 3 rows: browser step 58.4 / 58.0 µs (vs 58.0 / 58.2), opening 172 µs (vs 171), matrix 0.040 s (vs 0.041). Direct view.mjs alternation of R2 (ea82314) vs R3 (0834edd): R2 120.9 µs / init 223.9 µs, R3 57.9 µs / init 173.5 µs (confirms R3's 120.4 µs correction; 3,763 matching views and events). No numeric corrections needed | — |
-| experiment: Round 4 browser frame path | release | — | — | — | — | — | — | — | — | — | Headless Chrome overworld step+render+syncUI (3 alternating rounds, 7×200 steps each, reduced motion): 1567.5 → 1236.5 µs/step (-21.1%, adopted). Horizontal fillRect run-merging in toned/tree/block cut fillRect calls 9755 → 6521/frame (0 pixel mismatches across 1170 exhaustive checks) and metaKey caching cut 7 DOM creates/step to 0. Rejected GPU regressions: beginPath()+rect()+fill() 54.6 ms/step and CanvasPattern.setTransform() 57.2 ms/step (Skia GPU tessellation / render-pass flush) | — |
-| experiment: Round 4 rejected Wasm candidates | release | — | — | — | — | — | — | — | — | — | Not adopted: serde_json::to_writer(&mut buf) added +1431 B Wasm (second Serializer<&mut Vec<u8>> monomorphization); KeyBuf canonical byte keys slowed browser step 10.7 → 18.1 µs in opt-level z (-2243 B Wasm); panic=abort gave +0 B (already default on wasm32-unknown-unknown); seed::plant taken.is_empty() fast path cut game_init 37.20 → 36.15 µs (-1.05 µs) for +265 B Wasm. Final shipped Wasm (604383 B) matched Round 3 oracle (0834edd) across all 18 runs (6 profiles × 3 seeds): 68,827 matching views and events | — |
+Not adopted:
+- GPU-backed canvas: 546 to 875 frames/s, but only until the first crossing reads the
+  picture back. After that it is level with software, and battles are slower.
+- Doubling the pixels in script: a drawn step went from 1,211 to 1,499 us.
+- One sheet of paper for the whole ground: not the same picture.
 
 4. Gates
 
-- Node: 164/164 pass in one parallel run (fail 0, skipped 0, cancelled 0).
-- Cargo: 70/70 pass (strata-cli 1 + 3, strata-core 10 + 8 + 4 + 21 + 11 + 5 + 7).
-- Seed 42: 1,138 turns, twelve beats, victory. Matrix: 18 runs, twelve beats,
-  five distinct endings (The Chord Held, The Open Quiet, The Struck Bell,
-  The Tide on Loan, The Traded Quilt).
-- Wasm oracle parity: 68,827 matching views and events across all 18 runs
-  (6 profiles x 3 seeds) against Round 3's shipped strata.wasm (0834edd).
-- Blood: untouched this round; run.py --slice re-verified both ports (544 and
-  241,665 matches).
-- game.html at 1440px and 390px, light and dark: no horizontal overflow, no
-  console errors, theme toggle persists across navigation, screenshots viewed.
-- Visible text: unchanged (llms.txt / llms-full.txt sync satisfied).
+- Node: 164/164 in one run at default concurrency, none skipped.
+- Cargo: 70/70. Rust, Wasm and Blood sources are unchanged this round.
+- Seed 42: 1,138 turns, twelve beats, victory. Matrix: 18 runs, all five endings.
+- game.html at 1440 and 390, light and dark: screenshots viewed, no console errors,
+  the theme toggle repaints the picture and outlives the page.
+- Visible text unchanged, so the llms files need nothing. No papercut was met.
 
-5. Where the climb now stands
+5. Where the climb stands
 
-- Wasm browser step (10.7 us, 0.06% of a 60 Hz frame) and Wasm size (604,383 B)
-  are now genuinely at a plateau under the current GameView JSON contract and
-  save schema.
-- Wasm game_init is down to 37 us (dominated by seed::plant).
-- Real Chrome overworld step+render+syncUI is down to 1.24 ms (7.4% of a 60 Hz
-  frame).
-- Recommendation: end the performance climb here and proceed to the design /
-  screen-reader phase.
+- The Wasm step, Wasm size, matrix and play step: Round 4's plateau stands.
+- The frame path is near its floor for this design. A drawn step is now roughly 0.3 ms
+  for the one copy to a 960x640 canvas, 0.5 ms of script, and words and lines. The two
+  ways I tried round the copy both failed.
+- One candidate left, not tried: with motion on, a step paints at once and again on the
+  next animation frame, so the first picture is never seen. Dropping it would save about
+  one picture a step, not a frame, and would move the walk's start by up to a frame.
+- Only Chrome 159 on an M3 Max was measured. Safari, Firefox and a real phone were not,
+  and a phone is where this change should matter most.
+- Recommendation: stop optimising here. If there is another round, spend it on a phone.
+
+A headless Chrome from an earlier session (pid 43037, nearly three hours old) is still
+running. It is not mine, so I left it.
