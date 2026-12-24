@@ -5,11 +5,13 @@ use std::io::{self, BufRead, Write};
 use strata_core::graph::{self, Anchor};
 use strata_core::pilot::{Pilot, Profile};
 use strata_core::species::species_by_id;
-use strata_core::{ActKind, BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat};
+use strata_core::view::MapEntityView;
+use strata_core::{ActKind, BattleAction, Command, Dir, Game, ItemKind, Mode, StoryBeat, TileKind};
 
 const HELP: &str = "\
 strata-cli                              play here, by typing (--seed N)
-  --describe                            read nearby tiles instead of the ASCII map
+  --describe                            read nearby tiles instead of the ASCII map;
+                                        type look for everything on it, nearest first
   --walkthrough [--seed N]              the original scripted run
   --census                              node and edge counts of the decision graph
   --graph                               the whole graph as Graphviz source
@@ -151,7 +153,7 @@ fn play(seed: u64, describe: bool) {
             "s" | "d" | "down" => Command::Move(Dir::Down),
             "w" | "l" | "left" => Command::Move(Dir::Left),
             "e" | "r" | "right" => Command::Move(Dir::Right),
-            "a" | "ok" | "enter" => Command::Confirm,
+            "a" | "ok" | "enter" | "confirm" => Command::Confirm,
             "b" | "cancel" => Command::Cancel,
             "m" | "menu" => Command::OpenMenu,
             "fight" => Command::BattleAction(BattleAction::Fight),
@@ -177,13 +179,17 @@ fn play(seed: u64, describe: bool) {
                 println!("{}", g.view_json());
                 continue;
             }
+            "look" => {
+                look(&g);
+                continue;
+            }
             "quit" | "q" => break,
             other => match other.parse::<usize>() {
                 Ok(n) if n >= 1 => Command::Select(n - 1),
                 _ => {
                     println!(
                         "Commands: n/s/e/w, a (confirm), b (cancel), m (menu), 1-9 (answer), \
-                         journal, json, quit\nIn battle: fight, speak, inspect, listen, offer, \
+                         look (what is on this map, nearest first), journal, json, quit\nIn battle: fight, speak, inspect, listen, offer, \
                          mirror, soothe, befriend, skill, flee"
                     );
                     continue;
@@ -231,11 +237,8 @@ fn show(g: &Game, describe: bool) {
                 detail.push_str(" (blocked)");
             }
             for e in v.map.entities.iter().filter(|e| e.x == x && e.y == y) {
-                if e.active || e.kind == "portal" {
-                    detail.push_str(&format!(", {}", e.name));
-                    if !e.active {
-                        detail.push_str(" (locked)");
-                    }
+                if let Some(name) = label(e) {
+                    detail.push_str(&format!(", {name}"));
                 }
             }
             println!("{direction} {detail}");
@@ -245,6 +248,41 @@ fn show(g: &Game, describe: bool) {
     }
     if let Some(t) = &v.toast {
         println!("* {t}");
+    }
+}
+
+/// What to call something on the map. An opened cache or a creature that has gone is nothing.
+fn label(e: &MapEntityView) -> Option<String> {
+    match (e.active, e.kind.as_str()) {
+        (true, _) => Some(e.name.clone()),
+        (false, "portal") => Some(format!("{} (locked)", e.name)),
+        _ => None,
+    }
+}
+
+/// The ASCII map in words: people, caches, marks, doors and shrines, each by its way from here.
+fn look(g: &Game) {
+    let v = g.view();
+    let map = g.world.map(&v.map.id);
+    let mut found: Vec<(i32, i32, String)> = v
+        .map
+        .entities
+        .iter()
+        .filter_map(|e| Some((e.x - v.player_x, e.y - v.player_y, label(e)?)))
+        .collect();
+    for (i, tile) in map.tiles.iter().enumerate() {
+        if *tile == TileKind::Shrine {
+            let (x, y) = (i as i32 % map.width, i as i32 / map.width);
+            found.push((x - v.player_x, y - v.player_y, "Shrine".to_string()));
+        }
+    }
+    found.sort_by_key(|(dx, dy, _)| dx.abs() + dy.abs());
+    println!("{}, {} to find", v.map.name, found.len());
+    for (dx, dy, name) in found {
+        let ways = [(-dy, "north"), (dy, "south"), (dx, "east"), (-dx, "west")];
+        let way: Vec<String> =
+            ways.iter().filter(|(n, _)| *n > 0).map(|(n, d)| format!("{n} {d}")).collect();
+        println!("  {name}: {}", if way.is_empty() { "here".to_string() } else { way.join(", ") });
     }
 }
 
