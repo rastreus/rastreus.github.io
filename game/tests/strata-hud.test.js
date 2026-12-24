@@ -70,6 +70,22 @@ test('reduced motion holds still on title, overworld, and battle', async () => {
   assert.deepEqual(page.errors, []);
 });
 
+test('a typeface that comes late is drawn, even with nothing moving', async () => {
+  const page = await openGame({ still: true });
+  await page.pause(300);
+  const drawn = await page.run(() => new Promise(done => {
+    const seen = new Set(), write = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...at) { seen.add(text); return write.call(this, text, ...at); };
+    setTimeout(() => {
+      const idle = seen.size;
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      setTimeout(() => done([idle, seen.has('TIDE VILLAGE')]), 100);
+    }, 300);
+  }));
+  assert.deepEqual(drawn, [0, true]);
+  assert.deepEqual(page.errors, []);
+});
+
 test('normal motion breathes while idle on title and battle', async () => {
   const page = await openGame({ still: false }, 0);
   const hashCanvas = () => page.run(() => {

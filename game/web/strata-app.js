@@ -3864,6 +3864,8 @@
   // WebKit can run deferred scripts before the stylesheets have applied.
   // A first sample then gives the same default ink for paper and drawing.
   window.addEventListener('load', refreshColors, { once: true });
+  // Words are drawn, so a typeface that comes after a still picture has to be drawn again
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (view) render(); });
 
   function startLoop() {
     if (animTimer) {
