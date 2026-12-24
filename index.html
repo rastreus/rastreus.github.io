@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
   ============================================================================
-  rastreus.com — home of Strata
+  rastreus.com — Russell Dillin's home page
   ============================================================================
   AGENT / MAINTAINER GUIDE — read README.md before editing.
   Site pages:
-    index.html    Strata: title, premise, way in, the tide, and the four chimes
+    index.html    The Brooks quote, the Christmas Eve card, and the four chimes
     links.html    Outbound links and projects
     about.html    The owner's statement, the stanza, and a brief plain bio
     writing.html  Occasional posts (currently empty)
@@ -14,7 +14,6 @@
     styles.css    Design tokens, light/dark schemes, layout, header, footer
     theme.js      Footer year + Light/Auto/Dark radiogroup controller
     blink.js      The creatures blink, one at a time (off under reduced motion)
-    dither.js     Home hero Bayer ordered dither loop (honors reduced motion)
   Machine-readable companions:
     llms.txt · llms-full.txt · sitemap.xml · robots.txt · humans.txt
   License: code MIT (LICENSE) · written content CC BY 4.0 (LICENSE-CONTENT.md).
@@ -42,8 +41,8 @@
         if (darkTc) darkTc.content = mode === 'light' ? '#fcfcfa' : '#000000';
       })();
     </script>
-    <title>Strata — rastreus.com</title>
-    <meta name="description" content="The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat." />
+    <title>Russell Dillin — rastreus.com</title>
+    <meta name="description" content="Russell Dillin's home page. The joys of the craft, in Frederick P. Brooks Jr.'s words; a Christmas Eve card; and the four chimes of Strata, his 1-bit RPG." />
     <meta name="author" content="Russell Dillin" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://rastreus.com/" />
@@ -52,8 +51,8 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="rastreus.com" />
     <meta property="og:url" content="https://rastreus.com/" />
-    <meta property="og:title" content="Strata — rastreus.com" />
-    <meta property="og:description" content="The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat." />
+    <meta property="og:title" content="Russell Dillin — rastreus.com" />
+    <meta property="og:description" content="Russell Dillin's home page. The joys of the craft, in Frederick P. Brooks Jr.'s words; a Christmas Eve card; and the four chimes of Strata, his 1-bit RPG." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://rastreus.com/og-image.png" />
     <meta property="og:image:type" content="image/png" />
@@ -65,8 +64,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@rastreus" />
     <meta name="twitter:creator" content="@rastreus" />
-    <meta name="twitter:title" content="Strata — rastreus.com" />
-    <meta name="twitter:description" content="The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat." />
+    <meta name="twitter:title" content="Russell Dillin — rastreus.com" />
+    <meta name="twitter:description" content="Russell Dillin's home page. The joys of the craft, in Frederick P. Brooks Jr.'s words; a Christmas Eve card; and the four chimes of Strata, his 1-bit RPG." />
     <meta name="twitter:image" content="https://rastreus.com/og-image.png" />
     <meta name="twitter:image:alt" content="Link-preview card: Strata in large serif type at the centre, with rastreus.com in italic beneath it at the same width. Below them the 1-bit sunfish-spirit Mola Strata sleeps, eye shut, in a round medallion set into the lowest of four layers of square dither, which run from sparse at the top to nearly solid at the bottom and leave clear paper around the words, each with one terracotta bar at the right edge." />
 
@@ -83,17 +82,11 @@
           "@type": "WebPage",
           "@id": "https://rastreus.com/#page",
           "url": "https://rastreus.com/",
-          "name": "Strata — rastreus.com",
-          "description": "The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat.",
+          "name": "Russell Dillin — rastreus.com",
+          "description": "Russell Dillin's home page. The joys of the craft, in Frederick P. Brooks Jr.'s words; a Christmas Eve card; and the four chimes of Strata, his 1-bit RPG.",
           "dateModified": "2026-12-24",
           "isPartOf": { "@id": "https://rastreus.com/#site" },
-          "author": { "@id": "https://rastreus.com/#russell" },
-          "mainEntity": {
-            "@type": "VideoGame",
-            "@id": "https://rastreus.com/strata/#game",
-            "url": "https://rastreus.com/strata/",
-            "name": "Strata"
-          }
+          "author": { "@id": "https://rastreus.com/#russell" }
         },
         {
           "@type": "Person",
@@ -153,22 +146,23 @@
     <main id="main">
       <div class="hero">
         <div class="wrap-wide hero-inner">
-          <div class="hero-head">
-            <h1 id="content" class="hero-title" tabindex="-1">Strata</h1>
-            <div class="hero-lead">
-              <!-- The Strata Roundel's own words, from the game (dialogue.rs, roundel_call, in Strata's repo), less
-                   the chimes' names: the rows below give them -->
-              <p class="hero-premise">Mola Strata has slept too deeply. The four chimes have gone flat.</p>
-              <p class="hero-enter"><a class="play-link" href="/strata/">Play</a> <span class="hero-kind">A 1-bit RPG</span></p>
-            </div>
-          </div>
-          <div class="dither-figure">
-            <div class="dither-plate" id="dither-plate">
-              <canvas id="dither-canvas" aria-hidden="true"></canvas>
-            </div>
-            <div class="dither-bar">
-              <button type="button" class="dither-toggle" id="dither-toggle" aria-controls="dither-canvas" hidden>Pause</button>
-            </div>
+          <h1 id="content" class="hero-title hero-title-name" tabindex="-1">Russell Dillin</h1>
+          <div class="hero-spread">
+            <!-- Russell's featured quote: Frederick P. Brooks Jr., "The Tar Pit"
+                 (The Mythical Man-Month, ch. 1), "The Joys of the Craft". Verbatim. -->
+            <figure class="brooks">
+              <blockquote class="brooks-quote">
+                <p>The programmer, like the poet, works only slightly removed from pure thought-stuff. He builds his <em>castles in the air, from air</em>, creating by exertion of the imagination. Few media of creation are so flexible, so easy to polish and rework, so readily capable of realizing grand conceptual structures.</p>
+              </blockquote>
+              <figcaption class="brooks-cite">
+                <span class="brooks-author">Frederick P. Brooks Jr.</span>
+                <span class="brooks-source">The Mythical Man-Month · “The Joys of the Craft”</span>
+              </figcaption>
+            </figure>
+            <figure class="eve">
+              <span class="eve-frame"><img class="eve-art" src="christmas-eve.webp" alt="A 1-bit Christmas Eve in Strata's country: rain falling over a valley of lit windows, a single star above, and a moose standing on a hill" width="1408" height="1760" decoding="async" /></span>
+              <figcaption class="eve-caption">Christmas Eve in Strata's country</figcaption>
+            </figure>
           </div>
         </div>
       </div>
@@ -286,6 +280,5 @@
 
     <script src="theme.js" defer></script>
     <script src="blink.js" defer></script>
-    <script src="dither.js" defer></script>
   </body>
 </html>

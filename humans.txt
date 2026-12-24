@@ -7,15 +7,13 @@ X: https://x.com/rastreus
 GitHub: https://github.com/rastreus
 
 /* SITE */
-Purpose: The home of Strata, a 1-bit RPG
+Purpose: Russell Dillin's home page
 Last update: 2026-12-24
 Language: English
 Stack: Four static HTML pages (index, writing, links, about)
-       and a 404, shared styles.css, theme.js, blink.js and dither.js (plus
+       and a 404, shared styles.css, theme.js and blink.js (plus
        inline head bootstrap for FOUC-free theming), Google Fonts
-       (Cormorant Garamond + Manrope), lightweight canvas Bayer
-       dither animation (honors prefers-reduced-motion, pauses
-       off-screen/hidden), WebMCP tools for AI agents (webmcp.js,
+       (Cormorant Garamond + Manrope), WebMCP tools for AI agents (webmcp.js,
        fetched only where a browser has the API), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
        and preserved Strata Roundel (roundel.svg, roundel-*.png),

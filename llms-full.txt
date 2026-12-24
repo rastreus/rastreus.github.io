@@ -1,17 +1,17 @@
-# rastreus.com — the home of Strata
+# rastreus.com — Russell Dillin's home page
 
 Source: https://rastreus.com/
 Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-24.
 
 ## Home (`https://rastreus.com/`)
 
-### Strata
+### Russell Dillin
 
-Mola Strata has slept too deeply. The four chimes have gone flat.
+The programmer, like the poet, works only slightly removed from pure thought-stuff. He builds his castles in the air, from air, creating by exertion of the imagination. Few media of creation are so flexible, so easy to polish and rework, so readily capable of realizing grand conceptual structures.
 
-Play — https://rastreus.com/strata/
+Frederick P. Brooks Jr. — The Mythical Man-Month · "The Joys of the Craft"
 
-A 1-bit RPG
+Christmas Eve in Strata's country (pictured: a 1-bit Christmas Eve — rain over a valley of lit windows, a single star above, a moose on a hill)
 
 ### The four chimes
 

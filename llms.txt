@@ -1,12 +1,12 @@
-# rastreus.com — the home of Strata
+# rastreus.com — Russell Dillin's home page
 
-> The home of Strata, a 1-bit RPG played in the browser. Mola Strata has slept too deeply, and the four chimes have gone flat.
+> Russell Dillin's home page: the joys of the craft in Frederick P. Brooks Jr.'s words, a Christmas Eve card, and the four chimes of Strata, his 1-bit RPG.
 
 Russell Dillin's site, a minimal static one with no build step and no framework. This file follows the llms.txt convention (https://llmstxt.org/) so language models and agents can understand the site without scraping HTML.
 
 ## Pages
 
-- [Home](https://rastreus.com/): The way into Strata — its title, premise, and Play link above the generative Bayer ordered dither canvas, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its plate in Strata's Bestiary
+- [Home](https://rastreus.com/): Russell Dillin's name, his featured quote — Frederick P. Brooks Jr., "The Joys of the Craft" (The Mythical Man-Month) — and the Christmas Eve card, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its plate in Strata's Bestiary
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Strata, Jpad)
 - [About](https://rastreus.com/about.html): Russell's statement, the "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
@@ -57,7 +57,7 @@ Strata has tools of its own, described in [its index](https://rastreus.com/strat
 
 ## For agents maintaining this site
 
-- Read the README first. Four static HTML pages (`index.html`, `links.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, `blink.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `dither.js` drives the home hero Bayer ordered dither `<canvas>` (continuous wall-clock phase, honors `prefers-reduced-motion`, includes `Pause`/`Play`, pauses off-screen/hidden, supports tap ripples and press-and-hold swells, and lets Mola Strata swim through scaled whole). `blink.js` makes the creatures blink (off under reduced motion).
+- Read the README first. Four static HTML pages (`index.html`, `links.html`, `about.html`, `writing.html`) plus `404.html` share `styles.css`, `theme.js`, `blink.js`, and an inline FOUC-prevention theme bootstrap in `<head>`. `blink.js` makes the creatures blink (off under reduced motion).
 - Strata lives in its own repository (https://github.com/rastreus/strata), which serves `/strata/`. Its old addresses here only forward to it. Change nothing of the game's in this one.
 - `webmcp.js` holds the agent tools above. `theme.js` fetches it only where the browser has WebMCP. If a tool changes, change its description here and in `llms-full.txt` in the same commit.
 - Machine-readable companions live at the root: this file, `llms-full.txt`, `sitemap.xml`, `robots.txt`, and `humans.txt`.
