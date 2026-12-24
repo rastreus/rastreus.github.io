@@ -1218,7 +1218,10 @@ pub fn apply_after_action(state: &mut GameState, action: &str) -> DialogueEffect
             }
         }
         "open_rim_toast" => {
-            state.toast = Some("The stair stands open.".to_string());
+            // The first time, the name of the act says it.
+            if state.run.act_told == 3 {
+                state.toast = Some("The stair stands open.".to_string());
+            }
             eff.sound = Some("chime");
         }
         "complete_return" => {

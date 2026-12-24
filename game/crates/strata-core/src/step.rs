@@ -161,6 +161,7 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
     }
 
     raising::after_rest(state);
+    name_the_act(state);
 
     // Speak can finish a battle from dialogue, too.
     if in_combat {
@@ -171,6 +172,20 @@ pub fn step_game(state: &mut GameState, world: &World, cmd: Command) -> StepResu
         }
     }
     res
+}
+
+/// An act is named once, over the open country, when the scene that turned it has closed.
+fn name_the_act(state: &mut GameState) {
+    let act = state.current_beat.act_number();
+    if state.mode != Mode::Overworld || state.run.act_told >= act {
+        return;
+    }
+    state.run.act_told = act;
+    let name = state.current_beat.act();
+    state.toast = Some(match state.toast.take() {
+        Some(t) => format!("{name}. {t}"),
+        None => name.to_string(),
+    });
 }
 
 fn handle_move(

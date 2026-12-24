@@ -74,13 +74,18 @@ impl StoryBeat {
         StoryBeat::ReturnWithElixir,
     ];
 
-    pub fn act(&self) -> &'static str {
+    /// The first act, the second, or the third.
+    pub fn act_number(&self) -> u8 {
         match self {
             Self::OrdinaryWorld | Self::CallToAdventure | Self::Refusal
-            | Self::MeetingMentor | Self::CrossingThreshold => "I · The shore",
-            Self::TestsAlliesEnemies => "II · The four roads",
-            _ => "III · The stair",
+            | Self::MeetingMentor | Self::CrossingThreshold => 1,
+            Self::TestsAlliesEnemies => 2,
+            _ => 3,
         }
+    }
+
+    pub fn act(&self) -> &'static str {
+        ["I · The shore", "II · The four roads", "III · The stair"][self.act_number() as usize - 1]
     }
 
     pub fn label(self) -> &'static str {
@@ -517,6 +522,8 @@ pub struct RunState {
     pub meetings: u32,
     /// Countries reached on foot. The desk traces a road only to one of these.
     pub walked: BTreeSet<String>,
+    /// The last act whose name has been shown. Zero in a save from before they had any.
+    pub act_told: u8,
     pub ending: Option<String>,
     /// How the previous run on this device ended. Changes one page of the
     /// Tide Journal and nothing else.
@@ -608,7 +615,7 @@ impl GameState {
             ended_note: None,
             rested: false,
             lesson_due: false,
-            run: RunState::default(),
+            run: RunState { act_told: 1, ..RunState::default() },
         }
     }
 

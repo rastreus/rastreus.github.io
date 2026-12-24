@@ -346,3 +346,41 @@ fn directions_follow_the_parcel_in_hand() {
     assert!(last(&mut g, "nautilus_mentor").1.contains("in your pocket"));
     assert!(!last(&mut g, "excubitor_npc").1.contains("Claviger"));
 }
+
+#[test]
+fn an_act_is_named_once_when_its_scene_closes() {
+    let mut g = fresh();
+    for f in ["called_to_adventure", "refusal_seen", "mentor_met"] {
+        g.state.set_flag(f);
+    }
+    // Showing Mica your plain face settles the threshold without a fight.
+    start_npc_dialogue(&mut g.state, "limen_npc");
+    choose(&mut g, 3);
+    assert_eq!(g.state.toast, None);
+    choose(&mut g, 0);
+    let toast = g.state.toast.clone().unwrap();
+    assert!(toast.starts_with("II · The four roads. "), "{toast}");
+    g.step(Command::Move(Dir::Left));
+    assert!(!g.state.toast.unwrap_or_default().contains("four roads"));
+
+    let mut g = before_the_shoot(&["hippocampus-fern"]);
+    g.state.advance_beat(StoryBeat::TestsAlliesEnemies);
+    g.step(Command::Cancel);
+    g.state.player.map_id = "sky".into();
+    g.state.set_flag("trading_complete");
+    g.state.player.chimes.extend([Chime::Growth, Chime::Stone, Chime::Deep, Chime::Sky]);
+    for told in ["III · The stair", "The stair stands open."] {
+        start_npc_dialogue(&mut g.state, "excubitor_npc");
+        choose(&mut g, 0);
+        assert_eq!(g.state.toast.as_deref(), Some(told));
+    }
+
+    // A journey saved before acts had names is not told of the one it is in.
+    let mut raw = serde_json::to_value(&g.state).unwrap();
+    raw["run"].as_object_mut().unwrap().remove("act_told");
+    raw["player"]["x"] = 21.into();
+    raw["player"]["y"] = 4.into();
+    let mut old = Game::from_save_json(&raw.to_string()).unwrap();
+    old.step(Command::Move(Dir::Down));
+    assert_eq!(old.state.toast, None);
+}

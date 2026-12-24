@@ -171,6 +171,10 @@ it. Once a road has been walked, a lead who has learned it can trace it at the
 cottage desk and step straight onto it. The first time is always through the
 gate. Change the lead and the page reads differently.
 
+Name each act once, on the picture, as the scene that turned it closes. The
+Journal keeps the name after that. Promise both halves of a shut door at the
+first meeting, and let anyone who gives directions follow the parcel in hand.
+
 Give each act a branch close to the spine. Let a small errand leave a
 mark, a piece of local knowledge and a more loyal companion. Its answers
 can tip the Roundel toward an ending. No crossing ever counts them.

@@ -81,6 +81,10 @@ impl Game {
             c.refit();
         }
         roads::recall(&mut state);
+        // An older journey is not told now of an act it has long been in.
+        if state.run.act_told == 0 {
+            state.run.act_told = state.current_beat.act_number();
+        }
         Ok(Self { state, world })
     }
 }
