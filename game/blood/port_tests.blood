@@ -1,0 +1,10 @@
+namespace replay
+
+test "walls, ground and a key distinct from abilities" {
+    assert !port(35, 31)
+    assert port(46, 0)
+    assert !port(76, 15)
+    assert port(76, 16)
+    assert !port(66, 16)
+    assert port(66, 1)
+}
