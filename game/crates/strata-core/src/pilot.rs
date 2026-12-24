@@ -174,7 +174,15 @@ impl Pilot {
     pub fn run(&mut self) -> Res<Report> {
         let seed = self.game.state.seed;
         self.step(Command::NewRun { seed, echo: None })?;
+        self.carry_on()
+    }
 
+    /// Plays on to an ending from wherever the game stands, as after opening a save.
+    pub fn carry_on(&mut self) -> Res<Report> {
+        self.settle()?;
+        if self.game.state.mode == Mode::Victory {
+            return self.report();
+        }
         self.story("called_to_adventure", "shallows", "roundel_shrine")?;
         self.story("refusal_seen", "cottage", "cottage_bed")?;
         self.explore()?;
@@ -497,10 +505,10 @@ impl Pilot {
                 self.step(Command::Confirm)?;
                 continue;
             }
-            let pick = if matches!(d.id.as_str(), "field_lesson" | "cottage_desk") {
-                0
-            } else if self.profile == Profile::Random {
+            let pick = if self.profile == Profile::Random {
                 self.dice.range(0, d.choices.len() as u32 - 1) as usize
+            } else if matches!(d.id.as_str(), "field_lesson" | "cottage_desk") {
+                0
             } else {
                 let ids: Vec<&str> = d.choices.iter().map(|c| c.next_id.as_str()).collect();
                 self.best(&ids)

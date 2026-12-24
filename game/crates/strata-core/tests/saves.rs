@@ -78,3 +78,30 @@ fn an_old_save_opens_in_every_map() {
         assert_eq!(again.to_save_json(), loaded.to_save_json());
     }
 }
+
+/// Journeys saved before roads, walks, and acts were kept can all still be finished.
+#[test]
+fn an_older_journey_plays_on_to_an_ending_from_anywhere_in_it() {
+    let mut pilot = Pilot::new(42, Profile::Quiet);
+    pilot.run().unwrap();
+    let mut g = Game::new(42);
+    let stops = pilot.trace.len() / 12;
+    for (i, cmd) in pilot.trace.into_iter().enumerate() {
+        g.step(cmd);
+        if i % stops != stops / 2 {
+            continue;
+        }
+        let mut raw = serde_json::to_value(&g.state).unwrap();
+        let run = raw["run"].as_object_mut().unwrap();
+        run.remove("walked");
+        run.remove("act_told");
+        for c in raw["party"].as_array_mut().unwrap() {
+            c.as_object_mut().unwrap().remove("roads");
+        }
+        let mut on = Pilot::new(42, Profile::Quiet);
+        on.game = Game::from_save_json(&raw.to_string()).unwrap();
+        assert_eq!(on.game.state.run.decisions.len(), g.state.run.decisions.len());
+        let end = on.carry_on().unwrap_or_else(|e| panic!("from turn {i}: {e}"));
+        assert_eq!(end.beats, 12, "from turn {i}");
+    }
+}
