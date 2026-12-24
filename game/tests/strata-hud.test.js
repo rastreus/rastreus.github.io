@@ -132,22 +132,22 @@ test('normal motion breathes while idle on title and battle', async () => {
 
 test('a barred way shows what it asks of the lead until the lead has it', async () => {
   const page = await openGame({ still: true });
-  // A gate with posts, a door in a wall, and the end of the pier
-  for (const [x, y, gift] of [[40, 20, 'Vigilia'], [3, 9, 'Gravitas'], [14, 27, 'Somnus']]) {
-    const ink = roads => page.run((x, y, roads) => {
+  // A gate with posts, a door in a wall, and the end of the pier, each from two steps off
+  for (const [x, y, facing, gift] of [[40, 20, 'Up', 'Vigilia'], [3, 9, 'Up', 'Gravitas'], [14, 26, 'Down', 'Somnus']]) {
+    const ink = roads => page.run((x, y, facing, roads) => {
       const save = JSON.parse(StrataGame.save());
       save.flags.push('threshold_crossed');
-      Object.assign(save.player, { map_id: 'shallows', x, y });
+      Object.assign(save.player, { map_id: 'shallows', x, y, facing });
       save.party = [{ species_id: 4, level: 1, bond_xp: 0, hp: 20, max_hp: 20, mood: 'Calm', met_in: 'Shallows', lessons: [0, 0, 0], roads }];
       StrataGame.load(JSON.stringify(save));
       const c = document.querySelector('#strata-canvas');
       return [c.toDataURL(), StrataGame.view().map.entities.filter(e => e.asks).map(e => e.asks)];
-    }, x, y, roads);
+    }, x, y, facing, roads);
     const [barred, asked] = await ink([]);
     const [open, still] = await ink([gift]);
     assert.ok(asked.includes(gift));
     assert.ok(!still.includes(gift));
-    assert.notEqual(barred, open, gift + ' looks the same shut and open');
+    assert.ok(barred !== open, gift + ' looks the same shut and open');
   }
   assert.deepEqual(page.errors, []);
 });
@@ -204,42 +204,29 @@ test('house, region and same-map shrine reveal from back to front without delayi
   }
 });
 
-test('a country goes on past its edge, and a gate reached from behind hides no one', async () => {
+test('a country goes on past its edge, and a gate stood in is not across her eyes', async () => {
   const page = await openGame({ still: true });
   const seen = await page.run(() => {
-    const canvas = document.querySelector('#strata-canvas'), ctx = canvas.getContext('2d'), scale = canvas.width / 480;
-    const stand = (map_id, x, y) => {
+    // How far off the first thing is, column by column, along the row just under the horizon
+    const look = (map_id, x, y, way) => {
       const save = JSON.parse(StrataGame.save());
       Object.assign(save.player, { map_id, x, y });
-      save.toast = null;
-      if (!StrataGame.load(JSON.stringify(save))) throw Error('refused ' + map_id);
-      StrataGame.view().toast = null;
-      document.dispatchEvent(new Event('rastreus:themechange'));
-      return StrataGame.camera();
+      if (!StrataGame.load(JSON.stringify({ ...save, toast: null }))) throw Error('refused ' + map_id);
+      StrataGame.face(way);
+      const row = 80 * 240;
+      return Array.from(StrataCountry.deep.slice(row, row + 240));
     };
-    // Game pixels with ink in them, out of those in the box
-    const ink = (x, y, w, h) => {
-      let n = 0;
-      for (let v = y; v < y + h; v += 2) for (let u = x; u < x + w; u += 2) {
-        n += ctx.getImageData((u + 1) * scale, (v + 1) * scale, 1, 1).data[0] < 128;
-      }
-      return n / (w * h / 4);
-    };
-    // Stone's massif, along the last lines of the picture
-    let cam = stand('stone', 21, 25);
-    const last = cam.y + cam.rows === StrataGame.view().map.height;
-    const rock = ink(0, 308, 480, 12), inland = ink(0, 264, 480, 24);
-    // Beside the ferry gate in the Deep, whose road comes from the north: from the scarf to the boots
-    cam = stand('deep', 15, 28);
-    const x = (15 - cam.x) * 32, y = (28 - cam.y) * 32;
-    const beside = ink(x, y + 18, 32, 10);
-    cam = stand('deep', 15, 27);
-    const open = ink((15 - cam.x) * 32, (27 - cam.y) * 32 + 18, 32, 10);
-    return { last, rock, inland, beside, open };
+    // The last lines of Stone's massif, and the open sea to the left of the pier
+    const rock = look('stone', 21, 25, 'Down'), south = StrataGame.view().map.height - 25;
+    const sea = look('shallows', 18, 24, 'Down').slice(0, 120);
+    // In the gate to the Grown Country, and before it
+    const inside = [look('shallows', 40, 18, 'Up'), look('shallows', 40, 18, 'Down')], before = look('shallows', 40, 19, 'Up');
+    return { rock: Math.max(...rock), south, sea: Math.min(...sea), inside: inside.map(d => Math.min(...d)), before: Math.min(...before) };
   });
-  assert.ok(seen.last);
-  assert.ok(Math.abs(seen.rock - seen.inland) < 0.05, 'the rock is one mass to the edge of the picture: ' + JSON.stringify(seen));
-  assert.ok(Math.abs(seen.beside - seen.open) < 0.04, 'the walker is whole beside the gate: ' + JSON.stringify(seen));
+  assert.ok(seen.rock < seen.south + 14, 'the rock is one mass, and there is no gap to see out by: ' + JSON.stringify(seen));
+  assert.ok(seen.sea > 6, 'the sea is open');
+  assert.ok(seen.before < 1.6 && seen.before > 1, 'its posts stand before her: ' + JSON.stringify(seen));
+  assert.ok(Math.min(...seen.inside) > 0.6, 'and in it there is nothing before her eyes: ' + JSON.stringify(seen));
   assert.deepEqual(page.errors, []);
 });
 
@@ -482,10 +469,10 @@ test('on a phone the frame says all of it, at a size to read', async () => {
 test('the map can be walked by ear: what stops you, who is near, and L for the rest', async () => {
   const page = await openGame({ still: true });
   const live = () => page.run('document.querySelector("#strata-live").textContent');
-  const at = (x, y) => page.run((px, py) => {
+  const at = (x, y, facing = 'Right') => page.run((px, py, facing) => {
     const save = JSON.parse(StrataGame.save());
-    StrataGame.load(JSON.stringify({ ...save, toast: null, step_counter: 0, player: { ...save.player, x: px, y: py } }));
-  }, x, y);
+    StrataGame.load(JSON.stringify({ ...save, toast: null, step_counter: 0, player: { ...save.player, x: px, y: py, facing } }));
+  }, x, y, facing);
   // Walk into every kind of thing from the ground beside it, and hold the words to the view.
   const spots = await page.run(() => {
     const { map } = StrataGame.view();
@@ -504,11 +491,16 @@ test('the map can be walked by ear: what stops you, who is near, and L for the r
   await at(...spots.water);
   assert.match(await live(), /^.+, Beat 1 of 12\.$/, 'a place is named on arrival');
   const turn = await page.run('StrataGame.view().player_x');
-  await page.press('ArrowRight');
+  await page.press('ArrowUp');
   assert.equal(await page.run('StrataGame.view().player_x'), turn);
   assert.equal(await live(), 'Water to the east.');
-  await at(...spots.plain);
+  // A look round says which way she faces now, and what is that way, before she walks into it
+  await page.press('ArrowLeft');
+  assert.match(await live(), /^Facing north\. ?/);
   await page.press('ArrowRight');
+  assert.equal(await live(), 'Facing east. Water ahead.');
+  await at(...spots.plain);
+  await page.press('ArrowUp');
   assert.equal(await live(), '', 'open ground is silent, and the place is not said again');
   await at(spots.npc.x, spots.npc.y + 1);
   assert.ok((await live()).includes(spots.npc.name + ' to the north.'));

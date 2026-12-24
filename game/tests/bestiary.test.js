@@ -88,7 +88,7 @@ for (const [scene, reach] of Object.entries(SCENES)) {
     assert.equal(await page.run('!document.querySelector("#strata-dex").contains(document.activeElement)'), true, 'focus is not stranded in the closed Bestiary');
     // And the game goes on from there.
     if (scene === 'overworld') {
-      await page.press('ArrowLeft');
+      await page.press('ArrowDown'); // a step back; a look to the side is no step
       assert.equal(await page.run('sent'), before.sent + 1);
       assert.equal(await page.run('StrataGame.view().turn'), JSON.parse(before.view).turn + 1);
     }

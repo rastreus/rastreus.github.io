@@ -12,7 +12,6 @@
   var TRAIL_KEY = 'strata-trail-v1';
   var VIEW_W = 480;
   var VIEW_H = 320;
-  var TILE = 32;
   var COLS = 15;
   var ROWS = 10;
 
@@ -27,6 +26,8 @@
   var padPanel = window.StrataPadPanel;
   var dex = window.StrataDex;
   var audio = window.StrataAudio;
+  var Lens = window.StrataLens;
+  var Country = window.StrataCountry;
 
   var reducedQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -144,9 +145,10 @@
     var ink = 0;
     // Let the canvas read the colour, however the token is written
     function mix(color) {
+      if (inks[color]) return inks[color];
       to.fillStyle = color;
       to.fillRect(0, 0, 1, 1);
-      return new Uint32Array(to.getImageData(0, 0, 1, 1).data.buffer)[0];
+      return (inks[color] = new Uint32Array(to.getImageData(0, 0, 1, 1).data.buffer)[0]);
     }
     function fill(x, y, w, h, value) {
       if (w < 0) { x += w; w = -w; }
@@ -160,18 +162,12 @@
       }
     }
     return {
-      set fillStyle(color) { ink = inks[color] || (inks[color] = mix(color)); },
+      set fillStyle(color) { ink = mix(color); },
       fillRect: function (x, y, w, h) { fill(x, y, w, h, ink); },
       clearRect: function (x, y, w, h) { fill(x, y, w, h, 0); },
-      // The top rows of a square drawing whose pixels are paper, ink, or nothing
-      stamp: function (from, size, rows, x, y) {
-        for (var v = Math.max(0, -y); v < rows && y + v < VIEW_H; v++) {
-          for (var u = Math.max(0, -x); u < size && x + u < VIEW_W; u++) {
-            var value = from[v * size + u];
-            if (value) px[(y + v) * VIEW_W + x + u] = value;
-          }
-        }
-      },
+      // For what paints a whole picture at once: the pixels, and a colour as one of them
+      pixels: px,
+      mix: mix,
       lay: function () {
         to.putImageData(image, 0, 0);
         glass.imageSmoothingEnabled = false;
@@ -186,8 +182,8 @@
       var start = -1;
       for (var x = 0; x <= VIEW_W; x += 8) {
         var rank = (bayer4[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] + 0.5) / 16;
-        // Clear the whole foe before the ridge drops. On foot the floor
-        // runs ahead of the standing rows, beginning at the back wall.
+        // Clear the whole foe before the ridge drops. On foot what is far off
+        // changes first, and what is at the feet last.
         var dist = encounter ? Math.hypot(x + 4 - 240, y + 4 - 96) : 0;
         var cut = encounter ? 0.28 * rank + 0.72 * Math.max(0, (dist - 72) / 260)
                             : 0.34 * rank + 0.38 * y / VIEW_H;
@@ -199,19 +195,6 @@
         }
       }
     }
-  }
-
-  // Punch the holes in a band while it is still on the pen, then lay it once.
-  function finishBand(fraction, first, last) {
-    if (fraction <= 0) return;
-    if (fraction < 1) {
-      for (var y = Math.max(0, first); y < Math.min(last, VIEW_H); y += 8) {
-        for (var x = 0; x < VIEW_W; x += 8) {
-          if (bayer4[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] + 0.5 > fraction * 16) pen.clearRect(x, y, 8, 8);
-        }
-      }
-    }
-    pen.lay();
   }
 
   function startDissolve(snapshot, encounter) {
@@ -557,51 +540,6 @@
     return off;
   }
 
-  // The same drawing as it stands in the country, a third the size. Each of its pixels is
-  // the weight of nine, not one picked from them, and the paper round it is cut away.
-  // It comes as numbers, for the pen.
-  function getStanding(svgFile) {
-    var key = svgFile + '|standing';
-    if (tintedCache[key]) return tintedCache[key];
-    var whole = getSprite(svgFile, false);
-    if (!whole) return null;
-    var n = 42;
-    var off = document.createElement('canvas');
-    off.width = off.height = 128;
-    var octx = off.getContext('2d', { willReadFrequently: true });
-    octx.imageSmoothingEnabled = false;
-    octx.drawImage(whole, 0, 0, 128, 128);
-    var from = octx.getImageData(0, 0, 128, 128).data;
-    var out = octx.createImageData(n, n);
-    var weight = [];
-    for (var i = 0; i < n * n; i++) {
-      weight[i] = 0;
-      for (var k = 0; k < 9; k++) {
-        if (from[(((i / n | 0) * 3 + 1 + (k / 3 | 0)) * 128 + (i % n) * 3 + 1 + k % 3) * 4 + 3]) weight[i]++;
-      }
-    }
-    var ink = weight.map(function (w) { return w > 4; });
-    var outside = [];
-    var edge = [];
-    for (i = 0; i < n; i++) edge.push(i, n * (n - 1) + i, i * n, i * n + n - 1);
-    while (edge.length) {
-      i = edge.pop();
-      if (outside[i] || weight[i] > 2) continue;
-      outside[i] = true;
-      if (i % n) edge.push(i - 1);
-      if (i % n < n - 1) edge.push(i + 1);
-      if (i >= n) edge.push(i - n);
-      if (i < n * (n - 1)) edge.push(i + n);
-    }
-    var tints = [colors.bg.match(/\d+/g), colors.ink.match(/\d+/g)];
-    for (i = 0; i < n * n; i++) {
-      if (outside[i]) continue;
-      for (k = 0; k < 3; k++) out.data[i * 4 + k] = tints[+ink[i]][k];
-      out.data[i * 4 + 3] = 255;
-    }
-    return (tintedCache[key] = new Uint32Array(out.data.buffer));
-  }
-
   function clearExterior(data, size, bgR, bgG, bgB) {
     var total = size * size;
     var visited = new Uint8Array(total);
@@ -756,105 +694,6 @@
     }
   }
 
-  // Bespoke 16x16 Hero pixel sprite (drawn at 2x = 32x32)
-  var HERO_DOWN = [
-    '.....######.....',
-    '....########....',
-    '....#......#....',
-    '...##.#..#.##...',
-    '...#........#...',
-    '....#..##..#....',
-    '....########....',
-    '...###.##.###...',
-    '..####.##.####..',
-    '..#..######..#..',
-    '.....######.....',
-    '.....##..##.....',
-    '....###..###....',
-    '....##....##....',
-    '....##....##....',
-    '................'
-  ];
-  var HERO_UP = [
-    '.....######.....',
-    '....########....',
-    '...##########...',
-    '...##########...',
-    '...##########...',
-    '....########....',
-    '....########....',
-    '...###.##.###...',
-    '..####.##.####..',
-    '..#..######..#..',
-    '.....######.....',
-    '.....##..##.....',
-    '....###..###....',
-    '....##....##....',
-    '....##....##....',
-    '................'
-  ];
-  // The walker in profile, facing right; left is this, mirrored. The hood's
-  // mass sits behind, the face is a notch of paper at the front with one eye.
-  var HERO_SIDE = [
-    '....#######.....',
-    '...##########...',
-    '...##########...',
-    '...#####...##...',
-    '...#####..#.#...',
-    '...#####...##...',
-    '....########....',
-    '...###.##.###...',
-    '..####.##.####..',
-    '..#..######..#..',
-    '.....######.....',
-    '.....##..##.....',
-    '....###..###....',
-    '....##....##....',
-    '....##....##....',
-    '................'
-  ];
-  // Rows 11-15 while striding, swapped at the hop's own beat: one leg out,
-  // the other lifted, then the reverse. Standing uses the base rows.
-  var HERO_LEGS_FRONT = [
-    ['.....##..##.....', '...###....##....', '...##......#....', '..##............', '................'],
-    ['.....##..##.....', '....##....###...', '....#......##...', '............##..', '................']
-  ];
-  var HERO_LEGS_SIDE = [
-    ['.....##..##.....', '..###.....##....', '..##.......##...', '.##..........#..', '................'],
-    ['.....##..##.....', '....##...###....', '....#......##...', '...........##...', '................']
-  ];
-  // A blink is the eye dots gone for a breath: row 3 facing front, row 4 in profile.
-  var HERO_DOWN_BLINK = '...##......##...';
-  var HERO_SIDE_BLINK = '...#####....#...';
-
-  function drawHero(px, py, facing, bob, headOnly, step, blink) {
-    var side = facing === 'left' || facing === 'right';
-    var rows = facing === 'up' ? HERO_UP : side ? HERO_SIDE : HERO_DOWN;
-    if (step >= 0) {
-      rows = rows.slice(0, 11).concat((side ? HERO_LEGS_SIDE : HERO_LEGS_FRONT)[step]);
-    } else if (blink) {
-      rows = rows.slice();
-      if (side) rows[4] = HERO_SIDE_BLINK;
-      else if (facing === 'down') rows[3] = HERO_DOWN_BLINK;
-    }
-    function cut(x, y, w, h) {
-      if (headOnly) h = Math.min(h, 16 - y);
-      ctx.fillRect(px + (facing === 'left' ? TILE - x - w : x), py + bob + y, w, h);
-    }
-    // A rim of paper, so that it reads over dark stone, and then the walker
-    [[colors.bg, 2], [colors.ink, 0]].forEach(function (coat) {
-      ctx.fillStyle = coat[0];
-      for (var y = 0; y < (headOnly ? 8 : 16); y++) {
-        for (var x = 0; x < 16; x++) {
-          if (rows[y][x] === '#') cut(x * 2 - coat[1], y * 2 - coat[1], 2 + 2 * coat[1], 2 + 2 * coat[1]);
-        }
-      }
-    });
-    // Small terracotta scarf pixel
-    ctx.fillStyle = colors.accent;
-    cut(10, 14, 12, 2);
-  }
-
   function wrapText(text, maxWidth) {
     var words = (text || '').split(/\s+/);
     var lines = [];
@@ -988,6 +827,9 @@
     var loaded = raw && engine.load(raw);
     if (!loaded) return null;
     view = loaded;
+    lookAfter();
+    eye = null;
+    gazes = {};
     recallTrail();
     stopDissolve();
     stopBattleMotion();
@@ -1028,6 +870,7 @@
     var evs = res.events.events;
     if (beforeMode === 'title' || evs.includes('new_game')) say('');
     view = res.view;
+    lookAfter(cmd, was, evs.includes('new_game') || beforeMode === 'title');
     if (evs.includes('new_game')) trail = { seed: view.seed, seen: {} };
     if (view.map.id !== beforeMap || evs.includes('new_game')) {
       tread(view.map.id);
@@ -1110,6 +953,17 @@
   var SOLID = { '#': 'Wall', '~': 'Water', T: 'Trees' };
   var HEADING = { Up: [0, -1, 'north'], Down: [0, 1, 'south'], Left: [-1, 0, 'west'], Right: [1, 0, 'east'] };
   var toldPlace = '';
+  function solidAt(dir) {
+    var to = HEADING[dir];
+    return SOLID[(view.map.tiles[view.player_y + to[1]] || '')[view.player_x + to[0]] || '#'];
+  }
+  // What is one step off that way, if it is anything
+  function standingAt(dir) {
+    var to = HEADING[dir];
+    var there = nearby().filter(function (f) { return f.dx === to[0] && f.dy === to[1]; }).map(function (f) { return f.name; });
+    if (!there.length && solidAt(dir)) there.push(solidAt(dir));
+    return there.length ? there.join(', ') + ' ahead.' : '';
+  }
   function surroundings(stopped) {
     var said = [];
     var place = view.map.name + ', Beat ' + view.current_beat_index + ' of 12.';
@@ -1117,9 +971,8 @@
     else if (place !== toldPlace) said.push(toldPlace = place);
     var within = nearby().filter(function (f) { return f.far === 1; });
     if (stopped && !view.toast) {
-      var to = HEADING[stopped];
-      var tile = (view.map.tiles[view.player_y + to[1]] || '')[view.player_x + to[0]] || '#';
-      if (SOLID[tile]) said.push(SOLID[tile] + ' to the ' + to[2] + '.');
+      var solid = solidAt(stopped);
+      if (solid) said.push(solid + ' to the ' + HEADING[stopped][2] + '.');
     }
     Object.keys(HEADING).forEach(function (dir) {
       var to = HEADING[dir];
@@ -1164,10 +1017,10 @@
     }
   }
 
-  /* ---------- One lens for the whole country ----------
-     The ground is flat and seen from above. What stands on it has a height: its top is
-     drawn that much further up, and leans away from the middle of the picture. So a step
-     shows the side of a wall that was hidden, and near things pass over far ones. */
+  /* ---------- The lens of the stage ----------
+     A battle, an ending, the Journal's piers, and the lip under a plate are seen a little from
+     above: a top is drawn that much further up, and leans away from the middle of the picture.
+     The country has the traveller's own eye instead (strata-lens.js, strata-country.js). */
   var MID_X = VIEW_W / 2;
   var MID_Y = VIEW_H / 2 + 12; // the bar takes the top of the picture
   var REACH = 320;
@@ -1212,697 +1065,20 @@
     }
   }
 
-  function toss(n) { return ((n * 7 + (n * n) % 11) % 13) / 12; }
-  function wave(n, period) { return Math.abs((n % period) / period * 2 - 1); }
-
-  // One hash for the whole country, so a tile's marks are the same marks every time you
-  // pass: the ground is a place, not a pattern re-rolled. Mixed, or its low bits repeat
-  // every few tiles and the marks fall into rows.
-  function tileHash(mx, my) {
-    var h = Math.imul(mx, 73856093) ^ Math.imul(my, 19349663);
-    h = Math.imul(h ^ (h >>> 13), 1540483477);
-    return (h ^ (h >>> 15)) >>> 0;
-  }
-
-  // Bare rock, seen from above: beds of it, one line to each
-  function strata(u, v) {
-    return (v + 2 * Math.round(7 * wave(u + (v >> 5) * 26, 112))) % 24 < 2 ? 12 : 4;
-  }
-
-  // What each country is made of. `roof` and `face` are how dark its rock is on top and down
-  // the side, by how far along and how far down; `house` the same for what was built there.
-  // `plant` is what grows, `tall` how tall at each cut, `root` how dark at the foot, and
-  // `sway` how far the wind can move it. `tide` is the water's tone, how far it swells, and
-  // how fast. `fleck` is the mark its bare ground carries, here and there.
-  var LAND = {
-    'Shallows': { roof: strata, face: function (u, v) { return u % 14 === 0 ? 0 : u % 14 === 12 || v < 4 ? 8 : 15; },
-      house: {
-        roof: function (u, v) { // shingles, each course lapped half over the last
-          var across = (u + (v >> 3) % 2 * 8) % 16;
-          return v % 8 === 6 ? (across > 2 && across < 14 ? 16 : 0) : v % 8 === 4 ? (across === 2 || across === 14 ? 16 : 0) : across === 0 ? 16 : 0;
-        },
-        face: function (u, v) { return v % 6 === 4 || (u + (v / 6 | 0) * 10) % 20 === 0 ? 0 : 16; }
-      },
-      tide: [4, 2.5, 0.7], fleck: [[0, 2, 6, 2], [6, 0, 4, 2]],
-      plant: rush, tall: function (n) { return 12 + 8 * toss(n); }, root: 4, sway: 1.6 },
-    'Grown Country': { // Its one building is the Conservatory, and that is glass.
-      roof: function (u, v) { return u % 16 === 0 || v % 16 === 0 ? 16 : (u + v) % 32 > 26 ? 8 : 0; },
-      face: function (u, v) { return u % 8 === 0 || v < 4 ? 16 : (u + v) % 24 > 18 ? 0 : 8; },
-      tide: [4, 2.5, 0.5], fleck: [[0, 4, 2, 4], [4, 0, 2, 8], [8, 2, 2, 6]],
-      plant: fern, tall: function (n) { return 10 + 8 * toss(n); }, root: 4, sway: 2.4 },
-    'Stone Country': { roof: strata, face: function (u, v) { return u % 10 === 0 ? 0 : u % 10 === 8 ? 8 : 15; },
-      tide: [4, 2.5, 0.7], fleck: [[0, 0, 4, 2], [4, 2, 2, 4], [6, 6, 6, 2]],
-      plant: shard, tall: function (n) { return 12 + 12 * toss(n); }, root: 8, sway: 0 },
-    'The Deep': { roof: function () { return 12; }, face: function (u, v) { return (u * 3 + v * 7) % 46 === 0 ? 0 : 16; },
-      tide: [8, 4, 0.35], fleck: [[0, 2, 2, 2], [6, 0, 2, 2], [4, 6, 2, 2]],
-      plant: kelp, tall: function (n) { return 14 + 12 * wave(n, 5); }, root: 12, sway: 2.2 },
-    'The Sky': { roof: function () { return 0; }, face: function (u, v) { return v < 4 ? 2 : 6; },
-      tide: [1, 2.5, 0.7], fleck: [[0, 0, 12, 2], [14, 2, 4, 2]], aloft: true,
-      tall: function (n) { return 10 + 9 * Math.sqrt(1 - Math.pow(wave(n, 11), 2)); }, root: 4, sway: 0.8 },
-    'Quiet Rim': { roof: function () { return 4; }, face: function (u, v) { return v === 4 ? 0 : 12; },
-      tide: [4, 0, 0], fleck: [[0, 0, 2, 2]], // the basin is still
-      tall: function (n) { return n % 7 === 2 ? 18 : 6 * toss(n); }, root: 4, sway: 1 }
-  };
-  var DOOR = 28;
-  var SHELF = 20;
   // Past the edge of a room there is nothing. A country goes on as it was at its edge.
-  function edge(mx, my) {
-    var map = view.map;
-    return map.interior ? [mx, my] : [Math.max(0, Math.min(map.width - 1, mx)), Math.max(0, Math.min(map.height - 1, my))];
-  }
   function tileAt(mx, my) {
-    var at = edge(mx, my);
-    return (view.map.tiles[at[1]] || '')[at[0]] || ' ';
-  }
-  // A door with no wall beside it stands on a road: the way from one country to the next.
-  function isGate(mx, my) {
-    return !view.map.interior && tileAt(mx, my) === 'd' && tileAt(mx - 1, my) !== '#' && tileAt(mx + 1, my) !== '#';
-  }
-  function heightAt(mx, my) {
-    var ch = tileAt(mx, my);
-    if (ch === '#') return 18;
-    if (ch === 'Z') return 8;
-    if (view.map.interior) return ch === 'T' ? SHELF : 0;
-    if (ch === 'R') return 14;
-    return ch === 'd' && !isGate(mx, my) ? DOOR : 0;
-  }
-  // Water, or a gap in the sky
-  function isOpen(mx, my) {
-    return '~V'.indexOf(tileAt(mx, my)) >= 0;
-  }
-
-  // The walls that belong to a house: all that join its door. The rest is rock.
-  var housesOf = new WeakMap();
-  function isHouse(mx, my) {
-    var tiles = view.map.tiles;
-    var walls = housesOf.get(tiles);
-    if (!walls) {
-      walls = new Set();
-      var next = [];
-      tiles.forEach(function (row, y) {
-        for (var x = 0; x < row.length; x++) if (row[x] === 'd' && !isGate(x, y)) next.push([x, y]);
-      });
-      while (next.length) {
-        var at = next.pop();
-        if (walls.has(at.join()) || edge(at[0], at[1]).join() !== at.join() || '#d'.indexOf(tileAt(at[0], at[1])) < 0) continue;
-        walls.add(at.join());
-        next.push([at[0] - 1, at[1]], [at[0] + 1, at[1]], [at[0], at[1] - 1], [at[0], at[1] + 1]);
-      }
-      housesOf.set(tiles, walls);
+    var map = view.map;
+    if (!map.interior) {
+      mx = Math.max(0, Math.min(map.width - 1, mx));
+      my = Math.max(0, Math.min(map.height - 1, my));
     }
-    return walls.has(edge(mx, my).join());
-  }
-  // The way out here, if it is shut
-  function barred(mx, my) {
-    return view.map.entities.find(function (e) { return e.kind === 'portal' && e.x === mx && e.y === my && !e.active; });
-  }
-
-  // How far across a tile a point is, when the lens has made the tile wider
-  function along(n, from, to) { return Math.min(TILE - 2, 2 * Math.floor((n - from) / (to - from) * TILE / 2)); }
-
-  // A standing block: its roof, and those of its sides that can be seen from here
-  function block(ch, sx, sy, mx, my, land) {
-    var h = heightAt(mx, my);
-    if (land.house && isHouse(mx, my)) land = land.house;
-    var joins = function (dx, dy) { return heightAt(mx + dx, my + dy) >= h; };
-    var x0 = sx, x1 = sx + TILE, y0 = sy, y1 = sy + TILE;
-    var X0 = topX(x0, h), X1 = topX(x1, h), Y0 = topY(y0, h), Y1 = topY(y1, h);
-    var i, x, y;
-    var south = !joins(0, 1), east = !joins(1, 0), west = !joins(-1, 0);
-    ctx.fillStyle = colors.ink;
-    // The lamp is high on the left: a side turned right is dark, one turned left is not
-    if (east) for (x = X1; x < x1; x += 2) {
-      i = (x - X1) / (x1 - X1);
-      y = even(Y0 + (y0 - Y0) * i);
-      ctx.fillRect(x, y, 2, even(Y1 + (y1 - Y1) * i) - y);
-    }
-    if (west) for (x = x0; x < X0; x += 2) {
-      i = (x - x0) / (X0 - x0);
-      y = even(y0 + (Y0 - y0) * i);
-      var foot = even(y1 + (Y1 - y1) * i);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(x, y, 2, foot - y);
-      ctx.fillStyle = colors.ink;
-      toned(x, y, 2, foot - y, x === x0 ? 16 : 6);
-    }
-    var shut = ch === 'd' && barred(mx, my);
-    if (south) {
-      if (ch !== 'T' && ch !== 'd') {
-        ctx.fillStyle = colors.bg;
-        for (y = Y1; y < y1; y += 2) {
-          i = (y - Y1) / (y1 - Y1);
-          var l0 = even(X0 + (x0 - X0) * i);
-          ctx.fillRect(l0, y, even(X1 + (x1 - X1) * i) - l0, 2);
-        }
-        ctx.fillStyle = colors.ink;
-        for (y = Y1; y < y1; y += 2) {
-          i = (y - Y1) / (y1 - Y1);
-          var l1 = even(X0 + (x0 - X0) * i);
-          var r1 = even(X1 + (x1 - X1) * i);
-          var run = -1;
-          for (x = l1; x < r1; x += 2) {
-            if (stippleBit(x, y, land.face(along(x, l1, r1) + mx * TILE, y - Y1))) {
-              if (run < 0) run = x;
-            } else if (run >= 0) {
-              ctx.fillRect(run, y, x - run, 2);
-              run = -1;
-            }
-          }
-          if (run >= 0) ctx.fillRect(run, y, r1 - run, 2);
-        }
-      } else for (y = Y1; y < y1; y += 2) {
-        i = (y - Y1) / (y1 - Y1);
-        var l = even(X0 + (x0 - X0) * i);
-        var r = even(X1 + (x1 - X1) * i);
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(l, y, r - l, 2);
-        ctx.fillStyle = colors.ink;
-        for (x = l; x < r; x += 2) {
-          var u = along(x, l, r);
-          // Sample the fittings on the exposed face, including its lean.
-          var v = even(i * h);
-          if (ch === 'T' && u >= 4 && u < 28 && v % 10 >= 2 && v % 10 <= 6) {
-            if (u === 8 && v < 10) ctx.fillStyle = colors.accent;
-            if (u % 4 === 0 && v % 10 >= 2 + (u / 2 + mx + my) % 5) ctx.fillRect(x, y, 2, 2);
-            ctx.fillStyle = colors.ink;
-          } else if (ch === 'd' && v >= 4 && u >= 6 && u < 26) {
-            if (shut && v >= 8 && u >= 10 && u < 22) {
-              stipple(x, y, v === 16 ? 16 : 8);
-            } else if (v < 8 || u < 10 || u >= 22) {
-              ctx.fillStyle = colors.accent;
-              ctx.fillRect(x, y, 2, 2);
-              ctx.fillStyle = colors.ink;
-            }
-          } else stipple(x, y, land.face(u + mx * TILE, y - Y1));
-        }
-      }
-    }
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
-    ctx.fillStyle = colors.ink;
-    // Fallen rock is bare, so that the way through it can be told from the rest
-    if (ch === '#' || ch === 'd') {
-      for (y = Y0; y < Y1; y += 2) {
-        var rStart = -1;
-        var ry = my * TILE + along(y, Y0, Y1);
-        for (x = X0; x < X1; x += 2) {
-          if (stippleBit(x, y, land.roof(mx * TILE + along(x, X0, X1), ry))) {
-            if (rStart < 0) rStart = x;
-          } else if (rStart >= 0) {
-            ctx.fillRect(rStart, y, x - rStart, 2);
-            rStart = -1;
-          }
-        }
-        if (rStart >= 0) ctx.fillRect(rStart, y, X1 - rStart, 2);
-      }
-    }
-    if (!joins(0, -1)) ctx.fillRect(X0, Y0, X1 - X0, 2);
-    if (south) ctx.fillRect(X0, Y1 - 2, X1 - X0, 2);
-    if (east) ctx.fillRect(X1 - 2, Y0, 2, Y1 - Y0);
-    if (west) ctx.fillRect(X0, Y0, 2, Y1 - Y0);
-
-    if (ch === 'Z') {
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(X0 + 2, Y0 + 2, X1 - X0 - 4, 10);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(X0 + 2, Y0 + 14, X1 - X0 - 4, Y1 - Y0 - 16);
-    } else if (ch === 'R') {
-      for (y = Y0; y < Y1; y += 2) {
-        ctx.fillRect(X0 + (y < Y0 + 14 ? 12 : 18), y, 4, 2);
-      }
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(X0 + 12, Y0 + 14, 10, 4);
-    }
-  }
-
-  // Two clumps per half row. Keep paper between the stems so the next
-  // row can be seen moving through it. The seed belongs to the ground.
-  function rush(x, y, j, h, seed) {
-    ctx.fillRect(x, y, 2, 2);
-    if (j >= h - 6 && seed % 3 === 0) ctx.fillRect(x - 2, y, 4, 2);
-    if (j < 8) ctx.fillRect(x - 2 - even(j / 2), y, 2, 2);
-    if (j < 6) ctx.fillRect(x + j + 2, y, 2, 2);
-  }
-  function fern(x, y, j, h) {
-    ctx.fillRect(x, y, 2, 2);
-    var reach = Math.min(4, h - j - 2);
-    if (j && reach) ctx.fillRect(j % 4 ? x + 2 : x - reach, y, reach, 2);
-  }
-  // Sculpted faceted mineral spires for Stone Country: high-left lit, shaded right.
-  function shard(x, y, j, h, seed) {
-    var w = Math.max(2, even((seed % 2 ? 10 : 8) * (1 - j / Math.max(2, h))));
-    var left = x - even(w / 2);
-    if (j === h - 2 || w <= 2) {
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(x, y, 2, 2);
-      return;
-    }
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(left, y, w, 2);
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(left, y, 2, 2);
-    ctx.fillRect(left + w - 2, y, 2, 2);
-    for (var u = 2; u < w - 2; u += 2) {
-      stipple(left + u, y, u < w / 2 ? 4 : 12);
-    }
-    // Crisp interior ridge offset toward the lamp
-    if (w >= 6 && j < h - 4) ctx.fillRect(left + 2, y, 2, 2);
-  }
-
-  // Undulating kelp fronds for The Deep: paper air between fronds, dark root.
-  function kelp(x, y, j, h, seed) {
-    var curve = (seed % 2 ? 1 : -1) * Math.round(Math.sin(j * 0.45 + seed) * 2);
-    var u = x + even(curve);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(u - 2, y, 4, 2);
-    ctx.fillStyle = colors.ink;
-    stipple(u - 2, y, 4);
-    ctx.fillRect(u, y, 2, 2);
-    if (j > 2 && j < h - 2 && (j + seed) % 6 === 0) {
-      ctx.fillRect(seed % 2 ? u - 4 : u + 2, y, 2, 2);
-    }
-  }
-
-  function clumps(sx, base, mx, my, land, part, behind, sway) {
-    for (var i = 0; i < 2; i++) {
-      var seed = mx * 2 + my * 43 + i + (behind ? 17 : 0);
-      // The near row stands in the gaps of the far one, so the bed has air in it
-      var x = sx + (behind ? 2 : 10) + 16 * i + even(6 * toss(seed + 3)) - 2;
-      var y = base - even(4 * toss(seed + 7));
-      var fullH = Math.min(20, y - topY(y, land.tall(seed)));
-      var h = Math.max(4, even(fullH + (8 - fullH) * part));
-      if (part >= 0.95) h = Math.min(8, y - (base - 16));
-      var lean = topX(x, h) - x + sway + 6 * toss(seed + 1) - 3;
-      ctx.fillStyle = colors.ink;
-      toned(x - 6, y - 2, 14, 4, land.root || 4);
-      for (var j = 0; j < h; j += 2) {
-        land.plant(x + even(lean * j / h), y - j - 2, j, h, seed);
-      }
-    }
-  }
-
-  // What grows, in two rows a tile: one behind whoever stands in it and one before. Each
-  // row is a body, its tips drawn, light under them and dark at the root, and taller than
-  // the way to the next, whose dark it breaks. It parts smoothly before a walker (`part` 0..1)
-  function growth(sx, base, mx, my, land, part, behind) {
-    var sway = isReduced ? 0 : land.sway * Math.sin(breathTime() * 1.3 + mx * 0.7 + my * 0.4);
-    var p = typeof part === 'number' ? Math.max(0, Math.min(1, part)) : (part ? 1 : 0);
-    if (land.plant) return clumps(sx, base, mx, my, land, p, behind, sway);
-    for (var c = 0; c < TILE; c += 4) {
-      var n = mx * 16 + c / 2 + my * 37 + (behind ? 5 : 0);
-      var seed = Math.floor(n / 6) + my * 13;
-      var foot = base - even(4 * toss(seed));
-      var h = land.tall(n) * (0.8 + 0.4 * toss(seed + 5));
-      var fullH = Math.max(2, Math.min(26, foot - topY(foot, h)));
-      var tall = Math.max(2, even(fullH + (8 - fullH) * p));
-      if (p >= 0.95) tall = Math.min(8, foot - (base - 16));
-      var tip = topX(sx + c, tall) - sx - c + sway;
-      ctx.fillStyle = colors.bg;
-      for (var j = 0; j < tall; j += 2) {
-        var x = sx + c + even(tip * (j / tall) * (j / tall));
-        ctx.fillRect(x, foot - j - 2, 2, 2);
-      }
-      ctx.fillStyle = colors.ink;
-      for (j = 0; j < tall; j += 2) {
-        x = sx + c + even(tip * (j / tall) * (j / tall));
-        stipple(x, foot - j - 2, j === tall - 2 ? 16 : land.root * (1 - j / tall));
-      }
-    }
-  }
-
-  // Standing brambles (B) and dark mist (D), projected across full tile depth under the country lens.
-  function barrier(ch, sx, sy, mx, my) {
-    var t = breathTime();
-    for (var row = 0; row < 2; row++) {
-      var base = sy + (row ? 26 : 14);
-      if (ch === 'B') {
-        // Two staggered rows of arched/crossed thorny canes with high-left catch-light and rare thorn-buds
-        for (var i = 0; i < 3; i++) {
-          var seed = mx * 7 + my * 13 + row * 11 + i * 5;
-          var rx = sx + 4 + i * 10 + (row ? 2 : -2);
-          var h = 14 + even(10 * toss(seed));
-          var tipX = topX(rx, h) + (i % 2 ? -4 : 4);
-          var tipY = topY(base, h);
-          var rise = Math.max(4, base - tipY);
-          for (var j = 0; j < rise; j += 2) {
-            var frac = j / rise;
-            var u = rx + even((tipX - rx) * frac + Math.sin(frac * Math.PI) * (i % 2 ? 4 : -4));
-            var v = base - j;
-            ctx.fillStyle = colors.ink;
-            ctx.fillRect(u, v, 4, 2);
-            // High-left paper catch-light on the cane
-            if (j % 4 === 0 && j < rise - 2) {
-              ctx.fillStyle = colors.bg;
-              ctx.fillRect(u, v, 2, 2);
-            }
-            // Cross-thorns
-            if (j > 2 && j < rise - 2 && (j + seed) % 6 === 0) {
-              ctx.fillStyle = colors.ink;
-              ctx.fillRect(u + (i % 2 ? -2 : 4), v, 2, 2);
-            }
-          }
-          // Terracotta thorn-bud at upper junction
-          if ((seed % 3) === 0) {
-            ctx.fillStyle = colors.accent;
-            ctx.fillRect(tipX, tipY + 2, 2, 2);
-          }
-        }
-      } else {
-        // Rising stratified mist columns shaded in the 5 Bayer weaves, drifting softly
-        var sway = isReduced ? 0 : Math.round(Math.sin(t * 0.9 + mx * 0.8 + row) * 2);
-        for (var c = 0; c < TILE; c += 4) {
-          var mseed = mx * 11 + my * 17 + row * 7 + c;
-          var h = 16 + even(10 * wave(mseed, 16));
-          var top = topY(base, h);
-          var tip = topX(sx + c, h) + sway;
-          var rise = Math.max(4, base - top);
-          for (var j = 0; j < rise; j += 2) {
-            var frac = j / rise;
-            var u = sx + c + even((tip - (sx + c)) * frac);
-            var v = base - j;
-            var density = (1 - frac) * 14 + (c > 16 ? 4 : 0) + (row ? 2 : 0);
-            ctx.fillStyle = colors.bg;
-            if (density >= 4) ctx.fillRect(u, v, 4, 2);
-            ctx.fillStyle = colors.ink;
-            stipple(u, v, density);
-            stipple(u + 2, v, density);
-          }
-        }
-        // Subtle lantern-glint core tucked inside the near mist bank
-        if (row === 1) {
-          ctx.fillStyle = colors.accent;
-          ctx.fillRect(sx + 14 + even(sway / 2), base - 10, 2, 2);
-        }
-      }
-    }
-  }
-
-  // A trunk, and a crown lit from the high left. No two neighbours stand quite in line.
-  var CROWNS = [
-    [6, 10, 12, 14, 16, 16, 18, 18, 18, 18, 16, 14, 10, 6],
-    [4, 8, 10, 12, 14, 14, 16, 16, 16, 14, 14, 12, 8, 4],
-    [4, 6, 8, 10, 10, 12, 12, 14, 14, 16, 16, 16, 14, 8]
-  ];
-  function tree(sx, sy, mx, my) {
-    var own = tileHash(mx, my);
-    var crown = CROWNS[own % 3];
-    var h = 20 + ((own >> 2) % 5) * 2;
-    var x = sx + 12 + ((own >> 5) % 5) * 2;
-    var y = sy + 26 + ((own >> 8) % 3) * 2;
-    var cx = topX(x, h), cy = topY(y - 2, h);
-    ctx.fillStyle = colors.ink;
-    for (var v = cy; v < y + 2; v += 2) ctx.fillRect(even(cx + (x - cx) * (v - cy) / (y + 2 - cy)) - 4, v, 8, 2);
-    ctx.fillRect(x - 8, y, 16, 2);
-    for (var i = 0; i < crown.length; i++) {
-      var w = crown[i];
-      ctx.fillRect(cx - w, cy + 2 * i - 14, w * 2, 2);
-    }
-    ctx.fillStyle = colors.bg;
-    for (var i = 1; i < crown.length - 1; i++) {
-      var w = crown[i];
-      v = cy + 2 * i - 14;
-      var run = -1;
-      for (var dx = 2 - w; dx < w - 2; dx += 2) {
-        if (stippleBit(cx + dx, v, 16 - Math.abs(dx + 6) / 2 - Math.abs(i - 3) * 1.5)) {
-          if (run < 0) run = cx + dx;
-        } else if (run >= 0) {
-          ctx.fillRect(run, v, cx + dx - run, 2);
-          run = -1;
-        }
-      }
-      if (run >= 0) ctx.fillRect(run, v, cx + w - 2 - run, 2);
-    }
-  }
-
-  // The deck stays underfoot. Only the piles at its edges rise above it.
-  function piling(x, y) {
-    var cap = topY(y, 16), tip = topX(x, 16);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(tip - 8, cap - 6, 16, 12);
-    ctx.fillStyle = colors.ink;
-    for (var v = cap; v <= y; v += 2) {
-      var u = even(tip + (x - tip) * (v - cap) / (y - cap));
-      ctx.fillRect(u - 4, v, 8, 2);
-      ctx.fillStyle = colors.bg;
-      if (v < y - 2) ctx.fillRect(u - 2, v, 2, 2);
-      ctx.fillStyle = colors.ink;
-    }
-    ctx.fillRect(tip - 6, cap - 4, 12, 8);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(tip - 4, cap - 2, 8, 2);
-  }
-
-  // One upright, lit down its left side
-  function post(x, y, h) {
-    var tip = topX(x, h), top = topY(y, h);
-    for (var v = top; v <= y; v += 2) {
-      var u = even(tip + (x - tip) * (v - top) / (y - top));
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(u - 4, v, 8, 2);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(u - 2, v, 2, 2);
-    }
-  }
-
-  // The way into the next country: two posts and a beam across the road, warm at its ends,
-  // and barred until it opens. One reached from behind is low, to hide less of who is there.
-  function gate(sx, sy, mx, my) {
-    var y = sy + 26, h = isRoad(mx, my + 1) ? 34 : 22;
-    post(sx, y, h);
-    post(sx + TILE, y, h);
-    var left = topX(sx, h), right = topX(sx + TILE, h), beam = topY(y, h);
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(left - 10, beam - 8, right - left + 20, 8);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(left - 8, beam - 6, right - left + 16, 2);
-    ctx.fillStyle = colors.accent;
-    ctx.fillRect(left - 8, beam - 4, 4, 4);
-    ctx.fillRect(right + 4, beam - 4, 4, 4);
-    var shut = barred(mx, my);
-    if (!shut) return;
-    ctx.fillStyle = colors.ink;
-    for (var bar = 6; bar <= 22; bar += 8) ctx.fillRect(topX(sx, bar), topY(y, bar), topX(sx + TILE, bar) - topX(sx, bar), 2);
-    ask(shut, even((left + right) / 2), beam - 8);
-  }
-
-  // What a shut way asks of the lead, on a board above it, clear of whoever stands below
-  function ask(shut, x, foot) {
-    if (!shut || !shut.asks) return;
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(x - 12, foot - 22, 24, 24);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(x - 10, foot - 20, 20, 20);
-    drawSigil(shut.asks, x - 7, foot - 17, 2, colors.ink);
-  }
-
-  // An open shrine. The cross on the floor stays visible through the arch.
-  function shrine(x, y, half, h) {
-    var lintel = topY(y, h);
-    post(x - half, y, h);
-    post(x + half, y, h);
-    var mid = topX(x, h);
-    var span = topX(x + half, h) - topX(x - half, h);
-    var left = topX(x - half, h);
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(left - 6, lintel - 6, span + 12, 8);
-    ctx.fillRect(left, lintel - 10, span, 4);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(left - 4, lintel - 4, span + 8, 2);
-    ctx.fillStyle = colors.accent;
-    ctx.fillRect(mid - 2, lintel, 4, 6);
+    return (map.tiles[my] || '')[mx] || ' ';
   }
 
   // What stands leaves a shade to the lower right
   function shade(x, y, w) {
     ctx.fillStyle = colors.ink;
     for (var i = 0; i < 4; i++) toned(even(x) + 4 * i, even(y) + 2 * i, w - 2 * i, 2, 5);
-  }
-
-  // How dark the water is along one line of it. The crest moves over a fixed screen, so
-  // only the density changes.
-  function swell(land, mx, y) {
-    return land.tide[0] + land.tide[1] * Math.sin(breathTime() * land.tide[2] + mx * 0.6 + y * 0.21);
-  }
-
-  function water(sx, sy, mx, my, land) {
-    var x, y;
-    ctx.fillStyle = colors.ink;
-    for (y = 0; y < TILE; y += 2) toned(sx, sy + y, TILE, 2, swell(land, mx, my * TILE + y));
-    // It lies lower than the land, so the bank it is cut from shows
-    if (tileAt(mx, my - 1) === '=') toned(sx, sy, TILE, 6, 12); // the shade of a deck
-    else if (!isOpen(mx, my - 1)) {
-      for (x = 0; x < TILE; x += 2) {
-        // In the sky there is nothing under the land, and its underside hangs ragged
-        var depth = land.aloft ? 10 + even(16 * toss((mx * 16 + x / 2 >> 1) + my * 5)) : topY(sy, -10) - sy;
-        ctx.fillStyle = colors.bg;
-        ctx.fillRect(sx + x, sy, 2, depth);
-        ctx.fillStyle = colors.ink;
-        var worn = x < CAPE && isWorn(mx, my - 1, -1, 1) || x >= TILE - CAPE && isWorn(mx, my - 1, 1, 1);
-        for (y = 0; y < depth; y += 2) {
-          var tone = land.aloft ? (y >= depth - 2 ? 16 : 4 + 8 * y / depth) : land.face(mx * TILE + x, y);
-          stipple(sx + x, sy + y, y === 0 && !worn ? 16 : tone);
-        }
-      }
-    }
-    ctx.fillStyle = colors.ink;
-    // Each edge stops short where the land at its end is worn away
-    var a, b;
-    if (!isOpen(mx - 1, my)) {
-      a = isWorn(mx - 1, my, 1, -1) ? CAPE : 0;
-      b = isWorn(mx - 1, my, 1, 1) ? CAPE : 0;
-      ctx.fillRect(sx, sy + a, Math.max(2, topX(sx, -10) - sx), TILE - a - b);
-    }
-    if (!isOpen(mx + 1, my)) {
-      a = isWorn(mx + 1, my, -1, -1) ? CAPE : 0;
-      b = isWorn(mx + 1, my, -1, 1) ? CAPE : 0;
-      var rim = Math.min(sx + TILE - 2, topX(sx + TILE, -10));
-      ctx.fillRect(rim, sy + a, sx + TILE - rim, TILE - a - b);
-    }
-    // The near bank hides its own face. Only its edge is seen.
-    if (!isOpen(mx, my + 1) && tileAt(mx, my + 1) !== '=') {
-      a = isWorn(mx, my + 1, -1, -1) ? CAPE : 0;
-      b = isWorn(mx, my + 1, 1, -1) ? CAPE : 0;
-      ctx.fillRect(sx + a, sy + TILE - 2, TILE - a - b, 2);
-    }
-  }
-
-  // Open land that runs out between two shores has its corner worn off. Which corner is
-  // told by which way it points, [right, down].
-  var CAPE = 12;
-  function isWorn(mx, my, right, down) {
-    return '."'.indexOf(tileAt(mx, my)) >= 0 && isOpen(mx + right, my) && isOpen(mx, my + down) && isOpen(mx + right, my + down);
-  }
-  function capes(sx, sy, mx, my, land) {
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
-      if (!isWorn(mx, my, c[0], c[1])) return;
-      for (var v = 0; v < CAPE; v += 2) {
-        var y = c[1] < 0 ? v : TILE - 2 - v;
-        for (var u = 0; u < CAPE - v; u += 2) {
-          var x = c[0] < 0 ? u : TILE - 2 - u;
-          ctx.fillStyle = colors.bg;
-          ctx.fillRect(sx + x, sy + y, 2, 2);
-          ctx.fillStyle = colors.ink;
-          stipple(sx + x, sy + y, u + v === CAPE - 2 ? 16 : c[1] > 0 ? land.face(mx * TILE + x, 6) : swell(land, mx, my * TILE + y));
-        }
-      }
-    });
-  }
-
-  function isRoad(mx, my) { return ',=dH'.indexOf(tileAt(mx, my)) >= 0; }
-
-  // A pale track, worn round at its turns, with a broken verge of small stones
-  function road(sx, sy, mx, my) {
-    var own = tileHash(mx, my);
-    ctx.fillStyle = colors.bgSoft;
-    ctx.fillRect(sx, sy, TILE, TILE);
-    var n = !isRoad(mx, my - 1), s = !isRoad(mx, my + 1), w = !isRoad(mx - 1, my), e = !isRoad(mx + 1, my);
-    ctx.fillStyle = colors.bg;
-    for (var v = 0; v < 10; v += 2) {
-      if (n && w) ctx.fillRect(sx, sy + v, 10 - v, 2);
-      if (n && e) ctx.fillRect(sx + TILE - 10 + v, sy + v, 10 - v, 2);
-      if (s && w) ctx.fillRect(sx, sy + TILE - 2 - v, 10 - v, 2);
-      if (s && e) ctx.fillRect(sx + TILE - 10 + v, sy + TILE - 2 - v, 10 - v, 2);
-    }
-    ctx.fillStyle = colors.ink;
-    for (var k = 0; k < 3; k++) {
-      var at = 6 + 8 * k + (own >> 3 * k) % 3 * 2, inset = (own >> 9 + k) % 2 * 2;
-      if (n && own >> k & 1) ctx.fillRect(sx + at, sy + inset, 2, 2);
-      if (s && own >> k + 3 & 1) ctx.fillRect(sx + at + 2, sy + TILE - 2 - inset, 2, 2);
-      if (w && own >> k + 6 & 1) ctx.fillRect(sx + inset, sy + at, 2, 2);
-      if (e && own >> k + 9 & 1) ctx.fillRect(sx + TILE - 2 - inset, sy + at + 2, 2, 2);
-    }
-    ctx.fillStyle = colors.line;
-    ctx.fillRect(sx + 4 + own % 4 * 3, sy + 7 + (own >> 3) % 3 * 4, 4, 2);
-    ctx.fillRect(sx + 16 + (own >> 5) % 3 * 3, sy + 19 + (own >> 7) % 2 * 5, 4, 2);
-  }
-
-  // The road under a gate goes on out of sight
-  function threshold(sx, sy, mx, my) {
-    var fromBelow = isRoad(mx, my + 1);
-    ctx.fillStyle = colors.bgSoft;
-    ctx.fillRect(sx, sy, TILE, TILE);
-    ctx.fillStyle = colors.ink;
-    for (var y = 0; y < TILE; y += 2) toned(sx, sy + y, TILE, 2, (fromBelow ? TILE - y : y) / 2 - 2);
-  }
-
-  // The line round a shrine's cross is half a pixel off the game's grid, so the pen cannot
-  // rule it. It waits here for the ground to be laid.
-  var rings = [];
-
-  // The ground itself, and what lies flat on it
-  function drawTile(ch, sx, sy, mapX, mapY, region) {
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(sx, sy, TILE, TILE);
-    if (heightAt(mapX, mapY) || ch === ' ') return;
-
-    var land = LAND[region] || LAND.Shallows;
-    if (ch === 'T') {
-      shade(sx + 14, sy + 26, 20);
-    } else if (ch === '~') water(sx, sy, mapX, mapY, land);
-    else if (ch === ',') road(sx, sy, mapX, mapY);
-    else if (ch === 'd' && isGate(mapX, mapY)) threshold(sx, sy, mapX, mapY);
-    else if (ch === '.' || ch === '"') { // what grows on the wild ground stands, in growth()
-      var own = tileHash(mapX, mapY);
-      if (ch === '.' && own % 5 === 0) {
-        ctx.fillStyle = colors.ink;
-        land.fleck.forEach(function (f) { ctx.fillRect(sx + 4 + (own >> 4) % 4 * 2 + f[0], sy + 6 + (own >> 7) % 6 * 2 + f[1], f[2], f[3]); });
-      }
-      capes(sx, sy, mapX, mapY, land);
-    } else if (ch === '=') {
-      ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.ink;
-      for (var board = 0; board < TILE; board += 8) {
-        ctx.fillRect(sx, sy + board, TILE, 2);
-        ctx.fillRect(sx + (board % 16 ? 6 : 24), sy + board + 4, 2, 2);
-      }
-    } else if (ch === '_') {
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.line;
-      ctx.fillRect(sx, sy + TILE - 1, TILE, 1);
-      ctx.fillRect(sx + ((mapY % 2) * 16), sy, 1, TILE);
-    } else if (ch === '+') {
-      ctx.fillStyle = colors.accentSoft;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 4, sy + 4, 24, 24);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx + 6, sy + 6, 20, 20);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 10, sy + 10, 12, 12);
-    } else if (ch === 'd') {
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 4, sy + 4, 24, 24);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx + 8, sy + 8, 16, 18);
-    } else if (ch === 'H') {
-      ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      var hPulse = isReduced ? 0 : (Math.sin(breathTime() * 1.4) > 0.35 ? 1 : 0);
-      rings.push([sx + 5, sy + 5, 1 + hPulse]);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 14, sy + 9, 4, 14);
-      ctx.fillRect(sx + 9, sy + 14, 14, 4);
-    } else if (ch === 'B' || ch === 'D') {
-      ctx.fillStyle = colors.bgSoft;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.ink;
-      toned(sx, sy + 6, TILE, 22, ch === 'D' ? 8 : 4);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 14, sy + 24, 4, 2);
-    } else if (ch === 'V') {
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(sx, sy, TILE, TILE);
-      ctx.fillStyle = colors.bg;
-      for (var dy = 0; dy < 32; dy += 8) {
-        ctx.fillRect(sx + (dy % 16), sy + dy, 8, 2);
-      }
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(sx + 14, sy + 14, 4, 4);
-    }
   }
 
   // The slow Bayer tide along the foot of the title and of every ending, from `top` down
@@ -1952,63 +1128,15 @@
     drawText('Strata', VIEW_W / 2, 188);
   }
 
-  // A decision mark: three small stones, the top one warm and gently breathing
-  function drawMark(x, y) {
-    var lift = isReduced ? 0 : (Math.sin(breathTime() * 1.6 + x * 0.1) > 0.25 ? 1 : 0);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(x + 4, y + 4, 24, 26);
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(x + 6, y + 22, 20, 6);
-    ctx.fillRect(x + 9, y + 14, 14, 6);
-    ctx.fillStyle = colors.accent;
-    ctx.fillRect(x + 12, y + 6 - lift, 8, 6);
-    if (lift) {
-      ctx.fillRect(x + 8, y + 4, 2, 2);
-      ctx.fillRect(x + 22, y + 4, 2, 2);
-    }
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(x + 8, y + 24, 4, 2);
-    ctx.fillRect(x + 18, y + 16, 2, 2);
-  }
-
-  // The part of the map in the picture: its first column and row, and its size.
+  // The part of the map an agent is told of: its first column and row, and its size.
   function camera() {
     var map = view.map;
-    // A conversation leaves only five complete rows above the text.
-    var rows = view.dialogue ? 5 : ROWS;
     return {
       x: Math.max(0, Math.min(map.width - COLS, view.player_x - Math.floor(COLS / 2))),
-      y: Math.max(0, Math.min(map.height - rows, view.player_y - Math.floor(rows / 2))),
+      y: Math.max(0, Math.min(map.height - ROWS, view.player_y - Math.floor(ROWS / 2))),
       cols: COLS,
-      rows: rows
+      rows: ROWS
     };
-  }
-
-  function drawChest(x, y) {
-    shade(x + 8, y + 24, 22);
-    ctx.fillStyle = colors.ink;
-    var lid = topX(x + 16, 10), rim = topY(y + 24, 10);
-    for (var v = rim; v <= y + 24; v += 2) {
-      ctx.fillRect(even(lid + (x + 16 - lid) * (v - rim) / (y + 24 - rim)) - 11, v, 22, 2);
-    }
-    ctx.fillRect(lid - 11, rim - 8, 22, 10);
-    ctx.fillStyle = colors.accent;
-    ctx.fillRect(lid - 9, rim - 6, 18, 4);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(lid - 2, rim - 2, 4, 4);
-  }
-
-  // The gap between the posts stays level, even at the room exit.
-  function drawPosts(x, y, e) {
-    for (var side = 4; side <= 28; side += 24) {
-      piling(x + side, y + 24);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(topX(x + side, 16) - 2, topY(y + 24, 16), 4, 4);
-    }
-    if (e.active) return;
-    ctx.fillStyle = colors.ink;
-    for (var bar = 6; bar <= 12; bar += 6) ctx.fillRect(topX(x + 4, bar), topY(y + 24, bar), topX(x + 28, bar) - topX(x + 4, bar), 2);
-    ask(e, x + TILE / 2, y + 52); // you come to the pier's end from behind, so it stands beyond
   }
 
   // Each creature keeps its own time. The hash of its drawing names the rhythm: some bob,
@@ -2040,62 +1168,161 @@
     return [0, 0];
   }
 
-  // `upper` draws only the face and shoulders, for one that a wall would otherwise cover.
-  function drawCreature(e, x, y, t, upper) {
-    var sprite = getStanding(e.svg_file);
-    var at = bearing(e, t);
-    if (!upper) shade(x + 6, y + 24, 30);
-    if (!sprite) {
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(x + 10, y + 10, 12, 12);
-    } else pen.stamp(sprite, 42, upper ? 27 : 42, x - 5 + at[0], y - 11 + at[1]);
-    if (!e.beckons) return;
-    // Breathing terracotta pip: there is more to say here than usual
-    var pip = isReduced ? 6 : (Math.sin(t * 2.0 + temper(e.svg_file) % 7) > 0 ? 6 : 4);
-    var inset = (6 - pip) / 2;
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(x + 26, y - 14, 10, 10);
-    ctx.fillStyle = colors.accent;
-    ctx.fillRect(x + 28 + inset, y - 12 + inset, pip, pip);
+  /* ---------- The traveller's eye ----------
+     Which way she faces belongs to the picture. The game has a facing of its own, the way of its
+     last step, and is never told of a turn. */
+  var heading = 'Right';
+  var isBacking = false; // the step being taken is a step back, which leaves the eyes where they are
+  var TALK = 40; // the horizon in a conversation, lifted so that whoever speaks stands clear of the words
+
+  function titled(way) { return way.charAt(0).toUpperCase() + way.slice(1); } // the view says 'right', a command 'Right'
+
+  // How good the going is there: 2 on a road, 1 on open ground, 0 where nobody can walk or somebody stands
+  function going(x, y) {
+    if (view.map.entities.some(function (e) { return e.active && e.kind === 'npc' && e.x === x && e.y === y; })) return 0;
+    var ch = tileAt(x, y);
+    return ',='.indexOf(ch) >= 0 ? 2 : '."_+H'.indexOf(ch) >= 0 ? 1 : 0;
   }
 
-  function drawEntity(e, x, y, t) {
-    if (e.kind === 'chest') drawChest(x, y);
-    else if (e.kind === 'mark') drawMark(x, y);
-    else if (e.kind === 'portal') {
-      if (view.map.interior || tileAt(e.x, e.y) !== 'd') drawPosts(x, y, e); // a doorway says it itself
-    } else if (e.kind === 'npc' && e.svg_file) drawCreature(e, x, y, t);
+  // Up and down walk, left and right look. Only a walk is a command.
+  function walk(dir) {
+    if (!view || view.mode !== 'overworld') return;
+    var to = Lens.press(heading, dir);
+    if (!to.step) return turn(to.facing);
+    isBacking = to.step !== heading;
+    dispatch({ Move: to.step });
+    isBacking = false;
+  }
+  function turn(way) {
+    heading = way;
+    liveEl.textContent = 'Facing ' + Lens.NAMES[way] + '. ' + (standingAt(way) || '');
+    render();
   }
 
-  // A step is taken at once by the game; the picture walks after it.
+  // Confirm is about what is ahead. If that is someone, or a cache, and the game last stepped
+  // another way, walking into it is the same meeting and the same one turn.
+  function act() {
+    var to = Lens.STEPS[heading];
+    var ahead = view.map.entities.some(function (e) {
+      return e.active && (e.kind === 'npc' || e.kind === 'chest') && e.x === view.player_x + to[0] && e.y === view.player_y + to[1];
+    });
+    var here = tileAt(view.player_x, view.player_y) === 'H' || view.map.entities.some(function (e) {
+      return e.active && e.kind === 'mark' && e.x === view.player_x && e.y === view.player_y;
+    });
+    dispatch(ahead && !here && titled(view.facing) !== heading ? { Move: heading } : 'Confirm');
+  }
+
+  // After the game has moved: which way that leaves her looking
+  function lookAfter(cmd, was, begun) {
+    if (begun || !was) {
+      heading = titled(view.facing);
+    } else if (view.map.id !== was.map.id) {
+      var gate = view.map.entities.filter(function (e) { return e.kind === 'portal'; })
+        .map(function (e) { return Lens.wayTo(e.x - view.player_x, e.y - view.player_y); }).find(Boolean);
+      if (gate) heading = Lens.arriving(gate, function (dx, dy) { return going(view.player_x + dx, view.player_y + dy); });
+    } else if (was.mode === 'overworld') {
+      var speaker = view.mode === 'dialogue' && view.dialogue && view.map.entities.find(function (e) {
+        return e.kind === 'npc' && e.svg_file === view.dialogue.speaker_svg && Lens.wayTo(e.x - view.player_x, e.y - view.player_y);
+      });
+      if (speaker) heading = Lens.wayTo(speaker.x - view.player_x, speaker.y - view.player_y);
+      else if (cmd.Move && (!isBacking || view.mode === 'dialogue')) heading = cmd.Move;
+    }
+  }
+
+  // A step or a turn is taken at once; the picture goes after it.
   var eye = null;
   var glideRaf = 0;
+  function nextFrame() {
+    if (!glideRaf) glideRaf = window.requestAnimationFrame(function () {
+      glideRaf = 0;
+      render();
+    });
+  }
   function follow() {
-    var cam = camera();
     var now = performance.now();
-    var want = [cam.x, cam.y, view.player_x, view.player_y].map(function (n) { return n * TILE; });
-    // Keep camera() in map coordinates for the tools. Only the picture has margins.
-    if (view.map.width < COLS) want[0] = (view.map.width - COLS) * TILE / 2;
-    var off = function (w, i) { return Math.abs(w - eye.at[i]); };
-    if (isReduced || !eye || eye.map !== view.map.id || Math.max.apply(null, want.map(off)) > 3 * TILE) {
-      eye = { map: view.map.id, at: want, walking: false };
+    var want = [view.player_x, view.player_y, Lens.yawOf(heading), view.mode === 'dialogue' ? TALK : Lens.LEVEL];
+    if (isReduced || !eye || eye.map !== view.map.id || Math.abs(want[0] - eye.at[0]) + Math.abs(want[1] - eye.at[1]) > 3) {
+      eye = { map: view.map.id, at: want, moving: false };
     } else {
-      var dt = eye.walking ? Math.min(now - eye.then, 50) : 16;
-      eye.at = eye.at.map(function (at, i) {
-        // A tile in 140 ms, and faster the further behind it is
-        var most = Math.max(TILE, Math.abs(want[i] - at)) * dt / 140;
-        return at + Math.max(-most, Math.min(most, want[i] - at));
+      want[2] = Lens.nearest(eye.at[2], want[2]);
+      var dt = eye.moving ? Math.min(now - eye.then, 50) : 16;
+      // A tile in 140 ms, a quarter turn in 160, and faster the further behind it is
+      eye.at = [[1, 140], [1, 140], [Math.PI / 2, 160], [Lens.LEVEL - TALK, 140]].map(function (pace, i) {
+        var most = Math.max(pace[0], Math.abs(want[i] - eye.at[i])) * dt / pace[1];
+        return eye.at[i] + Math.max(-most, Math.min(most, want[i] - eye.at[i]));
       });
-      eye.walking = eye.at.some(function (at, i) { return at !== want[i]; });
-      if (eye.walking && !glideRaf) {
-        glideRaf = window.requestAnimationFrame(function () {
-          glideRaf = 0;
-          render();
-        });
-      }
+      eye.moving = eye.at.some(function (n, i) { return n !== want[i]; });
+      if (eye.moving) nextFrame();
     }
     eye.then = now;
-    return eye.at.map(even);
+    return Lens.eyeAt(eye.at[0], eye.at[1], eye.at[2], eye.at[3]);
+  }
+
+  // Creatures are seen from where you stand: their own forty-eight views, and from the front the
+  // drawing itself. A strip is asked for when its creature first shows a side.
+  var figures = {}; // by drawing: { home, strip, cuts }
+  function figureOf(svgFile, side) {
+    var kept = figures[svgFile] || (figures[svgFile] = { home: null, strip: null, cuts: {} });
+    function cellsOf(image, n, top) {
+      var off = document.createElement('canvas');
+      off.width = off.height = n;
+      var octx = off.getContext('2d', { willReadFrequently: true });
+      octx.fillStyle = '#fff';
+      octx.fillRect(0, 0, n, n);
+      if (top === null) octx.drawImage(image, 0, 0, n, n);
+      else octx.drawImage(image, 0, top);
+      return Country.cutOut(octx.getImageData(0, 0, n, n).data, n);
+    }
+    if (side && !kept.strip) {
+      var piece = (window.RastreusPieces || []).find(function (p) { return p.art === svgFile; });
+      kept.strip = new Image();
+      if (piece) {
+        kept.strip.onload = render;
+        kept.strip.src = 'game/web/views/' + piece.id + '.png';
+      }
+    }
+    if (!kept.home && getSprite(svgFile, false)) kept.home = cellsOf(rawImages[svgFile], svgFile === 'avatar.svg' ? 64 : 128, null);
+    if (!side || !kept.home || !kept.strip.naturalWidth) return kept.home;
+    if (!kept.cuts[side]) {
+      kept.cuts[side] = cellsOf(kept.strip, kept.strip.naturalWidth, -side * kept.strip.naturalWidth);
+      kept.cuts[side].bare = kept.home.bare; // it does not bob as it turns
+    }
+    return kept.cuts[side];
+  }
+
+  // Which way each creature looks: along the road it keeps, until you are near, and then at you
+  var gazes = {};
+  var gazedAt = 0;
+  function gazeOf(e, from, dt) {
+    var key = view.map.id + ':' + e.id;
+    var near = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y) <= 2;
+    var want = near ? Math.atan2(from.x - e.x - 0.5, -(from.y - e.y - 0.5))
+      : Lens.yawOf(Lens.stance(function (dx, dy) { return going(e.x + dx, e.y + dy); }));
+    if (isReduced || gazes[key] === undefined) return (gazes[key] = want);
+    want = Lens.nearest(gazes[key], want);
+    var most = Math.PI * dt / 700; // half a turn in seven tenths of a second
+    var off = want - gazes[key];
+    if (Math.abs(off) > most) nextFrame();
+    return (gazes[key] += Math.max(-most, Math.min(most, off)));
+  }
+
+  function drawCreature(e, from, inks, t, dt) {
+    var x = e.x + 0.5, y = e.y + 0.5, depth = Lens.ahead(from, x, y);
+    if (depth < 0.3 || depth > Lens.FAR || Math.abs(Lens.aside(from, x, y)) > depth + 1) return;
+    var side = Lens.viewOf(from, x, y, gazeOf(e, from, dt), 48);
+    var drawn = figureOf(e.svg_file, side);
+    if (!drawn) return;
+    var at = bearing(e, t), bed = tileAt(e.x, e.y) === 'Z' ? Country.BED : 0;
+    var seen = Country.figure(from, drawn, x, y, bed, at, pen.pixels, VIEW_W, inks);
+    if (!seen || !e.beckons) return;
+    // Breathing terracotta pip: there is more to say here than usual
+    var pip = Math.max(2, even(seen.size / 12)), put = even(seen.left + seen.size * 0.86), high = even(seen.top + pip);
+    if (!seen.open(put, high)) return;
+    if (!isReduced && Math.sin(t * 2.0 + temper(e.svg_file) % 7) <= 0) { put += 1; high += 1; pip -= 2; }
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(put - 2, high - 2, pip + 4, pip + 4);
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(put, high, pip, pip);
   }
 
   // An opaque reading surface: one flat ground and a ruled edge
@@ -2127,120 +1354,60 @@
     grain = country;
   }
 
+  // What is on the map but not always there, as the country takes it: caches, stacked stones,
+  // a shut way with what it asks on a board, and the shade each creature stands in.
+  function extrasOf(map, barred) {
+    var extras = [];
+    map.entities.forEach(function (e) {
+      if (Math.abs(e.x - view.player_x) > Lens.FAR || Math.abs(e.y - view.player_y) > Lens.FAR) return;
+      if (e.kind === 'portal') {
+        var way = map.interior || tileAt(e.x, e.y) === 'd';
+        if (!way) extras.push.apply(extras, Country.landing(e.x, e.y));
+        if (e.active) return;
+        if (tileAt(e.x, e.y) === 'd') barred.push([e.x, e.y]);
+        extras.push.apply(extras, Country.shut(map, e.x, e.y, e.asks && window.RastreusDex && window.RastreusDex.SIGILS[e.asks]));
+      } else if (e.active) {
+        extras.push({ name: { chest: 'chest', mark: 'cairn' }[e.kind], x: e.x + 0.5, y: e.y + 0.5, side: 0, size: 1, shade: e.kind === 'npc' ? 0.17 : 0.24 });
+      }
+    });
+    return extras;
+  }
+
   function renderOverworld(progress) {
     var map = view.map;
-    var at = follow();
-    var left = Math.floor(at[0] / TILE);
-    var top = Math.floor(at[1] / TILE);
-    grain = [at[0], at[1]];
+    var from = follow();
+    var t = breathTime();
+    var now = performance.now(), dt = Math.min(60, now - gazedAt);
+    gazedAt = now;
+    var barred = [];
+    var busy = new Set([view.player_x + ',' + view.player_y]);
+    var nearPortal = null;
+    var met = [];
+    map.entities.forEach(function (e) {
+      if (!e.active) return;
+      if (e.kind === 'portal') {
+        var dist = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
+        if (dist <= 2 && (!nearPortal || dist < nearPortal.dist)) nearPortal = { name: e.name, dist: dist };
+        return;
+      }
+      busy.add(e.x + ',' + e.y);
+      if (e.kind === 'npc' && e.svg_file) met.push(e);
+    });
+    var extras = extrasOf(map, barred);
+    Country.look({ map: map, abilities: view.abilities, eye: from, time: t, extras: extras, busy: busy, barred: barred });
 
     ctx = pen;
-    rings = [];
-    // One row and column more than fit, and two more below, for what reaches up into view
-    function each(my, draw) {
-      for (var mx = left - 2; mx <= left + COLS + 1; mx++) draw(tileAt(mx, my), mx * TILE - at[0], my * TILE - at[1], mx, my);
-    }
-    var my;
-    for (my = top; my <= top + ROWS; my++) {
-      each(my, function (ch, sx, sy, mx, my) { drawTile(ch, sx, sy, mx, my, map.region); });
-    }
+    var inks = { paper: pen.mix(colors.bg), ink: pen.mix(colors.ink), warm: pen.mix(colors.accent) };
+    Country.develop(from, pen.pixels, VIEW_W, inks);
+    met.sort(function (a, b) { return Lens.ahead(from, b.x, b.y) - Lens.ahead(from, a.x, a.y); });
+    met.forEach(function (e) { drawCreature(e, from, inks, t, dt); });
 
     var crossing = progress !== undefined;
-    if (crossing || rings.length) {
-      pen.lay();
-      glass.strokeStyle = colors.accent;
-      rings.forEach(function (r) {
-        glass.lineWidth = r[2];
-        glass.strokeRect(r[0], r[1], 22, 22);
-      });
-      if (crossing) partFrame(progress, false);
-      pen.clearRect(0, 0, VIEW_W, VIEW_H);
-    }
-    var settled = !crossing || progress >= 0.9;
-    var band = -1, first, fraction;
-
-    // Then all that stands, from the far row to the near one
-    var t = breathTime();
-    var land = LAND[map.region] || LAND.Shallows;
-    var hop = eye.walking ? -2 * (Math.floor((at[2] + at[3]) / 16) & 1) : isReduced ? 0 : (Math.sin(t * 1.6) > 0 ? 1 : 0);
-    // The stride swaps legs on the hop's own beat; standing still, she blinks.
-    var step = eye.walking ? (Math.floor((at[2] + at[3]) / 16) & 1) : -1;
-    var blink = !isReduced && !eye.walking && (t % 4.3) >= 4.16;
-    var heroRow = Math.round(at[3] / TILE + 0.2);
-    var nearPortal = null;
-    var npcTiles = {};
-    map.entities.forEach(function (e) {
-      if (e.active && e.kind !== 'portal') npcTiles[e.x + ',' + e.y] = true;
-      if (!e.active || e.kind !== 'portal') return;
-      var dist = Math.abs(e.x - view.player_x) + Math.abs(e.y - view.player_y);
-      if (dist <= 2 && (!nearPortal || dist < nearPortal.dist)) nearPortal = { name: e.name, dist: dist };
-    });
-    function partFor(mx, my) {
-      var npcPart = npcTiles[mx + ',' + my] ? 1 : 0;
-      var heroDist = Math.hypot(mx * TILE - at[2], my * TILE - at[3]);
-      var heroPart = Math.max(0, Math.min(1, 1 - heroDist / (TILE * 0.95)));
-      return Math.max(npcPart, heroPart);
-    }
-    for (my = top; my <= top + ROWS + 1; my++) {
-      if (crossing) {
-        var next = Math.max(0, Math.min(2, Math.floor((my * TILE - at[1] + 16) * 3 / VIEW_H)));
-        if (next !== band) {
-          // A crown can reach two rows above its foot.
-          var row = Math.floor((my * TILE - at[1]) / 8) * 8;
-          if (band >= 0) {
-            finishBand(fraction, first, row + 16);
-            pen.clearRect(0, 0, VIEW_W, VIEW_H);
-          }
-          band = next;
-          first = row - 64;
-          fraction = (progress - 0.12 - 0.18 * band) / (0.5 - 0.04 * band);
-        }
-      }
-      each(my, function (ch, sx, sy, mx, my) {
-        if (ch === 'B' || ch === 'D') barrier(ch, sx, sy, mx, my);
-        else if (ch === 'H' && tileAt(mx - 1, my) !== 'H') {
-          var width = tileAt(mx + 1, my) === 'H' ? TILE * 2 : TILE;
-          // In a room the first row is against the wall under the HUD.
-          var lowArch = map.interior && my === 1;
-          shrine(sx + width / 2, sy + 24, width / 2 - 2, lowArch ? 14 : 24);
-        } else if (ch === '=') {
-          if (tileAt(mx - 1, my) !== '=') piling(sx, sy + 24);
-          if (tileAt(mx + 1, my) !== '=') piling(sx + TILE, sy + 24);
-        } else if (ch === 'd' && isGate(mx, my)) gate(sx, sy, mx, my);
-        else if (heightAt(mx, my)) {
-          block(ch, sx, sy, mx, my, land);
-          if (ch === 'd') ask(barred(mx, my), topX(sx + TILE / 2, DOOR), topY(sy + TILE, DOOR) - 4);
-        }
-        else if (ch === '"') growth(sx, sy + 16, mx, my, land, 0, true);
-      });
-      map.entities.forEach(function (e) {
-        // Restore the far row's faces over high stone walls, never over open shrine arches.
-        if (e.active && e.y === my - 1 && e.kind === 'npc' && e.svg_file &&
-            heightAt(e.x, my) > 0 &&
-            e.x >= left - 1 && e.x <= left + COLS + 1) {
-          drawCreature(e, e.x * TILE - at[0], e.y * TILE - at[1], t, true);
-        }
-      });
-      map.entities.forEach(function (e) {
-        if ((e.active || e.kind === 'portal') && e.y === my && e.x >= left - 1 && e.x <= left + COLS + 1) drawEntity(e, e.x * TILE - at[0], e.y * TILE - at[1], t);
-      });
-      if (my === heroRow) {
-        shade(at[2] - at[0] + 10, at[3] - at[1] + 24, 20);
-        if (settled) drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, false, step, blink);
-      }
-      each(my, function (ch, sx, sy, mx, my) {
-        if (ch === 'T' && !map.interior) tree(sx, sy, mx, my);
-        else if (ch === '"') growth(sx, sy + 32, mx, my, land, partFor(mx, my));
-      });
-    }
-
     if (crossing) {
-      finishBand(fraction, first, VIEW_H);
+      pen.lay();
       ctx = glass;
+      partFrame(progress, false);
     }
-
-    // Let the foreground take the legs, never the face or the scarf.
-    drawHero(at[2] - at[0], at[3] - at[1], view.facing, hop, settled, step, blink);
     renderBarPlate();
     if (!crossing) pen.lay();
     ctx = glass;
@@ -2293,9 +1460,13 @@
     ctx.font = '600 ' + type(11, 1.25) + 'px "Manrope", sans-serif';
     ctx.fillStyle = colors.ink;
     var placeText = view.map.name.toUpperCase();
-    drawText(placeText, 10, 16);
+    drawText(placeText, 24, 16);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.inkSoft;
+    drawText(Lens.NAMES[heading].charAt(0).toUpperCase(), 13, 16);
+    ctx.textAlign = 'left';
     if (nearPortal) {
-      var px = 16 + ctx.measureText(placeText).width;
+      var px = 30 + ctx.measureText(placeText).width;
       ctx.fillStyle = colors.accent;
       ctx.font = '600 ' + type(10, 1.25) + 'px "Manrope", sans-serif';
       drawText('→ ' + nearPortal.name, px, 16, rightX - 30 - px);
@@ -2701,7 +1872,6 @@
     if (enc < 0.78) {
       var ridgeH = even(68 * Math.pow(1 - enc / 0.78, 1.5));
       if (ridgeH >= 2) {
-        var land = LAND[view.map.region] || LAND.Shallows;
         var rTop = 174 - ridgeH;
         var rL = 132, rR = 348;
         ctx.fillStyle = colors.bg;
@@ -2710,7 +1880,7 @@
         ctx.fillRect(rL, rTop, rR - rL, 2);
         for (var ry = rTop + 2; ry < 174; ry += 2) {
           for (var rx = rL; rx < rR; rx += 2) {
-            stipple(rx, ry, land.face(rx, ry - rTop));
+            stipple(rx, ry, Country.rock(view.map.region, rx, 174 - ry));
           }
         }
       }
@@ -3681,9 +2851,19 @@
         }
       }
       e.preventDefault();
-      dispatch(cmd);
+      if (view.mode !== 'overworld') dispatch(cmd);
+      else if (cmd === 'Confirm') act();
+      else if (cmd.Move) {
+        // A key held down goes at the pace of a held button, not at the keyboard's
+        var pace = window.StrataPad.paceFor('overworld');
+        var wait = (Lens.STEPS[cmd.Move][0] ? pace.turn : pace).then;
+        if (e.repeat && performance.now() - pressedAt < wait) return;
+        pressedAt = performance.now();
+        walk(cmd.Move);
+      } else dispatch(cmd);
     }
   });
+  var pressedAt = 0;
 
   // A finger or a mouse on the picture works what is drawn there directly: the
   // controls are in the game, so they are pressed in the game. (The text layer
@@ -3788,9 +2968,10 @@
   }
 
   function runPadCommand(cmd) {
-    if (cmd.game) {
-      dispatch(cmd.game);
-    } else if (cmd.ui === 'Choose') stripMove(cmd.dir);
+    if (cmd.game === 'Confirm' && view.mode === 'overworld') act();
+    else if (cmd.game) dispatch(cmd.game);
+    else if (cmd.ui === 'Walk') walk(cmd.dir);
+    else if (cmd.ui === 'Choose') stripMove(cmd.dir);
     else if (cmd.ui === 'Activate') stripActivate();
     else if (cmd.ui === 'Focus') moveFocus(cmd.dir);
     else if (cmd.ui === 'Press') {
@@ -4172,6 +3353,7 @@
       render();
       syncUI();
       startLoop();
+      (function prepare() { if (Country.prepare(5)) window.setTimeout(prepare, 25); })();
       // Expose the same input and restore paths for browser walkthroughs.
       window.StrataGame = {
         view: function () { return view; },
@@ -4181,6 +3363,9 @@
         // For webmcp.js: the same screen, choices, and saves the player has.
         screen: screenName,
         camera: camera,
+        // Which way the picture looks, and a turn of it: Up, Down, Left, or Right, north being Up
+        heading: function () { return heading; },
+        face: turn,
         choices: offered,
         choose: choose,
         // Press a chip of the strip, or one of the page's own, by its id

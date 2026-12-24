@@ -477,85 +477,90 @@ test('one whose views come late has already been seen, and does not turn its bac
   assert.deepEqual(page.errors, []);
 });
 
-test('the ground moves as one, what stands on it leans, and the picture walks after the step', { skip: missing }, async t => {
+test('what stands grows as she nears it, the same place is the same picture, and the picture walks after the step', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
   const [page, live] = await Promise.all([chrome.open('game.html', { still: true }), chrome.open('game.html')]);
+  // On the road below the cottage, looking up it at the door
   const begin = p => p.until('window.StrataGame').then(() => p.run(() => {
     StrataGame.begin(42);
     const save = JSON.parse(StrataGame.save());
-    StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'shallows', x: 9, y: 9 } }));
+    StrataGame.load(JSON.stringify({ ...save, toast: null, player: { ...save.player, map_id: 'shallows', x: 13, y: 8, facing: 'Up' } }));
   }));
   await Promise.all([begin(page), begin(live)]);
 
-  // Bare ground, and the roof of the house to the north-west, by where they are on the map
-  const patch = (left, top, wide, high) => page.run((left, top, wide, high) => {
-    const c = document.querySelector('#strata-canvas'), s = c.width / 480, cam = StrataGame.camera();
-    const { data } = c.getContext('2d').getImageData((left - cam.x) * 32 * s, (top - cam.y) * 32 * s, wide * 32 * s, high * 32 * s);
-    return data.reduce((sum, n) => (sum * 31 + n) % 1000000007, 7);
-  }, left, top, wide, high);
-  const ground = await patch(3, 9, 3, 2), roof = await patch(4, 6.5, 2, 1);
-  await page.run(() => StrataGame.step({ Move: 'Right' }));
-  assert.equal(await patch(3, 9, 3, 2), ground);
-  assert.notEqual(await patch(4, 6.5, 2, 1), roof);
-  await page.run(() => StrataGame.step({ Move: 'Left' }));
-  assert.equal(await patch(4, 6.5, 2, 1), roof, 'the same place is the same picture');
-
-  const stand = (x, y) => page.run((x, y) => {
-    const s = JSON.parse(StrataGame.save());
-    StrataGame.load(JSON.stringify({ ...s, player: { ...s.player, x, y } }));
-  }, x, y);
-  await stand(8, 5);
-  const arch = await patch(3.5, 2, 1.5, 1), rushes = await patch(13, 7, 1, 2);
-  await stand(11, 5);
-  assert.notEqual(await patch(3.5, 2, 1.5, 1), arch);
-  assert.notEqual(await patch(13, 7, 1, 2), rushes);
-  await stand(14, 21);
-  const pile = await patch(13.5, 23, 0.9, 1), deck = await patch(14.5, 23, 1, 1);
-  await stand(18, 21);
-  assert.notEqual(await patch(13.5, 23, 0.9, 1), pile);
-  assert.equal(await patch(14.5, 23, 1, 1), deck);
+  const seen = () => page.run(() => {
+    const c = document.querySelector('#strata-canvas');
+    const { data } = c.getContext('2d').getImageData(0, 40, c.width, c.height - 40);
+    // How tall the house stands in the middle of the picture, and how far off
+    const { kind, deep } = StrataCountry;
+    let tall = 0;
+    for (let y = 0; y < 160; y++) tall += kind[y * 240 + 120] === 1;
+    return { all: data.reduce((sum, n) => (sum * 31 + n) % 1000000007, 7), tall, far: deep[78 * 240 + 120] };
+  });
+  const from = await seen(), views = [from];
+  for (let n = 0; n < 3; n++) {
+    await page.run(() => StrataGame.step({ Move: 'Up' }));
+    views.push(await seen());
+  }
+  for (let n = 1; n < views.length; n++) {
+    assert.ok(Math.abs(views[n - 1].far - views[n].far - 1) < 1e-4, 'each step is one tile nearer');
+    assert.ok(views[n].tall > views[n - 1].tall, 'and the house stands higher for it');
+    assert.ok(Math.abs(views[n].tall * views[n].far - from.tall * from.far) < 12, 'by the one lens');
+  }
+  await page.run(() => {
+    StrataGame.step({ Move: 'Down' });
+    const save = JSON.parse(StrataGame.save());
+    StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, y: 8 } }));
+    StrataGame.face('Up');
+  });
+  assert.deepEqual(await seen(), from, 'the same place is the same picture');
 
   const walk = await live.run(async () => {
     const c = document.querySelector('#strata-canvas'), seen = new Set();
-    const x = StrataGame.step({ Move: 'Right' }).player_x;
+    const y = StrataGame.step({ Move: 'Up' }).player_y;
     for (const from = performance.now(); performance.now() - from < 300;) {
       await new Promise(requestAnimationFrame);
-      seen.add(c.getContext('2d').getImageData(0, 60, 400, 2).data.reduce((sum, n) => (sum * 31 + n) % 1000000007, 7));
+      seen.add(c.getContext('2d').getImageData(0, 60, c.width, 400).data.reduce((sum, n) => (sum * 31 + n) % 1000000007, 7));
     }
-    return { x, frames: seen.size };
+    return { y, frames: seen.size };
   });
-  assert.equal(walk.x, 10, 'the step itself is not kept waiting');
+  assert.equal(walk.y, 7, 'the step itself is not kept waiting');
   assert.ok(walk.frames > 2, `${walk.frames} pictures on the way`);
   assert.deepEqual([...page.errors, ...live.errors], []);
 });
 
-test('narrow rooms have equal margins and the scarf clears the vault wall', { skip: missing }, async t => {
+test('a narrow room is closed on every side, and what is in it is before its walls', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
-  const result = await page.run(() => {
+  const rooms = await page.run(() => {
     StrataGame.begin(42);
     const save = JSON.parse(StrataGame.save());
-    const c = document.querySelector('#strata-canvas'), scale = c.width / 480;
-    const pixel = (x, y) => c.getContext('2d').getImageData(x * scale, y * scale, 1, 1).data.join();
-    function place(map_id, x, y) {
-      StrataGame.load(JSON.stringify({ ...save, toast: '', player: { ...save.player, map_id, x, y } }));
-      const cam = StrataGame.camera();
-      const margin = Math.max(0, (cam.cols - StrataGame.view().map.width) * 16);
-      const left = margin + (x - cam.x) * 32, top = (y - cam.y) * 32;
-      return { scarf: pixel(left + 16, top + 15), hair: pixel(left + 16, top + 1), margin, origin: cam.x };
-    }
-    return [place('cottage', 5, 6), place('loom_vault', 11, 8), place('shallows', 9, 9)];
+    return ['cottage', 'cairn_study', 'conservatory', 'loom_vault'].map(map_id => {
+      let looks = 0, out = 0;
+      const { tiles } = StrataGame.load(JSON.stringify({ ...save, toast: '', player: { ...save.player, map_id, x: 5, y: 6 } })).map;
+      tiles.forEach((line, y) => [...line].forEach((ch, x) => {
+        if (!'_+,'.includes(ch) || (x + y) % 3) return;
+        StrataGame.load(JSON.stringify({ ...save, toast: '', player: { ...save.player, map_id, x, y } }));
+        for (const way of ['Up', 'Right', 'Down', 'Left']) {
+          StrataGame.face(way);
+          const last = way === 'Up' ? y : way === 'Down' ? tiles.length - y : way === 'Left' ? x : line.length - x;
+          if (last + 1 > StrataLens.FAR) continue; // the long vault is lost in its own air
+          looks++;
+          // Along the horizon every line of sight ends at a wall, and at none past the last
+          for (let u = 0; u < 240; u++) out += StrataCountry.deep[78 * 240 + u] > last + 1;
+        }
+      }));
+      return { map_id, looks, out };
+    });
   });
-  assert.ok(result[0].margin > 0);
-  assert.equal(result[0].origin, 0);
-  for (const room of result.slice(0, 2)) {
-    assert.equal(room.scarf, result[2].scarf);
-    assert.equal(room.hair, result[2].hair);
-    assert.notEqual(room.scarf, room.hair);
+  for (const room of rooms) {
+    assert.ok(room.looks > 20, room.map_id);
+    assert.equal(room.out, 0, room.map_id + ' can be seen out of');
   }
+  assert.deepEqual(page.errors, []);
 });
 
 test('Bestiary page and game cards turn all eighty alike under reduced motion', { skip: missing }, async t => {
@@ -600,108 +605,119 @@ test('Umbra and Arum keep their ink when seen from behind', () => {
   }
 });
 
-test('each country lifts stone and growth, with still foreground cover for both walkers and creatures', { skip: missing }, async t => {
+test('each country lifts stone and growth, and growth gives way under whoever stands in it', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { width: 390, touch: true, still: true });
   await page.until('window.StrataGame');
   await page.run(() => StrataGame.begin(42));
-  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('creature-corvus-flint.svg'))");
+  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('views/corvus-flint.png'))");
   // Arrange a small clearing in the presentation copy only. Repaint through the
   // theme listener so no step, random encounter or save can replace the fixture.
   const results = await page.run(async () => {
+    StrataGame.face('Up');
     const v = StrataGame.view(), map = v.map, c = document.querySelector('#strata-canvas');
     const s = c.width / 480, ctx = c.getContext('2d');
     const crow = map.entities.find(e => e.svg_file?.includes('corvus'));
-    Object.assign(crow, { x: 10, y: 5, active: true });
-    Object.assign(v, { player_x: 7, player_y: 5 });
+    Object.assign(crow, { x: 7, y: 5, active: true });
+    Object.assign(v, { player_x: 7, player_y: 7 });
     map.tiles = map.tiles.map(row => '.'.repeat(row.length));
-    function paint(region, cover, actors = true) {
+    // What is at (7, 5), two steps before her, with somebody there or nobody
+    function paint(region, cover, actor) {
       map.region = region;
-      map.tiles[6] = '.......' + cover + '..' + cover + '.'.repeat(map.width - 11);
-      map.tiles[5] = '....' + cover + '..' + (cover === '"' ? '".."' : '....') + '.'.repeat(map.width - 11);
-      map.entities = actors ? [crow] : [];
-      v.player_x = actors ? 7 : 2;
+      map.tiles[5] = '.......' + cover + '.'.repeat(map.width - 8);
+      map.entities = actor ? [crow] : [];
       document.dispatchEvent(new Event('rastreus:themechange'));
-      const patch = (x, y, h) => {
-        const data = ctx.getImageData(x * 32 * s, y * s, 32 * s, h * s).data;
-        return Array.from(new Uint32Array(data.buffer));
-      };
-      return [patch(4, 144, 32), patch(7, 160, 16), patch(7, 176, 16), patch(10, 149, 27), patch(10, 176, 16)];
+      return Array.from(new Uint32Array(ctx.getImageData(150 * s, 30 * s, 180 * s, 220 * s).data.buffer));
     }
-    const changes = (a, b) => a.some((p, i) => p !== b[i]);
+    const changes = (a, b) => a.reduce((n, p, i) => n + (p !== b[i]), 0);
     const results = [];
     for (const region of ['Shallows', 'Grown Country', 'Stone Country', 'The Deep', 'The Sky', 'Quiet Rim']) {
-      const bare = paint(region, '.'), wall = paint(region, '#'), empty = paint(region, '#', false);
-      const grass = paint(region, '"');
-      const heads = [1, 3].every(i => changes(bare[i], empty[i]) &&
-        bare[i].every((p, j) => p === empty[i][j] || p === grass[i][j]));
-      const stems = [2, 4].every(i => changes(bare[i], grass[i]));
-      const covered = i => wall[i].some((p, j) => p === empty[i][j] && p !== bare[i][j]);
-      results.push([region, changes(bare[0], wall[0]), changes(bare[0], grass[0]),
-        !changes(bare[1], wall[1]), covered(2), !changes(bare[3], wall[3]), covered(4), heads, stems]);
+      const bare = paint(region, '.'), met = paint(region, '.', true);
+      const wall = paint(region, '#'), grass = paint(region, '"');
+      const hidden = paint(region, '#', true), wading = paint(region, '"', true);
+      // Of the pixels the creature itself puts on bare ground, those that growth takes from it, by height
+      const wide = 180 * s, taken = [0, 0], own = [0, 0];
+      let foot = 0;
+      met.forEach((p, i) => { if (p !== bare[i]) foot = Math.floor(i / wide); });
+      met.forEach((p, i) => {
+        if (p === bare[i]) return;
+        const low = Number(foot - Math.floor(i / wide) < 14 * s);
+        own[low]++;
+        taken[low] += wading[i] !== p;
+      });
+      results.push([region, changes(bare, wall) > 2000, changes(bare, grass) > 200, own[0] > 500,
+        changes(hidden, wall) > 0, taken[0], taken[1] > 0]);
     }
     const before = c.toDataURL();
     await new Promise(resolve => setTimeout(resolve, 700));
-    paint('Quiet Rim', '"');
+    paint('Quiet Rim', '"', true);
     return { results, still: before === c.toDataURL() };
   });
   for (const [region, ...checks] of results.results) {
-    assert.deepEqual(checks, Array(8).fill(true), region + ' wall, growth, walker head/feet, creature head/feet, grass heads/feet');
+    assert.deepEqual(checks, [true, true, true, false, 0, true],
+      region + ' wall, growth, a creature on bare ground, showing through stone, growth over its face, growth over its feet');
   }
   assert.ok(results.still);
   assert.deepEqual(page.errors, []);
 });
 
-test('Crown Basin arch leaves Mola intact above the lintel; brambles and mist lean under the lens', { skip: missing }, async t => {
+test('Mola is whole under the Crown Basin arch; brambles and mist are solids seen from where she stands', { skip: missing }, async t => {
   const chrome = await launch();
   t.after(() => chrome.close());
   const page = await chrome.open('game.html', { still: true });
   await page.until('window.StrataGame');
   await page.run(() => StrataGame.begin(42));
-  await page.until("performance.getEntriesByType('resource').some(r => r.name.endsWith('avatar.svg'))");
+  // Mola stands on row 3 of the Quiet Rim, over the arch of row 4. See her once, so that she is there.
+  await page.run(() => {
+    const save = JSON.parse(StrataGame.save());
+    StrataGame.load(JSON.stringify({ ...save, player: { ...save.player, map_id: 'quiet_rim', x: 16, y: 5, facing: 'Up' } }));
+  });
+  await page.pause(400);
   const out = await page.run(() => {
     const base = JSON.parse(StrataGame.save());
     base.toast = '';
     const c = document.querySelector('#strata-canvas'), s = c.width / 480, ctx = c.getContext('2d');
-    const patch = (x, y, w, h) => Array.from(new Uint32Array(ctx.getImageData(x * s, y * s, w * s, h * s).data.buffer));
-    const differs = (a, b) => a.some((v, i) => v !== b[i]);
+    const picture = () => Array.from(new Uint32Array(ctx.getImageData(0, 40 * s, 480 * s, 280 * s).data.buffer));
+    const paint = () => { document.dispatchEvent(new Event('rastreus:themechange')); return picture(); };
 
-    // Compare Mola on quiet_rim row 3 with arch H vs flat floor on row 4
-    StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id: 'quiet_rim', x: 16, y: 5 } }));
-    const cam = StrataGame.camera();
-    const mx = (16 - cam.x) * 32 - 5, my = (3 - cam.y) * 32 - 11;
-    const withArchTop = patch(mx, my, 42, 26);
-    const withArchKeel = patch(mx, my + 30, 42, 12);
+    StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id: 'quiet_rim', x: 16, y: 5, facing: 'Up' } }));
+    const map = StrataGame.view().map;
+    const under = tiles => {
+      map.tiles[4] = tiles;
+      const all = map.entities, there = paint();
+      map.entities = all.filter(e => !(e.x === 16 && e.y === 3));
+      const gone = paint();
+      map.entities = all;
+      return there.map((p, i) => p === gone[i] ? 0 : p);
+    };
+    const row = map.tiles[4], arch = under(row), open = under(row.replace(/HH/g, '..'));
+    // What the arch takes of her, with the arch there and without
+    const mola = open.filter(Boolean).length, lost = open.filter((p, i) => p && arch[i] !== p).length;
 
-    const v = StrataGame.view();
-    v.map.tiles[4] = v.map.tiles[4].replace(/HH/g, '..');
-    document.dispatchEvent(new Event('rastreus:themechange'));
-    const noArchTop = patch(mx, my, 42, 26);
-    const noArchKeel = patch(mx, my + 30, 42, 12);
-
-    // Brambles (B) and dark mist (D) lean under horizontal player shift
-    const leanCheck = (map_id, ch) => {
-      StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id, x: 7, y: 8 } }));
-      const vm = StrataGame.view(), row = vm.map.tiles[9];
-      vm.map.tiles[9] = row.slice(0, 10) + ch + row.slice(11);
-      const sample = px => {
-        vm.player_x = px;
-        document.dispatchEvent(new Event('rastreus:themechange'));
-        const cm = StrataGame.camera();
-        return patch((10 - cm.x) * 32, (9 - cm.y) * 32 - 16, 32, 38);
+    // Brambles (B) and dark mist (D), from one side and from the other
+    const leans = (map_id, x, y, ch) => {
+      StrataGame.load(JSON.stringify({ ...base, player: { ...base.player, map_id, x, y, facing: 'Up' } }));
+      const v = StrataGame.view(), row = v.map.tiles[y - 3];
+      const put = what => {
+        v.map.tiles[y - 3] = row.slice(0, x) + what + row.slice(x + 1);
+        paint();
+        return StrataCountry.deep.slice();
       };
-      return differs(sample(4), sample(12));
+      // The middle column of all that it is nearer than what was there
+      const seen = at => {
+        v.player_x = at;
+        const stood = put(ch), cells = [];
+        put('.').forEach((d, i) => { if (stood[i] < d) cells.push(i % 240); });
+        return cells.reduce((a, b) => a + b, 0) / cells.length;
+      };
+      return seen(x - 1) > 130 && seen(x + 1) < 110;
     };
-
-    return {
-      molaFaceClear: !differs(withArchTop, noArchTop),
-      molaKeelBehind: differs(withArchKeel, noArchKeel),
-      brambleLeans: leanCheck('grown', 'B'),
-      mistLeans: leanCheck('deep', 'D')
-    };
+    return { mola, lost: lost / mola, brambleStands: leans('grown', 7, 8, 'B'), mistStands: leans('deep', 24, 8, 'D') };
   });
-  assert.deepEqual(out, { molaFaceClear: true, molaKeelBehind: true, brambleLeans: true, mistLeans: true });
+  assert.ok(out.mola > 2000, 'Mola is there: ' + JSON.stringify(out));
+  assert.ok(out.lost < 0.1, 'and the arch leaves her face alone: ' + JSON.stringify(out));
+  assert.ok(out.brambleStands && out.mistStands, JSON.stringify(out));
   assert.deepEqual(page.errors, []);
 });
 
@@ -946,7 +962,7 @@ test('battle log sits on a cut edge, and endings stand Mola and Roundel on a pro
   assert.deepEqual(live.errors, []);
 });
 
-test('the walker faces her road, and her legs stride while she glides', { skip: missing }, async () => {
+test('she faces the way she walks, every way is another picture, and it glides there', { skip: missing }, async () => {
   const browser = await launch();
   try {
     const page = await browser.open('game.html', { width: 1440, height: 900 });
@@ -955,45 +971,27 @@ test('the walker faces her road, and her legs stride while she glides', { skip: 
       StrataGame.begin(42);
       const c = document.querySelector('#strata-canvas');
       const g = c.getContext('2d');
-      // The walker's head and shoulders at the picture's centre, backing pixels.
-      const face = () => {
-        const d = g.getImageData(480 - 30, 320 + 2, 60, 40).data;
-        let s = '';
-        for (let i = 0; i < d.length; i += 4) s += d[i] < 128 ? '#' : '.';
-        return s;
-      };
-      const legs = () => {
-        const d = g.getImageData(480 - 30, 320 + 18, 60, 30).data;
-        let s = '';
-        for (let i = 0; i < d.length; i += 4) s += d[i] < 128 ? '#' : '.';
-        return s;
-      };
-      await new Promise(r => setTimeout(r, 400));
-      const right = face();
-      StrataGame.step({ Move: 'Down' });
-      await new Promise(r => setTimeout(r, 600));
-      const down = face();
-      StrataGame.step({ Move: 'Up' });
-      await new Promise(r => setTimeout(r, 600));
-      const up = face();
-      StrataGame.step({ Move: 'Left' });
-      await new Promise(r => setTimeout(r, 600));
-      const left = face();
-      // A burst of five commands can snap the camera past its three-tile
-      // catch-up limit. Follow one actual step from its first painted frame.
+      const print = () => g.getImageData(0, 60, c.width, c.height - 60).data.reduce((h, n) => (h * 31 + n) % 1000000007, 7);
+      const out = { headings: [StrataGame.heading()], depths: [] };
+      // A step the game is told of outright, by an agent or a replay, turns her that way too.
+      for (const Move of ['Down', 'Up', 'Left', 'Right']) {
+        StrataGame.step({ Move });
+        await new Promise(r => setTimeout(r, 600));
+        out.headings.push(StrataGame.heading());
+        out.depths.push(Array.from(StrataCountry.deep.slice(78 * 240, 79 * 240)).join());
+      }
+      // Follow one actual step from its first painted frame.
       StrataGame.step({ Move: 'Right' });
-      const strides = new Set([legs()]);
+      const glide = new Set([print()]);
       for (let i = 0; i < 12; i++) {
         await new Promise(requestAnimationFrame);
-        strides.add(legs());
+        glide.add(print());
       }
-      return { right, down, up, left, strides: strides.size };
+      return { ...out, depths: new Set(out.depths).size, glide: glide.size };
     });
-    assert.notEqual(seen.right, seen.down, 'walking right shows a profile, not the front');
-    assert.notEqual(seen.left, seen.down, 'walking left shows a profile, not the front');
-    assert.notEqual(seen.left, seen.right, 'the two profiles face opposite ways');
-    assert.notEqual(seen.up, seen.down, 'walking up shows the back of the hood');
-    assert.ok(seen.strides >= 3, 'both strides and the resting stance');
+    assert.deepEqual(seen.headings, ['Right', 'Down', 'Up', 'Left', 'Right']);
+    assert.equal(seen.depths, 4, 'no two ways have the same country before them');
+    assert.ok(seen.glide >= 3, 'the step is seen on its way');
     assert.deepEqual(page.errors, []);
   } finally {
     await browser.close();

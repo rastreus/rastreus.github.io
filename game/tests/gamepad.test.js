@@ -45,7 +45,8 @@ test('each family’s default buttons give the right commands', () => {
     });
     for (const dir of ['Up', 'Down', 'Left', 'Right']) {
       const button = named(family, 'D-pad ' + dir.toLowerCase());
-      assert.deepEqual(press(button, map, 'overworld'), [{ game: { Move: dir } }]);
+      assert.deepEqual(press(button, map, 'overworld'), [{ ui: 'Walk', dir }], 'which step that is, if any, is the way she faces');
+      assert.deepEqual(press(button, map, 'dialogue'), [{ game: { Move: dir } }]);
       assert.deepEqual(press(button, map, 'battle'), [{ ui: 'Choose', dir }]);
     }
     const [l, r] = { dualsense: ['L1', 'R1'], xbox: ['LB', 'RB'], switchpro: ['L', 'R'] }[family];
@@ -88,7 +89,7 @@ test('a remapped button wins over the default, and the two trade places', () => 
   assert.deepEqual(press(0, free.map, 'overworld'), []);
   // A direction can move too, and still walks.
   const walk = Pad.rebind(Pad.defaultMap('xbox'), 'up', 3).map;
-  assert.deepEqual(press(3, walk, 'overworld'), [{ game: { Move: 'Up' } }]);
+  assert.deepEqual(press(3, walk, 'overworld'), [{ ui: 'Walk', dir: 'Up' }]);
 });
 
 test('a damaged saved map falls back to the defaults', () => {
@@ -135,6 +136,19 @@ test('a held direction repeats at its pace; a held button does not', () => {
   assert.deepEqual(reader.read(pad([0, 15]), map, 9999, PACE).actions, [], 'settled until released');
   reader.read(pad(), map, 10015, PACE);
   assert.deepEqual(reader.read(pad([15]), map, 10031, PACE).actions, ['right']);
+});
+
+test('in the open country a held direction walks at one pace and looks round at a slower', () => {
+  const map = Pad.defaultMap('xbox'), pace = Pad.paceFor('overworld');
+  const held = button => {
+    const reader = Pad.createReader(), at = [];
+    reader.read(pad(), map, 0, pace);
+    for (let now = 10; now <= 1010; now += 10) if (reader.read(pad([button]), map, now, pace).actions.length) at.push(now);
+    return at;
+  };
+  const walked = held(12), looked = held(15);
+  assert.equal(walked.length, 6);
+  assert.deepEqual(looked, [10, 350, 610, 870], 'a tap is one quarter, and there is time to stop at the next');
 });
 
 test('a disconnect does nothing, and coming back presses nothing', () => {

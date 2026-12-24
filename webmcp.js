@@ -274,14 +274,14 @@
   var strata = [
     {
       name: 'strata_state',
-      description: 'Reads the game as it stands: scene, place, health, party, what is being said, the map in view, and the choices open now, as the id strata_choose takes and its label.',
+      description: 'Reads the game as it stands: scene, place, health, party, what is being said, the map around the player, and the choices open now, as the id strata_choose takes and its label.',
       inputSchema: NOTHING,
       annotations: { readOnlyHint: true },
       run: play(describe)
     },
     {
       name: 'strata_choose',
-      description: 'Takes one of the choices open now, as if its button were pressed, and returns the state that follows. Walk with move-up, move-down, move-left, and move-right; walk into a creature or cache to meet or open it.',
+      description: 'Takes one of the choices open now, as if its button were pressed, and returns the state that follows. Walk with move-up, move-down, move-left, and move-right, which are north, south, west, and east on the map, whichever way the picture faces; walk into a creature or cache to meet or open it.',
       inputSchema: {
         type: 'object',
         properties: {

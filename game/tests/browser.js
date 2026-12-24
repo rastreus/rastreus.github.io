@@ -15,6 +15,9 @@ function replayJourney(trace, expectedTitle, expectedTurns) {
   check(game.view().seed === trace[0].NewRun.seed, 'Begin ignored the seed');
   const initial = game.save();
   button('[data-deck="right"]').click();
+  check(game.view().turn === 0 && game.heading() === 'Down', 'A turn must not reach the game');
+  button('[data-deck="left"]').click();
+  button('[data-deck="up"]').click();
   check(game.view().turn === 1, 'Pad activation must move exactly once');
   game.choose('party');
   check(game.view().mode === 'menu' && game.view().menu_tab === 0, 'Party did not open its tab');
@@ -56,33 +59,33 @@ function checkCanvas() {
 async function checkHeldTouch() {
   const game = window.StrataGame;
   const pad = document.querySelector('#strata-dpad');
-  const right = pad.querySelector('.deck-right');
+  const up = pad.querySelector('.deck-up');
   function check(ok, message) {
     if (!ok) throw new Error(message);
   }
   function pointer(type) {
-    const box = right.getBoundingClientRect();
+    const box = up.getBoundingClientRect();
     pad.dispatchEvent(new PointerEvent(type, {
       bubbles: true, pointerId: 17, pointerType: 'touch',
       clientX: box.left + box.width / 2, clientY: box.top + box.height / 2
     }));
   }
-  check(right.offsetWidth && game.view().mode === 'title', 'Start with the buttons showing');
+  check(up.offsetWidth && game.view().mode === 'title', 'Start with the buttons showing');
   game.step({ NewRun: { seed: 42, echo: null } });
   pad.setPointerCapture = () => {};
   try {
     pointer('pointerdown');
-    check(right.classList.contains('is-down') && game.view().turn === 1, 'Missed press');
+    check(up.classList.contains('is-down') && game.view().turn === 1, 'Missed press');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
     check(game.view().mode === 'menu', 'Menu did not open');
     const tab = game.view().menu_tab;
     await new Promise(resolve => setTimeout(resolve, 500));
     check(game.view().mode === 'menu' && game.view().menu_tab === tab, 'Held direction wandered in the menu');
     window.StrataPadPanel.toggle();
-    check(!right.classList.contains('is-down'), 'Hidden direction still held');
+    check(!up.classList.contains('is-down'), 'Hidden direction still held');
     window.StrataPadPanel.toggle();
     pointer('pointermove');
-    check(!right.classList.contains('is-down'), 'Stale pointer revived');
+    check(!up.classList.contains('is-down'), 'Stale pointer revived');
   } finally {
     pointer('pointerup');
     delete pad.setPointerCapture;

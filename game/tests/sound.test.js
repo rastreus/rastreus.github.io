@@ -218,7 +218,7 @@ test('an agent’s twenty steps are not twenty footfalls', async () => {
 test('a browser with no WebAudio plays the game in silence', async () => {
   const page = await openGame({}, () => { delete window.AudioContext; delete window.webkitAudioContext; });
   await page.press('Enter');
-  await page.press('ArrowRight');
+  await page.press('ArrowUp');
   await page.press('b');
   await page.click('#strata-dex .dex-entry');
   await page.press('Escape');

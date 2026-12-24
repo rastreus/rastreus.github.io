@@ -27,10 +27,10 @@
 
   // Everything a controller can ask for, in the order the settings list it.
   var ACTIONS = [
-    { id: 'up', label: 'Move up' },
-    { id: 'down', label: 'Move down' },
-    { id: 'left', label: 'Move left' },
-    { id: 'right', label: 'Move right' },
+    { id: 'up', label: 'Forward' },
+    { id: 'down', label: 'Step back' },
+    { id: 'left', label: 'Turn left' },
+    { id: 'right', label: 'Turn right' },
     { id: 'confirm', label: 'Confirm' },
     { id: 'back', label: 'Back' },
     { id: 'menu', label: 'Menu' },
@@ -56,7 +56,7 @@
   var TURN = 1.25; // how far past the held axis the other must go to turn
 
   // Milliseconds before a held direction repeats, then between repeats.
-  var WALK = { first: 190, then: 190 }; // the touch pad's own pace
+  var WALK = { first: 190, then: 190, turn: { first: 340, then: 260 } }; // a look round is slower than a step
   var CHOOSE = { first: 400, then: 150 };
 
   function defaultMap(family) {
@@ -216,12 +216,13 @@
         }
 
         var actions = [];
+        var beat = pace.turn && (dir === 'left' || dir === 'right') ? pace.turn : pace;
         if (dir && dir !== last) {
           actions.push(dir);
-          repeatAt = now + pace.first;
+          repeatAt = now + beat.first;
         } else if (dir && now >= repeatAt) {
           actions.push(dir);
-          repeatAt = now + pace.then;
+          repeatAt = now + beat.then;
         }
         ACTIONS.forEach(function (a) {
           if (!DIRS[a.id] && pressed.indexOf(map[a.id]) >= 0) actions.push(a.id);
@@ -233,7 +234,7 @@
 
   // What an action means on the screen that is up. The answer is one of the
   // game's own commands under `game`, or something for the page to do under `ui`:
-  // Focus (step to the next control), Press (use it), Back, Save, Sound, Controls,
+  // Walk (in the open country: forward, back, or a turn to either side), Focus (step to the next control), Press (use it), Back, Save, Sound, Controls,
   // Bestiary (open or close it). The Bestiary lies over everything else.
   function commandFor(action, screen) {
     if (action === 'controls') return screen === 'bestiary' ? null : { ui: 'Controls' };
@@ -260,7 +261,9 @@
       return null;
     }
     if (screen === 'overworld' || screen === 'dialogue') {
-      if (dir) return { game: { Move: dir } };
+      // In the open country a direction is the traveller's own: ahead, back, or a look to one
+      // side, and which of the game's steps that is, if any, depends on the way she faces.
+      if (dir) return screen === 'overworld' ? { ui: 'Walk', dir: dir } : { game: { Move: dir } };
       if (action === 'confirm') return { game: 'Confirm' };
       if (action === 'back') return { game: 'Cancel' };
     } else {

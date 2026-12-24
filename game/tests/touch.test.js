@@ -23,8 +23,8 @@ function tap(button, screen) {
 
 test('each on-screen button gives its command in the open country', () => {
   const commands = {
-    up: { game: { Move: 'Up' } }, down: { game: { Move: 'Down' } },
-    left: { game: { Move: 'Left' } }, right: { game: { Move: 'Right' } },
+    up: { ui: 'Walk', dir: 'Up' }, down: { ui: 'Walk', dir: 'Down' },
+    left: { ui: 'Walk', dir: 'Left' }, right: { ui: 'Walk', dir: 'Right' },
     a: { game: 'Confirm' }, b: { game: 'Cancel' },
     start: { game: 'OpenMenu' }, select: { game: { MenuTab: 0 } }
   };

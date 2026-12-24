@@ -132,9 +132,9 @@ The shore covers beats 1–5 through Limen. The four roads span beat 6, with chi
 
 Each act is named once as it opens, and the Journal keeps the name. A stat lesson at rest teaches the companion its native road. To learn another, befriend or defeat a creature of that distinctive and spend an earned lesson on the road at rest, even after five stat lessons. Crossings require the lead to have learned Vigilia for Grown Country, Sonus for Stone Country, Somnus for the Deep, Gravitas for the Sky and Silentium for the Quiet Rim. A shut way shows the sigil of what it asks, until the lead has learned it. A trained native arrives Eager. A companion who knows the road and is fit can go first. Once walked, a learned road can be traced at the cottage desk to travel it again. The party cards list learned roads.
 
-Arrow keys or WASD to move, Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world. (On the title screen, for whoever has keys, this legend is “WASD · Enter · Esc · M · B”.)
+Arrow keys or WASD: up and down walk forward and back, left and right turn. Enter to confirm, Esc to go back. M for the menu, B for the Bestiary. Same seed, same world. (On the title screen, for whoever has keys, this legend is “WASD · Enter · Esc · M · B”.)
 
-In full, beyond what the page says: Move with the arrow keys or WASD. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M, and the Bestiary with B. With a screen reader, walking says who or what is within reach and what stopped you, and L reads out everything on the map, nearest first. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world, and the endings screen hands the seed back to you. Saves stay in this browser, and saving lives in the game's menu, never on the title screen. Everything is said once, inside the frame, in larger type on a phone; a hidden live region repeats it for screen readers. Continue reports “Could not open this save.” if the journey cannot be loaded.
+In full, beyond what the page says: The country is seen in first person. With the arrow keys or WASD, Up walks the way you face, Down steps back, and Left and Right turn you a quarter. Turning takes no turn of the game. The first letter in the bar is the way you face: N, E, S, or W. Confirm with Enter, Space or Z. Go back with Esc or X. Open the menu with M, and the Bestiary with B. With a screen reader, walking says who or what is within reach and what stopped you, turning says which way you face and what is ahead (“Facing north. Water ahead.”), and L reads out everything on the map, nearest first. On a touch screen, use the on-screen buttons: A confirms, B goes back, Start opens the menu, and Select shows your party. Or use a controller, and set its buttons under Controller. Stand on a stack of stones and interact to make a choice. In battle, Inspect reveals a creature’s preferences. Choose Speak and watch for a clue in its reply. The same seed gives you the same world, and the endings screen hands the seed back to you. Saves stay in this browser, and saving lives in the game's menu, never on the title screen. Everything is said once, inside the frame, in larger type on a phone; a hidden live region repeats it for screen readers. Continue reports “Could not open this save.” if the journey cannot be loaded.
 
 The six outdoor maps span 34×30 to 46×32 tiles. From Tide Village, cross the tidal cut to the forest and stone roads, take the south pier to the Deep or climb west to the Sky and the Quiet Rim. Each road ends at a gate, two posts and a beam, with the next country beyond it. The four interiors stay small.
 
@@ -183,14 +183,14 @@ Layout: Auto, PlayStation 5 DualSense, Xbox controller, Nintendo Switch Pro Cont
 
 Touch controls: Auto, On, Off. Auto shows the on-screen buttons on touch devices only.
 
-Choose an action, then press a button. (The left stick always moves.)
+Choose an action, then press a button. (The left stick always does the same as the four directions, which also move the choice in menus and conversations.)
 
 | | Action | PlayStation 5 DualSense | Xbox controller | Nintendo Switch Pro Controller |
 |---|---|---|---|---|
-| 1 | Move up | D-pad up | D-pad up | D-pad up |
-| 2 | Move down | D-pad down | D-pad down | D-pad down |
-| 3 | Move left | D-pad left | D-pad left | D-pad left |
-| 4 | Move right | D-pad right | D-pad right | D-pad right |
+| 1 | Forward | D-pad up | D-pad up | D-pad up |
+| 2 | Step back | D-pad down | D-pad down | D-pad down |
+| 3 | Turn left | D-pad left | D-pad left | D-pad left |
+| 4 | Turn right | D-pad right | D-pad right | D-pad right |
 | 5 | Confirm | Cross | A | A |
 | 6 | Back | Circle | B | B |
 | 7 | Menu | Options | Menu | + |
@@ -252,10 +252,10 @@ Not visible on the pages. In a browser with WebMCP (a draft standard: Chrome, be
 - `scene`: title, overworld, dialogue, battle, menu, victory, settings (the Controller settings are open; take `close-controller`), or bestiary (the Bestiary is open over the game; take `close-bestiary`)
 - `place`, `beat`, `seed`, `turn`, `you` (HP, SP, level), and `party` (each with `name`, `distinctive`, `level`, `hp`, `attack`, `defence`, `lessons`, `mood`, and `skill`)
 - `text`: what is being said, or what just happened
-- `map`, in the overworld: the part in the picture, a letter to a tile with a legend, `@` for you, and what is `near`, as steps from you. `beckons` marks a creature with more to say
+- `map`, in the overworld: the part around you, north at the top whichever way you face, a letter to a tile with a legend, `@` for you, and what is `near`, as steps from you. `beckons` marks a creature with more to say
 - `battle`: the enemy, its level, HP, temperament, `distinctive`, `strikes`/`struck` (`hard`, `even`, or `soft` for the lead matchup), and trust, what it likes once inspected, and the outcome
 - `menu`: the page of the menu that is open
-- `choices`: what can be done now, as id and label. They are the same choices the buttons show, plus `move-up`, `move-down`, `move-left`, and `move-right`. An id lasts only while its choice is open
+- `choices`: what can be done now, as id and label. They are the same choices the buttons show, plus `move-up`, `move-down`, `move-left`, and `move-right`, which are north, south, west, and east. An id lasts only while its choice is open
 
 To play: call `strata_new_game`, or take `continue` if there is a saved journey. Then read `text`, take a choice, and repeat. Walk into a creature to talk, or into a cache to open it. Stand on a stack of stones and take `interact`. A walk stops early if something happens or the way is blocked. Everything is played on the screen, where a person can watch or take over at any time.
 
