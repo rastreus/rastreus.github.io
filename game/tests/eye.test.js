@@ -60,7 +60,7 @@ const STANDS = {
   'Furca Rutile across the path': [11, 6, 'Right', 'doorstep', { flags: ['door_met', 'door_fern'] }],
   'the first gate, barred': [17, 7, 'Down', 'doorstep', { flags: ['door_met', 'door_fern', 'door_note'] }],
   'the far side, and the boat': [3, 3, 'Down', 'doorstep_pier'],
-  'the landing, mid-sentence': [14, 27, 'Up', 'shallows', { clock: 0 }],
+  'the landing, after Hydra speaks': [14, 27, 'Up', 'shallows', { clock: 0 }],
   'the wedding, from the road': [16, 11, 'Up', 'shallows', { clock: 100 }],
   'the wedding, among the guests': [15, 10, 'Up', 'shallows', { clock: 100 }],
   'the plates, that evening': [14, 10, 'Up', 'shallows', { clock: 200 }],
@@ -95,7 +95,7 @@ const stand = (page, x, y, way, map_id = 'shallows', about = {}) => page.run((x,
 
 // The ink in each block of twenty cells by twenty, below the bar, and how far off the nearest thing
 // is along the horizon and halfway down to her feet, in tenths of a tile (999 for the open air).
-const measure = page => page.run(() => {
+const measure = page => page.run(async () => {
   const canvas = document.querySelector('#strata-canvas'), s = canvas.width / 480;
   const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -113,7 +113,12 @@ const measure = page => page.run(() => {
     ink.push(line.join(' '));
   }
   const far = y => Array.from({ length: 12 }, (_, n) => Math.min(999, Math.round(StrataCountry.deep[y * 240 + n * 20 + 10] * 10))).join(' ');
-  return { ink, far: [far(76), far(110)] };
+  // Block totals miss swaps inside a block and lose the accent entirely. Keep
+  // every pixel below the bar at the reference scale and palette.
+  const pixels = data.subarray(40 * s * canvas.width * 4);
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', pixels));
+  const rgba = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return { ink, far: [far(76), far(110)], rgba };
 });
 
 const numbers = lines => lines.join(' ').split(' ').map(Number);
@@ -139,10 +144,18 @@ test('the island, the six countries and the four rooms hold their views', async 
     await page.pause(200);
     assert.deepEqual(await page.run('[StrataGame.view().map.id, StrataGame.view().player_x, StrataGame.view().player_y, StrataGame.heading()]'),
       [at[3] || 'shallows', ...at.slice(0, 3)], name);
+    const eye = await page.run('StrataGame.eye()');
+    assert.deepEqual([eye.moving, eye.map, eye.x, eye.y, eye.level], [false, at[3] || 'shallows', at[0], at[1], 78], name);
     seen[name] = await measure(page);
   }
   if (RECORD) fs.writeFileSync(FILE, JSON.stringify(seen, null, 1) + '\n');
-  else for (const name of Object.keys(STANDS)) held(name, seen[name]);
+  else {
+    assert.deepEqual(Object.keys(kept).sort(), Object.keys(STANDS).sort());
+    for (const name of Object.keys(STANDS)) {
+      held(name, seen[name]);
+      assert.equal(seen[name].rgba, kept[name].rgba, name + ': the rest pixels changed');
+    }
+  }
   assert.equal(new Set(Object.values(seen).map(s => s.ink.join())).size, Object.keys(STANDS).length, 'no two are alike');
   assert.deepEqual(page.errors, []);
 });
