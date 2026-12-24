@@ -16,8 +16,7 @@ Stack: Four static HTML pages (index, writing, links, about)
        (Cormorant Garamond + Manrope), WebMCP tools for AI agents (webmcp.js,
        fetched only where a browser has the API), local 1-bit Mola Strata creature avatar
        (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
-       and preserved Strata Roundel (roundel.svg, roundel-*.png),
-       the keepers of the four chimes (creature-*.svg),
+      ,
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
        Strata itself is its own site: https://rastreus.com/strata/

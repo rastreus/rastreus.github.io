@@ -205,15 +205,13 @@ h1:focus-visible {
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
-/* ---------- 1-bit artwork (avatar, Roundel, 404 entity, link marks) ----------
+/* ---------- 1-bit artwork (avatar, 404 entity, link marks) ----------
    Black on white in its frame; inverted, never redrawn, in dark mode.
    The entity and link marks are 64×64 source pixels. Their sizes are in px,
    not rem, so each source pixel covers a whole number of device pixels. */
 .brand-avatar,
-.roundel-plate,
 .not-found-entity,
 .link-mark,
-.piece-art {
   display: block;
   width: 100%;
   height: 100%;
@@ -225,10 +223,9 @@ h1:focus-visible {
   filter: var(--plate-filter-norm);
 }
 /* A blink (blink.js): a lid on the piece's own grid, laid exactly over it */
-.brand-avatar-frame > *, .not-found-plate > *, .link-mark-frame > *, .piece-frame > * { grid-area: 1 / 1; }
+.brand-avatar-frame > *, .not-found-plate > *, .link-mark-frame > * { grid-area: 1 / 1; }
 .lid { pointer-events: none; }
 .brand-avatar-frame,
-.roundel-frame,
 .not-found-plate,
 .link-mark-frame,
 .piece-frame {
@@ -237,8 +234,8 @@ h1:focus-visible {
   border: 1px solid var(--line);
 }
 @media (forced-colors: active) {
-  .brand-avatar-frame, .roundel-frame, .not-found-plate, .link-mark-frame, .piece-frame { border-color: CanvasText; background: #fff; }
-  .brand-avatar, .roundel-plate, .not-found-entity, .link-mark, .link-mark-norm, .piece-art { filter: none; }
+  .brand-avatar-frame, .not-found-plate, .link-mark-frame { border-color: CanvasText; background: #fff; }
+  .brand-avatar, .not-found-entity, .link-mark, .link-mark-norm { filter: none; }
 }
 
 /* ---------- Site header / banner bar (shared across every page) ---------- */
@@ -505,68 +502,6 @@ h1:focus-visible {
   margin-top: 0.625rem;
 }
 
-/* ---------- Home: the four chimes ----------
-   A cross-section, Sky to Deep. Down its left side runs one core sample: the
-   site's 4×4 Bayer matrix in whole 8px blocks, denser with every layer. Rows are
-   a multiple of 32px (one tile) high, so the core never breaks between them. */
-.layers {
-  border-bottom: 1px solid var(--line);
-  padding-block: clamp(2.5rem, 7svh, 4.5rem) clamp(3rem, 8svh, 5.5rem);
-}
-.layer-list { list-style: none; margin: 0; padding: 0; }
-.layer {
-  --core: 32px;
-  --core-gap: clamp(0.625rem, 3.5vw, 3rem);
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--core) minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--core-gap);
-  height: 160px;
-  color: var(--ink);
-  text-decoration: none;
-}
-@media (min-width: 720px) {
-  .layer { --core: 96px; height: 192px; }
-  /* A hairline from name to keeper, clear of the core */
-  .layer-list li + li .layer::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto calc(var(--core) + var(--core-gap));
-    border-top: 1px solid var(--line);
-  }
-}
-@media (min-width: 1200px) {
-  .layer { --core: 160px; }
-}
-.layer-name {
-  display: block;
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
-  line-height: 1.15;
-  letter-spacing: -0.012em;
-}
-@media (max-width: 360px) {
-  .layer-name { font-size: 1.3125rem; }
-}
-.layer:hover .layer-name, .layer:focus-visible .layer-name { color: var(--accent); }
-.layer:hover .layer-frame, .layer:focus-visible .layer-frame { border-color: var(--ink-faint); }
-.layer-bed {
-  align-self: stretch;
-  background: var(--ink);
-  mask-size: 32px 32px;
-}
-.layer-sky .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 2h1v1h-1z'/%3E%3C/svg%3E"); }
-.layer-grown .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1z'/%3E%3C/svg%3E"); }
-.layer-stone .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E"); }
-.layer-deep .layer-bed { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E"); }
-/* Room for art at 128px: whole device pixels at 1x, 2x, and 3x. The 2px over keeps
-   round() in .piece-art from falling a step short. */
-.layer .layer-frame { width: 146px; padding: 7px; }
-
-.rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
-
 /* ---------- Subpage shell ---------- */
 .page-body {
   padding-block: clamp(3rem, 7dvh, 5.5rem) clamp(3.5rem, 8dvh, 5.5rem);
@@ -788,7 +723,6 @@ h1:focus-visible {
   aspect-ratio: 1;
   border-radius: 2px;
 }
-.piece-art {
   width: min(100%, 256px);
   height: auto;
   aspect-ratio: 1;
@@ -805,54 +739,15 @@ footer {
   word-spacing: 0.06em;
   padding: 1.5rem 0 1.75rem;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   --foot-gap: 0.625rem;
   gap: var(--foot-gap) 1.5rem;
 }
 /* Three bands: identity, Licensing, Theme. The last two are matching ruled
    rows, label left and control right. */
-.roundel-feature {
-  grid-column: 1;
-  margin: 0;
-}
-.roundel-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  text-decoration: none;
-  color: inherit;
-  border-radius: 2px;
-}
-.roundel-link:hover .roundel-frame,
-.roundel-link:focus-visible .roundel-frame {
-  border-color: var(--ink-faint);
-}
-.roundel-link:hover .roundel-name,
-.roundel-link:focus-visible .roundel-name {
-  color: var(--ink);
-}
-.roundel-frame {
-  display: block;
-  width: 3rem;
-  height: 3rem;
-  flex-shrink: 0;
-  border-radius: 2px;
-  padding: 0.1875rem;
-}
-.roundel-caption {
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--ink-faint);
-}
-.roundel-caption .roundel-name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1rem;
-  color: var(--ink-soft);
-}
 .foot-row {
-  grid-column: 2;
+  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
@@ -911,7 +806,6 @@ footer details a { color: var(--ink-soft); }
     grid-template-columns: minmax(0, 1fr);
     --foot-gap: 0.5rem;
   }
-  .roundel-feature,
   .foot-row {
     grid-column: 1;
   }
@@ -1102,18 +996,14 @@ footer details a { color: var(--ink-soft); }
   .site-nav,
   .hero,
   .layers,
-  .layer::before,
-  .layer-bed,
-  .rule,
+      .rule,
   .links,
   .links li,
   .eve-frame,
   .brand-avatar-frame,
-  .roundel-frame,
-  .not-found-plate,
+    .not-found-plate,
   .link-mark-frame,
-  .piece-frame,
-  footer details,
+    footer details,
   .fold-glyph,
   .foot-theme,
   .theme-switch,
@@ -1129,8 +1019,7 @@ footer details a { color: var(--ink-soft); }
   .brooks-author,
   .brooks-source,
   .eve-caption,
-  .layer-name,
-  .about-statement,
+    .about-statement,
   .page-head h1,
   .list-label,
   .links .name,
@@ -1138,9 +1027,7 @@ footer details a { color: var(--ink-soft); }
   .links .soon,
   .about-lines p,
   .writing-note,
-  .roundel-caption,
-  .roundel-name,
-  .foot-row,
+      .foot-row,
   .foot-row .name,
   footer details,
   footer summary,

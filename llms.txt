@@ -1,12 +1,12 @@
 # rastreus.com — Russell Dillin's home page
 
-> Russell Dillin's home page: the joys of the craft in Frederick P. Brooks Jr.'s words, a Christmas Eve card, and the four chimes of Strata, his 1-bit RPG.
+> Russell Dillin's home page: the joys of the craft in Frederick P. Brooks Jr.'s words, a Christmas Eve card.
 
 Russell Dillin's site, a minimal static one with no build step and no framework. This file follows the llms.txt convention (https://llmstxt.org/) so language models and agents can understand the site without scraping HTML.
 
 ## Pages
 
-- [Home](https://rastreus.com/): Russell Dillin's name, his featured quote — Frederick P. Brooks Jr., "The Joys of the Craft" (The Mythical Man-Month) — and the Christmas Eve card, then the four chimes: The Sky (Custos Pallasite), Grown Country (Radix Peat), Stone Country (Chorus Tufa), and The Deep (Cetus Marl), each keeper linked to its plate in Strata's Bestiary
+- [Home](https://rastreus.com/): Russell Dillin's name, his featured quote — Frederick P. Brooks Jr., "The Joys of the Craft" (The Mythical Man-Month) — and the Christmas Eve card
 - [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Moosewear, Norman World, Strata, Jpad)
 - [About](https://rastreus.com/about.html): Russell's statement, the "rastreus" stanza and a brief plain biography
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)

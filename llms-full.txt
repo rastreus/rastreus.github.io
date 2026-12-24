@@ -13,14 +13,7 @@ Frederick P. Brooks Jr. — The Mythical Man-Month · "The Joys of the Craft"
 
 Christmas Eve in Strata's country (pictured: a 1-bit Christmas Eve — rain over a valley of lit windows, a single star above, a moose on a hill)
 
-### The four chimes
-
-- The Sky — https://rastreus.com/strata/bestiary/#custos-pallasite (pictured: Custos Pallasite)
-- Grown Country — https://rastreus.com/strata/bestiary/#radix-peat (pictured: Radix Peat)
-- Stone Country — https://rastreus.com/strata/bestiary/#chorus-tufa (pictured: Chorus Tufa)
-- The Deep — https://rastreus.com/strata/bestiary/#cetus-marl (pictured: Cetus Marl)
-
-Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.com/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png); earlier Strata Roundel preserved in footer at /roundel.svg (/roundel-256.png, /roundel-512.png, /roundel-1024.png).
+Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rastreus.com/avatar.svg (PNG: /avatar-256.png, /avatar-512.png, /avatar-1024.png).
 
 ## Links (`https://rastreus.com/links.html`)
 
