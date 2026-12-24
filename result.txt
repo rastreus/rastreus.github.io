@@ -1,131 +1,99 @@
-Strata's spine, reviewed and improved on sharp-text
-===================================================
+Bestiary rename and interaction rebuild on sharp-text
+=====================================================
 
-The fixes landed in source, on top of 9fd1c50. Nothing pushed.
-  5312005  Each gate shows the sigil it asks for, and knows who was made for it
-  becfd18  The desk traces only roads somebody has walked
-  96b8f6c  Directions follow the parcel in hand; the key is promised early
-  0bfc819  Nautilus's errand stays open after a plain goodbye
-  c04dbcf  Each act is named once, as the scene that turned it closes
-  fa59f2a  Older journeys proved to play on to an ending
-  cde9b08  Wasm rebuilt, one test comment
+What changed, and the commits that carry it (on top of 72a78c7; nothing pushed)
+  289fe6d  Rename Gallery to Bestiary across site chrome, docs, tools, and tests
+  d9ecf66  Rebuild Bestiary full-screen viewer, sheet transitions, and history sync
+  cfd9566  Expand Bestiary tests for rename, exit routes, scroll/focus return, and rapid transitions
   The commit that carries this file changes nothing else.
 
-Gates, on cde9b08
-  node --test game/tests/*.test.js    160 passed, 0 failed, 0 skipped (was 159)
-  cargo test in game/                  64 passed, 0 failed, 0 ignored (was 57)
+Summary of changes
+  1. Site-wide rename to Bestiary (keeping gallery.html / gallery.js URLs intact):
+     - Top navigation on all seven pages (index, writing, links, gallery, game, about, 404):
+       "Gallery" -> "Bestiary".
+     - Bestiary page title, metadata, JSON-LD name, and <h1>:
+       "Gallery — Russell Dillin" -> "Bestiary — Russell Dillin"; "Gallery" -> "Bestiary".
+     - Game page metadata and in-drawer stray label (game/web/strata-dex.js):
+       "Only in the gallery" -> "Only in the Bestiary"; "64 of the gallery's 80 creatures"
+       -> "64 of the Bestiary's 80 creatures".
+     - WebMCP (webmcp.js): page name "gallery" -> "bestiary", tool "get_gallery_piece"
+       -> "get_bestiary_piece".
+     - Synced DESIGN.md, README.md, AGENTS.md, humans.txt, sitemap.xml, llms.txt,
+       llms-full.txt, and all test files.
+  2. Rebuilt Bestiary full-screen viewer, mobile sheet, and open/close machinery:
+     - Clear entry: added a crisp 7x7 1-bit expand glyph (.dex-expand) on the card picture
+       button (shown on hover, focus, and by default on touch devices), plus tactile active
+       feedback; wrapped the index filter in a semantic <search> landmark.
+     - Obvious, modern full-screen viewer (#lightbox): restructured into a top header bar
+       with piece counter ("018 / 80"), level-1 heading (<h1 id="lightbox-name">), and a
+       framed top-right "Close" button with the 7x7 pixel X glyph; centered whole-pixel
+       artwork stage; and a bottom bar with Previous, Zoom (- / 1x / +), Specimen note (i),
+       and Next in the same logical DOM order at desktop and phone widths (removing CSS
+       order scrambling).
+     - Instant, flash-free open: opening a piece reuses already-decoded DOM images
+       synchronously instead of painting blank white paper and fading/dissolving in.
+     - Reliable exit by every route: Close button, Esc, clicking/tapping the empty stage
+       margin outside the artwork (requiring both press and release outside so drags never
+       dismiss accidentally), touch pull-down (including at 1/8x and 1/64x), and browser Back.
+     - Simplified history and focus/scroll return: replaced four competing boolean flags and
+       the 300ms scrollRestoration timeout with a single depth-tracked history synchronizer
+       (actualDepth / pendingBacks). Rapid close + reopen (including closing a mobile sheet
+       and tapping another creature immediately) no longer races with async popstate or leaks
+       history entries. Setting history.scrollRestoration = 'manual' before pushState prevents
+       Chrome from scrolling to the <li id="..."> fragment or resetting focus to <body> on
+       history.back(), returning to the exact scroll pixel and focusing the card picture
+       (with preventScroll: true) or revealing an off-screen stepped piece.
+     - Smooth top-layer entry and exit transitions for both the full-screen viewer and the
+       mobile sheet/drawer, with zero active animations under prefers-reduced-motion: reduce.
 
-Route, re-derived
-  840 was true of 9fd1c50: seed 42, twelve beats in act order, Victory.
-  It is now 838. Hippocampus Fern is Silentium, so it reaches its own stair
-  Eager, and the last battles are two turns shorter. 838 is written in DESIGN.md,
-  README.md and the strata-cli test.
-  --matrix 42 7 1234, plain and with --heed: 36 of 36 journeys finish with all
-  twelve beats, and each matrix reaches all five endings.
-  The graph is the same size: 139 conversations, 523 nodes, 1,254 answers. The
-  tests reach every one of them and find no dead end.
-  Two whole journeys were replayed in the browser build. Turns and endings match.
+Interaction decisions from Modern Web Guidance
+  - Native modal <dialog> & light dismiss (dialog, light-dismiss-a-dialog,
+    platform-controls-dismiss-dialog): kept native showModal() for top-layer rendering,
+    inert background, Esc, and platform back-gesture dismissal; added closedby="any" on
+    #lightbox (and dynamically on #dex-panel only while modal, never on desktop's inline
+    non-modal panel so outside clicks cannot close the desktop sidebar), paired with a
+    feature-detected Safari pointerdown/pointerup outside-bounds fallback.
+  - Scroll containment without root overflow hacks (prevent-page-scroll-under-modal-dialog):
+    kept overscroll-behavior: contain on dialog:modal and overflow: hidden +
+    overscroll-behavior: contain on dialog::backdrop; avoided overflow: hidden or
+    position: fixed on html/body.
+  - Top-layer entry & exit animation (animate-to-from-top-layer, motion): replaced entry-only
+    @keyframes with @starting-style, overlay, and separate transition-behavior: allow-discrete
+    declarations for both dialogs and their ::backdrop pseudo-elements inside
+    @media (prefers-reduced-motion: no-preference), plus a feature-detected data-closing
+    exit fallback (canTransitionDisplay + supportsTopLayerExit) for Firefox/Safari.
+  - Declarative closing (declarative-dialog-popover-control): used command="close" and
+    commandfor on the lightbox and sheet Close buttons with a feature-detected click
+    fallback on HTMLButtonElement.prototype.commandForElement.
+  - Accessibility & natural interactions (accessibility, html, natural-interactions):
+    used <h1> for the modal dialog heading, <search> for the filter landmark, visible "Close"
+    label matching its accessible name, initial focus on Close (or stage in board mode,
+    with focus outline drawn cleanly around .lightbox-plate rather than the viewport edge),
+    aligned DOM and visual order across desktop and mobile, enforced aria-disabled in JS,
+    and exposed the card expand cue on hover, keyboard focus, and @media (hover: none).
+    (2d-panning / scroll-axis-lock was gated as volatile and not used; standard
+    touch-action: pan-x pan-y handles zoomed panning cross-browser.)
 
-Existing saves
-  15,130 saves from the build on main and 21,463 from 9fd1c50, one at every step
-  of six seed-42 journeys each, open with no difference in decisions, flags,
-  beats, bag, party or battles. A second load gives the same save.
-  A sample was played on by two different players: 1,474 runs, all to an ending
-  with twelve beats. A smaller form of that is now a test.
+Gates, on cfd9566
+  node --test game/tests/*.test.js    163 passed, 0 failed, 0 skipped (was 160)
+  cargo test in game/                  64 passed, 0 failed, 0 ignored (unchanged)
 
-What was wrong, and what I did
-  The gates did not know who stood before them. They offered to teach the watch
-  to Persona Mica, who is Vigilia, and said nothing of a Vigilia companion one
-  step behind. Now one made for the road needs no teaching and comes to it Eager.
-  One waiting behind can be sent first.
-  A shut gate gave no sign of what it wanted. It now carries that sigil on a
-  board, which matches the lead's sigil in the top bar and comes down when learned.
-  The end of the pier drew nothing at all while shut. That came with 588. Its
-  posts are back, with bars and a board.
-  The desk could skip a country nobody had seen, because a lesson at rest teaches
-  a native road. The first crossing is now always on foot, through the gate.
-  Nautilus said "Begin with a spore" whatever you carried, and "Take Claviger's
-  key" to someone without it. Excubitor spoke of the key only after four chimes.
-  Every direction now comes from one place, and the Bag says who wants each parcel.
-  Pressing on through Nautilus's first talk lost its errand for good.
-  Acts turned with nothing on the picture to say so.
-  The agent tools (webmcp.js) now report the act, learned roads and barred ways.
+Browser verification
+  Headless Chrome pass at 1440x900 and 390x844, light and dark, across all seven HTML pages
+  (index, writing, links, gallery, game, about, 404): zero horizontal overflow, zero console
+  errors, nav reads "Writings · Links · Bestiary · Game · About", theme toggle works and
+  persists across navigation, reduced motion holds 0 active animations.
+  Walked the full Bestiary path on desktop and mobile (open, step via buttons/keys/board/kin,
+  zoom, toggle note, exit by Close button, Esc, outside click, Back, and pull-down) and
+  visually inspected screenshots at 1440 and 390 in light and dark modes.
 
-What I played
-  Headless, reading every line: the whole story by a wandering road. The Sky
-  before Limen. All four village gates refused, each held. Persona Mica sent first
-  into the Grown Country. Back again with Fern in front: barred, and the desk page
-  empty for Fern. Excubitor with one chime, then with four and no key. The carried
-  chain from spore to key. The errands of Nautilus and Reticulum, start to finish.
-  Physarum's errand was played on 9fd1c50, and is unchanged.
-  The gift is real: cottage to Grown is 46 turns on foot. From the bed, by way of
-  the desk, it is 11, most of them reading.
-  Headless Chrome at 1440 and 390, light and dark, reduced motion. No overflow and
-  no console errors. I looked at a selection of the screenshots, not every one.
+Left open
+  - Real hardware check still recommended on iOS Safari and Firefox (the closedby="any",
+    command="close", and top-layer exit data-closing fallbacks are wired and feature-detected,
+    but headless verification ran in Chrome).
+  - The URL filename remains gallery.html (and gallery.js) to preserve existing links,
+    bookmarks, canonical URLs, and deep-link hashes (#nautilus-cairn, #all). If you later
+    want /bestiary.html with a redirect from /gallery.html, that is a separate routing step.
 
-Left open, for you to decide
-  A gate holds an untaught lead for one answer, not longer. Any lead can be taught
-  on the spot, free. That is the law as DESIGN.md states it, so I kept it. If you
-  want gates to weigh more, that sentence of the law is the place to change.
-  Nautilus offers its own lesson before it asks about the empty line again, and
-  the errand waits until that lesson is taken.
-  Nautilus's errand can no longer be offered once all four chimes are heard.
-  Not tried on a real phone, or in Safari or Firefox.
-
-No artwork, dependency, build step, DNS or CNAME change. llms-full.txt is synced;
-nothing in llms.txt needed to change.
-
-Player-facing wording changes
------------------------------
-Braces denote live values.
-
-New at the gates
-{name} needs no teaching. The road will appear in your cottage notebook.
-Teach {name} {distinctive}? {other} already knows how. The road will appear in your cottage notebook.
-Let {other} go first
-{name} is Eager. Step through.
-{name} leads. Step through.
-
-New elsewhere
-The last pages are the roads {name} knows.
-"The notes lift only the latch. The lock wants a key of Claviger's."
-"Four chimes lift the latch. Claviger's key is in your pocket already."
-"The latch is lifted. Claviger still keeps the key. {where the parcel goes next}"
-On the picture, once each, before any other notice:
-II · The four roads
-III · The stair
-
-Changed (was, then now)
-  Speak to Excubitor.
-  Shut, and warm underneath. Excubitor leans against it.
-
-  Claviger's smallest key turns of its own accord.
-  Claviger's key turns of its own accord.
-
-  "Clink! I keep a Strata Charm for whoever brings an Opal Penny from Portitor Lignite."
-  "Clink! Excubitor's lock takes a key of mine. Bring me an Opal Penny from Portitor Lignite, and there's a Strata Charm in it too."
-
-  "Four chimes lift the latch. Claviger keeps the key. Begin with a spore in the Conservatory."
-  "Four chimes lift the latch. Claviger keeps the key. {where the parcel goes next}"
-
-  Claviger waits here in the Sky for your Opal Penny.
-  Claviger waits in the Sky for your Opal Penny.
-  (Excubitor's directions are now in quotation marks, as its other lines are.)
-
-  Take the Field Glass
-  Thank it and go
-
-  Ask about the empty line
-  Ask about the empty line in the ledger
-
-  ...four chimes wait to be heard again.
-  ...four chimes wait to be heard again, and one key to be earned.
-
-In the Bag
-  Glimmer Spore, added: Corvus Flint collects it.
-  Flint Spark, added: Agaricus Jasper has a cold kettle.
-  Amber Bead, added: Textrix Chrysotile admires fine beads.
-  Woven Oar-Cloth, added: Portitor Lignite needs a sail-wrap.
-  Opal Penny, added: Exact fare for Claviger Hematite.
-  Hematite Key was: Opens the iron observatory gate in the Sky.
-  Hematite Key is: Cut by Claviger Hematite. It fits the lock in Excubitor Porphyry's flank.
+Site laws held: no build step, no new dependencies, artwork files untouched, CNAME untouched,
+llms.txt and llms-full.txt synced, nothing pushed.
