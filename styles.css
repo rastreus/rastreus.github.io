@@ -679,6 +679,10 @@ h1:focus-visible {
 .about-lines p + p {
   margin-top: 0.625rem;
 }
+/* Sentences, where the other groups are single lines: they need the air */
+.about-account p + p {
+  margin-top: 1.125rem;
+}
 /* External link inside a sentence. The ⇗ is generated, so the owner's text
    stays verbatim in the markup; the empty alt keeps it silent, like .arr. */
 .about-lines a {

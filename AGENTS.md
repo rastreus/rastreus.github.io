@@ -26,8 +26,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 - Two signposts — the game's and the Bestiary's old addresses, kept as `noindex` stubs that
   only forward to `/strata/` and `/strata/bestiary/` (a piece's `#address` goes with it).
   They carry no chrome and are in no index. Don't build on them, and don't remove them.
-- `about.html` — the owner's statement, the "rastreus" stanza, then three bio
-  lines. All are the owner's own words (see Content rules).
+- `about.html` — the owner's statement, a short account of his work, two lines on his
+  education, then the "rastreus" stanza (see Content rules).
 - `404.html` — custom not-found page; uses root-absolute paths throughout
   because Pages serves it at any depth.
 - `webmcp.js` — the two tools an AI agent can call (WebMCP), the same on every page. `theme.js`
@@ -72,9 +72,11 @@ human-facing maintainer guide. Read both before changing anything visual.
 - The home page's premise is the game's own line (the Strata Roundel's, in
   `dialogue.rs` in Strata's repo), less the names of the chimes, which the rows below it give. Keep
   the rest the same.
-- The About statement, stanza, and three bio lines are verbatim owner text. Do not
-  reword, re-punctuate, or "improve" them. If a task seems to require it,
-  stop and surface it instead.
+- The About statement, stanza, and two education lines are verbatim owner text, and the
+  account of his work is distilled from his own (2026-12-27). Do not reword, re-punctuate,
+  or "improve" any of them. If a task seems to require it, stop and surface it instead.
+- About carries no contact form or call to action, and nothing on work opportunities,
+  hiring, or availability. That goes for its metadata and the llms files too.
 - Add no personal information beyond what the pages already carry: no
   location, no biography, no family, no contact details.
 - The link inventory is fixed (Links page). New links, projects, or posts

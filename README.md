@@ -9,7 +9,7 @@ Four static HTML pages and a 404. Minimal text, no build step, no framework, no 
 - **Home** (`index.html`) — the way into *Strata*: title, premise, and Play above the Bayer ordered dither canvas, then the four chimes and their keepers, linked to Strata's Bestiary
 - **Writings** (`writing.html`) — occasional posts (none published yet)
 - **Links** (`links.html`) — profiles (X, GitHub) and projects (Strata, BloodKit, Norman World, Moosewear, Jpad)
-- **About** (`about.html`) — Russell's statement, the "rastreus" stanza and a brief plain biography
+- **About** (`about.html`) — Russell's statement, a short account of his work, his education, and the "rastreus" stanza
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 - **Two signposts** — the game's and the Bestiary's old addresses, kept as `noindex` stubs that only forward to `/strata/` and `/strata/bestiary/`
 
@@ -22,7 +22,7 @@ This README is the maintainer guide. A human or an agent (Moose, Norm, Bal, or a
 ├── index.html          # Home — the way into Strata
 ├── writing.html        # Writings — occasional posts
 ├── links.html          # Links — profiles and projects
-├── about.html          # About — statement, stanza, and concise bio
+├── about.html          # About — statement, account of the work, education, stanza
 ├── 404.html            # Not found — root-absolute paths throughout
 ├── styles.css          # Shared design tokens, light/auto/dark theme, layout, header, footer
 ├── theme.js            # Shared footer year and Light/Auto/Dark radiogroup controller; fetches webmcp.js if wanted

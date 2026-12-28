@@ -311,5 +311,5 @@ Motion here is tide, not bustle.
 - Don't put the owner's statement back on the home page or in card text; it lives on
   About. A shared link presents the site as
   the home of Strata.
-- Don't reword the owner's texts (the About statement, stanza, and bio
-  lines) — they are content, not styling.
+- Don't reword the owner's texts (the About statement, account, education lines,
+  and stanza) — they are content, not styling.

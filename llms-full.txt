@@ -34,6 +34,16 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 Russell Dillin — software engineer. I make things, and this is where they live.
 
+In the before times, I typed F# by hand, for all kinds of projects: Fable and Elmish with React, Giraffe and Saturn on ASP.NET, and more traditional .NET work in C# and F#.
+
+In the superintelligence-fueled present, I craft well-designed systems with Claude Code, Codex, Antigravity, and Grok Build, and with SI agents like OpenClaw, Grok Bot, and Muse.
+
+Behind both are more than twelve years of professional work. I have the technical knowledge, and the vocabulary, to articulate high-quality, well-tested systems and refine them into existence.
+
+A Computer Science degree from Harding University. — https://www.harding.edu/
+
+Bible & Religion alongside it.
+
 ### rastreus
 
 No one handed it down.
@@ -42,12 +52,6 @@ It came empty — a handle to grab,
 a blank slate I filled in myself,
 one word holding every shifting plank:
 the name I chose, and keep choosing.
-
-Software engineer by profession.
-
-A Computer Science degree from Harding University. — https://www.harding.edu/
-
-Bible & Religion alongside it.
 
 ## Writings (`https://rastreus.com/writing.html`)
 
