@@ -8,7 +8,7 @@ GitHub: https://github.com/rastreus
 
 /* SITE */
 Purpose: Russell Dillin's home page
-Last update: 2026-12-24
+Last update: 2026-12-27
 Language: English
 Stack: Four static HTML pages (index, writing, links, about)
        and a 404, shared styles.css, theme.js and blink.js (plus
