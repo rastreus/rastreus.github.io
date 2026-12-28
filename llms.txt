@@ -21,7 +21,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 - By hand: F# — Fable and Elmish with React, Giraffe and Saturn on ASP.NET — and more traditional .NET work in C# and F#
 - Now: Well-designed systems crafted with Claude Code, Codex, Antigravity, and Grok Build, and with SI agents like OpenClaw, Grok Bot, and Muse
 - Education: Bachelor's degree in Computer Science, [Harding University](https://www.harding.edu/); minor in Bible & Religion
-- Avatar: Mola Strata — 1-bit 64×64 Game Boy-era creature sprite at `/avatar.svg` (PNGs at `/avatar-256.png`, `/avatar-512.png`, `/avatar-1024.png`); earlier Strata Roundel emblem preserved in the footer at `/roundel.svg` (`/roundel-256.png`, `/roundel-512.png`, `/roundel-1024.png`)
+- Avatar: Mola Strata — 1-bit 64×64 Game Boy-era creature sprite at `/avatar.svg` (PNGs at `/avatar-256.png`, `/avatar-512.png`, `/avatar-1024.png`); earlier Strata Roundel emblem preserved at `/roundel.svg` (`/roundel-256.png`, `/roundel-512.png`, `/roundel-1024.png`)
 - Link preview card: Designed 1200×630 Open Graph / Twitter card at `/og-image.svg` and `/og-image.png` — the title Strata over rastreus.com, with Mola Strata asleep below them in the lowest of the game's four layers
 - Site: https://rastreus.com/
 - License: Code MIT; written content CC BY 4.0, credit Russell Dillin

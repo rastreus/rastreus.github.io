@@ -10,11 +10,11 @@
   var root = new URL('.', document.currentScript.src);
 
   var PAGES = [
-    { name: 'home', file: '', purpose: 'The way into Strata, a 1-bit RPG, and its four chimes.' },
+    { name: 'home', file: '', purpose: 'Russell Dillin’s name, the joys of the craft in Frederick P. Brooks Jr.’s words, and a Christmas Eve card.' },
     { name: 'writings', file: 'writing.html', purpose: 'Occasional posts.' },
     { name: 'links', file: 'links.html', purpose: 'Russell Dillin’s profiles and projects.' },
     { name: 'strata', file: 'strata/', purpose: 'Play Strata in the browser. It has its own pages and its own tools.' },
-    { name: 'about', file: 'about.html', purpose: 'Who Russell Dillin is.' }
+    { name: 'about', file: 'about.html', purpose: 'Who Russell Dillin is, and what he works with.' }
   ];
 
   // GitHub Pages serves a page with or without its .html, and home as index.html.

@@ -15,13 +15,12 @@ Stack: Four static HTML pages (index, writing, links, about)
        inline head bootstrap for FOUC-free theming), Google Fonts
        (Cormorant Garamond + Manrope), WebMCP tools for AI agents (webmcp.js,
        fetched only where a browser has the API), local 1-bit Mola Strata creature avatar
-       (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png)
-      ,
+       (avatar.svg, avatar-256.png, avatar-512.png, avatar-1024.png),
        no framework, no build step, no tracking, no cookies.
        Light, auto, and dark color schemes.
        Strata itself is its own site: https://rastreus.com/strata/
-Standards: HTML5, semantic landmarks, JSON-LD (VideoGame / WebSite /
-       WebPage / Person / AboutPage / CollectionPage),
+Standards: HTML5, semantic landmarks, JSON-LD (WebSite / WebPage / Person /
+       AboutPage / ProfilePage / CollectionPage),
        Open Graph, Twitter Cards, llms.txt, sitemap.xml, robots.txt
 License: Code MIT; content CC BY 4.0 (credit Russell Dillin)
 
