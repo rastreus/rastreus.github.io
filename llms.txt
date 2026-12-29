@@ -7,7 +7,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 ## Pages
 
 - [Home](https://rastreus.com/): Russell Dillin's name, his featured quote — Frederick P. Brooks Jr., "The Joys of the Craft" (The Mythical Man-Month) — and the Christmas Eve card
-- [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Strata, BloodKit, Norman World, Moosewear, Jpad)
+- [Links](https://rastreus.com/links.html): Outbound profiles (X, GitHub) and projects (Strata, BloodKit, blood-lid, Norman World, Moosewear, Jpad)
 - [About](https://rastreus.com/about.html): Russell's statement, a short account of his work, his education, and the "rastreus" stanza
 - [Writings](https://rastreus.com/writing.html): Occasional posts (none published yet)
 
@@ -37,6 +37,7 @@ Russell Dillin's site, a minimal static one with no build step and no framework.
 
 - [Strata](https://rastreus.com/strata/): A 1-bit RPG — live, with its own [index for agents](https://rastreus.com/strata/llms.txt)
 - [BloodKit](https://rastreus.com/bloodkit/): Direct to Metal in Blood — a native macOS demo written in the Blood language — live
+- [blood-lid](https://rastreus.com/blood-lid/): Lo-fi image dithering CLI and browser library written in Blood — live
 - [Norman World](https://77smith-norm.github.io/norman-world/index.html): Norman World — live
 - [Moosewear](https://rastreus.github.io/moosewear/): Moose, on the web — live
 - Jpad: Coming later

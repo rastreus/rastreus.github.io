@@ -8,7 +8,7 @@ Four static HTML pages and a 404. Minimal text, no build step, no framework, no 
 
 - **Home** (`index.html`) — the way into *Strata*: title, premise, and Play above the Bayer ordered dither canvas, then the four chimes and their keepers, linked to Strata's Bestiary
 - **Writings** (`writing.html`) — occasional posts (none published yet)
-- **Links** (`links.html`) — profiles (X, GitHub) and projects (Strata, BloodKit, Norman World, Moosewear, Jpad)
+- **Links** (`links.html`) — profiles (X, GitHub) and projects (Strata, BloodKit, blood-lid, Norman World, Moosewear, Jpad)
 - **About** (`about.html`) — Russell's statement, a short account of his work, his education, and the "rastreus" stanza
 - **Not found** (`404.html`) — served by GitHub Pages at any missing path
 - **Two signposts** — the game's and the Bestiary's old addresses, kept as `noindex` stubs that only forward to `/strata/` and `/strata/bestiary/`

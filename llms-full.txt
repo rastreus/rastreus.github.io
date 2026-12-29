@@ -1,7 +1,7 @@
 # rastreus.com — Russell Dillin's home page
 
 Source: https://rastreus.com/
-Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-27.
+Retrieved as plain text for language models. This is the complete visible content of rastreus.com as of 2026-12-28.
 
 ## Home (`https://rastreus.com/`)
 
@@ -26,6 +26,7 @@ Avatar: Mola Strata (1-bit 64×64 Game Boy-era creature sprite) — https://rast
 
 - Strata — A 1-bit RPG — https://rastreus.com/strata/
 - BloodKit — Direct to Metal in Blood — https://rastreus.com/bloodkit/
+- blood-lid — Lo-fi image dithering CLI and browser library written in Blood — https://rastreus.com/blood-lid/
 - Norman World — https://77smith-norm.github.io/norman-world/index.html
 - Moosewear — https://rastreus.github.io/moosewear/
 - Jpad — Coming later

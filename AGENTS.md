@@ -21,8 +21,8 @@ human-facing maintainer guide. Read both before changing anything visual.
 - `index.html` — the way into Strata: title, premise, and Play above the dither
   plate, then the four chimes (the game's layers and their keepers).
 - `writing.html` — Writings index (no posts yet).
-- `links.html` — Profiles (X, GitHub) and Projects (Strata, BloodKit, Norman World,
-  Moosewear, Jpad "Coming later").
+- `links.html` — Profiles (X, GitHub) and Projects (Strata, BloodKit, blood-lid,
+  Norman World, Moosewear, Jpad "Coming later").
 - Two signposts — the game's and the Bestiary's old addresses, kept as `noindex` stubs that
   only forward to `/strata/` and `/strata/bestiary/` (a piece's `#address` goes with it).
   They carry no chrome and are in no index. Don't build on them, and don't remove them.
