@@ -237,13 +237,13 @@ Motion here is tide, not bustle.
   seconds, for 230ms, and only on screen; linger on a piece and it notices you. The lid
   is two flat frames drawn over the art on the art's own pixels, never in the file.
   Off under reduced motion.
-- **Link marks** — five 64×64 square marks (`mark-x`, `mark-github`,
-  `mark-bloodkit`, `mark-norm`, `mark-moose`; `.svg` master plus `-256.png` / `-512.png`
+- **Link marks** — six 64×64 square marks (`mark-x`, `mark-github`,
+  `mark-bloodkit`, `mark-blood-lid`, `mark-norm`, `mark-moose`; `.svg` master plus `-256.png` / `-512.png`
   exports) drawn in the entity's bold 1-bit Bayer-dithered pixel language,
   used on the live outbound rows of `links.html` (Jpad's "Coming later" row
   carries no mark). Strata's row has Mola Strata herself, from the avatar's PNG. Each sits as a 64px `pixelated` sprite (exact 1× / 2× / 3×
   device pixels) centred in a 72px square plate (`border-radius: 2px`, hairline
-  frame). `mark-x`, `mark-github`, `mark-bloodkit`, and `mark-moose` are pure black on white
+  frame). `mark-x`, `mark-github`, `mark-bloodkit`, `mark-blood-lid`, and `mark-moose` are pure black on white
   and invert via `--plate-filter` in dark mode; `mark-norm` keeps one single
   terracotta (`#7a3b1e`) accent pixel fill on its antenna orb and inverts via
   `--plate-filter-norm` (`invert(1) hue-rotate(180deg) brightness(0.94)`) so
