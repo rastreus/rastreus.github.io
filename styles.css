@@ -421,10 +421,13 @@ h1:focus-visible {
   .hero-inner .brooks-quote p { font-size: 1.375rem; }
   .hero-inner .hero-spread { margin-top: 1rem; }
 }
+/* The quote and the card share their edges: the spread stretches both to
+   one height, the cite sits at the foot of the quote's column, and the
+   card's frame takes whatever height is left above its caption. */
 .hero-spread {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: clamp(2rem, 4svh, 3.5rem) clamp(2.5rem, 6vw, 6rem);
   margin-top: clamp(1.75rem, 4svh, 3rem);
 }
@@ -436,6 +439,8 @@ h1:focus-visible {
   flex: 1 1 24rem;
   max-width: 36rem;
   margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 .brooks-quote { margin: 0; }
 .brooks-quote p {
@@ -450,7 +455,8 @@ h1:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  margin-top: clamp(1.25rem, 3svh, 2rem);
+  margin-top: auto;
+  padding-top: clamp(1.25rem, 3svh, 2rem);
 }
 .brooks-author {
   font-family: var(--sans);
@@ -472,11 +478,15 @@ h1:focus-visible {
    scene, not 1-bit line art, so it takes the frame but not the plate
    filter: no inversion in dark mode, in either scheme it is itself. */
 .eve {
-  flex: 0 1 auto;
+  flex: 0 1 27rem;
   margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 .eve-frame {
   display: block;
+  flex: 1 1 auto;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 2px;
   overflow: hidden;
@@ -484,9 +494,9 @@ h1:focus-visible {
 }
 .eve-art {
   display: block;
-  height: min(57svh, 40rem);
-  width: auto;
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 @media (max-width: 720px) {
   .eve-art { height: auto; width: 100%; }
